@@ -765,9 +765,24 @@ h1,h2,h3,.serif{font-family:"Noto Serif TC","Songti TC",serif;line-height:1.3}
 /* ===== Round: nothing frozen over the story =====
    The decision area sits INLINE in the page flow, directly after the
    story/Q&A it belongs to — scroll down to it, nothing overlays text.
-   The tab row is a slim static row under the header. */
+   The TOP block IS frozen for convenience, as one unit: 離開 + case
+   title + 案情 + ？玩法, roster line, current person + 傳召原因,
+   composure meter (witness stages), stage/next-step line, and the
+   four tabs — wrapped in ONE sticky container with a fully opaque
+   background, so its parts can never overlap each other and the
+   story/Q&A/decision zone scroll cleanly underneath it. The bottom
+   stays unfrozen. */
+.sticky-head{position:sticky;top:0;z-index:38;background:var(--bg);
+  box-shadow:0 8px 22px rgba(29,37,49,.16)}
+.sticky-head .topbar{position:static;background:var(--bg);
+  backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none}
 .tabbar{position:static;border-top:0;border-bottom:1px solid var(--line);
   background:var(--panel);padding-bottom:0}
+.tabbar button{min-height:44px}
+/* Transient toast sits at the bottom edge, clear of the header text */
+.toast{top:auto;bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  transform:translateX(-50%) translateY(16px)}
+.toast.show{transform:translateX(-50%)}
 .tabbar button{min-height:46px;padding:5px 2px 4px;border-top:0;border-bottom:3px solid transparent}
 .tabbar button.on{border-bottom-color:var(--brass)}
 .dock{position:static;width:calc(100% - 24px);max-width:896px;margin:0 auto 20px;
@@ -2725,8 +2740,9 @@ function composureMeterHTML(i){
   +'<span class="comp-label">冷靜度</span>'
   +'<span class="comp-bar"><i style="width:'+v+'%;background:'+st[2]+'"></i></span>'
   +'<span class="comp-val '+st[1]+'">'+v+' / 100</span>'
-  +'<span class="comp-state '+st[1]+'">'+st[0]+'</span></div>'
-  +'<div class="composure-note">證人 '+w.name+' 嘅情緒指標：受壓（律師施壓、無據質疑）會下降，法官保護／警告律師／休息會回升；低過 30 答話簡短不可靠，低過 15 可能崩潰，要休庭平復。</div>';
+  +'<span class="comp-state '+st[1]+'">'+st[0]+'</span></div>';
+ /* Meter only in the frozen header (compact); what it means is
+    explained in the in-story coach hint and in ？玩法. */
 }
 function breakdownPanelHTML(){
  var pb=state.pendingBreakdown;if(!pb)return "";
@@ -3433,7 +3449,7 @@ function exhibitsTabHTML(){
  return '<div class="panel" style="margin-bottom:14px"><h2 class="serif" style="margin-bottom:6px">證物</h2>'
   +'<p class="hint" style="margin:0">狀態一覽：<span class="status-pill done">✓ 已查看 '+viewed+'</span> '
   +'<span class="status-pill wait">已呈堂未查看 '+tendered+'</span> '
-  +'<span class="status-pill none">未呈堂 '+notYet+'</span><br>'
+  +'<span class="status-pill none">未呈堂 '+notYet+'</span>'
   +'</p></div>'
   +evidenceSectionHTML("pros")+evidenceSectionHTML("def");
 }
@@ -3569,10 +3585,10 @@ function renderCase(){
   dock='<div class="dock no-tab" id="actionDock"><div class="dock-in">'
    +'<button class="btn brass open-court" data-open-court="1">⚖ 開庭 — 聽控方開案陳詞 →</button></div></div>';
  }else if(state.uiTab==="trial"&&inWitnessPhase)dock=trialDockHTML(state.phase);
- /* Tab row under the header, story next, decision area inline after
-    the story — nothing is fixed over the text. */
+ /* Whole top block (header + tabs) frozen as one sticky unit;
+    story next, decision area inline after the story, bottom unfrozen. */
  document.getElementById("app").innerHTML=
-  topbarHTML()+tabbarHTML()
+  '<div class="sticky-head">'+topbarHTML()+tabbarHTML()+'</div>'
   +'<main class="shell-main" id="shellMain"><div class="wrap trial-wrap">'+body+'</div></main>'
   +dock;
  document.getElementById("homeBtn").addEventListener("click",requestHome);
