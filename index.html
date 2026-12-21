@@ -478,6 +478,42 @@ h1,h2,h3,.serif{font-family:"Noto Serif TC","Songti TC",serif;line-height:1.3}
   .flow-step{padding:3px 8px;font-size:.8rem}
   .tabbar button{font-size:.9rem}
 }
+/* ===== Round: 前問/前答 at body size; chronological coloured review =====
+   Recap text is evidence the player must read to decide, so it is never
+   small print: same size and line-height as the main Q&A cards. */
+.dock-recap{font-size:1rem;line-height:1.65;padding:12px 14px}
+.dock-recap .hint,.dock .hint{font-size:1rem;line-height:1.6}
+.recap-line{display:block;margin:0 0 7px}
+.recap-line:last-child{margin-bottom:0}
+.recap-tag{display:inline-block;border-radius:999px;padding:1px 10px;margin-right:7px;color:#fff;
+  font-size:.85rem;font-weight:900;line-height:1.5;vertical-align:1px;white-space:nowrap}
+.recap-tag.q-lawyer{background:var(--qa-lawyer)}
+.recap-tag.q-judge{background:var(--qa-judge)}
+.recap-tag.a{background:var(--qa-answer)}
+.recap-tag.obj{background:var(--qa-object)}
+.recap-tag.ex{background:var(--qa-exhibit)}
+.lead-btn{font-size:1.02rem;line-height:1.55}
+.lead-btn small{font-size:1rem;line-height:1.6;color:var(--ink);opacity:.84;margin-top:6px}
+.dock .lead-btn{padding:13px 15px}
+.dock .lead-btn small{font-size:1rem;line-height:1.6}
+.dock-title{font-size:1.05rem;line-height:1.5}
+.dock-title small{font-size:1rem;line-height:1.5}
+.dock .ruling-btn small{font-size:1rem;line-height:1.5}
+.lead-panel p,.recall-banner p{font-size:1rem;line-height:1.65}
+.lead-note{font-size:1rem;line-height:1.6}
+.qbtn{font-size:1.02rem;line-height:1.55}
+/* One-click review: full coloured Q&A pairs, in the order they happened */
+.answer-wit{margin-bottom:26px}
+.answer-wit>h3{background:var(--panel2);border:1.5px solid var(--brass2);border-radius:12px;
+  padding:10px 13px;margin:0 0 6px;font-size:1.08rem}
+.answer-wit .rel{font-size:.95rem;line-height:1.55;margin:0 0 12px}
+.review-entry{margin:0 0 20px}
+.review-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:0 0 8px;font-weight:900}
+.review-head .qno{background:var(--navy);color:#f4eedd;border-radius:999px;padding:2px 13px;font-size:.94rem}
+.review-head .qno.exhibit-no{background:var(--qa-exhibit);color:#fff}
+.review-head .stage{color:var(--muted);font-size:.98rem}
+.sheet .qa-card p{font-size:1.02rem;line-height:1.65}
+.sheet .clue-flag,.sheet .effect-flag{font-size:1rem;line-height:1.6}
 </style>
 </head>
 <body>
@@ -1259,34 +1295,42 @@ function briefHTML(){
   +'<h3 class="serif">證人名單（關係 · 傳召原因）</h3>'+wits
   +'<h3 class="serif">證物清單</h3>'+evs
   +'<h3 class="serif">審訊流程</h3><div class="roadmap"><span>開案陳詞</span><span>→ 控方案情</span><span>→ 中段陳詞（表證）</span><span>→ 辯方案情</span><span>→ 結案陳詞</span><span>→ 裁決</span><span>→ 求情／量刑</span></div>'
-  +'<p class="hint">每位證人依次經主問 → 盤問 → 覆問 → 法官澄清。審訊期間隨時撳底部「證人答案」覆核答話、「法官筆記」查看線索，或頂部「案情」重閱本文件。</p>'
+  +'<p class="hint">每位證人依次經主問 → 盤問 → 覆問 → 法官澄清。審訊期間隨時撳底部「證人問答」按次序覆核全部問答、「法官筆記」查看線索，或頂部「案情」重閱本文件。</p>'
   +'</div>';
 }
 function answersSheetHTML(){
+ /* Chronological review: witnesses in summoning order (控方證人先、辯方證人後，
+    as listed in the case file), and within each witness the exchanges in the
+    exact order they happened — 主問 → 盤問 → 覆問 → 法官澄清 → 追問／質疑／
+    證物對質／重召 — numbered 第1問、第2問… Question and answer are both
+    shown in full and colour-coded, same as the trial screen. */
  var c=cur();
- var order=c.witnesses.map(function(w,i){return i}).sort(function(a,b){
-  return (b===state.witIdx)-(a===state.witIdx);
- });
- var total=state.log.filter(function(e){return e.exhibit===undefined}).length;
- var body=order.map(function(i){
-  var w=c.witnesses[i],m=witMeta(i);
-  var entries=state.log.map(function(e,idx){return {e:e,idx:idx}})
-   .filter(function(x){return x.e.wit===i&&x.e.exhibit===undefined}).reverse();
-  var items=entries.length?entries.map(function(x){
-   var e=x.e,q=e.custom?e.custom:w.questions[e.q];
+ var totalQ=state.log.filter(function(e){return e.exhibit===undefined}).length;
+ var totalEx=state.log.filter(function(e){return e.exhibit!==undefined}).length;
+ var body=c.witnesses.map(function(w,i){
+  var m=witMeta(i),qNo=0;
+  var entries=state.log.filter(function(e){return e.wit===i});
+  var items=entries.length?entries.map(function(e){
    var stage=exchangeStage(e,w);
-   var ans=e.excluded?"（反對成立，證人無須回答）":q.a;
-   return '<details class="answer-entry"><summary>'
-    +'<span class="a-stage">🟢 '+stage+' · 答</span>'
-    +'<span class="a-text">「'+esc(ans.length>90?ans.slice(0,90)+"…":ans)+'」</span>'
-    +'<small>'+esc(exchangeAsker(e,w))+' 問 → 證人 '+w.name+'：'+esc(q.q.length>40?q.q.slice(0,40)+"…":q.q)+' · 撳開睇完整問答</small>'
-    +'</summary><div class="latest-stack">'+entryHTML(e)+'</div></details>';
+   var head;
+   if(e.exhibit!==undefined){
+    head='<span class="qno exhibit-no">🟤 證物呈堂</span><span class="stage">'+esc(stage)+'期間呈交</span>';
+   }else{
+    qNo++;
+    head='<span class="qno">第 '+qNo+' 問</span><span class="stage">'+esc(stage)+'</span>';
+   }
+   return '<div class="review-entry"><div class="review-head">'+head+'</div>'
+    +'<div class="latest-stack">'+entryHTML(e)+'</div></div>';
   }).join(""):'<p class="hint" style="margin:0">尚未作供。</p>';
-  return '<div class="answer-wit"><h3 class="serif"><span class="side-badge '+w.side+'">'+sideName(w.side)+'證人</span> '+w.name+'</h3>'
-   +'<p class="rel">'+m[0]+' · 傳召原因：'+m[1]+'（共 '+entries.length+' 條答話，最新在最上）</p>'+items+'</div>';
+  return '<div class="answer-wit"><h3 class="serif"><span class="side-badge '+w.side+'">'+sideName(w.side)+'證人</span> '
+   +(i+1)+'. '+w.name+'</h3>'
+   +'<p class="rel">'+m[0]+' · 傳召原因：'+m[1]
+   +(entries.length?'（共 '+qNo+' 問，按發生先後順序）':"")+'</p>'+items+'</div>';
  }).join("");
  return qaLegendHTML()
-  +'<p class="hint" style="margin-top:0">共 '+total+' 條問答，按證人分組、最新在最上。撳任何一條展開完整問答，唔使碌返審訊頁。</p>'+body;
+  +'<p class="hint" style="margin-top:0;font-size:1rem;line-height:1.6">共 '+totalQ+' 條問答'
+  +(totalEx?'、'+totalEx+' 件證物呈堂':"")
+  +'。證人按傳召次序排列，每位證人由第 1 問順序睇落去：🔵律師問、🟣法官問、🟢證人答、🔴反對、🟤證物，唔使碌返審訊頁。</p>'+body;
 }
 function notesSheetHTML(){
  var c=cur();
@@ -1340,7 +1384,7 @@ function bindSheetBody(){
  });
 }
 function openSheet(kind){
- var titles={brief:"📄 案情文件",answers:"🟢 證人答案",notes:"✎ 法官筆記"};
+ var titles={brief:"📄 案情文件",answers:"證人問答（按次序）",notes:"✎ 法官筆記"};
  state.sheet=kind;state._sheetScroll=window.scrollY||0;
  document.getElementById("sheetTitle").textContent=titles[kind]||"覆核";
  document.getElementById("sheetBody").innerHTML=
@@ -1396,7 +1440,7 @@ function renderHome(opts){
  +'<button class="btn" id="soundBtn">'+(state.sound?"🔊 音效開":"🔇 音效關")+'</button></div>'
  +'<div class="howto">'
  +'<div><b>一、先閱卷，再開庭</b><p>揀好難度先睇案情文件：控罪、被告、雙方律師、待決爭議點、證人關係與傳召原因、證物清單，閱畢先撳「開庭」。之後按真實次序審訊：開案陳詞 → 控方案情 → 中段表證 → 辯方案情 → 結案陳詞 → 裁決 → 求情量刑。</p></div>'
- +'<div><b>二、一版一個決定，一撳覆核</b><p>問答分色：🔵律師問、🟢證人答、🟣法官問、🔴反對、🟤證物。選擇固定在底部；底部「證人答案」「法官筆記」一撳即覆核，頂部「案情」隨時重閱文件，關閉後返到原位，唔使碌前碌後。</p></div>'
+ +'<div><b>二、一版一個決定，一撳覆核</b><p>問答分色：🔵律師問、🟢證人答、🟣法官問、🔴反對、🟤證物。選擇固定在底部；底部「證人問答」「法官筆記」一撳即覆核（問答按傳召次序、逐問編號，問題答案一齊分色），頂部「案情」隨時重閱文件，關閉後返到原位，唔使碌前碌後。</p></div>'
  +'<div><b>三、難度與裁決</b><p>每宗案件可選入門、標準或專家難度，影響提示、干擾問題、反對次數、法庭時間與得分倍率。定罪後進入求情環節，輕判可以有理據。</p></div>'
  +'</div>'
  +'<div class="section-title"><h2>待審案件</h2><span>星數為案情複雜度；難度由你逐案選擇 · 改編自真實事件類型，人物與情節均屬虛構</span></div>'
@@ -1548,6 +1592,30 @@ function askCustom(witIdx,custom){
  if(avail.length&&!custom.recall)toast("⚖ 出現矛盾 — 可重召證人對質");
 }
 function stripQPrefix(q){return q.replace(/^(追問|質疑|再追問)：/,"")}
+/* 前問／前答 recap for decision cards: the actual previous question and the
+   witness's answer (or its key point), colour-coded like the trial screen
+   and rendered at body size — never small print. */
+function prevQARecapHTML(wit){
+ var w=cur().witnesses[wit];
+ for(var i=state.log.length-1;i>=0;i--){
+  var e=state.log[i];
+  if(e.wit!==wit||e.exhibit!==undefined)continue;
+  var q=e.custom?e.custom:w.questions[e.q];
+  if(!q)return "";
+  var asker=exchangeAsker(e,w);
+  var isJudge=!(e.custom&&e.custom.askerSide);
+  var qTag=isJudge
+   ?'<span class="recap-tag q-judge">🟣 前問 · 法官（你）</span>'
+   :'<span class="recap-tag q-lawyer">🔵 前問 · '+esc(asker)+'</span>';
+  var ans,ansLabel;
+  if(e.excluded){ans="反對成立，證人無須回答這條問題。";ansLabel="前答";}
+  else if(q.clue){ans=q.clue;ansLabel="前答要點";}
+  else{ans=q.a;ansLabel="前答";}
+  return '<span class="recap-line">'+qTag+'「'+esc(q.q)+'」</span>'
+   +'<span class="recap-line"><span class="recap-tag a">🟢 '+ansLabel+' · 證人 '+w.name+'</span>「'+esc(ans)+'」</span>';
+ }
+ return "";
+}
 function leadParts(){
  if(state.pendingObjection||state.pendingLawyer||state.pendingRecallObjection)return null;
  var lead=state.pendingLead;
@@ -1625,7 +1693,8 @@ function leadParts(){
   +'<button class="lead-btn drop" data-lead-drop="1">結束此線，問下一條<small>'+(depth?"已跟進 "+depth+" 層；":"")+'線索記入待跟進，稍後可回來'+(lead.contra&&!depth?"；放下矛盾會推高上訴風險":"")+'</small></button>';
  return {
   title:(lead.contra&&hintsOn()?"⚖ 證供出現矛盾／漏洞":"🔎 證供出現線索")+" — 即時決定（法官你 → 證人 "+w.name+"）"+(depth?"（連續追問第 "+depth+" 層）":""),
-  recap:"<b>前文 — 答，證人 "+w.name+" 剛才說：</b>"+(lead.clue?esc(lead.clue):"證人的答話留下可跟進之處。"),
+  recap:prevQARecapHTML(lead.wit)
+   ||('<span class="recap-line"><span class="recap-tag a">🟢 前答 · 證人 '+w.name+'</span>「'+esc(lead.clue||"證人的答話留下可跟進之處。")+'」</span>'),
   hint:hintsOn()?"「追問細節」中性補充資料；「質疑說法」當面指出矛盾；「證物對質」只可用已呈堂並已查看的證物。":"",
   btns:btns
  };
@@ -1653,11 +1722,13 @@ function recallParts(){
  var recap=lastClueFor(state.recallPanelWit);
  var btns=avail.map(function(r){
   return '<button class="lead-btn" data-recall="'+r.id+'">⚖ '+esc(r.label)+(r.trap&&hintsOn()?' <span style="color:var(--amber)">（理據較弱）</span>':"")
-   +'<small>理據：'+esc(r.why)+(recap?' 前文 — '+w.name+' 先前證供：'+esc(recap):"")+'（約 10 分鐘）</small></button>';
+   +'<small>理據：'+esc(r.why)+'（約 10 分鐘）</small></button>';
  }).join("");
  return {
   title:"重召證人："+w.name+"（"+sideName(w.side)+"證人）",
-  recap:"<b>前文 — "+w.name+" 先前證供：</b>"+(recap?esc(recap):"見底部「證人答案」。")+" 證人已重新站上證人席，揀選以哪項矛盾或證據對質；理據薄弱可能令證人解釋得更圓滿或招致反對。",
+  recap:(prevQARecapHTML(state.recallPanelWit)
+    ||('<span class="recap-line"><span class="recap-tag a">🟢 先前證供 · '+w.name+'</span>「'+esc(recap||"見底部「證人問答」。")+'」</span>'))
+   +'<span class="recap-line">證人已重新站上證人席，揀選以哪項矛盾或證據對質；理據薄弱可能令證人解釋得更圓滿或招致反對。</span>',
   btns:btns
    +'<button class="lead-btn" data-recall-weak="'+state.recallPanelWit+'">⚠ 無新理據，強行重召再問清楚<small>理據薄弱：對方律師很可能以重複盤問為由反對；即使問下去，證人亦可能解釋得更圓滿或補充不利細節（約 10 分鐘）</small></button>'
    +'<button class="lead-btn drop" data-recall-close="1">暫不對質，讓證人退席</button>'
@@ -1679,6 +1750,12 @@ function exchangeStage(entry,w){
  if(entry.custom&&entry.custom.stageLabel)return entry.custom.stageLabel;
  if(entry.custom&&entry.custom.recall)return "重召對質";
  if(entry.custom&&entry.custom.kind==="lawyer")return "律師盤問";
+ var q=entry.custom?entry.custom.q:(w.questions[entry.q]||{}).q||"";
+ if(/^出示證物對質/.test(q))return "證物對質";
+ if(/^重召/.test(q))return "重召對質";
+ if(/^質疑/.test(q))return "法官質疑";
+ if(/^(再)?追問/.test(q))return "法官追問";
+ if(!entry.custom&&w.questions[entry.q]&&w.questions[entry.q].kind==="follow")return "法官追問";
  return "法官澄清";
 }
 function exchangeAsker(entry,w){
@@ -2141,7 +2218,7 @@ function tabbarHTML(){
  var answers=state.log.filter(function(e){return e.exhibit===undefined}).length;
  var tabs=[
   ["trial","審訊","最新問答與決定",0],
-  ["answers","證人答案","一撳覆核答話",answers],
+  ["answers","證人問答","按次序覆核",answers],
   ["notes","法官筆記","線索 · 矛盾 · 筆記",unresolvedContra()],
   ["exhibits","證物","呈堂與查看",unviewed]
  ];
@@ -2203,13 +2280,14 @@ function trialDockHTML(side){
  }else if(state.recallPanelWit!==null&&state.procView==="recall"){
   var rp=recallParts();
   inner='<p class="dock-title">'+esc(rp.title)+'<small>揀對質理據</small></p>'
-   +'<p class="dock-recap">'+rp.recap+'</p><div class="lead-btns">'+rp.btns+'</div>';
+   +'<div class="dock-recap">'+rp.recap+'</div><div class="lead-btns">'+rp.btns+'</div>';
  }else if(state.procView==="apps"){
   var pendApp=NEW_EVIDENCE.filter(function(a){return a.caseId===cur().id&&a.side===side&&!state.applications[a.id]})[0];
   var sideStarted=cur().witnesses.some(function(x,i){return x.side===side&&lawyerStageOf(i)>0});
   if(pendApp&&sideStarted){
    inner='<p class="dock-title">📁 新證據申請裁定<small>'+esc(pendApp.title)+'</small></p>'
-    +'<p class="dock-recap"><b>前文 — 申請：</b>「'+pendApp.pitch+'」<br><b>反對：</b>「'+pendApp.objection+'」</p>'
+    +'<div class="dock-recap"><span class="recap-line"><span class="recap-tag q-lawyer">🔵 前文 · 申請</span>「'+pendApp.pitch+'」</span>'
+    +'<span class="recap-line"><span class="recap-tag obj">🔴 反對</span>「'+pendApp.objection+'」</span></div>'
     +'<div class="lead-btns">'
     +'<button class="lead-btn" data-app="'+pendApp.id+'" data-app-choice="admit">批准呈堂<small>全份證據納入考慮</small></button>'
     +'<button class="lead-btn" data-app="'+pendApp.id+'" data-app-choice="limit">有限度接納<small>只接納相關部分，遮蓋其餘內容或限制用途</small></button>'
@@ -2243,7 +2321,7 @@ function trialDockHTML(side){
   }else if(state.pendingLead){
    var lp=leadParts();
    if(lp)inner='<p class="dock-title">'+esc(lp.title)+'</p>'
-    +'<p class="dock-recap">'+lp.recap+(lp.hint?'<br><span class="hint">'+lp.hint+'</span>':"")+'</p>'
+    +'<div class="dock-recap">'+lp.recap+(lp.hint?'<span class="recap-line hint">'+lp.hint+'</span>':"")+'</div>'
     +'<div class="lead-btns">'+lp.btns+'</div>';
   }
   if(!inner){
@@ -2299,7 +2377,7 @@ function caseSideHTML(side){
   var idx=latestEntryIdx(state.witIdx);
   if(idx>=0){
    main='<div class="latest-label"><b>'+(pg?"新證供（逐條睇）":"最新一問一答")+'</b><span>'
-    +(pg?"第 "+pg.pos+" / "+pg.total+" 條 · 下方按「下一條」":"撳底部「證人答案」覆核全部答話")+'</span></div>'
+    +(pg?"第 "+pg.pos+" / "+pg.total+" 條 · 下方按「下一條」":"撳底部「證人問答」按次序覆核全部問答")+'</span></div>'
     +'<div class="latest-stack">'+entryHTML(state.log[idx],{dockView:true})+'</div>';
   }else if(side==="def"&&!c.witnesses.some(function(x,i){return x.side==="def"&&lawyerStageOf(i)>0})){
    main='<div class="latest-label"><b>辯方開案陳詞</b><span>之後傳召辯方證人</span></div>'
@@ -2412,7 +2490,7 @@ function renderCase(){
  else if(state.phase==="verdict"){
   var canJudge=!!state.verdict;
   body='<div class="panel"><h2 class="serif">裁決：定罪與否</h2>'
-   +'<p>被告 <b>'+c.defendant.name+'</b> 被控「'+c.charge+'」。控方須證明至毫無合理疑點。你已掌握 '+foundClues()+' / '+totalClues(c)+' 條關鍵線索，未解矛盾 '+unresolvedContra()+' 個，可先撳底部「法官筆記」或「證人答案」重溫。</p>'
+   +'<p>被告 <b>'+c.defendant.name+'</b> 被控「'+c.charge+'」。控方須證明至毫無合理疑點。你已掌握 '+foundClues()+' / '+totalClues(c)+' 條關鍵線索，未解矛盾 '+unresolvedContra()+' 個，可先撳底部「法官筆記」或「證人問答」重溫。</p>'
    +'<p class="hint">若裁定罪名成立，法庭將進入求情環節，聽取被告處境後再量刑——不會即時判刑。</p>'
    +'<div class="verdict-grid">'
    +'<button class="verdict-btn guilty'+(state.verdict==="guilty"?" on":"")+'" data-verdict="guilty">罪名成立<small>證據確鑿，毫無合理疑點 → 進入求情量刑</small></button>'
@@ -2874,7 +2952,7 @@ function renderResult(){
   '<div class="topbar"><div class="topbar-in"><button class="btn tb-home" id="homeBtn">← 案件</button>'
   +'<div class="tb-main"><b class="serif">'+c.no+' · 判決書</b><span>上訴風險約 '+appeal+'% · 線索 '+foundClues()+'/'+totalClues(c)+'</span></div>'
   +'<button class="btn tb-brief" data-result-sheet="brief">📄 案情</button>'
-  +'<button class="btn tb-brief" data-result-sheet="answers">證人答案</button>'
+  +'<button class="btn tb-brief" data-result-sheet="answers">證人問答</button>'
   +'<button class="btn tb-brief" id="noteBtn">法官筆記（'+foundClues()+'）</button></div></div>'
   +'<main class="shell-main"><div class="wrap trial-wrap"><div class="panel" style="text-align:center">'
   +'<p class="hint" style="margin-top:0">臨海市法院 · 判決書</p>'
