@@ -641,6 +641,47 @@ h1,h2,h3,.serif{font-family:"Noto Serif TC","Songti TC",serif;line-height:1.3}
   .flow-arrow{font-size:.62rem}
   .wit-pos{font-size:.72rem;padding:2px 8px}
 }
+
+/* ===== Round: obvious recall entry, autosave/resume, confirm, help, easy hints ===== */
+.tb-home{border:1.5px dashed var(--muted);color:var(--muted);background:transparent;font-weight:800}
+.tb-help{flex:none;padding:4px 10px;min-height:34px;font-size:.88rem;border-radius:10px;border:1.5px solid var(--qa-judge);color:var(--qa-judge);background:var(--qa-judge-bg);font-weight:900}
+.recall-entry{display:block;width:100%;text-align:left;border-radius:14px;padding:13px 15px;margin:0 0 10px;line-height:1.5}
+.recall-entry b{display:block;font-size:1.08rem}
+.recall-entry small{display:block;font-size:.92rem;line-height:1.55;margin-top:3px;font-weight:400}
+.recall-entry.alert{border:2.5px solid var(--red);background:var(--red);color:#fff;box-shadow:0 10px 26px rgba(168,58,50,.35)}
+.recall-entry.alert small{color:#ffe9e6}
+.recall-entry.none{border:2px dashed var(--line);background:var(--panel);color:var(--muted);padding:10px 13px}
+.recall-entry.none b{font-size:1rem}
+.recall-entry.none small{font-size:.86rem}
+.recall-entry.none b{color:var(--ink)}
+.recall-entry:disabled{opacity:.75;cursor:default}
+.recall-dock{border-color:var(--red)!important;background:color-mix(in srgb,var(--red) 10%,var(--panel2))!important}
+.resume-card{border:2.5px solid var(--brass);background:color-mix(in srgb,var(--brass) 10%,var(--panel));border-radius:18px;padding:18px;margin:16px 0 6px;box-shadow:var(--shadow)}
+.resume-card h2{margin:0 0 4px;font-size:1.35rem}
+.resume-card p{margin:0 0 12px;color:var(--muted);line-height:1.6}
+.resume-card .resume-btns{display:flex;gap:10px;flex-wrap:wrap}
+.resume-card .resume-btns .btn{flex:1;min-width:140px;padding:12px 12px;font-size:1rem}
+.coach-hint{border:2px solid var(--qa-judge);background:var(--qa-judge-bg);border-radius:14px;padding:13px 15px;margin:0 0 12px;line-height:1.65}
+.coach-hint b{color:var(--qa-judge)}
+.coach-hint p{margin:2px 0 10px}
+.next-hint{border:1.5px solid var(--qa-judge);background:var(--qa-judge-bg);border-radius:12px;padding:10px 13px;margin:0 0 10px;line-height:1.6;font-size:.98rem}
+.next-hint b{color:var(--qa-judge)}
+.confirm-wrap{position:fixed;inset:0;z-index:70;display:none}
+.confirm-wrap.open{display:block}
+.confirm-bg{position:absolute;inset:0;background:rgba(8,11,17,.58)}
+.confirm-box{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100vw - 32px));
+  background:var(--panel);border:2px solid var(--brass2);border-radius:18px;padding:20px;box-shadow:var(--shadow)}
+.confirm-box h2{margin:0 0 8px;font-size:1.3rem}
+.confirm-box p{margin:0 0 16px;line-height:1.7}
+.confirm-btns{display:grid;gap:10px}
+.confirm-btns .btn{width:100%;padding:14px 16px;font-size:1.02rem}
+.help-sec{margin:0 0 18px}
+.help-sec h3{margin:0 0 7px;font-size:1.08rem;border-bottom:2px solid var(--brass2);padding-bottom:4px}
+.help-sec p,.help-sec li{line-height:1.7}
+.help-sec ul{margin:0;padding-left:1.2em}
+.help-sec li{margin:6px 0}
+.save-tag{font-size:.78rem;font-weight:900;color:var(--green);white-space:nowrap}
+@media (max-width:560px){.tb-help{padding:4px 7px;font-size:.82rem}.recall-entry b{font-size:1.02rem}.topbar-in{gap:6px;padding:5px 8px 0}.tb-home,.tb-brief{padding:4px 7px;font-size:.82rem}.tb-main b{font-size:.88rem}}
 </style>
 </head>
 <body>
@@ -652,6 +693,17 @@ h1,h2,h3,.serif{font-family:"Noto Serif TC","Songti TC",serif;line-height:1.3}
       <div class="sheet-head"><h2 class="serif" id="sheetTitle">覆核</h2>
       <button class="btn" id="sheetClose">關閉 ✕</button></div>
       <div id="sheetBody"></div>
+    </div>
+  </section>
+</div>
+<div class="confirm-wrap" id="confirmWrap" aria-hidden="true">
+  <div class="confirm-bg" id="confirmBg"></div>
+  <section class="confirm-box" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <h2 class="serif" id="confirmTitle">確認</h2>
+    <p id="confirmBody"></p>
+    <div class="confirm-btns">
+      <button class="btn primary" id="confirmOk">確認</button>
+      <button class="btn" id="confirmCancel">取消，留喺度</button>
     </div>
   </section>
 </div>
@@ -961,9 +1013,9 @@ var COMPLEXITY={
  donation:{stars:"★★★★★",label:"案情複雜度 ★★★★★"}
 };
 var DIFFS={
- easy:{name:"入門",mult:0.9,time:270,short:"提示充足 · 時間寬鬆",desc:"筆記標示矛盾、干擾問題減少、律師反對較少、法庭時間寬鬆；得分 ×0.9"},
- normal:{name:"標準",mult:1,time:230,short:"完整審訊體驗",desc:"完整盤問、反對與矛盾追問；得分 ×1.0"},
- expert:{name:"專家",mult:1.25,time:175,short:"無提示 · 時間緊迫",desc:"筆記不標示矛盾、干擾問題與反對增加、法庭時間緊迫；得分 ×1.25"}
+ easy:{name:"入門",mult:0.9,time:270,short:"提示充足 · 時間寬鬆",desc:"提示充足：矛盾有標示、律師手法有標籤同建議裁決方向、每個決定位有「下一步建議」、重召理由會高亮，首次遇到傳召／反對／追問／重召仲有逐步提示；干擾問題減少、反對較少、時間寬鬆；得分 ×0.9"},
+ normal:{name:"標準",mult:1,time:230,short:"提示較少 · 完整審訊",desc:"提示較少：矛盾有標示、律師手法只標名稱（無建議方向、無下一步建議）；完整盤問、反對與矛盾追問；得分 ×1.0"},
+ expert:{name:"專家",mult:1.25,time:175,short:"無提示 · 時間緊迫",desc:"無提示：不標示矛盾、律師手法不標籤、無下一步建議，全部靠自己判斷；干擾問題與反對增加、法庭時間緊迫；得分 ×1.25"}
 };
 var EXTRA_DISTRACTORS={
  store:[
@@ -1340,7 +1392,7 @@ var state={screen:"home",caseIdx:0,phase:"brief",userNotes:{},sheet:null,_sheetS
  maxPhase:0,midRuling:null,applications:{},extraEvidence:[],extraEvOpen:null,
  hearingDay:1,adjournCount:0,adjournResults:{},pendingAdjourn:null,adjournReturn:null,trustMod:0,sideMinutes:0,sideDistractors:0,sideSignalToast:false,
  uiTab:"trial",rosterOpen:false,recordFilter:"all",procView:null,focusEntry:null,focusStart:null,focusEnd:null,_lastLogLen:0,
- summoned:{},witnessDone:{},summonPick:null,pendingTactic:null,tacticDone:{},lawyerWarned:{pros:0,def:0},composure:{},midStep:0};
+ summoned:{},witnessDone:{},summonPick:null,pendingTactic:null,tacticDone:{},hintSeen:{},_recallReturn:null,lawyerWarned:{pros:0,def:0},composure:{},midStep:0};
 
 /* 案情文件資料：關係與傳召原因（審前文件，不含真相劇透） */
 var CASE_BRIEF={
@@ -1390,7 +1442,7 @@ function viewExhibit(i){
   state.examined[i]=true;spendTime(5);
   if(e.clue){addNote(sideName(e.side)+"證物 "+evCode(c,i)+"："+e.title,e.clue,e.contra);chime()}
   checkSideUnlock();
-  toast(e.contra&&hintsOn()?"⚖ 已查看證物並發現矛盾 — 可用於對質／重召證人":"✓ 已查看證物 "+evCode(c,i)+"，現可用於對質");
+  toast(e.contra&&hintsOn()?"⚖ 已查看證物並發現矛盾 — 可用紅色「↩ 重召證人」橫額對質":"✓ 已查看證物 "+evCode(c,i)+"，現可用於對質");
  }else toast("證物 "+evCode(c,i)+" 已呈堂並已查看");
  return true;
 }
@@ -1445,20 +1497,216 @@ function checkSideUnlock(){
  }
  return false;
 }
-function recallBannerHTML(){
- var avail=recallAvailable().filter(function(r){return !state.recallDismissed[r.id]});
- if(!avail.length)return "";
- var names={};avail.forEach(function(r){names[r.wit]=true});
- var btns=Object.keys(names).map(function(wi){
-  var w=cur().witnesses[wi];
-  return '<button class="btn brass" data-recall-wit="'+wi+'">到「重召證人」欄重召'+w.name+' →</button>';
- }).join(" ");
- return '<div class="recall-banner"><h3 class="serif">⚖ 出現矛盾 — 可重召證人</h3>'
-  +'<p style="margin:0 0 10px">'+avail.map(function(r){return esc(r.why)}).join("<br>")+'</p>'
-  +'<div style="display:flex;gap:8px;flex-wrap:wrap">'+btns
-  +'<button class="btn" data-recall-dismiss="1">暫時放下</button></div></div>';
-}
 function sideBannerHTML(){return ""} /* 支線改為主案判決及量刑後才決定，不在審訊期間出現 */
+/* ---------- Autosave / resume (progress survives leaving & reloading) ----------
+   Every render of the trial screen saves the full game state to this
+   device's browser storage. Leaving to the home page (or reloading)
+   therefore never loses progress: the home page offers 繼續審訊. */
+var SAVE_KEY="judgeSim.save.v1",META_KEY="judgeSim.meta.v1";
+var DEFAULT_STATE=JSON.parse(JSON.stringify(state));
+function saveMeta(){
+ try{localStorage.setItem(META_KEY,JSON.stringify({
+  completed:state.completed,selectedDiff:state.selectedDiff,sound:state.sound,
+  hintSeen:state.hintSeen,userNotes:state.userNotes}))}catch(e){}
+}
+function loadMeta(){
+ try{
+  var m=JSON.parse(localStorage.getItem(META_KEY)||"null");if(!m)return;
+  if(m.completed)state.completed=m.completed;
+  if(m.selectedDiff)state.selectedDiff=m.selectedDiff;
+  if(typeof m.sound==="boolean")state.sound=m.sound;
+  if(m.hintSeen)state.hintSeen=m.hintSeen;
+  if(m.userNotes)state.userNotes=m.userNotes;
+ }catch(e){}
+}
+function saveGame(finished){
+ if(state.screen!=="case"&&state.screen!=="result")return;
+ try{
+  var snap=JSON.parse(JSON.stringify(state));
+  snap.sheet=null;snap._sheetScroll=0;snap._recallReturn=null;
+  snap._lastLogLen=(snap.log||[]).length;
+  localStorage.setItem(SAVE_KEY,JSON.stringify({
+   v:1,savedAt:Date.now(),finished:!!finished,
+   scrollY:window.scrollY||0,state:snap}));
+ }catch(e){}
+ saveMeta();
+}
+function loadSave(){
+ try{
+  var sv=JSON.parse(localStorage.getItem(SAVE_KEY)||"null");
+  if(!sv||!sv.state||!CASES[sv.state.caseIdx])return null;
+  return sv;
+ }catch(e){return null}
+}
+function clearSave(){try{localStorage.removeItem(SAVE_KEY)}catch(e){}}
+function saveStageLabel(sv){
+ var st=sv.state,c=CASES[st.caseIdx];
+ if(sv.finished)return "已審結 · 判決書";
+ var names={brief:"案情文件（未開庭）",opening:"控方開案陳詞",pros:"控方案情",mid:"中段陳詞（表證裁定）",
+  def:"辯方案情",closing:"結案陳詞",verdict:"裁決",mitigation:"求情 → 量刑",adjourned:"休庭中",side:"支線聆訊"};
+ var lbl=names[st.phase]||st.phase;
+ if((st.phase==="pros"||st.phase==="def")&&c.witnesses[st.witIdx])
+  lbl+=" · 證人 "+c.witnesses[st.witIdx].name;
+ return lbl;
+}
+function formatSavedTime(ts){
+ try{return new Date(ts).toLocaleString("zh-HK",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})}
+ catch(e){return ""}
+}
+function resumeSave(){
+ var sv=loadSave();if(!sv)return;
+ var keepCompleted=state.completed,keepHint=state.hintSeen,keepDiff=state.selectedDiff;
+ state=Object.assign({},JSON.parse(JSON.stringify(DEFAULT_STATE)),sv.state);
+ state.completed=Object.assign({},state.completed,keepCompleted);
+ state.hintSeen=Object.assign({},state.hintSeen,keepHint);
+ state.selectedDiff=keepDiff;
+ state.sheet=null;state._recallReturn=null;
+ state._lastLogLen=(state.log||[]).length;
+ if(sv.finished){state.screen="result";renderResult()}
+ else{
+  state.screen="case";renderCase();
+  window.scrollTo(0,sv.scrollY||0);
+  toast("▶ 已繼續審訊，返到你離開嗰個位置（進度一直有自動儲存）");
+ }
+}
+/* Keep the saved scroll position fresh so resume lands exactly where
+   the player left, even after a reload. */
+var _scrollSaveTimer=null;
+window.addEventListener("scroll",function(){
+ if(state.screen!=="case"&&state.screen!=="result")return;
+ clearTimeout(_scrollSaveTimer);
+ _scrollSaveTimer=setTimeout(function(){
+  try{
+   var sv=JSON.parse(localStorage.getItem(SAVE_KEY)||"null");
+   if(sv){sv.scrollY=window.scrollY||0;localStorage.setItem(SAVE_KEY,JSON.stringify(sv))}
+  }catch(e){}
+ },250);
+},{passive:true});
+window.addEventListener("beforeunload",function(){
+ if(state.screen==="case"||state.screen==="result")saveGame(state.screen==="result");
+});
+
+/* ---------- In-page confirmation (no browser dialogs in the shell) ---------- */
+var _confirmCb=null;
+function showConfirm(title,body,okText,cb){
+ document.getElementById("confirmTitle").textContent=title;
+ document.getElementById("confirmBody").textContent=body;
+ document.getElementById("confirmOk").textContent=okText;
+ _confirmCb=cb;
+ var w=document.getElementById("confirmWrap");
+ w.classList.add("open");w.setAttribute("aria-hidden","false");
+}
+function closeConfirm(){
+ var w=document.getElementById("confirmWrap");
+ w.classList.remove("open");w.setAttribute("aria-hidden","true");
+ _confirmCb=null;
+}
+document.getElementById("confirmCancel").addEventListener("click",closeConfirm);
+document.getElementById("confirmBg").addEventListener("click",closeConfirm);
+document.getElementById("confirmOk").addEventListener("click",function(){
+ var cb=_confirmCb;closeConfirm();if(cb)cb();
+});
+function requestHome(){
+ saveGame(false);
+ showConfirm("離開法庭，返去案件列表？",
+  "唔使驚撳錯：你嘅審訊進度已經自動儲存。返到主頁之後，撳「▶ 繼續審訊」就可以返到而家呢個位置，唔使由頭嚟過。",
+  "離開，之後用「繼續審訊」返嚟",
+  function(){renderHome()});
+}
+
+/* ---------- Obvious recall entry + return-to-exact-screen ---------- */
+function recallEntryHTML(disabled){
+ var avail=recallAvailable();
+ if(avail.length){
+  var names={};avail.forEach(function(r){names[cur().witnesses[r.wit].name]=true});
+  var labels=avail.map(function(r){return esc(r.label)+(r.trap&&hintsOn()?"（理據較弱）":"")}).join("；");
+  return '<button class="recall-entry alert" data-recall-jump="1"'+(disabled?" disabled":"")+'>'
+   +'<b>↩ 重召證人（有 '+avail.length+' 個對質理由）— 撳呢度對質</b>'
+   +'<small>可重召：'+Object.keys(names).join("、")+'。理由：'+labels
+   +(disabled?"（先裁決上面嘅反對，之後先重召）":"")+'</small></button>';
+ }
+ return '<button class="recall-entry none" data-recall-jump="1"'+(disabled?" disabled":"")+'>'
+  +'<b>↩ 重召證人（暫未有對質理由）</b>'
+  +'<small>之後證供同先前矛盾時，呢度會變紅並列明理由；撳入去睇可重召證人。</small></button>';
+}
+function openRecall(){
+ if(state.procView!=="recall"){
+  state._recallReturn={phase:state.phase,witIdx:state.witIdx,uiTab:state.uiTab,
+   procView:state.procView,focusEntry:state.focusEntry,summonPick:state.summonPick,
+   scrollY:window.scrollY||0};
+ }
+ if(state.phase!=="pros"&&state.phase!=="def"){
+  var avail=recallAvailable();
+  state.phase=avail.length?cur().witnesses[avail[0].wit].side:"pros";
+ }
+ state.uiTab="trial";state.procView="recall";state.recallPanelWit=null;
+ renderCase();window.scrollTo(0,0);
+}
+function closeRecall(){
+ var r=state._recallReturn;state._recallReturn=null;
+ state.procView=null;state.recallPanelWit=null;
+ if(r){
+  state.phase=r.phase;state.witIdx=r.witIdx;state.uiTab=r.uiTab||"trial";
+  state.procView=r.procView||null;state.focusEntry=r.focusEntry;state.summonPick=r.summonPick;
+ }
+ renderCase();window.scrollTo(0,r?r.scrollY||0:0);
+}
+
+/* ---------- Hints: 入門 next-step suggestions + first-time coach marks ---------- */
+function nextHintHTML(text){
+ if(state.difficulty!=="easy")return "";
+ return '<p class="next-hint"><b>💡 下一步建議（入門提示）：</b>'+text+'</p>';
+}
+function firstHintHTML(key,title,text){
+ if(state.difficulty!=="easy"||state.hintSeen[key])return "";
+ return '<div class="coach-hint"><b>💡 入門提示 · '+title+'</b><p>'+text+'</p>'
+  +'<button class="btn" data-hint-dismiss="'+key+'">知道啦，唔使再提</button></div>';
+}
+document.addEventListener("click",function(e){
+ var t=e.target;
+ var hd=t.closest?t.closest("[data-hint-dismiss]"):null;
+ if(hd){state.hintSeen[hd.getAttribute("data-hint-dismiss")]=true;saveMeta();renderCasePreserve();return}
+ var hp=t.closest?t.closest("[data-help]"):null;
+ if(hp){openSheet("help");return}
+ var rj=t.closest?t.closest("[data-recall-jump]"):null;
+ if(rj&&!rj.disabled){openRecall();return}
+ var rr=t.closest?t.closest("[data-recall-return]"):null;
+ if(rr){closeRecall();return}
+});
+
+/* ---------- 玩法說明 help sheet (reachable from home + trial header) ---------- */
+function helpSheetHTML(){
+ return qaLegendHTML()
+ +'<div class="help-sec"><h3 class="serif">審訊流程（跟真實法庭次序）</h3>'
+ +'<div class="roadmap"><span>先睇案情文件</span><span>→ 控方開案陳詞</span><span>→ 傳召控方證人</span><span>→ 中段陳詞（表證）</span><span>→ 辯方開案</span><span>→ 傳召辯方證人</span><span>→ 結案陳詞（辯方先、控方後）</span><span>→ 裁決</span><span>→ 求情</span><span>→ 量刑</span></div>'
+ +'<p>你係法官：主持審訊、裁定律師反對、追問澄清、最後定罪同量刑。控方要證明被告有罪至「毫無合理疑點」。</p></div>'
+ +'<div class="help-sec"><h3 class="serif">每位證人點問</h3><ul>'
+ +'<li><b>傳召</b>：傳召方叫證人入席作供，畫面會列明關係同傳召原因。</li>'
+ +'<li><b>主問</b>：傳召方律師先問，建立證供；主問一般唔可以引導證人講出答案。</li>'
+ +'<li><b>盤問</b>：對方律師問，測試證供係咪可靠；可以有力追問，但唔可以扭曲原話、施壓或者問無關嘢轉移視線。</li>'
+ +'<li><b>覆問</b>：傳召方再問，只限澄清盤問入面出現過嘅事項。</li>'
+ +'<li><b>法官澄清</b>：律師問完先到你。你揀問題問證人，答話出現線索或者矛盾時，會即時俾你決定點跟進。</li>'
+ +'<li><b>追問</b>：中性補充細節，唔作指控，穩陣但花時間。</li>'
+ +'<li><b>質疑</b>：當面指出矛盾要佢解釋；有證據支持先有力，無據質疑會令證人更堅定、推高上訴風險。</li>'
+ +'<li><b>證物對質</b>：律師正式呈交、你查看過嘅證物，先可以攞嚟當面對質。</li></ul></div>'
+ +'<div class="help-sec"><h3 class="serif">反對、表證、重召</h3><ul>'
+ +'<li><b>反對</b>：律師覺得問題唔合規矩會提出反對。你先睇完整問題，再裁決「反對成立」（問題剔除，證人唔使答）定「反對不成立」（證人照答）。律師用引導、傳聞、複合問題、扭曲證供、無關轉移視線或者施壓手法時，你亦可以主動介入：容許、制止警告、要求重問或者剔除證供。</li>'
+ +'<li><b>表證</b>：控方案情完結後，辯方可以申請「無須答辯」。呢個階段唔衡量證人可唔可信，只問控方證據表面上夠唔夠支持定罪。表證成立，被告就要答辯，進入辯方案情。</li>'
+ +'<li><b>重召證人</b>：之後嘅證供或者證物同先前證人講法矛盾時，審訊畫面會出現紅色「↩ 重召證人」橫額，列明有幾多個對質理由；撳入去揀證人同理由，就可以叫佢返嚟對質。未有理由時橫額會係灰色，寫明「暫未有對質理由」。理據薄弱硬要重召，可能俾律師成功反對，或者令證人解釋得更圓滿。</li></ul></div>'
+ +'<div class="help-sec"><h3 class="serif">顏色點分</h3><p>🔵 律師問、🟢 證人答、🟣 法官（你）問／裁決、🔴 反對、🟤 證物。底部「證人問答」可以按次序覆核全部問答，「法官筆記」睇線索同矛盾，「證物」睇呈堂狀態，頂部「📄 案情」隨時重閱案情文件。</p></div>'
+ +'<div class="help-sec"><h3 class="serif">評分同上訴風險</h3><ul>'
+ +'<li><b>判案準確度</b>：裁決同量刑係咪恰當，佔分最重。</li>'
+ +'<li><b>證據掌握</b>：查明幾多關鍵線索；問啱問題、查看證物、追問矛盾都會增加。</li>'
+ +'<li><b>公眾信任</b>：裁決質素、審訊效率同休庭延誤都會影響。</li>'
+ +'<li><b>上訴風險（越低越好）</b>：未解矛盾、裁決錯誤、容許不當提問、無據質疑證人、理據薄弱嘅重召，都會推高。</li>'
+ +'<li>無關盤問同超時會拉低效率分。難度倍率：入門 ×0.9、標準 ×1.0、專家 ×1.25。</li></ul></div>'
+ +'<div class="help-sec"><h3 class="serif">難度提示有幾多</h3><ul>'
+ +'<li><b>入門</b>：矛盾有標示、律師手法有標籤同建議裁決方向、每個決定位有「下一步建議」、重召理由高亮，首次遇到傳召／反對／追問／重召有逐步提示；反對較少、時間寬鬆。</li>'
+ +'<li><b>標準</b>：矛盾有標示、律師手法只標名稱，無建議方向同下一步建議。</li>'
+ +'<li><b>專家</b>：無任何提示，干擾問題同反對增加，時間緊迫。</li></ul></div>'
+ +'<div class="help-sec"><h3 class="serif">進度自動儲存</h3><p>審訊每一步都會自動儲存喺呢部裝置嘅瀏覽器。撳錯掣去咗主頁、甚至重新整理頁面都唔怕：主頁會有「▶ 繼續審訊」卡，撳返就去返你離開嗰個位置。離開法庭前亦會彈確認，唔會一撳就走。想由頭嚟過，先喺主頁撳「重新開始」並確認，舊進度先會清除。</p></div>';
+}
+
 function rankInfo(){
  var done=Object.keys(state.completed).length;
  if(done>=3)return["首席大法官","三宗案件已審結"];
@@ -1603,11 +1851,11 @@ function notesSheetHTML(){
   +(sideNotes.length?'<div class="notes-sec"><h3 class="serif">支線筆記</h3>'+noteList(sideNotes,"")+'</div>':"")
   +'<div class="notes-sec"><h3 class="serif">我的筆記</h3>'
   +'<textarea class="user-note" id="userNote" placeholder="寫低你嘅想法：邊個證人可信、邊度有矛盾、裁決前要覆核咩……">'+esc(state.userNotes[c.id]||"")+'</textarea>'
-  +'<p class="hint">筆記會保留到本局完結，關閉後撳「法官筆記」即可繼續。</p></div>';
+  +'<p class="hint">筆記會隨進度自動儲存，離開或者重新整理後都喺度；關閉後撳「法官筆記」即可繼續。</p></div>';
 }
 function bindSheetBody(){
  var ta=document.getElementById("userNote");
- if(ta)ta.addEventListener("input",function(){state.userNotes[cur().id]=ta.value});
+ if(ta)ta.addEventListener("input",function(){state.userNotes[cur().id]=ta.value;saveGame(false)});
  Array.prototype.forEach.call(document.querySelectorAll("#sheetBody [data-view-ev]"),function(b){
   b.addEventListener("click",function(){
    var i=parseInt(b.getAttribute("data-view-ev"),10);
@@ -1616,11 +1864,11 @@ function bindSheetBody(){
  });
 }
 function openSheet(kind){
- var titles={brief:"📄 案情文件",answers:"證人問答（按次序）",notes:"✎ 法官筆記"};
+ var titles={brief:"📄 案情文件",answers:"證人問答（按次序）",notes:"✎ 法官筆記",help:"？ 玩法說明"};
  state.sheet=kind;state._sheetScroll=window.scrollY||0;
  document.getElementById("sheetTitle").textContent=titles[kind]||"覆核";
  document.getElementById("sheetBody").innerHTML=
-  kind==="brief"?briefHTML():kind==="answers"?answersSheetHTML():notesSheetHTML();
+  kind==="brief"?briefHTML():kind==="answers"?answersSheetHTML():kind==="help"?helpSheetHTML():notesSheetHTML();
  var wrap=document.getElementById("sheetWrap");
  wrap.classList.add("open");wrap.setAttribute("aria-hidden","false");
  document.querySelector(".sheet").scrollTop=0;
@@ -1643,6 +1891,23 @@ function renderCasePreserve(){
 }
 
 /* ---------- HOME ---------- */
+function resumeCardHTML(){
+ var sv=loadSave();if(!sv)return "";
+ var st=sv.state,c=CASES[st.caseIdx];
+ var when=formatSavedTime(sv.savedAt);
+ if(sv.finished){
+  return '<section class="resume-card" aria-label="已審結存檔"><h2 class="serif">🏛 上次判決書</h2>'
+   +'<p>'+c.no+'《'+c.title+'》· '+DIFFS[st.difficulty].name+'難度 · '+saveStageLabel(sv)
+   +(when?' · 儲存於 '+when:'')+'。判決書同支線（如已解鎖）隨時可以返去睇。</p>'
+   +'<div class="resume-btns"><button class="btn brass" id="resumeBtn">🏛 查看判決書 →</button>'
+   +'<button class="btn" id="restartBtn">清除此存檔</button></div></section>';
+ }
+ return '<section class="resume-card" aria-label="繼續審訊"><h2 class="serif">▶ 繼續審訊</h2>'
+  +'<p>你有一宗審訊未完：<b>'+c.no+'《'+c.title+'》</b> · '+DIFFS[st.difficulty].name+'難度 · 而家去到「'+saveStageLabel(sv)+'」'
+  +(when?' · 自動儲存於 '+when:'')+'。撳「繼續審訊」就返到你離開嗰個位置，唔使由頭嚟過。</p>'
+  +'<div class="resume-btns"><button class="btn brass" id="resumeBtn">▶ 繼續審訊 →</button>'
+  +'<button class="btn" id="restartBtn">重新開始（清除進度）</button></div></section>';
+}
 function renderHome(opts){
  state.screen="home";state.sheet=null;
  var r=rankInfo();
@@ -1669,11 +1934,13 @@ function renderHome(opts){
  +'<div class="hero-shade"><span class="court">臨 海 市 法 院</span><h1>法官模擬</h1>'
  +'<p>你坐在法官席上，按真實審訊次序主持案件：控方開案、傳召證人、中段表證裁定、辯方開案與傳召、結案陳詞（辯方先、控方後）；律師主問盤問時手法不當，你可即時介入；定罪後先求情、後量刑——每一個決定，都有後果。</p></div></section>'
  +'<div class="rankbar"><div class="rank"><span class="seal">判</span><div><b>你的職級：'+r[0]+'</b><span>'+r[1]+' · 審結案件可晉升</span></div></div>'
- +'<button class="btn" id="soundBtn">'+(state.sound?"🔊 音效開":"🔇 音效關")+'</button></div>'
+ +'<span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn tb-help" data-help="1">？玩法</button>'
+ +'<button class="btn" id="soundBtn">'+(state.sound?"🔊 音效開":"🔇 音效關")+'</button></span></div>'
+ +resumeCardHTML()
  +'<div class="howto">'
  +'<div><b>一、先閱卷，再開庭</b><p>揀好難度先睇案情文件：控罪、被告、雙方律師、待決爭議點、證人關係與傳召原因、證物清單，閱畢先撳「開庭」。之後按真實次序審訊：控方開案 → 傳召控方證人 → 控方案情完結 → 中段陳詞（表證）→ 辯方開案 → 傳召辯方證人 → 結案陳詞（辯方先、控方後）→ 裁決 → 求情 → 量刑。</p></div>'
  +'<div><b>二、一版一個決定，一撳覆核</b><p>問答分色：🔵律師問、🟢證人答、🟣法官問、🔴反對、🟤證物。傳召證人有清楚選擇步驟，法官追問全寬顯示前問／前答；底部「證人問答」「法官筆記」一撳即覆核（問答按傳召次序、逐問編號，問題答案一齊分色），頂部「案情」隨時重閱文件，關閉後返到原位，唔使碌前碌後。</p></div>'
- +'<div><b>三、難度與裁決</b><p>每宗案件可選入門、標準或專家難度，影響提示、干擾問題、反對次數、法庭時間與得分倍率。定罪後進入求情環節，輕判可以有理據。</p></div>'
+ +'<div><b>三、難度、提示與自動儲存</b><p>入門提示充足（矛盾標示、律師手法標籤加建議方向、下一步建議、重召理由高亮），標準提示較少，專家無提示。進度每一步自動儲存：撳錯掣去咗主頁或者重新整理，都可以用主頁「▶ 繼續審訊」返到原位。唔識玩隨時撳「？玩法」。定罪後先求情、後量刑，輕判可以有理據。</p></div>'
  +'</div>'
  +'<div class="section-title"><h2>待審案件</h2><span>星數為案情複雜度；難度由你逐案選擇 · 改編自真實事件類型，人物與情節均屬虛構</span></div>'
  +'<div class="cases">'+cards+'</div>'
@@ -1690,14 +1957,35 @@ function renderHome(opts){
     x.classList.toggle("on",on);x.setAttribute("aria-pressed",on);
    });
    card.querySelector("[data-diff-desc]").textContent="選擇難度："+DIFFS[k].desc;
-   card.querySelector("[data-case]").textContent=(state.completed[c.id]?"以"+DIFFS[k].name+"難度重審：先睇案情文件 →":"以"+DIFFS[k].name+"難度開始：先睇案情文件 →");
+   saveMeta();card.querySelector("[data-case]").textContent=(state.completed[c.id]?"以"+DIFFS[k].name+"難度重審：先睇案情文件 →":"以"+DIFFS[k].name+"難度開始：先睇案情文件 →");
   });
  });
  Array.prototype.forEach.call(document.querySelectorAll("[data-case]"),function(b){
-  b.addEventListener("click",function(){startCase(parseInt(b.getAttribute("data-case"),10))});
+  b.addEventListener("click",function(){
+   var i=parseInt(b.getAttribute("data-case"),10),sv=loadSave();
+   if(sv&&!sv.finished){
+    showConfirm("開始新審訊會覆蓋未完進度",
+     "你仲有一宗未完審訊（"+CASES[sv.state.caseIdx].no+"《"+CASES[sv.state.caseIdx].title+"》，去到「"+saveStageLabel(sv)+"」）。開始新案會清除嗰個進度；想保留就撳取消，再用上面「▶ 繼續審訊」。",
+     "覆蓋舊進度，開始新案",
+     function(){clearSave();startCase(i)});
+    return;
+   }
+   startCase(i);
+  });
+ });
+ var rb=document.getElementById("resumeBtn");
+ if(rb)rb.addEventListener("click",resumeSave);
+ var rsb=document.getElementById("restartBtn");
+ if(rsb)rsb.addEventListener("click",function(){
+  var sv=loadSave();if(!sv)return;
+  showConfirm(sv.finished?"清除判決書存檔？":"重新開始，清除審訊進度？",
+   sv.finished?"清除之後，主頁唔會再有「查看判決書」卡（已審結評級會保留）。案件本身隨時可以重審。"
+    :"「"+CASES[sv.state.caseIdx].title+"」去到「"+saveStageLabel(sv)+"」嘅進度會被清除，唔可以復原。唔想清就撳取消，用「▶ 繼續審訊」返去。",
+   sv.finished?"清除存檔":"清除進度，重新開始",
+   function(){clearSave();toast("已清除存檔，可以揀案件重新開始");renderHome({scroll:false})});
  });
  document.getElementById("soundBtn").addEventListener("click",function(){
-  state.sound=!state.sound;this.textContent=state.sound?"🔊 音效開":"🔇 音效關";if(state.sound)chime();
+  state.sound=!state.sound;saveMeta();this.textContent=state.sound?"🔊 音效開":"🔇 音效關";if(state.sound)chime();
  });
  if(!opts||opts.scroll!==false)window.scrollTo(0,0);
 }
@@ -1763,7 +2051,7 @@ function afterAnswer(witIdx,qIdx,q,entry){
  state.pendingLead=lead;
  if(!lead){
   var avail=recallAvailable().filter(function(r){return !state.recallDismissed[r.id]});
-  if(avail.length)toast("⚖ 後來的證據與先前證供矛盾 — 可重召證人對質");
+  if(avail.length)toast("⚖ 出現矛盾 — 審訊畫面有紅色「↩ 重召證人」橫額，撳入去對質");
  }
 }
 function computeLead(witIdx,qIdx,q){
@@ -1823,7 +2111,7 @@ function askCustom(witIdx,custom){
    clue:custom.clue||cn.clue||null,depth:(cn.depth||0)+1};
  }else state.pendingLead=null;
  var avail=recallAvailable().filter(function(r){return !state.recallDismissed[r.id]});
- if(avail.length&&!custom.recall)toast("⚖ 出現矛盾 — 可重召證人對質");
+ if(avail.length&&!custom.recall)toast("⚖ 出現矛盾 — 審訊畫面有紅色「↩ 重召證人」橫額，撳入去對質");
 }
 function stripQPrefix(q){return q.replace(/^(追問|質疑|再追問)：/,"")}
 /* 前問／前答 recap for decision cards: the actual previous question and the
@@ -1948,8 +2236,11 @@ function leadPanelHTML(){
    
    +'</div>'
    :'<div class="qa-card qa-a"><span class="tag">🟢 前答 — 證人 '+p.witName+'</span><p>'+p.recap+'</p></div>';
- return '<section class="follow-panel" id="leadPanel" aria-label="法官追問">'
+ return firstHintHTML("follow","第一次追問","證人答話留低線索或者矛盾，而家即時決定點跟進，唔使等到最後。追問係中性補充細節；質疑係當面指出矛盾；證物對質要用已呈堂並已查看嘅證物。唔想跟進可以結束此線，線索會記入待跟進。")
+  +'<section class="follow-panel" id="leadPanel" aria-label="法官追問">'
   +'<h2 class="serif">🟣 法官追問 — 你而家決定點跟進</h2>'
+  +nextHintHTML(p.title.indexOf("矛盾")>=0?"答話有矛盾，建議<b>質疑說法</b>或者用證物對質，迫證人解釋；放下矛盾會推高上訴風險。"
+   :"先<b>追問細節</b>補充清楚，追問完仲可以再質疑，唔使一次過決定。")
   +'<div class="follow-cards">'+qCard+aCard+'</div>'
   +(p.hint?'<p class="hint" style="margin:0 0 12px">'+p.hint+'</p>':"")
   +'<div class="follow-choices">'+p.btns+'</div></section>';
@@ -1969,7 +2260,9 @@ function recallParts(){
  var w=cur().witnesses[state.recallPanelWit];
  var recap=lastClueFor(state.recallPanelWit);
  var btns=avail.map(function(r){
-  return '<button class="lead-btn" data-recall="'+r.id+'">⚖ '+esc(r.label)+(r.trap&&hintsOn()?' <span style="color:var(--amber)">（理據較弱）</span>':"")
+  return '<button class="lead-btn" data-recall="'+r.id+'">⚖ '+esc(r.label)
+   +(state.difficulty==="easy"&&!r.trap?' <span style="color:var(--green)">（💡 入門建議：理據較強）</span>':"")
+   +(r.trap&&hintsOn()?' <span style="color:var(--amber)">（理據較弱）</span>':"")
    +'<small>理據：'+esc(r.why)+'（約 10 分鐘）</small></button>';
  }).join("");
  return {
@@ -1979,7 +2272,7 @@ function recallParts(){
    +'<span class="recap-line">證人已重新站上證人席，揀選以哪項矛盾或證據對質；理據薄弱可能令證人解釋得更圓滿或招致反對。</span>',
   btns:btns
    +'<button class="lead-btn" data-recall-weak="'+state.recallPanelWit+'">⚠ 無新理據，強行重召再問清楚<small>理據薄弱：對方律師很可能以重複盤問為由反對；即使問下去，證人亦可能解釋得更圓滿或補充不利細節（約 10 分鐘）</small></button>'
-   +'<button class="lead-btn drop" data-recall-close="1">暫不對質，讓證人退席</button>'
+   +'<button class="lead-btn drop" data-recall-close="1">暫不對質，讓證人退席，返回審訊</button>'
  };
 }
 function recallPanelHTML(){
@@ -2081,12 +2374,16 @@ function objectionHTML(includeBtns){
  var info=pendingQuestionInfo();
  if(!info)return "";
  var w=cur().witnesses[info.wit],o=info.objection;
- return '<div class="objection" id="objectionPanel"><h3 class="serif">🙋 反對待裁決 — 先看問題，再作裁決</h3>'
+ return firstHintHTML("objection","第一次處理反對","律師提出反對，意思係佢覺得上面條問題唔合規矩。先睇完整問題同反對理由，證人未答；「反對成立」即係問題剔除、證人唔使答，「反對不成立」即係證人照答。")
+  +'<div class="objection" id="objectionPanel"><h3 class="serif">🙋 反對待裁決 — 先看問題，再作裁決</h3>'
   +'<div class="latest-stack">'
   +'<div class="qa-card qa-q '+info.askerSide+'" style="margin-right:0"><span class="tag">'+(info.askerSide==="judge"?"🟣 法官問":"🔵 律師問")+' — '+esc(info.asker)+' → 證人 '+w.name+'［'+info.stage+'］</span><p>「'+esc(info.q)+'」</p></div>'
   +'<div class="qa-card qa-objection" style="margin:0"><span class="tag">🔴 反對 — '+esc(formatBy(o.by))+'（針對上面這條問題）</span><p>「'+esc(o.ground)+'」</p></div>'
   +'</div>'
-  +'<p class="hint" style="margin:10px 0 0">證人 '+w.name+' 尚未回答。你的裁決決定上面這條問題能否繼續。'+(state.difficulty==="easy"?"提示：想想這是傳聞、與案情無關、重複盤問，還是測試證人誠信的正當盤問。":"")+(includeBtns===false?" 喺下方決定欄揀裁決。":"")+'</p>'
+  +'<p class="hint" style="margin:10px 0 0">證人 '+w.name+' 尚未回答。你的裁決決定上面這條問題能否繼續。'+(includeBtns===false?" 喺下方決定欄揀裁決。":"")+'</p>'
+  +(state.difficulty==="easy"?nextHintHTML(o.correct==="sustain"
+     ?"呢條問題有傳聞、與案情無關或者重複盤問嘅問題，建議方向：<b>反對成立</b>，剔除問題。"
+     :"呢條問題屬測試證人誠信或者與案情直接相關嘅正當提問，建議方向：<b>反對不成立</b>，俾證人回答。"):"")
   +(includeBtns===false?"":rulingBtnsHTML(w.name))
   +'</div>';
 }
@@ -2200,8 +2497,10 @@ function summonPanelHTML(side){
    +'</button>';
  }).join("");
  var pickW=c.witnesses[state.summonPick];
- return '<section class="summon-panel" aria-label="傳召證人">'
+ return firstHintHTML("summon","第一次傳召證人","而家要揀一位證人入席作供：撳證人卡揀選，再撳下方大掣「傳召入席」。入席之後先由律師主問、盤問、覆問，最後先到你法官澄清提問，唔使急住問。")
+  +'<section class="summon-panel" aria-label="傳召證人">'
   +'<h2 class="serif">傳召證人（'+sideName(side)+'案情）</h2>'
+  +nextHintHTML("傳召下一位證人 <b>"+(next>=0?c.witnesses[next].name:pickW.name)+"</b> 入席，聽律師主問 → 盤問 → 覆問，之後先到你提問。")
   +'<p class="summon-sub">'+lawyerLabel(side)+'準備傳召證人入席作供。撳一位證人揀選，再撳下方「傳召 '+pickW.name+' 入席」。每位證人依次經主問 → 盤問 → 覆問，之後先到你法官澄清。</p>'
   +'<div class="summon-rows">'+rows+'</div></section>';
 }
@@ -2211,7 +2510,8 @@ function completePanelHTML(side){
   +'<p style="margin:0 0 8px">'+sideName(side)+'證人已全部作供完畢（主問、盤問、覆問及法官澄清）。'
   +(side==="pros"?"下一步：辯方中段陳詞（無須答辯申請），由你裁定表證是否成立。"
                  :"下一步：結案陳詞——按香港慣例，辯方先陳詞，控方其後回應／陳詞。")+'</p>'
-  +'<p class="hint" style="margin:0">進入下一步前，仍可用上方「重召證人／新證據／休庭」處理程序事項，或返回證人席補問澄清。</p>'
+  +recallEntryHTML(false)
+  +'<p class="hint" style="margin:0">進入下一步前，仍可重召證人對質（上面紅色橫額）、處理新證據／休庭申請，或返回證人席補問澄清。</p>'
   +'<div class="dock-nav"><button class="btn" data-revisit-wit="1">返回證人席補問</button>'
   +(side==="pros"?'<button class="btn primary" data-go="mid">中段陳詞（表證裁定）→</button>'
                  :'<button class="btn primary" data-go="closing">結案陳詞（辯方先）→</button>')
@@ -2231,12 +2531,15 @@ function tacticPanelHTML(){
  var oppSide=info.side==="pros"?"def":"pros";
  var label="";
  if(state.difficulty==="easy")label='<span class="tactic-tag">⚠ 律師手法：'+esc(t.type)+'</span>'
-  +'<p class="hint" style="margin:0 0 10px">'+esc(t.hint)+'</p>';
+  +'<p class="hint" style="margin:0 0 10px">'+esc(t.hint)+'</p>'
+  +nextHintHTML(t.improper?"呢條問題手法不當，建議方向：<b>制止並警告律師</b>，或者<b>要求律師澄清／重問</b>；唔好容許繼續。"
+   :"呢條問題雖然有力，但屬正當盤問，建議方向：<b>容許繼續</b>；制止正當盤問會推高上訴風險。");
  else if(state.difficulty==="normal")label='<span class="tactic-tag">律師提問手法：'+esc(t.type)+'</span>';
  var objCard=t.oppObj
   ?'<div class="qa-card qa-objection" style="margin:0"><span class="tag">🔴 反對 — '+lawyerLabel(oppSide)+'（針對上面這條問題）</span><p>「'+esc(t.ground)+'」</p></div>'
   :'<p class="hint" style="margin:0">對方律師未有反對——你可以主動介入，或者容許律師繼續。證人 '+w.name+' 尚未回答。</p>';
- return '<section class="tactic-panel" aria-label="律師提問介入">'
+ return firstHintHTML("objection","第一次處理律師提問／反對","律師問問題時如果手法不當，對方會提出反對，或者你可以主動介入。先睇清楚上面條問題同反對理由，證人未答㗎；你嘅裁決決定條問題可唔可以繼續。入門模式會標示手法同建議方向。")
+  +'<section class="tactic-panel" aria-label="律師提問介入">'
   +'<h2 class="serif">律師提問 — 你而家決定點處理</h2>'+label
   +'<div class="follow-cards">'
   +'<div class="qa-card qa-q '+info.side+'"><span class="tag">🔵 律師問 — '+info.who+' → 證人 '+w.name+'［'+info.name+'］</span><p>「'+esc(t.q)+'」</p></div>'
@@ -2321,7 +2624,8 @@ function lawyerNextHTML(wit){
   var intro=exhibitIntro(i);
   return intro&&intro.wit===wit&&intro.stage===stage&&!state.introduced[i]?evCode(cur(),i):null;
  }).filter(Boolean);
- return '<p class="dock-recap" style="margin-bottom:10px">下一步：<b>'+info.who+' '+info.name+' '+w.name+'</b>'
+ return nextHintHTML("撳下面大掣，聽"+info.who+info.name+"證人。留意律師有冇用引導、無關或者施壓手法——有嘅話你可以即時介入，入門模式會標示手法同建議方向。")
+  +'<p class="dock-recap" style="margin-bottom:10px">下一步：<b>'+info.who+' '+info.name+' '+w.name+'</b>'
   +(tender.length?"，並正式呈交證物 "+tender.join("、")+"（查看後可用於對質）":"")
   +'。如有反對，會先顯示完整問題再由你裁決。</p>'
   +'<button class="btn primary dock-primary" data-lawyer-next="1">▶ '+(state.tacticDone[wit+"-"+stage]?"繼續":"")+info.who+' '+info.name+'證人 '+w.name+'</button>';
@@ -2397,16 +2701,20 @@ function recallSectionHTML(){
    return (RECALLS[cur().id]||[]).some(function(r){return r.id===id&&r.wit===i});
   }).length;
   if(!heard)return '<div class="recall-card" style="opacity:.55"><b>'+w.name+'（'+sideName(w.side)+'證人）</b><span>尚未作供，不能重召。</span></div>';
-  return '<button class="recall-card" data-recall-open="'+i+'"><b>'+w.name+'（'+sideName(w.side)+'證人）'+(grounds.length?' <span style="color:var(--red)">⚖ '+grounds.length+' 項對質理據</span>':"")+'</b>'
+  return '<button class="recall-card" data-recall-open="'+i+'"'+(grounds.length?' style="border:2.5px solid var(--red);background:color-mix(in srgb,var(--red) 8%,var(--panel2))"':"")+'><b>'+w.name+'（'+sideName(w.side)+'證人）'+(grounds.length?' <span style="color:var(--red)">⚖ '+grounds.length+' 項對質理據 — 撳呢度對質</span>':"")+'</b>'
    +'<span>'+(grounds.length?grounds.map(function(r){return esc(r.label)}).join("；"):"暫時未有新矛盾或新證據構成對質理據；強行重召理據薄弱，可能招致反對或令證人補充不利細節。")
    +(doneN?"（已重召 "+doneN+" 次）":"")+'</span></button>';
  }).join("");
- return '<div class="panel section-panel recall-sec" id="recallSection"><h2 class="serif">重召證人</h2>'
+ return '<div class="panel section-panel recall-sec" id="recallSection"><h2 class="serif">↩ 重召證人</h2>'
+  +firstHintHTML("recall","第一次重召證人","重召即係叫已經作供嘅證人返嚟，用之後出現嘅矛盾或者新證據當面對質。紅色標示嘅證人有對質理由，撳佢再揀理由就得；未有理由嘅證人硬要重召，律師好可能會反對成功。唔想對質，撳下面「返回審訊」就會去返你剛才嗰個畫面，進度唔會唔見。")
+  +(avail.length?nextHintHTML("有 "+avail.length+" 個對質理由，優先揀紅色標示、理據最強嗰個證人對質；標示「理據較弱」嘅要小心，可能幫倒忙。"):"")
+  +'<button class="btn primary dock-primary" style="margin:0 0 12px" data-recall-return="1">← 返回審訊（返去剛才嘅畫面）</button>'
   +'<p class="hint">此欄與「傳召證人」分開：重召只適用於已作供的證人，須有後來出現的矛盾或新證據為理據。揀選證人查看對質選項；理據薄弱的重召可能令證人解釋得更圓滿、補充不利細節，或被律師成功反對，浪費時間並推高上訴風險。</p>'
   +'<div class="recall-list">'+cards+'</div>'
   +'</div>';
 }
 function doRecall(r){
+ state._recallReturn=null;
  state.recallDone[r.id]=true;state.recallPanelWit=null;state.witIdx=r.wit;
  if(r.followIdx!==undefined){spendTime(5);tryAsk(r.wit,r.followIdx);return}
  askCustom(r.wit,{q:r.q,a:r.a,clue:r.clue,cred:r.cred||0,resolves:!!r.resolves,
@@ -2491,7 +2799,7 @@ function reconvene(){
  state.phase=state.adjournReturn||"pros";state.adjournReturn=null;
  checkSideUnlock();gavel();
  toast("🏛 第 "+state.hearingDay+" 日聆訊復庭——休庭覆核結果已呈堂");
- if(recallAvailable().length)toast("⚖ 覆核結果與先前證供矛盾 — 可到「重召證人」欄對質");
+ if(recallAvailable().length)toast("⚖ 覆核結果與先前證供矛盾 — 紅色「↩ 重召證人」橫額會出現，撳入去對質");
 }
 /* ---------- Evidence section ---------- */
 function evidenceSectionHTML(side){
@@ -2609,9 +2917,10 @@ function topbarHTML(){
    +'<div class="summon-line"><span class="summon-text"><b>控罪：</b>'+c.charge+'</span></div>';
  }
  return '<div class="topbar"><div class="topbar-in">'
-  +'<button class="btn tb-home" id="homeBtn">← 案件</button>'
+  +'<button class="btn tb-home" id="homeBtn" title="離開法庭（會先確認，進度已自動儲存）">⌂ 離開</button>'
   +'<div class="tb-main"><b class="serif">'+c.no+' · '+c.title+'</b></div>'
   +(state.phase==="brief"?"":'<button class="btn tb-brief" data-sheet="brief">📄 案情</button>')
+  +'<button class="btn tb-help" data-help="1">？玩法</button>'
   +'</div>'+party+person+flowHTML()+'</div>';
 }
 function tabbarHTML(){
@@ -2731,7 +3040,9 @@ function trialDockHTML(side){
    }).join("")
     +(unviewed.length>1?'<button class="lead-btn drop" data-tab="exhibits">另有 '+(unviewed.length-1)+' 件已呈堂未查看證物<small>去「證物」分頁逐件查看</small></button>':"");
    if(allSideDone(side)&&sideWitIdx(side).every(function(i){return state.witnessDone[i]})){
-    inner='<p class="dock-title">✓ '+sideName(side)+'案情完結<small>下一步見上方</small></p>'+phaseNavHTML(side);
+    inner='<p class="dock-title">✓ '+sideName(side)+'案情完結<small>下一步見上方</small></p>'
+     +(recallAvailable().length?'<button class="lead-btn recall-dock" data-recall-jump="1">↩ 先重召證人對質（有 '+recallAvailable().length+' 個對質理由）<small>對質完會返到呢個畫面，唔會唔見進度</small></button>':"")
+     +phaseNavHTML(side);
    }else if(!isSummoned(state.witIdx)){
     var pick=(state.summonPick!==null&&cur().witnesses[state.summonPick].side===side)?state.summonPick:state.witIdx;
     var pickW=cur().witnesses[pick];
@@ -2745,8 +3056,12 @@ function trialDockHTML(side){
    }else{
     var nxt=nextWitToCall(side);
     inner='<p class="dock-title">法官澄清提問<small>問 — 法官（你） → 證人 '+w.name+'</small></p>'
+     +nextHintHTML(recallAvailable().length?"有 "+recallAvailable().length+" 個重召對質理由，可以先撳紅色「↩ 重召證人」橫額對質；或者問埋呢位證人先。"
+      :unviewed.length?"有已呈堂證物未查看，先查看證物，之後可以用嚟對質。"
+      :"揀一條未問嘅問題問證人；答話有矛盾時會即時俾你追問或者質疑。問完就撳「完成此證人」。")
      +(viewBtns?'<div class="lead-btns" style="margin-bottom:10px">'+viewBtns+'</div>':"")
      +'<div class="questions">'+judgeQuestionsHTML(state.witIdx)+'</div>'
+     +(recallAvailable().length?'<button class="lead-btn recall-dock" style="margin-top:10px" data-recall-jump="1">↩ 先重召證人對質（有 '+recallAvailable().length+' 個對質理由）<small>或者完成此證人，之後先重召都得——理由會一直喺紅色橫額度</small></button>':"")
      +'<button class="btn brass dock-primary" style="margin-top:10px" data-finish-wit="1">完成此證人'
      +(nxt>=0&&nxt!==state.witIdx?"，傳召下一位 →":"，"+sideName(side)+"案情完結 →")+'</button>'
      +phaseNavHTML(side);
@@ -2760,9 +3075,9 @@ function procChipsHTML(side){
  var apps=NEW_EVIDENCE.filter(function(a){return a.caseId===cur().id&&a.side===side&&!state.applications[a.id]});
  var sideStarted=cur().witnesses.some(function(w,i){return w.side===side&&lawyerStageOf(i)>0});
  var appN=sideStarted?apps.length:0;
- return '<div class="chip-row" aria-label="程序事項">'
-  +'<button class="chip'+(recallN?" alert":"")+'" data-proc="recall">重召證人'+(recallN?'<span class="n">'+recallN+'</span>':"")+'</button>'
-  +'<button class="chip" data-proc="apps">新證據'+(appN?'<span class="n">'+appN+'</span>':"")+'</button>'
+ return recallEntryHTML(false)
+  +'<div class="chip-row" aria-label="程序事項">'
+  +'<button class="chip" data-proc="apps">新證據申請'+(appN?'<span class="n">'+appN+'</span>':"")+'</button>'
   +'<button class="chip" data-proc="adjourn">休庭·剩'+(adjournLimit()-state.adjournCount)+'次</button>'
   +'</div>';
 }
@@ -2776,8 +3091,9 @@ function caseSideHTML(side){
  var w=c.witnesses[state.witIdx];
  /* Dedicated decision screens: choices live in the page flow, never
     squeezed into the bottom dock. */
- if(state.pendingTactic)return tacticPanelHTML();
- if(state.pendingLead&&state.pendingLead.wit===state.witIdx)return leadPanelHTML();
+ if(state.pendingTactic)return (recallAvailable().length?recallEntryHTML(true):"")+tacticPanelHTML();
+ if(state.pendingLead&&state.pendingLead.wit===state.witIdx)
+  return (recallAvailable().length?recallEntryHTML(false):"")+leadPanelHTML();
  var main="";
  var pg=pagingInfo();
  var defOpening=(side==="def"&&!c.witnesses.some(function(x,i){return x.side==="def"&&isSummoned(i)}));
@@ -2805,7 +3121,7 @@ function caseSideHTML(side){
   }
  }
  var deciding=!!(state.pendingObjection||state.pendingLawyer);
- if(deciding)return main;
+ if(deciding)return (recallAvailable().length?recallEntryHTML(true):"")+main;
  return procChipsHTML(side)+deferredHTML()+main;
 }
 function procHTML(side){
@@ -2846,13 +3162,14 @@ function renderCase(){
  }
  if(state.phase==="brief"){
   body=briefHTML()
-   +'<p class="hint" style="text-align:center;margin:16px 0 0">閱畢案情文件，撳下方「開庭」開始聆訊。審訊期間可隨時撳頂部「📄 案情」重閱。</p>';
+   +'<p class="hint" style="text-align:center;margin:16px 0 0">閱畢案情文件，撳下方「開庭」開始聆訊。審訊期間可隨時撳頂部「📄 案情」重閱、「？玩法」睇說明；進度會自動儲存，離開後可用主頁「▶ 繼續審訊」返嚟。</p>';
  }
  else if(state.phase==="opening"){
   body='<div class="panel"><h2 class="serif">開庭 · 控方開案陳詞</h2>'
    +'<p class="hint" style="margin-top:0">被告 <b>'+c.defendant.name+'</b> 被控「'+c.charge+'」，否認控罪。按真實次序：先聽控方開案陳詞，再由控方傳召證人；辯方開案陳詞將在中段陳詞後、辯方案情開始時作出。</p>'
    +'<div class="speeches" style="grid-template-columns:1fr;margin-top:0">'+speechHTML(c.pros,"pros","🔵 控方開案陳詞")+'</div>'
    +'<p class="hint">留意：每位證人先傳召入席，經主問 → 盤問 → 覆問，律師問完先到你法官澄清；律師用引導、無關、轉移視線或施壓手法提問時，你可即時介入。重召、新證據與休庭屬程序申請，可在審訊中提出。</p>'
+   +nextHintHTML("聽完控方開案，撳「進入控方案情」傳召第一位證人。唔明流程隨時撳頂部「？玩法」。")
    +'<div class="navrow"><button class="btn" data-sheet="brief">📄 重閱案情文件</button><button class="btn primary" data-go="pros">進入控方案情：傳召第一位證人 →</button></div></div>';
  }
  else if(state.phase==="pros"){ body=caseSideHTML("pros"); }
@@ -2885,7 +3202,8 @@ function renderCase(){
     +'<div class="navrow"><button class="btn" data-go="pros">← 返回控方案情查證</button>'
     +'<button class="btn primary" data-mid-next="1">聽控方回應 →</button></div>';
   }
-  body='<div class="panel mid-inline"><h2 class="serif">控方案情完結 · 中段陳詞</h2>'
+   body=(recallAvailable().length?recallEntryHTML(false):"")
+    +'<div class="panel mid-inline"><h2 class="serif">控方案情完結 · 中段陳詞</h2>'
    +'<p>控方證人已全部作供完畢。辯方提出「無須答辯」申請，控方作出回應，最後由你裁定<b>表證是否成立</b>。法庭在此階段<b>不衡量證人是否可信</b>，只問：控方證據在表面上，是否足以支持定罪、要求被告答辯？</p>'
    +midBody+'</div>';
  }
@@ -2907,7 +3225,8 @@ function renderCase(){
    else{var parts=chk.check.slice(1).split("-");hit=!!state.asked[parts[0]+"-"+parts[1]]&&!(state.objections[chk.check.slice(1)]&&state.objections[chk.check.slice(1)].ruling==="sustain")}
    return '<li><b style="color:var(--green)">辯方：</b>'+(hit?chk.def:chk.defMissing)+'<br><b style="color:var(--red)">控方回應：</b>'+(hit?chk.pros:chk.prosMissing)+'</li>';
   }).join("");
-  body='<div class="panel"><h2 class="serif">結案陳詞（辯方先、控方後）</h2>'
+  body=(recallAvailable().length?recallEntryHTML(false):"")
+   +'<div class="panel"><h2 class="serif">結案陳詞（辯方先、控方後）</h2>'
    +'<p class="hint" style="margin-top:0">辯方案情完結。按香港慣例，先聽辯方結案陳詞，再聽控方結案／回應陳詞，其後退庭商議裁決。</p>'
    +'<p class="hint">你已掌握 <b>'+found+' / '+total+'</b> 條關鍵線索'+(hintsOn()?'，未解矛盾 <b>'+un+'</b> 個':"")+'，無關盤問 '+state.distractors+' 次，法庭時間 '+state.courtMinutes+' / '+diff().time+' 分鐘。'+(found<total/2?"線索偏少，貿然裁決會令上訴風險大增——可以先返回盤問或查看證物。":"")+(un>0&&hintsOn()?"未解決的矛盾將在裁決後推高上訴風險，建議先返回追問或重召證人。":"")+'</p>'
    +'<div class="speeches">'+speechHTML(c.def,"def","🔵 辯方結案陳詞（先）",c.closingDef)+speechHTML(c.pros,"pros","🔵 控方結案／回應陳詞（後）",c.closingPros)+'</div>'
@@ -2920,6 +3239,7 @@ function renderCase(){
   body='<div class="panel"><h2 class="serif">裁決：定罪與否</h2>'
    +'<p>被告 <b>'+c.defendant.name+'</b> 被控「'+c.charge+'」。控方須證明至毫無合理疑點。你已掌握 '+foundClues()+' / '+totalClues(c)+' 條關鍵線索，未解矛盾 '+unresolvedContra()+' 個，可先撳底部「法官筆記」或「證人問答」重溫。</p>'
    +'<p class="hint">若裁定罪名成立，法庭將進入求情環節，聽取被告處境後再量刑——不會即時判刑。</p>'
+   +nextHintHTML("裁決前先撳底部「法官筆記」睇未解矛盾同線索；有合理疑點就判罪名不成立，證據確鑿先判成立。")
    +'<div class="verdict-grid">'
    +'<button class="verdict-btn guilty'+(state.verdict==="guilty"?" on":"")+'" data-verdict="guilty">罪名成立<small>證據確鑿，毫無合理疑點 → 進入求情量刑</small></button>'
    +'<button class="verdict-btn not'+(state.verdict==="not"?" on":"")+'" data-verdict="not">罪名不成立<small>證據不足，存在合理疑點 → 當庭釋放</small></button>'
@@ -2942,6 +3262,7 @@ function renderCase(){
    +'<div class="factor-box agg"><h3 class="serif">加重刑罰因素</h3><ul>'+m.agg.map(function(f){return "<li>"+f+"</li>"}).join("")+'</ul></div>'
    +'</div>'
    +'<p class="mid-step-label" style="margin-top:18px">第二步 · 量刑</p><h3 class="serif" style="margin-top:0">量刑：選擇處置</h3><p class="hint">罰款、緩刑、社會服務與賠償都可能是合適的酌情處置——評分看整體是否回應案情與求情因素，而非單看刑罰輕重。</p>'
+   +nextHintHTML("對照上面求情同加重因素揀處置：有賠償、更生同照顧責任嘅，緩刑加賠償加社會服務往往比即時入獄更恰當。")
    +'<div class="sentences">'+c.sentences.map(function(s,i){
      return '<button class="sentence'+(state.sentence===i?" on":"")+'" data-sent="'+i+'"><b>'+s.label+'</b><span>'+s.desc+'</span></button>';
     }).join("")+'</div>'
@@ -2967,7 +3288,8 @@ function renderCase(){
   var tabH=(state.phase==="side"||state.phase==="adjourned"||state.phase==="brief")?16:76;
   main.style.paddingBottom=((d?d.offsetHeight:0)+tabH+14)+"px";
  })();
- document.getElementById("homeBtn").addEventListener("click",renderHome);
+ document.getElementById("homeBtn").addEventListener("click",requestHome);
+ saveGame(false);
  Array.prototype.forEach.call(document.querySelectorAll("[data-tab]"),function(b){
   b.addEventListener("click",function(){
    state.uiTab=b.getAttribute("data-tab");
@@ -2992,6 +3314,7 @@ function renderCase(){
  });
  Array.prototype.forEach.call(document.querySelectorAll("[data-proc-back]"),function(b){
   b.addEventListener("click",function(){
+   if(state.procView==="recall"){closeRecall();return}
    state.procView=null;state.recallPanelWit=null;
    renderCase();window.scrollTo(0,0);
   });
@@ -3149,7 +3472,7 @@ function renderCase(){
      state.recallPanelWit=null;
      if(!correct)state.appealMod+=3;
      toast(correct?"⚖ 反對成立：重召被阻止，避免重複盤問":"⚖ 反對成立：但有理據的對質被排除，上訴風險上升");
-     state.uiTab="trial";state.procView=null;
+     state._recallReturn=null;state.uiTab="trial";state.procView=null;
      gavel();renderCase();window.scrollTo(0,0);return;
     }
     if(!correct)state.appealMod+=4;
@@ -3281,7 +3604,7 @@ function renderCase(){
   });
  });
  Array.prototype.forEach.call(document.querySelectorAll("[data-recall-close]"),function(b){
-  b.addEventListener("click",function(){state.recallPanelWit=null;renderCase();window.scrollTo(0,0)});
+  b.addEventListener("click",function(){closeRecall()});
  });
  Array.prototype.forEach.call(document.querySelectorAll("[data-recall]"),function(b){
   b.addEventListener("click",function(){
@@ -3383,6 +3706,7 @@ function renderCase(){
  });
 }
 function renderResult(){
+ state.screen="result";
  var c=cur();
  gavel();
  var correct=state.verdict===c.truthVerdict;
@@ -3425,11 +3749,12 @@ function renderResult(){
   return '<div class="score"><div class="num" style="color:'+color+'">'+num+suffix+'</div><div class="lbl">'+lbl+'</div><div class="bar"><i style="width:'+num+'%;background:'+color+'"></i></div></div>';
  }
  document.getElementById("app").innerHTML=
-  '<div class="topbar"><div class="topbar-in"><button class="btn tb-home" id="homeBtn">← 案件</button>'
+  '<div class="topbar"><div class="topbar-in"><button class="btn tb-home" id="homeBtn">⌂ 案件列表</button>'
   +'<div class="tb-main"><b class="serif">'+c.no+' · 判決書</b><span>上訴風險約 '+appeal+'% · 線索 '+foundClues()+'/'+totalClues(c)+'</span></div>'
   +'<button class="btn tb-brief" data-result-sheet="brief">📄 案情</button>'
   +'<button class="btn tb-brief" data-result-sheet="answers">證人問答</button>'
-  +'<button class="btn tb-brief" id="noteBtn">法官筆記（'+foundClues()+'）</button></div></div>'
+  +'<button class="btn tb-brief" id="noteBtn">法官筆記（'+foundClues()+'）</button>'
+  +'<button class="btn tb-help" data-help="1">？玩法</button></div></div>'
   +'<main class="shell-main"><div class="wrap trial-wrap"><div class="panel" style="text-align:center">'
   +'<p class="hint" style="margin-top:0">臨海市法院 · 判決書</p>'
   +'<span class="stamp '+(state.verdict==="guilty"?"guilty":"not")+'">'+verdictText+'</span>'
@@ -3478,8 +3803,10 @@ function renderResult(){
  if(sb)sb.addEventListener("click",function(){state.sideReturn="result";state.phase="side";state.uiTab="trial";state.procView=null;renderCase();window.scrollTo(0,0)});
  var nb=document.getElementById("nextBtn");if(nb)nb.addEventListener("click",function(){startCase(nextIdx)});
  var lb=document.getElementById("listBtn");if(lb)lb.addEventListener("click",renderHome);
+ saveGame(true);
  window.scrollTo(0,0);
 }
+loadMeta();
 renderNotes();
 renderHome();
 </script>
