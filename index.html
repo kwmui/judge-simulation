@@ -514,6 +514,79 @@ h1,h2,h3,.serif{font-family:"Noto Serif TC","Songti TC",serif;line-height:1.3}
 .review-head .stage{color:var(--muted);font-size:.98rem}
 .sheet .qa-card p{font-size:1.02rem;line-height:1.65}
 .sheet .clue-flag,.sheet .effect-flag{font-size:1rem;line-height:1.6}
+
+/* ===== Round: compact mobile layout — colour dots in sticky header,
+   no witness cards / legend in the middle, Q&A above the fold ===== */
+.dot{display:inline-block;width:9px;height:9px;padding:0;border:none;border-radius:50%;margin-right:4px;vertical-align:0;flex:none}
+.dot.lawyer{background:var(--qa-lawyer)} .dot.witness{background:var(--qa-answer)}
+.dot.judge{background:var(--qa-judge)} .dot.accused{background:var(--muted)}
+.topbar-in{padding:5px 10px 0;gap:8px}
+.tb-home,.tb-brief{min-height:34px;padding:4px 10px;font-size:.88rem;border-radius:10px}
+.tb-main b{font-size:.95rem}
+.party-line{padding:2px 12px 0;font-size:.74rem;line-height:1.45;letter-spacing:-.02em}
+.wit-line{padding:1px 12px 0;gap:6px;flex-wrap:nowrap;align-items:center}
+.wit-line .wit-name{font-size:1.02rem;white-space:nowrap}
+.wit-line .wit-rel{font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.summon-line{display:flex;align-items:center;gap:8px;padding:0 12px;font-size:.8rem;line-height:1.45}
+.summon-text{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wit-switch{flex:none;display:flex;gap:4px}
+.wit-switch button{min-height:26px;padding:2px 8px;font-size:.76rem;font-weight:800;border-radius:999px;
+  border:1px solid var(--line);background:var(--panel);color:var(--muted);white-space:nowrap}
+.wit-switch button.on{border-color:var(--qa-answer);color:var(--ink);
+  background:color-mix(in srgb,var(--qa-answer) 16%,var(--panel2))}
+.wit-switch button.done{color:var(--qa-answer);border-color:var(--qa-answer)}
+.flow-line{padding:4px 12px 7px;gap:4px;flex-wrap:nowrap;overflow:hidden}
+.flow-phase{font-size:.76rem;white-space:nowrap}
+.flow-step{border-width:1px;padding:1px 8px;font-size:.78rem;white-space:nowrap}
+.flow-arrow{font-size:.72rem}
+.flow-next{font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wrap.trial-wrap{padding:8px 12px 12px}
+.chip-row{gap:6px;margin:0 0 8px}
+.chip{min-height:32px;padding:4px 11px;font-size:.85rem}
+.latest-label{margin:2px 0 6px;gap:8px}
+.latest-label b{font-size:.95rem}
+.latest-label span{font-size:.8rem}
+.latest-stack{gap:8px}
+.latest-stack .qa-card{font-size:1rem}
+.qa-card{padding:10px 12px;border-radius:12px}
+.qa-card .tag{font-size:.76rem;padding:1px 9px;margin-bottom:5px}
+.qa-card p{font-size:1rem;line-height:1.6}
+.clue-flag,.effect-flag{padding:7px 11px;font-size:.92rem;line-height:1.55}
+.hint{font-size:.9rem;line-height:1.55}
+.panel{padding:16px}
+.panel h2{font-size:1.25rem;margin-bottom:8px}
+.objection{padding:12px 14px;margin:0}
+.objection h3{font-size:1.05rem}
+.dock{bottom:calc(52px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));padding:8px 10px 9px}
+.dock-title{font-size:1rem;margin:0 0 6px;line-height:1.4}
+.dock-title small{font-size:.88rem}
+.dock-recap{font-size:.96rem;line-height:1.55;padding:9px 11px;margin:0 0 8px}
+.dock-recap .hint,.dock .hint{font-size:.94rem;line-height:1.55}
+.lead-btn{font-size:.98rem;line-height:1.5;padding:11px 13px}
+.lead-btn small{font-size:.94rem;line-height:1.55;margin-top:4px}
+.dock .lead-btn{padding:11px 13px}
+.dock .lead-btn small{font-size:.94rem;line-height:1.55}
+.dock-primary{padding:12px 14px;font-size:1rem}
+.dock-nav{margin-top:8px;gap:8px}
+.dock-nav .btn{min-height:40px;padding:7px 10px;font-size:.92rem}
+.dock .ruling-btn{padding:10px 8px;font-size:1.02rem}
+.dock .ruling-btn small{font-size:.9rem;line-height:1.45}
+.questions{gap:8px}
+.qbtn{font-size:.98rem;line-height:1.5;padding:11px 13px}
+.tabbar button{min-height:52px;font-size:.92rem;padding:5px 2px 4px;line-height:1.3;white-space:nowrap}
+.tabbar button small{font-size:.64rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brief-doc{padding:16px 14px}
+.brief-doc h2{font-size:1.3rem}
+.brief-doc h3{font-size:1.02rem;margin:16px 0 7px}
+.speech{padding:14px}
+.speech .avatar{width:40px;height:40px;font-size:1rem}
+.toast{border-radius:14px;font-size:.92rem;line-height:1.5;padding:9px 14px;max-width:88vw}
+@media (max-width:560px){
+  .wit-line .wit-name{font-size:1rem}
+  .party-line{font-size:.74rem}
+  .summon-line{font-size:.78rem}
+  .flow-step{padding:1px 7px;font-size:.76rem}
+}
 </style>
 </head>
 <body>
@@ -1268,8 +1341,11 @@ function briefHTML(){
  var c=cur(),b=CASE_BRIEF[c.id];
  var wits=c.witnesses.map(function(w,i){
   var m=witMeta(i);
+  var wst=lawyerStageOf(i)>=3?'<span class="status-pill done">✓ 律師盤問完成</span>'
+   :lawyerStageOf(i)>0?'<span class="status-pill wait">盤問中</span>'
+   :'<span class="status-pill none">尚未傳召</span>';
   return '<div class="brief-wit"><span class="side-badge '+w.side+'">'+sideName(w.side)+'證人</span> '
-   +'<b>'+w.name+'</b> <span class="rel">· '+m[0]+'</span>'
+   +'<b>'+(i+1)+'. '+w.name+'</b> '+wst+' <span class="rel">· '+m[0]+'</span>'
    +'<span class="why"><b>傳召原因：</b>'+m[1]+'</span></div>';
  }).join("");
  var evs=c.evidence.map(function(e,i){
@@ -1789,7 +1865,7 @@ function entryHTML(entry,opts){
  if(entry.excluded){
   h+='<div class="effect-flag">🚫 反對成立：上面這條問題已被剔除，證人 '+w.name+' 無須回答。</div>';
  }else{
-  h+='<div class="qa-card qa-a"><span class="tag">🟢 證人答 — '+w.name+'（'+sideName(w.side)+'證人 · '+witMeta(entry.wit)[0]+(entry.struck?" · 證供已剔除":"")+'）</span><p class="'+(entry.struck?"struck":"")+'">「'+esc(q.a)+'」</p></div>';
+  h+='<div class="qa-card qa-a"><span class="tag">🟢 證人答 — '+w.name+'（'+sideName(w.side)+'證人'+(entry.struck?" · 證供已剔除":"")+'）</span><p class="'+(entry.struck?"struck":"")+'">「'+esc(q.a)+'」</p></div>';
   if(entry.struck)h+='<div class="effect-flag">⚠️ 此答話已被剔除，裁決時不得考慮。</div>';
   else if(q.clue)h+='<div class="clue-flag"><b>'+(hintsOn()?(q.contra?"⚖ 矛盾發現":q.resolves?"⚖ 矛盾釐清":"✎ 記入筆記"):"✎ 記入筆記")+'：</b>'+esc(q.clue)+'</div>';
   if(q.effect)h+='<div class="effect-flag">'+q.effect+'</div>';
@@ -2189,22 +2265,30 @@ function flowHTML(){
 }
 function topbarHTML(){
  var c=cur();
- var party='<div class="party-line">控方 <b>'+c.pros.name+'</b> · 辯方 <b>'+c.def.name+'</b>'
-  +' · 被告 <b>'+c.defendant.name+'</b></div>';
+ var party='<div class="party-line"><span class="dot lawyer"></span>控方律師<b>'+c.pros.name+'</b>'
+  +'·<span class="dot lawyer"></span>辯方律師<b>'+c.def.name+'</b>'
+  +'·<span class="dot accused"></span>被告<b>'+c.defendant.name+'</b>'
+  +'·<span class="dot judge"></span>法官<b>你</b></div>';
  var person="";
  if(state.phase==="pros"||state.phase==="def"){
   var w=c.witnesses[state.witIdx],m=witMeta(state.witIdx);
-  person='<div class="wit-line"><span class="wit-name">'+w.name+'</span>'
+  var sw=c.witnesses.map(function(x,i){
+   if(x.side!==state.phase)return "";
+   var st=lawyerStageOf(i)>=3?"✓":i===state.witIdx?"●":"○";
+   return '<button class="'+(i===state.witIdx?"on":lawyerStageOf(i)>=3?"done":"")+'" data-wit="'+i+'" aria-label="切換證人 '+x.name+'">'+st+' '+x.name+'</button>';
+  }).join("");
+  person='<div class="wit-line"><span class="dot witness"></span><span class="wit-name">'+w.name+'</span>'
    +'<span class="wit-rel">'+sideName(w.side)+'證人 · '+m[0]+'</span></div>'
-   +'<div class="summon-line"><b>傳召原因：</b>'+m[1]+'</div>';
+   +'<div class="summon-line"><span class="summon-text"><b>傳召原因：</b>'+m[1]+'</span>'
+   +'<span class="wit-switch" aria-label="證人次序">'+sw+'</span></div>';
  }else if(state.phase==="side"){
-  person='<div class="wit-line"><span class="wit-name">馬國強</span>'
+  person='<div class="wit-line"><span class="dot witness"></span><span class="wit-name">馬國強</span>'
    +'<span class="wit-rel">支線證人 · 便利店店長（被告何朗軒的上司）</span></div>'
-   +'<div class="summon-line"><b>傳召原因：</b>交代回佣、虛報損耗與扣減員工薪金一事</div>';
+   +'<div class="summon-line"><span class="summon-text"><b>傳召原因：</b>交代回佣、虛報損耗與扣減員工薪金一事</span></div>';
  }else{
-  person='<div class="wit-line"><span class="wit-name">'+c.defendant.name+'</span>'
+  person='<div class="wit-line"><span class="dot accused"></span><span class="wit-name">'+c.defendant.name+'</span>'
    +'<span class="wit-rel">被告 · '+c.defendant.meta+'</span></div>'
-   +'<div class="summon-line"><b>控罪：</b>'+c.charge+'</div>';
+   +'<div class="summon-line"><span class="summon-text"><b>控罪：</b>'+c.charge+'</span></div>';
  }
  return '<div class="topbar"><div class="topbar-in">'
   +'<button class="btn tb-home" id="homeBtn">← 案件</button>'
@@ -2352,7 +2436,7 @@ function procChipsHTML(side){
  return '<div class="chip-row" aria-label="程序事項">'
   +'<button class="chip'+(recallN?" alert":"")+'" data-proc="recall">重召證人'+(recallN?'<span class="n">'+recallN+'</span>':"")+'</button>'
   +'<button class="chip" data-proc="apps">新證據'+(appN?'<span class="n">'+appN+'</span>':"")+'</button>'
-  +'<button class="chip" data-proc="adjourn">休庭（剩'+(adjournLimit()-state.adjournCount)+'次）</button>'
+  +'<button class="chip" data-proc="adjourn">休庭·剩'+(adjournLimit()-state.adjournCount)+'次</button>'
   +'</div>';
 }
 function caseSideHTML(side){
@@ -2360,14 +2444,6 @@ function caseSideHTML(side){
  if(c.witnesses[state.witIdx].side!==side){
   for(var i=0;i<c.witnesses.length;i++)if(c.witnesses[i].side===side){state.witIdx=i;break}
  }
- var tabs=c.witnesses.map(function(w,i){
-  if(w.side!==side)return "";
-  var askedN=w.questions.filter(function(q,j){return state.asked[i+"-"+j]}).length;
-  var stage=lawyerStageOf(i);
-  var stageTxt=stage>=3?"法官提問 "+askedN+" 問":stage>0?"律師盤問中":"尚未傳召";
-  return '<button class="wit-chip'+(i===state.witIdx?" on":"")+'" data-wit="'+i+'"><span class="avatar" style="background:'+w.color+'">'+w.name.charAt(0)+'</span>'
-   +'<span><b>'+w.name+'（'+sideName(w.side)+'證人）</b><span>'+stageTxt+'</span></span></button>';
- }).join("");
  var w=c.witnesses[state.witIdx];
  var main="";
  var pg=pagingInfo();
@@ -2384,16 +2460,14 @@ function caseSideHTML(side){
     +'<div class="speeches" style="grid-template-columns:1fr;margin-top:0">'+speechHTML(c.def,"def","辯方開案陳詞")+'</div>';
   }else{
    main='<div class="latest-label"><b>證人入席</b><span>先律師主問、盤問、覆問，再到你提問</span></div>'
-    +'<div class="latest-stack"><div class="qa-card qa-a" style="margin-left:0"><span class="tag">🟢 證人入席 — '+sideName(w.side)+'證人 '+w.name+' · '+witMeta(state.witIdx)[0]+'</span><p>'+w.intro+'</p></div></div>'
+    +'<div class="latest-stack"><div class="qa-card qa-a" style="margin-left:0"><span class="tag">🟢 證人入席 — '+sideName(w.side)+'證人 '+w.name+'</span><p>'+w.intro+'</p></div></div>'
     +'<p class="hint">'+(side==="pros"?"控方依次傳召證人。證物會由律師喺主問／覆問時正式呈交，你查看後先可以用嚟對質。":"辯方依次傳召證人。證物會由律師喺主問／覆問時正式呈交，你查看後先可以用嚟對質。")+'</p>';
   }
  }
  var deciding=!!(state.pendingObjection||state.pendingLawyer||state.pendingLead);
- if(deciding)return qaLegendHTML()+main;
- return '<div class="wit-chips">'+tabs+'</div>'
-  +procChipsHTML(side)
+ if(deciding)return main;
+ return procChipsHTML(side)
   +deferredHTML()
-  +qaLegendHTML()
   +main;
 }
 function procHTML(side){
@@ -2439,7 +2513,6 @@ function renderCase(){
  else if(state.phase==="opening"){
   body='<div class="panel"><h2 class="serif">開庭 · 控方開案陳詞</h2>'
    +'<p class="hint" style="margin-top:0">被告 <b>'+c.defendant.name+'</b> 被控「'+c.charge+'」，否認控罪。先聽控方開案陳詞；辯方開案陳詞將在中段陳詞後、辯方案情開始時作出。</p>'
-   +qaLegendHTML()
    +'<div class="speeches" style="grid-template-columns:1fr;margin-top:0">'+speechHTML(c.pros,"pros","🔵 控方開案陳詞")+'</div>'
    +'<p class="hint">留意：律師盤問期間隨時可能提出反對，由你裁決；結案前亦可休庭取得進一步證據。</p>'
    +'<div class="navrow"><button class="btn" data-sheet="brief">📄 重閱案情文件</button><button class="btn primary" data-go="pros">進入控方案情，傳召證人 →</button></div></div>';
