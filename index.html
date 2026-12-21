@@ -15,6 +15,9 @@
   --line:#cfc9b8; --navy:#22304a; --navy2:#2e4062; --brass:#9a6b1f; --brass2:#c49a45;
   --wood:#6b4429; --red:#a83a32; --green:#2e7d5b; --amber:#b97a1c;
   --shadow:0 18px 44px rgba(29,37,49,.16); --radius:18px;
+  --qa-lawyer:#1d5fa8; --qa-lawyer-bg:#e3eefb; --qa-answer:#1e7a46; --qa-answer-bg:#e2f3e7;
+  --qa-judge:#6b3fa0; --qa-judge-bg:#efe7fa; --qa-object:#b3261e; --qa-object-bg:#fdecea;
+  --qa-exhibit:#7a5a21; --qa-exhibit-bg:#f6eeda;
 }
 @media (prefers-color-scheme: dark){
   :root{
@@ -22,10 +25,13 @@
     --line:#354155; --navy:#141d2c; --navy2:#22304a; --brass:#d4a94e; --brass2:#e5c374;
     --wood:#a97a52; --red:#e07a6d; --green:#5cb894; --amber:#e0a44e;
     --shadow:0 18px 44px rgba(0,0,0,.45);
+    --qa-lawyer:#7db3ec; --qa-lawyer-bg:#1c2f47; --qa-answer:#6fd598; --qa-answer-bg:#173527;
+    --qa-judge:#c4a3f2; --qa-judge-bg:#2e2145; --qa-object:#ff9d94; --qa-object-bg:#45201d;
+    --qa-exhibit:#e0bc72; --qa-exhibit-bg:#3a2f18;
   }
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
+html{scroll-behavior:auto}
 body{margin:0;background:linear-gradient(180deg,var(--bg),var(--bg2));color:var(--ink);
   font-family:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
   line-height:1.65;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));min-height:100vh}
@@ -373,20 +379,118 @@ h1,h2,h3,.serif{font-family:"Noto Serif TC","Songti TC",serif;line-height:1.3}
   .dock{padding:9px 10px 10px}
   .lead-btn,.qbtn{padding:13px 14px}
 }
+
+/* ===== Round: brief-first, simplified sticky, colour-coded Q&A, sheets ===== */
+.topbar{box-shadow:0 8px 22px rgba(29,37,49,.14)}
+.topbar-in{padding:7px 12px 2px}
+.tb-home{padding:6px 10px;min-height:40px}
+.tb-brief{flex:none;padding:6px 12px;min-height:40px;border-color:var(--brass2);color:var(--brass);font-weight:900}
+.party-line{max-width:1080px;margin:0 auto;padding:1px 14px 0;font-size:.8rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.party-line b{color:var(--ink)}
+.wit-line{max-width:1080px;margin:0 auto;padding:2px 14px 0;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.wit-line .wit-name{font-family:"Noto Serif TC",serif;font-size:1.12rem;font-weight:900}
+.wit-line .wit-rel{font-size:.86rem;font-weight:800;color:var(--brass)}
+.summon-line{max-width:1080px;margin:0 auto;padding:0 14px;font-size:.84rem;color:var(--muted);line-height:1.45}
+.summon-line b{color:var(--ink)}
+.flow-line{max-width:1080px;margin:0 auto;padding:6px 14px 9px;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.flow-phase{font-size:.8rem;font-weight:900;color:var(--muted);margin-right:2px}
+.flow-step{border:1.5px solid var(--line);background:var(--panel);color:var(--muted);border-radius:999px;padding:3px 11px;font-size:.84rem;font-weight:900;line-height:1.4}
+.flow-step.on{background:var(--navy);border-color:var(--navy);color:#f4eedd}
+.flow-step.done{color:var(--qa-answer);border-color:var(--qa-answer)}
+.flow-arrow{color:var(--muted);font-size:.8rem}
+.flow-next{font-size:.84rem;color:var(--muted)}
+/* Colour-coded Q&A: blue lawyer / green witness / purple judge / red objection / brown exhibit */
+.qa-card{border-width:2px;padding:13px 15px}
+.qa-card .tag{display:inline-block;border-radius:999px;padding:2px 11px;margin-bottom:7px;color:#fff!important;letter-spacing:.02em}
+.qa-q{margin-right:7%}
+.qa-q.pros,.qa-q.def{border-color:var(--qa-lawyer);background:var(--qa-lawyer-bg)}
+.qa-q.pros .tag,.qa-q.def .tag{background:var(--qa-lawyer)}
+.qa-q.judge{border-color:var(--qa-judge);background:var(--qa-judge-bg);color:var(--ink)}
+.qa-q.judge .tag{background:var(--qa-judge)}
+.qa-a{margin-left:7%;border-color:var(--qa-answer);background:var(--qa-answer-bg)}
+.qa-a .tag{background:var(--qa-answer)}
+.qa-objection{border-color:var(--qa-object);background:var(--qa-object-bg)}
+.qa-objection .tag{background:var(--qa-object)}
+.qa-ruling{border-color:var(--qa-judge);background:var(--qa-judge-bg)}
+.qa-ruling .tag{background:var(--qa-judge)}
+.qa-exhibit{border-color:var(--qa-exhibit);background:var(--qa-exhibit-bg)}
+.qa-exhibit .tag{background:var(--qa-exhibit)}
+.bubble.judge{background:var(--qa-judge-bg);color:var(--ink);border:2px solid var(--qa-judge)}
+.bubble.wit{background:var(--qa-answer-bg);border:2px solid var(--qa-answer)}
+.bubble .tag{color:var(--muted)}
+.speech.pros,.speech.def{border:2px solid var(--qa-lawyer);background:var(--qa-lawyer-bg)}
+.qa-legend{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px;font-size:.78rem;font-weight:800}
+.qa-legend span{border-radius:999px;padding:2px 10px;color:#fff}
+.qa-legend .lg-lawyer{background:var(--qa-lawyer)} .qa-legend .lg-answer{background:var(--qa-answer)}
+.qa-legend .lg-judge{background:var(--qa-judge)} .qa-legend .lg-object{background:var(--qa-object)}
+.qa-legend .lg-exhibit{background:var(--qa-exhibit)}
+/* Brief (案情文件) */
+.brief-doc{background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:0 10px 28px rgba(29,37,49,.08)}
+.brief-doc h2{margin:0 0 4px;font-size:1.45rem}
+.brief-doc h3{margin:20px 0 8px;font-size:1.08rem;border-bottom:2px solid var(--brass2);padding-bottom:4px}
+.brief-charge{display:inline-block;background:var(--navy);color:#f0e6cf;border-radius:999px;padding:3px 14px;font-weight:900;margin:6px 0}
+.brief-people{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.brief-person{border:1px solid var(--line);border-radius:12px;padding:11px 13px;background:var(--panel)}
+.brief-person small{display:block;color:var(--brass);font-weight:900;font-size:.76rem;letter-spacing:.1em}
+.brief-person b{font-size:1.02rem}
+.brief-person span{display:block;color:var(--muted);font-size:.87rem}
+.brief-wit{border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-bottom:8px;background:var(--panel)}
+.brief-wit b{font-size:1rem}
+.brief-wit .rel{color:var(--muted);font-size:.88rem}
+.brief-wit .why{display:block;font-size:.9rem;margin-top:2px}
+.brief-ev{display:flex;justify-content:space-between;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 13px;margin-bottom:8px;background:var(--panel)}
+.brief-ev span{color:var(--muted);font-size:.86rem;display:block}
+.brief-issues{margin:0;padding-left:1.25em}.brief-issues li{margin:6px 0}
+.dock.no-tab{bottom:0;padding-bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.open-court{width:100%;font-size:1.12rem;padding:16px;border-radius:14px}
+/* Bottom bar: trial / answers / notes / exhibits */
+.tabbar button{font-size:.95rem;min-height:58px}
+.dock{bottom:calc(58px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+/* Bottom sheet for 案情 / 證人答案 / 法官筆記 */
+.sheet-wrap{position:fixed;inset:0;z-index:55;display:none}
+.sheet-wrap.open{display:block}
+.sheet-bg{position:absolute;inset:0;background:rgba(8,11,17,.55)}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:92dvh;overflow-y:auto;overscroll-behavior:contain;
+  background:var(--panel);border-top:3px solid var(--brass2);border-radius:20px 20px 0 0;
+  padding:14px 16px calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.sheet-in{max-width:760px;margin:0 auto}
+.sheet-head{position:sticky;top:-14px;z-index:2;background:var(--panel);display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0 10px}
+.sheet-head h2{margin:0;font-size:1.25rem}
+.sheet .brief-doc{box-shadow:none;border:0;padding:4px 2px;background:transparent}
+.answer-wit{margin-bottom:18px}
+.answer-wit>h3{margin:0 0 2px;font-size:1.05rem}
+.answer-wit .rel{color:var(--muted);font-size:.86rem;margin:0 0 8px}
+.answer-entry{border:2px solid var(--qa-answer);background:var(--qa-answer-bg);border-radius:14px;margin-bottom:9px}
+.answer-entry>summary{cursor:pointer;padding:12px 14px;line-height:1.55;min-height:48px}
+.answer-entry>summary .a-stage{display:inline-block;background:var(--qa-answer);color:#fff;border-radius:999px;padding:1px 10px;font-size:.76rem;font-weight:900;margin-bottom:5px}
+.answer-entry>summary .a-text{display:block;font-weight:700}
+.answer-entry>summary small{display:block;color:var(--muted);margin-top:3px}
+.answer-entry .latest-stack{padding:0 12px 12px}
+.user-note{width:100%;min-height:110px;border:1.5px solid var(--brass2);border-radius:14px;background:var(--panel2);
+  color:var(--ink);font:inherit;padding:12px 14px;line-height:1.6}
+.notes-sec{margin-bottom:16px}
+.notes-sec h3{margin:0 0 8px}
+@media (max-width:560px){
+  .brief-people{grid-template-columns:1fr}
+  .brief-doc{padding:16px 14px}
+  .qa-q{margin-right:0}.qa-a{margin-left:0}
+  .wit-line .wit-name{font-size:1.05rem}
+  .flow-step{padding:3px 8px;font-size:.8rem}
+  .tabbar button{font-size:.9rem}
+}
 </style>
 </head>
 <body>
 <div id="app"></div>
-<div class="drawer-wrap" id="drawerWrap" aria-hidden="true">
-  <div class="drawer-bg" id="drawerBg"></div>
-  <aside class="drawer" role="dialog" aria-label="法官筆記">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
-      <h2 class="serif">法官筆記</h2>
-      <button class="btn" id="drawerClose">關閉</button>
+<div class="sheet-wrap" id="sheetWrap" aria-hidden="true">
+  <div class="sheet-bg" id="sheetBg"></div>
+  <section class="sheet" role="dialog" aria-modal="true" aria-label="覆核">
+    <div class="sheet-in">
+      <div class="sheet-head"><h2 class="serif" id="sheetTitle">覆核</h2>
+      <button class="btn" id="sheetClose">關閉 ✕</button></div>
+      <div id="sheetBody"></div>
     </div>
-    <p class="hint">盤問證人同查看證物時，關鍵線索會自動記低；未解決的矛盾會推高上訴風險。裁決前記得翻一翻。</p>
-    <div id="noteList"></div>
-  </aside>
+  </section>
 </div>
 <div class="toast" id="toast"></div>
 <script>
@@ -966,13 +1070,39 @@ var EXHIBIT_INTRO={
  crash:{0:{wit:0,stage:0},1:{wit:1,stage:0},2:{wit:1,stage:2},3:{wit:3,stage:0},4:{wit:2,stage:0},5:{wit:3,stage:2}},
  donation:{0:{wit:1,stage:0},1:{wit:1,stage:2},2:{wit:0,stage:0},3:{wit:2,stage:0},4:{wit:3,stage:0},5:{wit:3,stage:2}}
 };
-var state={screen:"home",caseIdx:0,phase:"opening",witIdx:0,asked:{},examined:{},introduced:{},notes:[],verdict:null,sentence:null,completed:{},sound:true,evOpen:null,log:[],pendingObjection:null,objections:{},distractors:0,resolved:{},
+var state={screen:"home",caseIdx:0,phase:"brief",userNotes:{},sheet:null,_sheetScroll:0,witIdx:0,asked:{},examined:{},introduced:{},notes:[],verdict:null,sentence:null,completed:{},sound:true,evOpen:null,log:[],pendingObjection:null,objections:{},distractors:0,resolved:{},
  difficulty:"normal",selectedDiff:{store:"normal",crash:"normal",donation:"normal"},pendingLead:null,deferredLeads:{},branchDone:{},credibility:{},courtMinutes:0,appealMod:0,
  recallDone:{},recallDismissed:{},recallPanelWit:null,sideUnlocked:false,sideDone:false,sideAsked:{},sideExamined:{},sideDecision:null,sideReturn:"result",sideLead:null,sideLog:[],
  lawyerStage:{},pendingLawyer:null,pendingRecallObjection:null,exhibitPick:false,chainCounts:{},
  maxPhase:0,midRuling:null,applications:{},extraEvidence:[],extraEvOpen:null,
  hearingDay:1,adjournCount:0,adjournResults:{},pendingAdjourn:null,adjournReturn:null,trustMod:0,sideMinutes:0,sideDistractors:0,sideSignalToast:false,
  uiTab:"trial",rosterOpen:false,recordFilter:"all",procView:null,focusEntry:null,focusStart:null,focusEnd:null,_lastLogLen:0};
+
+/* 案情文件資料：關係與傳召原因（審前文件，不含真相劇透） */
+var CASE_BRIEF={
+ store:{issues:["被告有否取走店內款項？取走了多少？","閉路電視中斷四分鐘的原因是甚麼？","店長的帳目問題，是否足以構成合理疑點？"],
+  wit:[["被告的上司 · 便利店店長","交代失款金額、保險箱密碼、盤點與報警經過"],
+       ["送貨員 · 與被告無親屬關係","交代凌晨在後巷的目擊情況"],
+       ["被告的早班同事","交代交更點算、被告近況與店內管理"],
+       ["前店員 · 半年前離職","交代店內盤點、損耗與扣薪做法"]]},
+ crash:{issues:["撞倒單車手的是否被告的車？","目擊者的指認（車色、車牌尾數）是否可靠？","被告當晚身在何處？法證證據支持哪一方說法？"],
+  wit:[["路口目擊者 · 67 歲","指認肇事車輛的外觀與車牌尾數"],
+       ["交通警員 · 負責調查","交代截停被告、拘捕及現場調查經過"],
+       ["法證專家","解釋油漆碎片等法證檢驗結果"],
+       ["被告的同事 · 當晚乘客","交代案發時的行車路線與被告位置"]]},
+ donation:{issues:["被告轉走捐款時，有否永久侵吞的意圖？","偽造收據一事是否成立？","被告的家庭處境與還款行為，應如何影響裁決與量刑？"],
+  wit:[["基金總監 · 被告的上司","交代捐款管理及發現異常的經過"],
+       ["審計師 · 負責年度審計","交代審計發現、轉帳紀錄與還款模式"],
+       ["被告母親 · 68 歲","交代手術費用與家庭處境"],
+       ["醫務社工","交代援助申請經過與家庭狀況評估"]]}
+};
+function witMeta(i){var b=CASE_BRIEF[cur().id];return (b&&b.wit[i])||[cur().witnesses[i].role,"就案情作供"]}
+function qaLegendHTML(){
+ return '<div class="qa-legend" aria-label="問答顏色圖例">'
+  +'<span class="lg-lawyer">🔵 律師問</span><span class="lg-answer">🟢 證人答</span>'
+  +'<span class="lg-judge">🟣 法官問／裁決</span><span class="lg-object">🔴 反對</span>'
+  +'<span class="lg-exhibit">🟤 證物</span></div>';
+}
 var PHASES=[["opening","開案陳詞","控方開案"],["pros","控方案情","主問 · 盤問 · 證物"],["mid","中段陳詞","表證／無須答辯"],["def","辯方案情","辯方證人與證物"],["closing","結案陳詞","雙方總結"],["verdict","裁決","定罪與否"],["mitigation","求情量刑","酌情處理"]];
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
 function cur(){return CASES[state.caseIdx]}
@@ -1095,20 +1225,150 @@ function addNote(source,text,contra,side){
  renderNotes();
 }
 function renderNotes(){
- var el=document.getElementById("noteList");
- if(!state.notes.length){el.innerHTML='<p class="hint">暫時未有紀錄。盤問證人或查看證物後，關鍵線索會記在這裡。</p>';return}
- el.innerHTML=state.notes.map(function(n){
-  return '<div class="note"><b>'+(n.contra&&hintsOn()?"⚖ 矛盾發現 · ":"")+esc(n.source)+'</b><p>'+esc(n.text)+'</p></div>';
- }).join("");
+ /* 筆記內容在 sheet 開啟時即時渲染；此函數保留作 addNote 後刷新 */
+ if(state.sheet==="notes")document.getElementById("sheetBody").innerHTML=notesSheetHTML(),bindSheetBody();
 }
-function openDrawer(){renderNotes();document.getElementById("drawerWrap").classList.add("open")}
-function closeDrawer(){document.getElementById("drawerWrap").classList.remove("open")}
-document.getElementById("drawerClose").addEventListener("click",closeDrawer);
-document.getElementById("drawerBg").addEventListener("click",closeDrawer);
+function briefHTML(){
+ var c=cur(),b=CASE_BRIEF[c.id];
+ var wits=c.witnesses.map(function(w,i){
+  var m=witMeta(i);
+  return '<div class="brief-wit"><span class="side-badge '+w.side+'">'+sideName(w.side)+'證人</span> '
+   +'<b>'+w.name+'</b> <span class="rel">· '+m[0]+'</span>'
+   +'<span class="why"><b>傳召原因：</b>'+m[1]+'</span></div>';
+ }).join("");
+ var evs=c.evidence.map(function(e,i){
+  var st=exhibitReady(i)?'<span class="status-pill done">✓ 已查看</span>'
+    :state.introduced[i]?'<span class="status-pill wait">已呈堂 · 未查看</span>'
+    :'<span class="status-pill none">未呈堂</span>';
+  return '<div class="brief-ev"><div><b>'+evCode(c,i)+' · '+esc(e.title)+'</b>'
+   +'<span>'+sideName(e.side)+'證物 · '+e.type+'（內容待律師呈堂後查看）</span></div>'+st+'</div>';
+ }).join("");
+ return '<div class="brief-doc"><p class="hint" style="margin:0">臨海市法院 · 審前文件（法官閣下請先閱卷）</p>'
+  +'<h2 class="serif">'+c.no+'：'+c.title+'</h2>'
+  +'<span class="brief-charge">控罪：'+c.charge+'</span>'
+  +' <span class="hint">'+COMPLEXITY[c.id].label+' · '+diff().name+'難度 · 預計 '+c.mins+'</span>'
+  +'<h3 class="serif">案件簡介（控方指稱的事實）</h3><p style="margin:0">'+c.background+'</p>'
+  +'<h3 class="serif">訴訟各方</h3><div class="brief-people">'
+  +'<div class="brief-person"><small>被 告</small><b>'+c.defendant.name+'</b><span>'+c.defendant.meta+'</span><span>'+c.defendant.desc+'</span></div>'
+  +'<div class="brief-person"><small>控 方</small><b>'+c.pros.name+'</b><span>控方律師 · 負責證明控罪至毫無合理疑點</span></div>'
+  +'<div class="brief-person"><small>辯 方</small><b>'+c.def.name+'</b><span>辯方律師 · 代表被告答辯</span></div>'
+  +'<div class="brief-person"><small>法 官</small><b>你</b><span>主持審訊、裁定反對、追問澄清、定罪量刑</span></div>'
+  +'</div>'
+  +'<h3 class="serif">待決爭議點</h3><ol class="brief-issues">'
+  +b.issues.map(function(x){return '<li>'+x+'</li>'}).join("")+'</ol>'
+  +'<h3 class="serif">證人名單（關係 · 傳召原因）</h3>'+wits
+  +'<h3 class="serif">證物清單</h3>'+evs
+  +'<h3 class="serif">審訊流程</h3><div class="roadmap"><span>開案陳詞</span><span>→ 控方案情</span><span>→ 中段陳詞（表證）</span><span>→ 辯方案情</span><span>→ 結案陳詞</span><span>→ 裁決</span><span>→ 求情／量刑</span></div>'
+  +'<p class="hint">每位證人依次經主問 → 盤問 → 覆問 → 法官澄清。審訊期間隨時撳底部「證人答案」覆核答話、「法官筆記」查看線索，或頂部「案情」重閱本文件。</p>'
+  +'</div>';
+}
+function answersSheetHTML(){
+ var c=cur();
+ var order=c.witnesses.map(function(w,i){return i}).sort(function(a,b){
+  return (b===state.witIdx)-(a===state.witIdx);
+ });
+ var total=state.log.filter(function(e){return e.exhibit===undefined}).length;
+ var body=order.map(function(i){
+  var w=c.witnesses[i],m=witMeta(i);
+  var entries=state.log.map(function(e,idx){return {e:e,idx:idx}})
+   .filter(function(x){return x.e.wit===i&&x.e.exhibit===undefined}).reverse();
+  var items=entries.length?entries.map(function(x){
+   var e=x.e,q=e.custom?e.custom:w.questions[e.q];
+   var stage=exchangeStage(e,w);
+   var ans=e.excluded?"（反對成立，證人無須回答）":q.a;
+   return '<details class="answer-entry"><summary>'
+    +'<span class="a-stage">🟢 '+stage+' · 答</span>'
+    +'<span class="a-text">「'+esc(ans.length>90?ans.slice(0,90)+"…":ans)+'」</span>'
+    +'<small>'+esc(exchangeAsker(e,w))+' 問 → 證人 '+w.name+'：'+esc(q.q.length>40?q.q.slice(0,40)+"…":q.q)+' · 撳開睇完整問答</small>'
+    +'</summary><div class="latest-stack">'+entryHTML(e)+'</div></details>';
+  }).join(""):'<p class="hint" style="margin:0">尚未作供。</p>';
+  return '<div class="answer-wit"><h3 class="serif"><span class="side-badge '+w.side+'">'+sideName(w.side)+'證人</span> '+w.name+'</h3>'
+   +'<p class="rel">'+m[0]+' · 傳召原因：'+m[1]+'（共 '+entries.length+' 條答話，最新在最上）</p>'+items+'</div>';
+ }).join("");
+ return qaLegendHTML()
+  +'<p class="hint" style="margin-top:0">共 '+total+' 條問答，按證人分組、最新在最上。撳任何一條展開完整問答，唔使碌返審訊頁。</p>'+body;
+}
+function notesSheetHTML(){
+ var c=cur();
+ var facts=state.notes.filter(function(n){return !n.side&&!n.contra});
+ var contras=state.notes.filter(function(n){return !n.side&&n.contra});
+ var sideNotes=state.notes.filter(function(n){return n.side});
+ var recall=recallAvailable();
+ var deferred=Object.keys(state.deferredLeads).map(function(k){return state.deferredLeads[k]});
+ var unviewed=c.evidence.map(function(e,i){return state.introduced[i]&&!state.examined[i]?i:-1}).filter(function(i){return i>=0});
+ var notYet=c.evidence.map(function(e,i){return !state.introduced[i]?i:-1}).filter(function(i){return i>=0});
+ var viewed=c.evidence.map(function(e,i){return exhibitReady(i)?i:-1}).filter(function(i){return i>=0});
+ function noteList(list,empty){
+  if(!list.length)return '<p class="hint" style="margin:0">'+empty+'</p>';
+  return '<ul class="keypoints">'+list.map(function(n){return '<li><b>'+esc(n.source)+'：</b>'+esc(n.text)+'</li>'}).join("")+'</ul>';
+ }
+ var leads="";
+ if(recall.length)leads+='<li><b>可重召對質：</b>'+recall.map(function(r){return esc(r.label)}).join("；")+'</li>';
+ if(deferred.length)leads+='<li><b>待跟進線索：</b>'+deferred.map(function(l){return esc(l.clue||"一條線索")}).join("；")+'</li>';
+ if(unviewed.length)leads+='<li><b>已呈堂未查看證物：</b>'+unviewed.map(function(i){return evCode(c,i)+" "+esc(c.evidence[i].title)}).join("、")+'</li>';
+ var notHeard=c.witnesses.filter(function(w,i){return !witnessHeard(i)});
+ if(notHeard.length)leads+='<li><b>尚未作供：</b>'+notHeard.map(function(w){return w.name+"（"+sideName(w.side)+"）"}).join("、")+'</li>';
+ if(!leads)leads='<li>暫時未有未解決線索。</li>';
+ var cred=c.witnesses.map(function(w,i){
+  return '<li>'+w.name+'（'+sideName(w.side)+'證人 · '+witMeta(i)[0]+'）：'+(hintsOn()?"可信度 "+credOf(i):"自行判斷")+(witnessHeard(i)?"":" · 尚未作供")+'</li>';
+ }).join("");
+ return '<div class="notes-sec">'+metricsHTML()+'</div>'
+  +'<div class="notes-sec"><h3 class="serif">✎ 已查明事實／線索（'+facts.length+'）</h3>'+noteList(facts,"尚未發現線索。盤問證人或查看證物後會自動記低。")+'</div>'
+  +'<div class="notes-sec"><h3 class="serif">⚖ 矛盾（已發現 '+contras.length+' · 已釐清 '+contraResolved()+' · 未解 '+unresolvedContra()+'）</h3>'
+  +noteList(contras,"尚未發現矛盾。")+(unresolvedContra()>0&&hintsOn()?'<p class="hint">未解矛盾會推高上訴風險：可追問、證物對質或重召證人釐清。</p>':"")+'</div>'
+  +'<div class="notes-sec"><h3 class="serif">🔎 未解決線索</h3><ul class="keypoints">'+leads+'</ul></div>'
+  +'<div class="notes-sec"><h3 class="serif">📁 證物狀態</h3><ul class="keypoints">'
+  +'<li><span class="status-pill done">✓ 已查看</span> '+(viewed.length?viewed.map(function(i){return evCode(c,i)+" "+esc(c.evidence[i].title)}).join("、"):"未有")+'</li>'
+  +'<li><span class="status-pill wait">已呈堂未查看</span> '+(unviewed.length?unviewed.map(function(i){return evCode(c,i)+" "+esc(c.evidence[i].title)}).join("、"):"未有")+'</li>'
+  +'<li><span class="status-pill none">未呈堂</span> '+(notYet.length?notYet.map(function(i){return evCode(c,i)+"（"+sideName(c.evidence[i].side)+"）"}).join("、"):"未有")+'</li>'
+  +(state.extraEvidence.length?'<li>新證據（經裁定呈堂）：'+state.extraEvidence.map(function(e){return esc(e.title)}).join("、")+'</li>':"")
+  +'</ul></div>'
+  +'<div class="notes-sec"><h3 class="serif">證人一覽</h3><ul class="keypoints">'+cred+'</ul></div>'
+  +(sideNotes.length?'<div class="notes-sec"><h3 class="serif">支線筆記</h3>'+noteList(sideNotes,"")+'</div>':"")
+  +'<div class="notes-sec"><h3 class="serif">我的筆記</h3>'
+  +'<textarea class="user-note" id="userNote" placeholder="寫低你嘅想法：邊個證人可信、邊度有矛盾、裁決前要覆核咩……">'+esc(state.userNotes[c.id]||"")+'</textarea>'
+  +'<p class="hint">筆記會保留到本局完結，關閉後撳「法官筆記」即可繼續。</p></div>';
+}
+function bindSheetBody(){
+ var ta=document.getElementById("userNote");
+ if(ta)ta.addEventListener("input",function(){state.userNotes[cur().id]=ta.value});
+ Array.prototype.forEach.call(document.querySelectorAll("#sheetBody [data-view-ev]"),function(b){
+  b.addEventListener("click",function(){
+   var i=parseInt(b.getAttribute("data-view-ev"),10);
+   viewExhibit(i);closeSheet();renderCasePreserve();
+  });
+ });
+}
+function openSheet(kind){
+ var titles={brief:"📄 案情文件",answers:"🟢 證人答案",notes:"✎ 法官筆記"};
+ state.sheet=kind;state._sheetScroll=window.scrollY||0;
+ document.getElementById("sheetTitle").textContent=titles[kind]||"覆核";
+ document.getElementById("sheetBody").innerHTML=
+  kind==="brief"?briefHTML():kind==="answers"?answersSheetHTML():notesSheetHTML();
+ var wrap=document.getElementById("sheetWrap");
+ wrap.classList.add("open");wrap.setAttribute("aria-hidden","false");
+ document.querySelector(".sheet").scrollTop=0;
+ document.documentElement.style.overflow="hidden";
+ bindSheetBody();
+}
+function closeSheet(){
+ var wrap=document.getElementById("sheetWrap");
+ wrap.classList.remove("open");wrap.setAttribute("aria-hidden","true");
+ document.documentElement.style.overflow="";
+ state.sheet=null;
+ window.scrollTo(0,state._sheetScroll||0);
+}
+function openDrawer(){openSheet("notes")}
+function closeDrawer(){closeSheet()}
+document.getElementById("sheetClose").addEventListener("click",closeSheet);
+document.getElementById("sheetBg").addEventListener("click",closeSheet);
+function renderCasePreserve(){
+ var y=window.scrollY||0;renderCase();window.scrollTo(0,y);
+}
 
 /* ---------- HOME ---------- */
-function renderHome(){
- state.screen="home";
+function renderHome(opts){
+ state.screen="home";state.sheet=null;
  var r=rankInfo();
  var cards=CASES.map(function(c,i){
   var done=state.completed[c.id];
@@ -1119,13 +1379,13 @@ function renderHome(){
    var d=DIFFS[k];
    return '<button class="diff-btn'+(sel===k?" on":"")+'" data-diff-case="'+i+'" data-diff="'+k+'" aria-pressed="'+(sel===k)+'">'+d.name+'<small>'+d.short+'</small></button>';
   }).join("");
-  return '<div class="case-card">'
+  return '<div class="case-card" data-case-card="'+i+'">'
    +'<span class="no">'+c.no+(done?' · <span class="done-badge">已審結 · 評級 '+done.grade+(done.difficulty?"（"+DIFFS[done.difficulty].name+"）":"")+'</span>':'')+'</span>'
    +'<h3>'+c.title+'</h3><span class="charge">'+c.charge+'</span><p>'+c.teaser+'</p>'
    +'<span class="case-meta"><span>'+COMPLEXITY[c.id].label+'</span><span>'+c.mins+'</span><span>控方證人 '+prosW+' · 辯方證人 '+defW+'</span><span>證物 '+c.evidence.length+' 件</span></span>'
-   +'<span class="hint" style="margin:0">選擇難度：'+DIFFS[sel].desc+'</span>'
+   +'<span class="hint" data-diff-desc style="margin:0">選擇難度：'+DIFFS[sel].desc+'</span>'
    +'<span class="diff-row">'+diffBtns+'</span>'
-   +'<button class="btn primary start-btn" data-case="'+i+'">'+(done?"以"+DIFFS[sel].name+"難度重審此案 →":"以"+DIFFS[sel].name+"難度開庭審理 →")+'</button></div>';
+   +'<button class="btn primary start-btn" data-case="'+i+'">'+(done?"以"+DIFFS[sel].name+"難度重審：先睇案情文件 →":"以"+DIFFS[sel].name+"難度開始：先睇案情文件 →")+'</button></div>';
  }).join("");
  document.getElementById("app").innerHTML=
  '<div class="wrap">'
@@ -1135,8 +1395,8 @@ function renderHome(){
  +'<div class="rankbar"><div class="rank"><span class="seal">判</span><div><b>你的職級：'+r[0]+'</b><span>'+r[1]+' · 審結案件可晉升</span></div></div>'
  +'<button class="btn" id="soundBtn">'+(state.sound?"🔊 音效開":"🔇 音效關")+'</button></div>'
  +'<div class="howto">'
- +'<div><b>一、真實審訊次序</b><p>開案陳詞 → 控方案情 → 中段表證裁定 → 辯方案情 → 結案陳詞 → 裁決 → 求情量刑。每位證人先經律師主問、對方盤問、覆問，再由你提出法官澄清問題。</p></div>'
- +'<div><b>二、一版一個決定</b><p>審訊頁只顯示最新一問一答，你的選擇固定在底部決定欄，不用碌前碌後。底部「證物／紀錄／重點」分頁隨時翻查證物、完整問答紀錄與案情重點；答話出現線索時可即時追問、質疑或出示證物，亦可重召證人、處理新證據申請或休庭覆核。</p></div>'
+ +'<div><b>一、先閱卷，再開庭</b><p>揀好難度先睇案情文件：控罪、被告、雙方律師、待決爭議點、證人關係與傳召原因、證物清單，閱畢先撳「開庭」。之後按真實次序審訊：開案陳詞 → 控方案情 → 中段表證 → 辯方案情 → 結案陳詞 → 裁決 → 求情量刑。</p></div>'
+ +'<div><b>二、一版一個決定，一撳覆核</b><p>問答分色：🔵律師問、🟢證人答、🟣法官問、🔴反對、🟤證物。選擇固定在底部；底部「證人答案」「法官筆記」一撳即覆核，頂部「案情」隨時重閱文件，關閉後返到原位，唔使碌前碌後。</p></div>'
  +'<div><b>三、難度與裁決</b><p>每宗案件可選入門、標準或專家難度，影響提示、干擾問題、反對次數、法庭時間與得分倍率。定罪後進入求情環節，輕判可以有理據。</p></div>'
  +'</div>'
  +'<div class="section-title"><h2>待審案件</h2><span>星數為案情複雜度；難度由你逐案選擇 · 改編自真實事件類型，人物與情節均屬虛構</span></div>'
@@ -1145,18 +1405,28 @@ function renderHome(){
  +'</div>';
  Array.prototype.forEach.call(document.querySelectorAll("[data-diff]"),function(b){
   b.addEventListener("click",function(){
-   var c=CASES[parseInt(b.getAttribute("data-diff-case"),10)];
-   state.selectedDiff[c.id]=b.getAttribute("data-diff");renderHome();
+   /* In-place update only: page must not move when difficulty is chosen. */
+   var i=parseInt(b.getAttribute("data-diff-case"),10),c=CASES[i],k=b.getAttribute("data-diff");
+   state.selectedDiff[c.id]=k;
+   var card=document.querySelector('[data-case-card="'+i+'"]');
+   Array.prototype.forEach.call(card.querySelectorAll("[data-diff]"),function(x){
+    var on=x.getAttribute("data-diff")===k;
+    x.classList.toggle("on",on);x.setAttribute("aria-pressed",on);
+   });
+   card.querySelector("[data-diff-desc]").textContent="選擇難度："+DIFFS[k].desc;
+   card.querySelector("[data-case]").textContent=(state.completed[c.id]?"以"+DIFFS[k].name+"難度重審：先睇案情文件 →":"以"+DIFFS[k].name+"難度開始：先睇案情文件 →");
   });
  });
  Array.prototype.forEach.call(document.querySelectorAll("[data-case]"),function(b){
   b.addEventListener("click",function(){startCase(parseInt(b.getAttribute("data-case"),10))});
  });
- document.getElementById("soundBtn").addEventListener("click",function(){state.sound=!state.sound;renderHome();if(state.sound)chime()});
- window.scrollTo(0,0);
+ document.getElementById("soundBtn").addEventListener("click",function(){
+  state.sound=!state.sound;this.textContent=state.sound?"🔊 音效開":"🔇 音效關";if(state.sound)chime();
+ });
+ if(!opts||opts.scroll!==false)window.scrollTo(0,0);
 }
 function startCase(i){
- state.caseIdx=i;state.phase="opening";state.witIdx=0;state.asked={};state.examined={};state.introduced={};
+ state.caseIdx=i;state.phase="brief";state.witIdx=0;state.asked={};state.examined={};state.introduced={};
  state.notes=[];state.verdict=null;state.sentence=null;state.evOpen=null;state.screen="case";
  state.log=[];state.pendingObjection=null;state.objections={};state.distractors=0;state.resolved={};
  state.difficulty=state.selectedDiff[cur().id]||"normal";
@@ -1165,17 +1435,12 @@ function startCase(i){
  state.sideUnlocked=false;state.sideDone=false;state.sideAsked={};state.sideExamined={};
  state.sideDecision=null;state.sideReturn="result";state.sideLead=null;state.sideLog=[];
  state.lawyerStage={};state.pendingLawyer=null;state.pendingRecallObjection=null;state.exhibitPick=false;state.chainCounts={};
- state.maxPhase=0;state.midRuling=null;state.applications={};state.extraEvidence=[];state.extraEvOpen=null;
+ state.maxPhase=-1;state.midRuling=null;state.applications={};state.extraEvidence=[];state.extraEvOpen=null;
  state.hearingDay=1;state.adjournCount=0;state.adjournResults={};state.pendingAdjourn=null;state.adjournReturn=null;
  state.trustMod=0;state.sideMinutes=0;state.sideDistractors=0;state.sideSignalToast=false;
  state.uiTab="trial";state.rosterOpen=false;state.recordFilter="all";state.procView=null;
  state.focusEntry=null;state.focusStart=null;state.focusEnd=null;state._lastLogLen=0;
- renderNotes();renderCase();gavel();
-}
-function stepperHTML(){
- return '<div class="stepper">'+PHASES.map(function(p){
-  return '<button class="step'+(state.phase===p[0]?" on":"")+'" data-phase="'+p[0]+'">'+p[1]+'<small>'+p[2]+'</small></button>';
- }).join("")+'</div>';
+ renderCase();window.scrollTo(0,0);
 }
 function metricsHTML(){
  var c=cur(),ob=objectionStats(),un=unresolvedContra(),d=diff(),over=timeOver();
@@ -1392,7 +1657,7 @@ function recallParts(){
  }).join("");
  return {
   title:"重召證人："+w.name+"（"+sideName(w.side)+"證人）",
-  recap:"<b>前文 — "+w.name+" 先前證供：</b>"+(recap?esc(recap):"見「紀錄」分頁。")+" 證人已重新站上證人席，揀選以哪項矛盾或證據對質；理據薄弱可能令證人解釋得更圓滿或招致反對。",
+  recap:"<b>前文 — "+w.name+" 先前證供：</b>"+(recap?esc(recap):"見底部「證人答案」。")+" 證人已重新站上證人席，揀選以哪項矛盾或證據對質；理據薄弱可能令證人解釋得更圓滿或招致反對。",
   btns:btns
    +'<button class="lead-btn" data-recall-weak="'+state.recallPanelWit+'">⚠ 無新理據，強行重召再問清楚<small>理據薄弱：對方律師很可能以重複盤問為由反對；即使問下去，證人亦可能解釋得更圓滿或補充不利細節（約 10 分鐘）</small></button>'
    +'<button class="lead-btn drop" data-recall-close="1">暫不對質，讓證人退席</button>'
@@ -1425,7 +1690,7 @@ function entryHTML(entry,opts){
  var c=cur(),w=c.witnesses[entry.wit],stage=exchangeStage(entry,w);
  if(entry.exhibit!==undefined){
   var e=c.evidence[entry.exhibit],code=evCode(c,entry.exhibit),seen=state.examined[entry.exhibit];
-  return '<div class="qa-card qa-exhibit"><span class="tag">📁 呈交證物 — '+lawyerLabel(e.side)+' → 法庭［'+stage+'］</span>'
+  return '<div class="qa-card qa-exhibit"><span class="tag">🟤 證物 — '+lawyerLabel(e.side)+' 呈交 → 法庭［'+stage+'］</span>'
    +'<p><b>'+code+' · '+esc(e.title)+'</b>（'+e.type+'）<br>'+esc(e.summary)+'<br>'
    +'<span class="side-badge '+e.side+'">'+sideName(e.side)+'證物</span> <b>已正式呈堂。</b> '
    +(seen?"你已查看內容，現可用於對質。":"你尚未查看內容——查看後才可用於對質。")+'</p>'
@@ -1437,16 +1702,17 @@ function entryHTML(entry,opts){
  var q=entry.custom?{q:entry.custom.q,a:entry.custom.a,clue:entry.custom.clue,contra:entry.custom.contra,resolves:entry.custom.resolves,effect:entry.custom.effect}:w.questions[entry.q];
  var asker=exchangeAsker(entry,w);
  var askerCls=entry.custom&&entry.custom.askerSide?entry.custom.askerSide:"judge";
- var h='<div class="qa-card qa-q '+askerCls+'"><span class="tag">問 — '+esc(asker)+' → 證人 '+w.name+'［'+stage+'］</span><p>「'+esc(q.q)+'」</p></div>';
+ var askIcon=askerCls==="judge"?"🟣 法官問":"🔵 律師問";
+ var h='<div class="qa-card qa-q '+askerCls+'"><span class="tag">'+askIcon+' — '+esc(asker)+' → 證人 '+w.name+'［'+stage+'］</span><p>「'+esc(q.q)+'」</p></div>';
  if(entry.ruling){
   var r=entry.ruling;
-  h+='<div class="qa-card qa-objection"><span class="tag">🙋 反對 — '+esc(formatBy(r.by))+'（針對上面這條問題）</span><p>「'+esc(r.ground)+'」</p></div>'
-   +'<div class="qa-card qa-ruling"><span class="tag">⚖ 裁決 — 法官（你）</span><p><b>'+(r.ruling==="sustain"?"反對成立（Sustained）":"反對不成立（Overruled）")+'</b> — '+(r.correct?"裁決正確。":"裁決有誤。")+esc(r.reason)+'</p></div>';
+  h+='<div class="qa-card qa-objection"><span class="tag">🔴 反對 — '+esc(formatBy(r.by))+'（針對上面這條問題）</span><p>「'+esc(r.ground)+'」</p></div>'
+   +'<div class="qa-card qa-ruling"><span class="tag">🟣 法官裁決 — 你</span><p><b>'+(r.ruling==="sustain"?"反對成立（Sustained）":"反對不成立（Overruled）")+'</b> — '+(r.correct?"裁決正確。":"裁決有誤。")+esc(r.reason)+'</p></div>';
  }
  if(entry.excluded){
   h+='<div class="effect-flag">🚫 反對成立：上面這條問題已被剔除，證人 '+w.name+' 無須回答。</div>';
  }else{
-  h+='<div class="qa-card qa-a"><span class="tag">答 — 證人 '+w.name+'（'+sideName(w.side)+'證人 · '+w.role+(entry.struck?" · 證供已剔除":"")+'）</span><p class="'+(entry.struck?"struck":"")+'">「'+esc(q.a)+'」</p></div>';
+  h+='<div class="qa-card qa-a"><span class="tag">🟢 證人答 — '+w.name+'（'+sideName(w.side)+'證人 · '+witMeta(entry.wit)[0]+(entry.struck?" · 證供已剔除":"")+'）</span><p class="'+(entry.struck?"struck":"")+'">「'+esc(q.a)+'」</p></div>';
   if(entry.struck)h+='<div class="effect-flag">⚠️ 此答話已被剔除，裁決時不得考慮。</div>';
   else if(q.clue)h+='<div class="clue-flag"><b>'+(hintsOn()?(q.contra?"⚖ 矛盾發現":q.resolves?"⚖ 矛盾釐清":"✎ 記入筆記"):"✎ 記入筆記")+'：</b>'+esc(q.clue)+'</div>';
   if(q.effect)h+='<div class="effect-flag">'+q.effect+'</div>';
@@ -1455,7 +1721,7 @@ function entryHTML(entry,opts){
 }
 function dialogueHTML(witIdx){
  var w=cur().witnesses[witIdx];
- var intro='<div class="qa-card qa-a" style="margin-left:0"><span class="tag">證人入席 — <span class="side-badge '+w.side+'">'+sideName(w.side)+'證人</span> '+w.name+' · '+w.role+'</span><p>'+w.intro+'</p></div>';
+ var intro='<div class="qa-card qa-a" style="margin-left:0"><span class="tag">🟢 證人入席 — '+sideName(w.side)+'證人 '+w.name+' · '+witMeta(witIdx)[0]+'</span><p>'+w.intro+'</p></div>';
  var entries=state.log.filter(function(e){return e.wit===witIdx});
  if(!entries.length)return intro+'<p class="hint">尚未開始提問。先由律師主問，再盤問、覆問，最後才到你提出法官澄清問題。</p>';
  return intro+entries.map(function(e){return '<div class="latest-stack">'+entryHTML(e)+'</div>'}).join("");
@@ -1492,8 +1758,8 @@ function objectionHTML(includeBtns){
  var w=cur().witnesses[info.wit],o=info.objection;
  return '<div class="objection" id="objectionPanel"><h3 class="serif">🙋 反對待裁決 — 先看問題，再作裁決</h3>'
   +'<div class="latest-stack">'
-  +'<div class="qa-card qa-q '+info.askerSide+'" style="margin-right:0"><span class="tag">問 — '+esc(info.asker)+' → 證人 '+w.name+'［'+info.stage+'］</span><p>「'+esc(info.q)+'」</p></div>'
-  +'<div class="qa-card qa-objection" style="margin:0"><span class="tag">🙋 反對 — '+esc(formatBy(o.by))+'（針對上面這條問題）</span><p>「'+esc(o.ground)+'」</p></div>'
+  +'<div class="qa-card qa-q '+info.askerSide+'" style="margin-right:0"><span class="tag">'+(info.askerSide==="judge"?"🟣 法官問":"🔵 律師問")+' — '+esc(info.asker)+' → 證人 '+w.name+'［'+info.stage+'］</span><p>「'+esc(info.q)+'」</p></div>'
+  +'<div class="qa-card qa-objection" style="margin:0"><span class="tag">🔴 反對 — '+esc(formatBy(o.by))+'（針對上面這條問題）</span><p>「'+esc(o.ground)+'」</p></div>'
   +'</div>'
   +'<p class="hint" style="margin:10px 0 0">證人 '+w.name+' 尚未回答。你的裁決決定上面這條問題能否繼續。'+(state.difficulty==="easy"?"提示：想想這是傳聞、與案情無關、重複盤問，還是測試證人誠信的正當盤問。":"")+(includeBtns===false?" 喺下方決定欄揀裁決。":"")+'</p>'
   +(includeBtns===false?"":rulingBtnsHTML(w.name))
@@ -1516,15 +1782,15 @@ function sideHTML(){
  var canDecide=askedN>=2&&seenN>=1;
  var log=sc.questions.map(function(q,i){
   if(!state.sideAsked[i])return "";
-  var h='<div class="bubble judge"><span class="tag">問 — 法官（你） → 證人 馬國強［支線盤問］</span><p>'+esc(q.q)+'</p></div>'
-   +'<div class="bubble wit"><span class="tag">答 — 證人 馬國強（店長）</span><p>「'+esc(q.a)+'」</p></div>';
+  var h='<div class="bubble judge"><span class="tag">🟣 法官問 — 你 → 證人 馬國強［支線盤問］</span><p>'+esc(q.q)+'</p></div>'
+   +'<div class="bubble wit"><span class="tag">🟢 證人答 — 馬國強（店長）</span><p>「'+esc(q.a)+'」</p></div>';
   if(q.clue)h+='<div class="clue-flag"><b>✎ 記入筆記：</b>'+esc(q.clue)+'</div>';
   if(q.effect)h+='<div class="effect-flag">'+q.effect+'</div>';
-  if(state.sideAsked["lead"+i]&&q.lead)h+='<div class="bubble judge"><span class="tag">問 — 法官（你） → 證人 馬國強［即時追問］</span><p>'+esc(q.lead.q)+'</p></div>'
-   +'<div class="bubble wit"><span class="tag">答 — 證人 馬國強（店長）</span><p>「'+esc(q.lead.a)+'」</p></div>'
+  if(state.sideAsked["lead"+i]&&q.lead)h+='<div class="bubble judge"><span class="tag">🟣 法官問 — 你 → 證人 馬國強［即時追問］</span><p>'+esc(q.lead.q)+'</p></div>'
+   +'<div class="bubble wit"><span class="tag">🟢 證人答 — 馬國強（店長）</span><p>「'+esc(q.lead.a)+'」</p></div>'
    +'<div class="clue-flag"><b>✎ 記入筆記：</b>'+esc(q.lead.clue)+'</div>';
-  if(i===0&&state.sideAsked["challenge"])h+='<div class="bubble judge"><span class="tag">問 — 法官（你） → 證人 馬國強［追問後質疑］</span><p>你說打算補回公司，為何兩年來一分錢都沒有歸還？</p></div>'
-   +'<div class="bubble wit"><span class="tag">答 — 證人 馬國強（店長）</span><p>「（沉默）……我冇諗過真係還。啲錢入咗我戶口，就當係我嘅。係我貪心。」</p></div>'
+  if(i===0&&state.sideAsked["challenge"])h+='<div class="bubble judge"><span class="tag">🟣 法官問 — 你 → 證人 馬國強［追問後質疑］</span><p>你說打算補回公司，為何兩年來一分錢都沒有歸還？</p></div>'
+   +'<div class="bubble wit"><span class="tag">🟢 證人答 — 馬國強（店長）</span><p>「（沉默）……我冇諗過真係還。啲錢入咗我戶口，就當係我嘅。係我貪心。」</p></div>'
    +'<div class="clue-flag"><b>✎ 記入筆記：</b>店長承認從未打算歸還回佣與扣薪款項。</div>';
   return h;
  }).join("");
@@ -1581,14 +1847,6 @@ function lawyerStageInfo(wit,stage){
  if(stage===1)return{name:"盤問",side:oppSide,who:lawyerLabel(oppSide),desc:"對方盤問：測試證供的可靠性與完整性"};
  return{name:"覆問",side:callSide,who:lawyerLabel(callSide),desc:"傳召方覆問：澄清盤問中出現的事項，範圍限於盤問內容"};
 }
-function lawyerProgHTML(wit){
- var stage=lawyerStageOf(wit);
- var prog=[0,1,2].map(function(i){
-  var info=lawyerStageInfo(wit,i);
-  return '<span class="'+(stage>i?"done":stage===i?"on":"")+'">'+(stage>i?"✓ ":"")+info.name+'（'+sideName(info.side)+'律師）</span>';
- }).join("")+'<span class="'+(stage>=3?"on":"")+'">法官澄清（你）</span>';
- return '<div class="lawyer-prog" aria-label="提問次序">'+prog+'</div>';
-}
 function lawyerNextHTML(wit){
  var stage=lawyerStageOf(wit),w=cur().witnesses[wit];
  if(stage>=3)return "";
@@ -1601,9 +1859,6 @@ function lawyerNextHTML(wit){
   +(tender.length?"，並正式呈交證物 "+tender.join("、")+"（查看後可用於對質）":"")
   +'。如有反對，會先顯示完整問題再由你裁決。</p>'
   +'<button class="btn primary dock-primary" data-lawyer-next="1">▶ '+info.who+' '+info.name+'證人 '+w.name+'</button>';
-}
-function lawyerPanelHTML(wit){
- return '<div class="dynamic" style="margin:12px 0"><h3 class="serif" style="margin-bottom:4px">提問次序（證人 '+cur().witnesses[wit].name+'）</h3>'+lawyerProgHTML(wit)+lawyerNextHTML(wit)+'</div>';
 }
 function runLawyerStage(wit,ruling,objection){
  var stage=lawyerStageOf(wit),exam=(LAWYER_EXAMS[cur().id]||[])[wit];
@@ -1816,16 +2071,6 @@ function currentStageLabel(wit){
  if(stage<3){var info=lawyerStageInfo(wit,stage);return info.name+" — "+info.who+" 提問"}
  return "法官澄清 — 你提問";
 }
-function rosterHTML(wit){
- var c=cur(),w=c.witnesses[wit];
- return '<div class="roster" aria-label="法庭人物與目前階段">'
-  +'<div><small>控方律師</small><b>'+c.pros.name+'</b></div>'
-  +'<div><small>辯方律師</small><b>'+c.def.name+'</b></div>'
-  +'<div><small>被告</small><b>'+c.defendant.name+'</b></div>'
-  +'<div><small>目前證人</small><b>'+w.name+'（'+sideName(w.side)+'證人 · '+w.role+'）</b></div>'
-  +'<div class="stage-now"><small>目前階段</small><b>'+currentStageLabel(wit)+'</b></div>'
-  +'</div>';
-}
 function appealRiskEst(){
  var ob=objectionStats();
  var r=20+unresolvedContra()*9+state.appealMod+state.distractors*2
@@ -1834,18 +2079,7 @@ function appealRiskEst(){
 }
 function phaseLabel(){
  for(var i=0;i<PHASES.length;i++)if(PHASES[i][0]===state.phase)return PHASES[i][1];
- return state.phase==="side"?"支線聆訊":state.phase==="adjourned"?"休庭":"審訊";
-}
-function phaseProgressPct(){
- if(state.phase==="side"||state.phase==="mitigation")return 100;
- var idx=0;for(var i=0;i<PHASES.length;i++)if(PHASES[i][0]===state.phase)idx=i;
- var frac=0;
- if(state.phase==="pros"||state.phase==="def"){
-  var side=state.phase,sideWits=cur().witnesses.map(function(w,i){return w.side===side?i:-1}).filter(function(i){return i>=0});
-  var pos=sideWits.indexOf(state.witIdx);
-  frac=sideWits.length?((pos<0?0:pos)+lawyerStageOf(state.witIdx)/3)/sideWits.length:0;
- }
- return Math.min(100,Math.round((idx+frac)/6*100));
+ return state.phase==="side"?"支線聆訊":state.phase==="adjourned"?"休庭":state.phase==="brief"?"案情文件":"審訊";
 }
 function shortStageLabel(wit){
  if(state.pendingLawyer&&state.pendingLawyer.wit===wit)return lawyerStageInfo(wit,state.pendingLawyer.stage).name+"·反對";
@@ -1856,41 +2090,66 @@ function shortStageLabel(wit){
  if(stage<3)return lawyerStageInfo(wit,stage).name;
  return "法官澄清";
 }
-function topbarHTML(){
- var c=cur(),over=timeOver(),risk=appealRiskEst();
- var sub=phaseLabel();
+function flowHTML(){
+ var c=cur();
  if(state.phase==="pros"||state.phase==="def"){
-  var side=state.phase,sideWits=c.witnesses.map(function(w,i){return w.side===side?i:-1}).filter(function(i){return i>=0});
-  var pos=sideWits.indexOf(state.witIdx),w=c.witnesses[state.witIdx];
-  sub+=" "+(pos+1)+"/"+sideWits.length+" "+w.name+" · "+shortStageLabel(state.witIdx);
- }else if(state.phase==="side"){
-  sub+=" · 店長馬國強（主案已審結，獨立處理）";
+  var side=state.phase;
+  var sideWits=c.witnesses.map(function(w,i){return w.side===side?i:-1}).filter(function(i){return i>=0});
+  var pos=sideWits.indexOf(state.witIdx);
+  var stage=lawyerStageOf(state.witIdx);
+  var names=["主問","盤問","覆問","法官澄清"];
+  var steps=names.map(function(n,i){
+   var cls=i<stage?"done":i===stage?"on":"";
+   return '<span class="flow-step '+cls+'">'+(i<stage?"✓ ":"")+n+'</span>';
+  }).join('<span class="flow-arrow">→</span>');
+  return '<div class="flow-line"><span class="flow-phase">'+phaseLabel()+' '+(pos+1)+'/'+sideWits.length+'</span>'+steps+'</div>';
  }
- var roster=state.rosterOpen?rosterHTML(state.witIdx):"";
+ var next={brief:"下一步：撳「開庭」聽控方開案陳詞",opening:"下一步：控方案情，傳召控方證人",
+  mid:"下一步：裁定表證是否成立",closing:"下一步：退庭商議裁決",verdict:"下一步：宣判（定罪後先求情量刑）",
+  mitigation:"下一步：選擇量刑處置",adjourned:"休庭中 · 下一步：復庭",side:"主案已審結 · 支線獨立處理"};
+ return '<div class="flow-line"><span class="flow-phase">'+phaseLabel()+'</span>'
+  +'<span class="flow-next">'+(next[state.phase]||"")+'</span></div>';
+}
+function topbarHTML(){
+ var c=cur();
+ var party='<div class="party-line">控方 <b>'+c.pros.name+'</b> · 辯方 <b>'+c.def.name+'</b>'
+  +' · 被告 <b>'+c.defendant.name+'</b></div>';
+ var person="";
+ if(state.phase==="pros"||state.phase==="def"){
+  var w=c.witnesses[state.witIdx],m=witMeta(state.witIdx);
+  person='<div class="wit-line"><span class="wit-name">'+w.name+'</span>'
+   +'<span class="wit-rel">'+sideName(w.side)+'證人 · '+m[0]+'</span></div>'
+   +'<div class="summon-line"><b>傳召原因：</b>'+m[1]+'</div>';
+ }else if(state.phase==="side"){
+  person='<div class="wit-line"><span class="wit-name">馬國強</span>'
+   +'<span class="wit-rel">支線證人 · 便利店店長（被告何朗軒的上司）</span></div>'
+   +'<div class="summon-line"><b>傳召原因：</b>交代回佣、虛報損耗與扣減員工薪金一事</div>';
+ }else{
+  person='<div class="wit-line"><span class="wit-name">'+c.defendant.name+'</span>'
+   +'<span class="wit-rel">被告 · '+c.defendant.meta+'</span></div>'
+   +'<div class="summon-line"><b>控罪：</b>'+c.charge+'</div>';
+ }
  return '<div class="topbar"><div class="topbar-in">'
   +'<button class="btn tb-home" id="homeBtn">← 案件</button>'
-  +'<div class="tb-main"><b class="serif">'+c.no+' · '+c.title+'</b><span>'+esc(sub)+'</span></div>'
-  +'<button class="btn tb-roster" data-roster="1" aria-expanded="'+state.rosterOpen+'">人物 '+(state.rosterOpen?"▴":"▾")+'</button>'
-  +'</div><div class="tb-meta">'
-  +'<span class="'+(over>0?"warn":"")+'">⏱ '+state.courtMinutes+'/'+diff().time+' 分鐘'+(over>0?" 超時":"")+'</span>'
-  +'<span class="'+(risk>=45?"warn":risk<=20?"good":"")+'">上訴風險約 '+risk+'%</span>'
-  +'<span>✎ 線索 '+Math.min(foundClues(),totalClues(c))+'/'+totalClues(c)+'</span>'
-  +(hintsOn()?'<span class="'+(unresolvedContra()>0?"warn":"good")+'">⚖ 未解矛盾 '+unresolvedContra()+'</span>':"")
-  +'<span>第 '+state.hearingDay+' 日</span>'
-  +'<span class="phase-progress" aria-hidden="true"><i style="width:'+phaseProgressPct()+'%"></i></span>'
-  +'</div>'+roster+'</div>';
+  +'<div class="tb-main"><b class="serif">'+c.no+' · '+c.title+'</b></div>'
+  +(state.phase==="brief"?"":'<button class="btn tb-brief" data-sheet="brief">📄 案情</button>')
+  +'</div>'+party+person+flowHTML()+'</div>';
 }
 function tabbarHTML(){
- if(state.phase==="side"||state.phase==="adjourned")return "";
+ if(state.phase==="side"||state.phase==="adjourned"||state.phase==="brief")return "";
  var unviewed=cur().evidence.filter(function(e,i){return state.introduced[i]&&!state.examined[i]}).length;
+ var answers=state.log.filter(function(e){return e.exhibit===undefined}).length;
  var tabs=[
   ["trial","審訊","最新問答與決定",0],
-  ["exhibits","證物","呈堂與查看",unviewed],
-  ["record","紀錄","完整問答",0],
-  ["focus","重點","矛盾與線索",unresolvedContra()]
+  ["answers","證人答案","一撳覆核答話",answers],
+  ["notes","法官筆記","線索 · 矛盾 · 筆記",unresolvedContra()],
+  ["exhibits","證物","呈堂與查看",unviewed]
  ];
  return '<nav class="tabbar" aria-label="審訊分頁">'+tabs.map(function(t){
-  return '<button data-tab="'+t[0]+'" class="'+(state.uiTab===t[0]?"on":"")+'" aria-pressed="'+(state.uiTab===t[0])+'">'
+  var isSheet=t[0]==="answers"||t[0]==="notes";
+  var on=!isSheet&&state.uiTab===t[0];
+  return '<button '+(isSheet?'data-sheet="'+t[0]+'"':'data-tab="'+t[0]+'"')
+   +' class="'+(on?"on":"")+'" aria-pressed="'+on+'">'
    +t[1]+'<small>'+t[2]+'</small>'+(t[3]?'<span class="tab-badge">'+t[3]+'</span>':"")+'</button>';
  }).join("")+'</nav>';
 }
@@ -2029,12 +2288,9 @@ function caseSideHTML(side){
   var stage=lawyerStageOf(i);
   var stageTxt=stage>=3?"法官提問 "+askedN+" 問":stage>0?"律師盤問中":"尚未傳召";
   return '<button class="wit-chip'+(i===state.witIdx?" on":"")+'" data-wit="'+i+'"><span class="avatar" style="background:'+w.color+'">'+w.name.charAt(0)+'</span>'
-   +'<span><b>'+w.name+'（'+sideName(w.side)+'）</b><span>'+w.role+' · '+stageTxt+'</span></span></button>';
+   +'<span><b>'+w.name+'（'+sideName(w.side)+'證人）</b><span>'+stageTxt+'</span></span></button>';
  }).join("");
  var w=c.witnesses[state.witIdx];
- var cred=hintsOn()
-  ?'<div class="cred"><span>證人可信度</span><span class="bar"><i style="width:'+credOf(state.witIdx)+'%;background:'+(credOf(state.witIdx)>=70?"var(--green)":credOf(state.witIdx)>=45?"var(--amber)":"var(--red)")+'"></i></span><b>'+credOf(state.witIdx)+'</b></div>'
-  :'<div class="cred"><span>證人可信度：專家難度不顯示，自行判斷</span></div>';
  var main="";
  var pg=pagingInfo();
  if(state.pendingObjection||state.pendingLawyer){
@@ -2043,27 +2299,23 @@ function caseSideHTML(side){
   var idx=latestEntryIdx(state.witIdx);
   if(idx>=0){
    main='<div class="latest-label"><b>'+(pg?"新證供（逐條睇）":"最新一問一答")+'</b><span>'
-    +(pg?"第 "+pg.pos+" / "+pg.total+" 條 · 下方按「下一條」":"完整紀錄喺底部「紀錄」分頁")+'</span></div>'
+    +(pg?"第 "+pg.pos+" / "+pg.total+" 條 · 下方按「下一條」":"撳底部「證人答案」覆核全部答話")+'</span></div>'
     +'<div class="latest-stack">'+entryHTML(state.log[idx],{dockView:true})+'</div>';
   }else if(side==="def"&&!c.witnesses.some(function(x,i){return x.side==="def"&&lawyerStageOf(i)>0})){
    main='<div class="latest-label"><b>辯方開案陳詞</b><span>之後傳召辯方證人</span></div>'
     +'<div class="speeches" style="grid-template-columns:1fr;margin-top:0">'+speechHTML(c.def,"def","辯方開案陳詞")+'</div>';
   }else{
    main='<div class="latest-label"><b>證人入席</b><span>先律師主問、盤問、覆問，再到你提問</span></div>'
-    +'<div class="latest-stack"><div class="qa-card qa-a" style="margin-left:0"><span class="tag">證人 — <span class="side-badge '+w.side+'">'+sideName(w.side)+'證人</span> '+w.name+' · '+w.role+'</span><p>'+w.intro+'</p></div></div>'
+    +'<div class="latest-stack"><div class="qa-card qa-a" style="margin-left:0"><span class="tag">🟢 證人入席 — '+sideName(w.side)+'證人 '+w.name+' · '+witMeta(state.witIdx)[0]+'</span><p>'+w.intro+'</p></div></div>'
     +'<p class="hint">'+(side==="pros"?"控方依次傳召證人。證物會由律師喺主問／覆問時正式呈交，你查看後先可以用嚟對質。":"辯方依次傳召證人。證物會由律師喺主問／覆問時正式呈交，你查看後先可以用嚟對質。")+'</p>';
   }
  }
  var deciding=!!(state.pendingObjection||state.pendingLawyer||state.pendingLead);
- if(deciding){
-  return '<div class="chip-row" style="margin-bottom:6px"><span class="chip on">'+w.name+'（'+sideName(w.side)+'證人 · '+w.role+'）</span>'
-   +'<span class="chip">'+shortStageLabel(state.witIdx)+'</span></div>'+main;
- }
+ if(deciding)return qaLegendHTML()+main;
  return '<div class="wit-chips">'+tabs+'</div>'
   +procChipsHTML(side)
   +deferredHTML()
-  +lawyerProgHTML(state.witIdx)
-  +cred
+  +qaLegendHTML()
   +main;
 }
 function procHTML(side){
@@ -2092,104 +2344,6 @@ function exhibitsTabHTML(){
   +'次序：律師正式呈交 → 你查看內容 → 先可用於對質。未呈堂證物唔會顯示內容。</p></div>'
   +evidenceSectionHTML("pros")+evidenceSectionHTML("def");
 }
-function recordHTML(){
- var filters=[["all","全部"],["主問","主問"],["盤問","盤問"],["覆問","覆問"],["judge","法官澄清"],["objection","反對"],["exhibit","呈交證物"]];
- var chips='<div class="chip-row">'+filters.map(function(f){
-  return '<button class="chip'+(state.recordFilter===f[0]?" on":"")+'" data-record-filter="'+f[0]+'">'+f[1]+'</button>';
- }).join("")+'</div>';
- function pass(entry){
-  var stage=exchangeStage(entry,cur().witnesses[entry.wit]);
-  if(state.recordFilter==="all")return true;
-  if(state.recordFilter==="objection")return !!entry.ruling;
-  if(state.recordFilter==="exhibit")return entry.exhibit!==undefined;
-  if(state.recordFilter==="judge")return stage==="法官澄清"||stage==="重召對質";
-  return stage===state.recordFilter;
- }
- var entries=state.log.map(function(e,i){return {e:e,i:i}}).filter(function(x){return pass(x.e)}).reverse();
- if(!entries.length){
-  return '<div class="panel"><h2 class="serif">紀錄</h2>'+chips
-   +'<p class="hint">呢個分類暫時未有紀錄。審訊開始後，每條問題、答話、反對同證物呈交都會記喺度，最新喺最上。</p></div>';
- }
- var groups=[];
- entries.forEach(function(x){
-  var w=cur().witnesses[x.e.wit],stage=exchangeStage(x.e,w);
-  var key=x.e.wit+"|"+stage,last=groups[groups.length-1];
-  if(!last||last.key!==key){last={key:key,wit:x.e.wit,stage:stage,items:[]};groups.push(last)}
-  last.items.push(x);
- });
- var body=groups.map(function(g){
-  var w=cur().witnesses[g.wit];
-  var items=g.items.map(function(x){
-   var e=x.e;
-   var title,sub;
-   if(e.exhibit!==undefined){
-    var ev=cur().evidence[e.exhibit];
-    title="📁 "+evCode(cur(),e.exhibit)+" · "+ev.title;
-    sub=lawyerLabel(ev.side)+" 呈交 · "+(state.examined[e.exhibit]?"已查看":"未查看");
-   }else{
-    var q=e.custom?e.custom:w.questions[e.q];
-    title="問："+(q.q.length>44?q.q.slice(0,44)+"…":q.q);
-    sub=exchangeAsker(e,w)+" → 證人 "+w.name+(e.ruling?" · 🙋 有反對（"+(e.ruling.ruling==="sustain"?"成立":"不成立")+"）":"")+(e.excluded?" · 已剔除":"");
-   }
-   return '<details class="record-entry"><summary>'+esc(title)+'<small>'+esc(sub)+' · 撳開睇完整問答</small></summary>'
-    +'<div class="latest-stack">'+entryHTML(e)+'</div></details>';
-  }).join("");
-  return '<div class="record-group"><h3 class="serif"><span class="side-badge '+w.side+'">'+sideName(w.side)+'證人</span> '+w.name+' · '+g.stage+'（'+g.items.length+' 條）</h3>'+items+'</div>';
- }).join("");
- return '<div class="panel"><h2 class="serif" style="margin-bottom:4px">紀錄</h2>'
-  +'<p class="hint" style="margin-top:0">完整問答按證人同階段分組，<b>最新喺最上</b>，唔使碌返去搵。共 '+entries.length+' 條。</p>'
-  +chips+body+'</div>';
-}
-function focusHTML(){
- var c=cur();
- var facts=state.notes.filter(function(n){return !n.side&&!n.contra});
- var contras=state.notes.filter(function(n){return !n.side&&n.contra});
- var recall=recallAvailable();
- var deferred=Object.keys(state.deferredLeads).map(function(k){return state.deferredLeads[k]});
- var unviewed=c.evidence.map(function(e,i){return state.introduced[i]&&!state.examined[i]?i:-1}).filter(function(i){return i>=0});
- var notYet=c.evidence.map(function(e,i){return !state.introduced[i]?i:-1}).filter(function(i){return i>=0});
- var viewed=c.evidence.map(function(e,i){return exhibitReady(i)?i:-1}).filter(function(i){return i>=0});
- function noteList(list,empty){
-  if(!list.length)return '<p class="hint" style="margin:0">'+empty+'</p>';
-  return '<ul>'+list.map(function(n){return '<li><b>'+esc(n.source)+'：</b>'+esc(n.text)+'</li>'}).join("")+'</ul>';
- }
- var openLeads="";
- if(recall.length)openLeads+='<li><b>可重召對質：</b>'+recall.map(function(r){return esc(r.label)}).join("；")+'</li>';
- if(deferred.length)openLeads+='<li><b>待跟進線索：</b>'+deferred.map(function(l){return esc(l.clue||"一條線索")}).join("；")+'</li>';
- if(unviewed.length)openLeads+='<li><b>已呈堂未查看證物：</b>'+unviewed.map(function(i){return evCode(c,i)+" "+esc(c.evidence[i].title)}).join("、")+'</li>';
- var notHeard=c.witnesses.filter(function(w,i){return !witnessHeard(i)});
- if(notHeard.length)openLeads+='<li><b>尚未作供證人：</b>'+notHeard.map(function(w){return w.name+"（"+sideName(w.side)+"）"}).join("、")+'</li>';
- if(!openLeads)openLeads='<li>暫時未有未解決線索。</li>';
- var credRows=c.witnesses.map(function(w,i){
-  return '<li>'+w.name+'（'+sideName(w.side)+'證人 · '+w.role+'）：'+(hintsOn()?"可信度 "+credOf(i):"自行判斷")+(witnessHeard(i)?"":" · 尚未作供")+'</li>';
- }).join("");
- var inSide=state.phase==="pros"||state.phase==="def";
- return '<div class="panel" style="margin-bottom:14px"><h2 class="serif" style="margin-bottom:4px">重點</h2>'
-  +'<p class="hint" style="margin-top:0">自動整理：已發現事實、矛盾、未解決線索同證物狀態。裁決前睇呢版就夠，唔使碌紀錄。</p>'
-  +stepperHTML()+metricsHTML()
-  +'<div class="chip-row">'
-  +'<button class="chip" data-tab="trial">返審訊做決定</button>'
-  +'<button class="chip" data-tab="exhibits">睇證物</button>'
-  +'<button class="chip" data-tab="record">查紀錄</button>'
-  +(inSide?'<button class="chip'+(recall.length?" alert":"")+'" data-proc="recall">重召證人'+(recall.length?'<span class="n">'+recall.length+'</span>':"")+'</button>'
-           +'<button class="chip" data-proc="apps">新證據申請</button>'
-           +'<button class="chip" data-proc="adjourn">休庭覆核</button>':"")
-  +'</div></div>'
-  +'<div class="focus-grid">'
-  +'<div class="focus-card"><h3 class="serif">✎ 已發現事實／線索（'+facts.length+'）</h3>'+noteList(facts,"尚未發現線索。盤問證人或查看證物後會自動記低。")+'</div>'
-  +'<div class="focus-card"><h3 class="serif">⚖ 矛盾（已發現 '+contras.length+' · 已釐清 '+contraResolved()+' · 未解 '+unresolvedContra()+'）</h3>'
-  +noteList(contras,"尚未發現矛盾。")+(unresolvedContra()>0&&hintsOn()?'<p class="hint">未解矛盾會推高上訴風險：可追問、證物對質或重召證人釐清。</p>':"")+'</div>'
-  +'<div class="focus-card"><h3 class="serif">🔎 未解決線索</h3><ul>'+openLeads+'</ul></div>'
-  +'<div class="focus-card"><h3 class="serif">📁 證物狀態</h3><ul>'
-  +'<li><span class="status-pill done">✓ 已查看</span> '+(viewed.length?viewed.map(function(i){return evCode(c,i)+" "+esc(c.evidence[i].title)}).join("、"):"未有")+'</li>'
-  +'<li><span class="status-pill wait">已呈堂未查看</span> '+(unviewed.length?unviewed.map(function(i){return evCode(c,i)+" "+esc(c.evidence[i].title)}).join("、"):"未有")+'</li>'
-  +'<li><span class="status-pill none">未呈堂</span> '+(notYet.length?notYet.map(function(i){return evCode(c,i)+"（"+sideName(c.evidence[i].side)+"）"}).join("、")+"——律師呈交前唔顯示內容":"未有")+'</li>'
-  +(state.extraEvidence.length?'<li>新證據（經裁定呈堂）：'+state.extraEvidence.map(function(e){return esc(e.title)}).join("、")+'</li>':"")
-  +'</ul></div>'
-  +'<div class="focus-card"><h3 class="serif">證人一覽</h3><ul>'+credRows+'</ul>'
-  +'<p class="hint">控方律師 '+c.pros.name+' · 辯方律師 '+c.def.name+' · 被告 '+c.defendant.name+'</p></div>'
-  +'</div>';
-}
 function renderCase(){
  var c=cur(),body="";
  /* New testimony arrived: focus its first entry so the player steps
@@ -2200,15 +2354,17 @@ function renderCase(){
   state.focusEntry=state._lastLogLen;
   state._lastLogLen=state.log.length;
  }
- if(state.phase==="opening"){
-  body='<div class="panel"><div class="file-head"><div><h2 class="serif">案情摘要</h2><p>'+c.background+'</p>'
-   +'<p class="hint">控罪：<b>'+c.charge+'</b>。被告否認控罪，案件進入審訊。程序按普通法刑事審訊次序進行：</p>'
-   +'<div class="roadmap"><span>開案陳詞</span><span>→ 控方案情</span><span>→ 中段陳詞（表證）</span><span>→ 辯方案情</span><span>→ 結案陳詞</span><span>→ 裁決</span><span>→ 求情／量刑</span></div>'
-   +'<p class="hint">'+COMPLEXITY[c.id].label+' · 本案難度：<b>'+diff().name+'</b>（'+diff().desc+'）。法庭時間預算 '+diff().time+' 分鐘；第 '+state.hearingDay+' 日聆訊。</p></div>'
-   +'<div class="defendant"><span class="lbl">被 告</span><h3 class="serif">'+c.defendant.name+'</h3><p><b>'+c.defendant.meta+'</b></p><p>'+c.defendant.desc+'</p></div></div>'
-   +'<h3 class="serif">控方開案陳詞</h3><div class="speeches" style="grid-template-columns:1fr">'+speechHTML(c.pros,"pros","控方")+'</div>'
-   +'<p class="hint">辯方開案陳詞將在中段陳詞後、辯方案情開始時作出。留意：律師盤問期間隨時可能提出反對，由你裁決；結案前亦可休庭取得進一步證據。</p>'
-   +'<div class="navrow"><span class="hint">聽完控方開案陳詞，進入控方案情，傳召控方證人。</span><button class="btn primary" data-go="pros">進入控方案情 →</button></div></div>';
+ if(state.phase==="brief"){
+  body=briefHTML()
+   +'<p class="hint" style="text-align:center;margin:16px 0 0">閱畢案情文件，撳下方「開庭」開始聆訊。審訊期間可隨時撳頂部「📄 案情」重閱。</p>';
+ }
+ else if(state.phase==="opening"){
+  body='<div class="panel"><h2 class="serif">開庭 · 控方開案陳詞</h2>'
+   +'<p class="hint" style="margin-top:0">被告 <b>'+c.defendant.name+'</b> 被控「'+c.charge+'」，否認控罪。先聽控方開案陳詞；辯方開案陳詞將在中段陳詞後、辯方案情開始時作出。</p>'
+   +qaLegendHTML()
+   +'<div class="speeches" style="grid-template-columns:1fr;margin-top:0">'+speechHTML(c.pros,"pros","🔵 控方開案陳詞")+'</div>'
+   +'<p class="hint">留意：律師盤問期間隨時可能提出反對，由你裁決；結案前亦可休庭取得進一步證據。</p>'
+   +'<div class="navrow"><button class="btn" data-sheet="brief">📄 重閱案情文件</button><button class="btn primary" data-go="pros">進入控方案情，傳召證人 →</button></div></div>';
  }
  else if(state.phase==="pros"){ body=caseSideHTML("pros"); }
  else if(state.phase==="mid"){
@@ -2256,7 +2412,7 @@ function renderCase(){
  else if(state.phase==="verdict"){
   var canJudge=!!state.verdict;
   body='<div class="panel"><h2 class="serif">裁決：定罪與否</h2>'
-   +'<p>被告 <b>'+c.defendant.name+'</b> 被控「'+c.charge+'」。控方須證明至毫無合理疑點。你已掌握 '+foundClues()+' / '+totalClues(c)+' 條關鍵線索，未解矛盾 '+unresolvedContra()+' 個，可先去底部「重點」分頁重溫。</p>'
+   +'<p>被告 <b>'+c.defendant.name+'</b> 被控「'+c.charge+'」。控方須證明至毫無合理疑點。你已掌握 '+foundClues()+' / '+totalClues(c)+' 條關鍵線索，未解矛盾 '+unresolvedContra()+' 個，可先撳底部「法官筆記」或「證人答案」重溫。</p>'
    +'<p class="hint">若裁定罪名成立，法庭將進入求情環節，聽取被告處境後再量刑——不會即時判刑。</p>'
    +'<div class="verdict-grid">'
    +'<button class="verdict-btn guilty'+(state.verdict==="guilty"?" on":"")+'" data-verdict="guilty">罪名成立<small>證據確鑿，毫無合理疑點 → 進入求情量刑</small></button>'
@@ -2287,12 +2443,13 @@ function renderCase(){
  }
  var dock="";
  var inWitnessPhase=state.phase==="pros"||state.phase==="def";
- if(state.phase==="side"||state.phase==="adjourned")state.uiTab="trial";
+ if(state.phase==="side"||state.phase==="adjourned"||state.phase==="brief")state.uiTab="trial";
  if(state.uiTab==="exhibits")body=exhibitsTabHTML();
- else if(state.uiTab==="record")body=recordHTML();
- else if(state.uiTab==="focus")body=focusHTML();
  else if(inWitnessPhase&&state.procView)body=procHTML(state.phase);
- if(state.uiTab==="trial"&&inWitnessPhase)dock=trialDockHTML(state.phase);
+ if(state.phase==="brief"){
+  dock='<div class="dock no-tab" id="actionDock"><div class="dock-in">'
+   +'<button class="btn brass open-court" data-open-court="1">⚖ 開庭 — 聽控方開案陳詞 →</button></div></div>';
+ }else if(state.uiTab==="trial"&&inWitnessPhase)dock=trialDockHTML(state.phase);
  document.getElementById("app").innerHTML=
   topbarHTML()
   +'<main class="shell-main" id="shellMain"><div class="wrap trial-wrap">'+body+'</div></main>'
@@ -2300,7 +2457,7 @@ function renderCase(){
  /* Fixed dock + tab bar must never cover content: reserve their height. */
  (function(){
   var main=document.getElementById("shellMain"),d=document.getElementById("actionDock");
-  var tabH=(state.phase==="side"||state.phase==="adjourned")?16:70;
+  var tabH=(state.phase==="side"||state.phase==="adjourned"||state.phase==="brief")?16:76;
   main.style.paddingBottom=((d?d.offsetHeight:0)+tabH+14)+"px";
  })();
  document.getElementById("homeBtn").addEventListener("click",renderHome);
@@ -2311,8 +2468,14 @@ function renderCase(){
    renderCase();window.scrollTo(0,0);
   });
  });
- Array.prototype.forEach.call(document.querySelectorAll("[data-roster]"),function(b){
-  b.addEventListener("click",function(){state.rosterOpen=!state.rosterOpen;renderCase()});
+ Array.prototype.forEach.call(document.querySelectorAll("[data-sheet]"),function(b){
+  b.addEventListener("click",function(){openSheet(b.getAttribute("data-sheet"))});
+ });
+ Array.prototype.forEach.call(document.querySelectorAll("[data-open-court]"),function(b){
+  b.addEventListener("click",function(){
+   state.phase="opening";state.maxPhase=Math.max(state.maxPhase,0);state.uiTab="trial";
+   gavel();renderCase();window.scrollTo(0,0);
+  });
  });
  Array.prototype.forEach.call(document.querySelectorAll("[data-proc]"),function(b){
   b.addEventListener("click",function(){
@@ -2335,12 +2498,6 @@ function renderCase(){
  Array.prototype.forEach.call(document.querySelectorAll("[data-pager-skip]"),function(b){
   b.addEventListener("click",function(){
    state.focusEntry=state.focusEnd;
-   renderCase();window.scrollTo(0,0);
-  });
- });
- Array.prototype.forEach.call(document.querySelectorAll("[data-record-filter]"),function(b){
-  b.addEventListener("click",function(){
-   state.recordFilter=b.getAttribute("data-record-filter");
    renderCase();window.scrollTo(0,0);
   });
  });
@@ -2522,7 +2679,7 @@ function renderCase(){
   });
  });
  Array.prototype.forEach.call(document.querySelectorAll("[data-lead-exhibit]"),function(b){
-  b.addEventListener("click",function(){state.exhibitPick=!state.exhibitPick;renderCase();scrollToPanel()});
+  b.addEventListener("click",function(){state.exhibitPick=!state.exhibitPick;renderCasePreserve()});
  });
  Array.prototype.forEach.call(document.querySelectorAll("[data-lead-exhibit-pick]"),function(b){
   b.addEventListener("click",function(){
@@ -2629,7 +2786,7 @@ function renderCase(){
   b.addEventListener("click",function(){
    var i=parseInt(b.getAttribute("data-side-ev"),10),e=SIDE_CASE.evidence[i];
    if(!state.sideExamined[i]){state.sideExamined[i]=true;state.sideMinutes+=5;addNote("支線證物 S-"+(i+1)+"："+e.title,e.clue,false,true);chime();toast("✎ 支線線索已記入法官筆記")}
-   renderCase();
+   renderCasePreserve();
   });
  });
  Array.prototype.forEach.call(document.querySelectorAll("[data-side-decision]"),function(b){
@@ -2646,7 +2803,8 @@ function renderCase(){
   b.addEventListener("click",function(){
    var i=parseInt(b.getAttribute("data-ev")||b.getAttribute("data-view-ev"),10);
    viewExhibit(i);
-   renderCase();scrollToPanel();
+   if(state.uiTab==="exhibits"){renderCase();window.scrollTo(0,0)}
+   else renderCasePreserve();
   });
  });
  Array.prototype.forEach.call(document.querySelectorAll("[data-extra-ev]"),function(b){
@@ -2656,10 +2814,10 @@ function renderCase(){
   });
  });
  Array.prototype.forEach.call(document.querySelectorAll("[data-verdict]"),function(b){
-  b.addEventListener("click",function(){state.verdict=b.getAttribute("data-verdict");if(state.verdict==="not")state.sentence=null;renderCase()});
+  b.addEventListener("click",function(){state.verdict=b.getAttribute("data-verdict");if(state.verdict==="not")state.sentence=null;renderCasePreserve()});
  });
  Array.prototype.forEach.call(document.querySelectorAll("[data-sent]"),function(b){
-  b.addEventListener("click",function(){state.sentence=parseInt(b.getAttribute("data-sent"),10);renderCase()});
+  b.addEventListener("click",function(){state.sentence=parseInt(b.getAttribute("data-sent"),10);renderCasePreserve()});
  });
  var jb=document.getElementById("judgeBtn");
  if(jb)jb.addEventListener("click",function(){
@@ -2715,7 +2873,9 @@ function renderResult(){
  document.getElementById("app").innerHTML=
   '<div class="topbar"><div class="topbar-in"><button class="btn tb-home" id="homeBtn">← 案件</button>'
   +'<div class="tb-main"><b class="serif">'+c.no+' · 判決書</b><span>上訴風險約 '+appeal+'% · 線索 '+foundClues()+'/'+totalClues(c)+'</span></div>'
-  +'<button class="btn tb-roster" id="noteBtn">筆記（'+foundClues()+'）</button></div></div>'
+  +'<button class="btn tb-brief" data-result-sheet="brief">📄 案情</button>'
+  +'<button class="btn tb-brief" data-result-sheet="answers">證人答案</button>'
+  +'<button class="btn tb-brief" id="noteBtn">法官筆記（'+foundClues()+'）</button></div></div>'
   +'<main class="shell-main"><div class="wrap trial-wrap"><div class="panel" style="text-align:center">'
   +'<p class="hint" style="margin-top:0">臨海市法院 · 判決書</p>'
   +'<span class="stamp '+(state.verdict==="guilty"?"guilty":"not")+'">'+verdictText+'</span>'
@@ -2756,6 +2916,9 @@ function renderResult(){
   +'</div></div></div></main>';
  document.getElementById("homeBtn").addEventListener("click",renderHome);
  document.getElementById("noteBtn").addEventListener("click",openDrawer);
+ Array.prototype.forEach.call(document.querySelectorAll("[data-result-sheet]"),function(b){
+  b.addEventListener("click",function(){openSheet(b.getAttribute("data-result-sheet"))});
+ });
  document.getElementById("retryBtn").addEventListener("click",function(){startCase(state.caseIdx)});
  var sb=document.getElementById("sideBtn");
  if(sb)sb.addEventListener("click",function(){state.sideReturn="result";state.phase="side";state.uiTab="trial";state.procView=null;renderCase();window.scrollTo(0,0)});
