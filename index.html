@@ -761,6 +761,29 @@ h1,h2,h3,.serif{font-family:"Noto Serif TC","Songti TC",serif;line-height:1.3}
   .composure-row{font-size:.78rem;gap:6px}
   .composure-note{font-size:.72rem}
 }
+
+/* ===== Round: nothing frozen over the story =====
+   The decision area sits INLINE in the page flow, directly after the
+   story/Q&A it belongs to — scroll down to it, nothing overlays text.
+   The tab row is a slim static row under the header. */
+.tabbar{position:static;border-top:0;border-bottom:1px solid var(--line);
+  background:var(--panel);padding-bottom:0}
+.tabbar button{min-height:46px;padding:5px 2px 4px;border-top:0;border-bottom:3px solid transparent}
+.tabbar button.on{border-bottom-color:var(--brass)}
+.dock{position:static;width:calc(100% - 24px);max-width:896px;margin:0 auto 20px;
+  border:2px solid var(--brass2);border-radius:16px;background:var(--panel);
+  box-shadow:0 10px 28px rgba(29,37,49,.10);padding:12px}
+.dock.no-tab{padding-bottom:12px}
+.dock-in{max-height:none;overflow:visible}
+.shell-main .ruling-btns,.navrow{position:static;background:none;backdrop-filter:none;
+  border:0;box-shadow:none;padding:0}
+.navrow{margin-top:14px}
+.wrap.trial-wrap{padding-bottom:10px}
+/* Optional procedure matters, offered only at natural breaks */
+.break-options{border:1.5px dashed var(--line);background:var(--panel);color:var(--muted);
+  border-radius:12px;padding:10px 12px;margin:12px 0 0;font-size:.92rem;line-height:1.55}
+.break-options .chip-row{margin:8px 0 0}
+.break-options .chip{text-align:left;min-height:44px;height:auto;white-space:normal;line-height:1.45}
 </style>
 </head>
 <body>
@@ -1726,8 +1749,7 @@ function groundsNoteHTML(){
  if(!avail.length)return "";
  return '<div class="grounds-note"><span>✎ <b>已記錄對質理由 '+avail.length+' 個</b>'
   +'（'+avail.map(function(r){return cur().witnesses[r.wit].name}).filter(function(v,i,a){return a.indexOf(v)===i}).join("、")
-  +'）— 唔使即刻處理，證人作供完畢／案情完結時可一次過重召對質；唔重召亦唔會扣分。</span>'
-  +'<button class="chip" data-recall-jump="1">↩ 重召證人（可選）</button></div>';
+  +'）— 唔使即刻處理，證人作供完畢／案情完結時可一次過重召對質；唔重召亦唔會扣分。</span></div>';
 }
 function recallBreakHTML(breakKey,contextText){
  /* Neutral optional offer at a natural break. */
@@ -1828,7 +1850,7 @@ function helpSheetHTML(){
  +'<li><b>反對</b>：律師覺得問題唔合規矩會提出反對。你先睇完整問題，再裁決「反對成立」（問題剔除，證人唔使答）定「反對不成立」（證人照答）。律師用引導、傳聞、複合問題、扭曲證供、無關轉移視線或者施壓手法時，你亦可以主動介入：容許、制止警告、要求重問或者剔除證供。</li>'
  +'<li><b>表證</b>：控方案情完結後，辯方可以申請「無須答辯」。呢個階段唔衡量證人可唔可信，只問控方證據表面上夠唔夠支持定罪。表證成立，被告就要答辯，進入辯方案情。</li>'
  +'<li><b>重召證人（可選，唔使急）</b>：之後嘅證供或者證物同先前證人講法矛盾時，法庭只會先將對質理由記錄低（畫面會低調顯示「已記錄對質理由 X 個」），唔會即刻叫你重召。去到自然停頓位——證人作供完畢、控／辯方案情完結、結案陳詞之前——先會中性提出「重召證人對質（可選）／暫不重召，繼續審訊」，一次可以處理多個理由。揀暫不重召唔會扣分，提示會收起，去到下一個停頓位或者有新理由先再提；只有強矛盾去到裁決都未釐清，先會影響上訴風險。理據薄弱硬要重召，可能俾律師成功反對，或者令證人解釋得更圓滿。</li>'
- +'<li><b>證物狀態</b>：分三種——「未呈堂」（律師未呈交，唔顯示內容）、「已呈堂 · 未查看」（律師呈交咗，但你未睇；呈交同喺問答提及都唔等於你睇咗）、「✓ 已查看」（你明確撳「👁 查看內容」睇過）。只有已查看嘅證物先可以用嚟對質。唔撳查看掣，狀態會一直係「未查看」。</li></ul></div>'
+ +'<li><b>證物狀態</b>：「未呈堂」／「已呈堂 · 未查看」／「✓ 已查看」。只有已查看嘅證物先可以用嚟對質。</li></ul></div>'
  +'<div class="help-sec"><h3 class="serif">邊度要撳？決定位點認</h3><p>要你做決定嘅地方，會有一個金色框，上面寫明「<b>👉 請法官選擇</b>」或者「<b>👉 請裁決</b>」，入面嘅選項有編號（1、2、3…）、全寬大掣，每個選項下面寫明後果——撳其中一個就得。問答卡、證物卡呢啲資訊卡唔係掣，唔使撳。「▶ 繼續」掣係實色大掣，同編號選項分開，代表唔使揀、直接下一步。</p></div>'
  +'<div class="help-sec"><h3 class="serif">冷靜度（情緒指標）有咩用</h3><ul>'
  +'<li>證人入席後，頂部會顯示佢嘅<b>冷靜度</b>（0–100）同狀態（鎮定／緊張／情緒激動／接近崩潰）。</li>'
@@ -1836,7 +1858,7 @@ function helpSheetHTML(){
  +'<li><b>會回升</b>：你制止不當提問、警告律師、要求律師中性重問、結束追問俾證人喘息、休庭休息。</li>'
  +'<li><b>低過 30</b>：證人情緒激動，答話變得簡短、可靠性下降，可信度受損，衡量證供時要格外謹慎。</li>'
  +'<li><b>低過 15</b>：證人崩潰、無法繼續作答。你要裁決：<b>短暫休庭讓證人平復</b>（花法庭時間，冷靜度回復，之後同一階段繼續），或者<b>繼續盤問</b>（上訴風險上升、公眾信任下降，答話可靠性存疑）。</li></ul></div>'
- +'<div class="help-sec"><h3 class="serif">顏色點分</h3><p>🔵 律師問、🟢 證人答、🟣 法官（你）問／裁決、🔴 反對、🟤 證物。底部「證人問答」可以按次序覆核全部問答，「法官筆記」睇線索同矛盾，「證物」睇呈堂狀態，頂部「📄 案情」隨時重閱案情文件。</p></div>'
+ +'<div class="help-sec"><h3 class="serif">顏色點分</h3><p>🔵 律師問、🟢 證人答、🟣 法官（你）問／裁決、🔴 反對、🟤 證物。上方「證人問答」可以按次序覆核全部問答，「法官筆記」睇線索同矛盾，「證物」睇呈堂狀態，頂部「📄 案情」隨時重閱案情文件。</p></div>'
  +'<div class="help-sec"><h3 class="serif">評分同上訴風險</h3><ul>'
  +'<li><b>判案準確度</b>：裁決同量刑係咪恰當，佔分最重。</li>'
  +'<li><b>證據掌握</b>：查明幾多關鍵線索；問啱問題、查看證物、追問矛盾都會增加。</li>'
@@ -1917,7 +1939,7 @@ function briefHTML(){
   +'<h3 class="serif">證人名單（關係 · 傳召原因）</h3>'+wits
   +'<h3 class="serif">證物清單</h3>'+evs
   +'<h3 class="serif">審訊流程</h3><div class="roadmap"><span>控方開案陳詞</span><span>→ 控方傳召證人</span><span>→ 控方案情完結</span><span>→ 中段陳詞（表證）</span><span>→ 辯方開案</span><span>→ 辯方傳召證人</span><span>→ 結案陳詞（辯方先、控方後）</span><span>→ 裁決</span><span>→ 求情</span><span>→ 量刑</span></div>'
-  +'<p class="hint">每位證人先由傳召方「傳召入席」，依次經主問 → 盤問 → 覆問，律師問完先到法官澄清；律師提問手法不當時，你可即時介入。審訊期間隨時撳底部「證人問答」按次序覆核全部問答、「法官筆記」查看線索，或頂部「案情」重閱本文件。</p>'
+  +'<p class="hint">每位證人先由傳召方「傳召入席」，依次經主問 → 盤問 → 覆問，律師問完先到法官澄清；律師提問手法不當時，你可即時介入。審訊期間隨時撳上方「證人問答」按次序覆核全部問答、「法官筆記」查看線索，或頂部「案情」重閱本文件。</p>'
   +'</div>';
 }
 function answersSheetHTML(){
@@ -2085,7 +2107,7 @@ function renderHome(opts){
  +resumeCardHTML()
  +'<div class="howto">'
  +'<div><b>一、先閱卷，再開庭</b><p>揀好難度先睇案情文件：控罪、被告、雙方律師、待決爭議點、證人關係與傳召原因、證物清單，閱畢先撳「開庭」。之後按真實次序審訊：控方開案 → 傳召控方證人 → 控方案情完結 → 中段陳詞（表證）→ 辯方開案 → 傳召辯方證人 → 結案陳詞（辯方先、控方後）→ 裁決 → 求情 → 量刑。</p></div>'
- +'<div><b>二、一版一個決定，一撳覆核</b><p>問答分色：🔵律師問、🟢證人答、🟣法官問、🔴反對、🟤證物。傳召證人有清楚選擇步驟，法官追問全寬顯示前問／前答；底部「證人問答」「法官筆記」一撳即覆核（問答按傳召次序、逐問編號，問題答案一齊分色），頂部「案情」隨時重閱文件，關閉後返到原位，唔使碌前碌後。</p></div>'
+ +'<div><b>二、一版一個決定，一撳覆核</b><p>問答分色：🔵律師問、🟢證人答、🟣法官問、🔴反對、🟤證物。傳召證人有清楚選擇步驟，法官追問全寬顯示前問／前答；上方「證人問答」「法官筆記」一撳即覆核（問答按傳召次序、逐問編號，問題答案一齊分色），頂部「案情」隨時重閱文件，關閉後返到原位，唔使碌前碌後。</p></div>'
  +'<div><b>三、難度、提示與自動儲存</b><p>入門提示充足（矛盾標示、律師手法標籤加建議方向、下一步建議），標準提示較少，專家無提示。要你揀嘅地方有金色「👉 請法官選擇」框同編號大掣；對質理由會先記錄，唔使即刻重召，停頓位先可選一次過處理；證人頂部有冷靜度情緒指標。進度每一步自動儲存：撳錯掣去咗主頁或者重新整理，都可以用主頁「▶ 繼續審訊」返到原位。唔識玩隨時撳「？玩法」。定罪後先求情、後量刑，輕判可以有理據。</p></div>'
  +'</div>'
  +'<div class="section-title"><h2>待審案件</h2><span>星數為案情複雜度；難度由你逐案選擇 · 改編自真實事件類型，人物與情節均屬虛構</span></div>'
@@ -2351,10 +2373,9 @@ function leadParts(){
      });
     }
    }else{
-    var note="📁 證物對質未開放：要律師呈交、再由你明確查看內容後先可用。";
-    if(unviewed.length)note+="以下證物狀態係「已呈堂 · 未查看」（唔撳查看掣唔會當你睇咗）：";
+    var note="📁 證物對質未開放（未有已查看證物）。";
     var viewBtns=unviewed.map(function(i){
-     return '<button class="btn brass" data-view-ev="'+i+'">👁 查看 '+evCode(c,i)+' · '+esc(c.evidence[i].title)+' 內容（撳呢個先算睇咗）</button>';
+     return '<button class="btn brass" data-view-ev="'+i+'">👁 查看 '+evCode(c,i)+' · '+esc(c.evidence[i].title)+' 內容</button>';
     }).join("");
     options.push({cat:"exhibit-note",html:'<div class="lead-note">'+note+viewBtns+'</div>'});
    }
@@ -2415,7 +2436,7 @@ function recallParts(){
  return {
   title:"重召證人："+w.name+"（"+sideName(w.side)+"證人）",
   recap:(prevQARecapHTML(state.recallPanelWit)
-    ||('<span class="recap-line"><span class="recap-tag a">🟢 先前證供 · '+w.name+'</span>「'+esc(recap||"見底部「證人問答」。")+'」</span>'))
+    ||('<span class="recap-line"><span class="recap-tag a">🟢 先前證供 · '+w.name+'</span>「'+esc(recap||"見上方「證人問答」。")+'」</span>'))
    +'<span class="recap-line">證人已重新站上證人席，揀選以哪項矛盾或證據對質；理據薄弱可能令證人解釋得更圓滿或招致反對。</span>',
   btns:btns
    +'<button class="lead-btn" data-recall-weak="'+state.recallPanelWit+'">⚠ 無新理據，強行重召再問清楚<small>理據薄弱：對方律師很可能以重複盤問為由反對；即使問下去，證人亦可能解釋得更圓滿或補充不利細節（約 10 分鐘）</small></button>'
@@ -2458,11 +2479,11 @@ function entryHTML(entry,opts){
   return '<div class="qa-card qa-exhibit"><span class="tag">🟤 證物 — '+lawyerLabel(e.side)+' 呈交 → 法庭［'+stage+'］</span>'
    +'<p><b>'+code+' · '+esc(e.title)+'</b>（'+e.type+'）<br>'+esc(e.summary)+'<br>'
    +'<span class="side-badge '+e.side+'">'+sideName(e.side)+'證物</span> '
-   +(seen?'<span class="status-pill done">✓ 已查看</span> 你已查看內容，現可用於對質。'
-         :'<span class="status-pill wait">已呈堂 · 未查看</span> 律師呈交唔等於你睇咗——要你明確撳「查看內容」先算睇咗，查看後才可用於對質。')+'</p>'
+   +(seen?'<span class="status-pill done">✓ 已查看</span>'
+         :'<span class="status-pill wait">已呈堂 · 未查看</span>')+'</p>'
    +(seen?'<p style="margin-top:8px">'+esc(e.detail)+'</p>'
           +(e.clue?'<p style="margin-top:8px"><b style="color:var(--brass)">'+(e.contra&&hintsOn()?"⚖ 矛盾發現":"✎ 記入筆記")+'：</b>'+esc(e.clue)+'</p>':"")
-         :(opts&&opts.dockView?'<p class="hint" style="margin:8px 0 0">想睇就去底部「證物」分頁，撳「👁 查看內容」；唔撳就一直係「未查看」。</p>':'<button class="btn brass" data-view-ev="'+entry.exhibit+'">👁 查看 '+code+' 證物內容（撳呢個先算睇咗）</button>'))
+         :'<button class="btn brass" data-view-ev="'+entry.exhibit+'">👁 查看 '+code+' 證物內容</button>')
    +'</div>';
  }
  var q=entry.custom?{q:entry.custom.q,a:entry.custom.a,clue:entry.custom.clue,contra:entry.custom.contra,resolves:entry.custom.resolves,effect:entry.custom.effect}:w.questions[entry.q];
@@ -2529,7 +2550,7 @@ function objectionHTML(includeBtns){
   +'<div class="qa-card qa-q '+info.askerSide+'" style="margin-right:0"><span class="tag">'+(info.askerSide==="judge"?"🟣 法官問":"🔵 律師問")+' — '+esc(info.asker)+' → 證人 '+w.name+'［'+info.stage+'］</span><p>「'+esc(info.q)+'」</p></div>'
   +'<div class="qa-card qa-objection" style="margin:0"><span class="tag">🔴 反對 — '+esc(formatBy(o.by))+'（針對上面這條問題）</span><p>「'+esc(o.ground)+'」</p></div>'
   +'</div>'
-  +'<p class="hint" style="margin:10px 0 0">證人 '+w.name+' 尚未回答。你的裁決決定上面這條問題能否繼續。'+(includeBtns===false?" 喺下方決定欄揀裁決。":"")+'</p>'
+  +'<p class="hint" style="margin:10px 0 0">證人 '+w.name+' 尚未回答。你的裁決決定上面這條問題能否繼續。'+(includeBtns===false?" 喺下方選擇區揀裁決。":"")+'</p>'
   +(state.difficulty==="easy"?nextHintHTML(o.correct==="sustain"
      ?"呢條問題有傳聞、與案情無關或者重複盤問嘅問題，建議方向：<b>反對成立</b>，剔除問題。"
      :"呢條問題屬測試證人誠信或者與案情直接相關嘅正當提問，建議方向：<b>反對不成立</b>，俾證人回答。"):"")
@@ -2664,7 +2685,7 @@ function completePanelHTML(side){
                  :"下一步：結案陳詞——按香港慣例，辯方先陳詞，控方其後回應／陳詞。")+'</p>'
   +recallBreakHTML(side==="pros"?"pros-end":"before-closing",
      sideName(side)+"案情已經完結，係一個自然停頓位。")
-  +'<p class="hint" style="margin:0">進入下一步前，亦可處理新證據／休庭申請，或返回證人席補問澄清。</p>'
+  +breakOptionsHTML(side)
   +'<div class="dock-nav"><button class="btn" data-revisit-wit="1">返回證人席補問</button>'
   +(side==="pros"?'<button class="btn primary" data-go="mid">中段陳詞（表證裁定）→</button>'
                  :'<button class="btn primary" data-go="closing">結案陳詞（辯方先）→</button>')
@@ -2852,7 +2873,7 @@ function lawyerNextHTML(wit){
  }).filter(Boolean);
  return nextHintHTML("撳下面大掣，聽"+info.who+info.name+"證人。留意律師有冇用引導、無關或者施壓手法——有嘅話你可以即時介入，入門模式會標示手法同建議方向。")
   +'<p class="dock-recap" style="margin-bottom:10px">下一步：<b>'+info.who+' '+info.name+' '+w.name+'</b>'
-  +(tender.length?"，並正式呈交證物 "+tender.join("、")+"（查看後可用於對質）":"")
+  +(tender.length?"，並正式呈交證物 "+tender.join("、"):"")
   +'。如有反對，會先顯示完整問題再由你裁決。</p>'
   +'<button class="continue-btn" data-lawyer-next="1">▶ 繼續：'+info.who+' '+info.name+'證人 '+w.name+'</button>';
 }
@@ -2970,12 +2991,12 @@ function applicationsHTML(side,hideChoices){
   return '<div class="dynamic"><h3 class="serif">📁 '+sideName(side)+'申請呈堂新證據：'+esc(a.title)+'</h3>'
    +'<p style="margin:0"><b>申請 — '+lawyerLabel(side)+' → 法庭：</b>「'+a.pitch+'」</p>'
    +'<p style="margin:8px 0 0"><b style="color:var(--red)">🙋 反對 — '+lawyerLabel(side==="pros"?"def":"pros")+'（針對上面申請）：</b>「'+a.objection+'」</p>'
-   +'<p class="hint">衡量相關性、遲交披露的公平性、傳聞／可靠性，以及證明價值與偏見風險，再作裁定。裁定錯誤會推高上訴風險或損害公眾信任（約 15 分鐘）。'+(hideChoices?" 喺下方決定欄裁定。":"")+'</p>'
-   +(hideChoices?"":'<div class="decision-zone"><p class="dz-head">👉 請裁決<small>撳下面其中一個編號掣</small></p><div class="choice-grid">')
+   +'<p class="hint">衡量相關性、遲交披露的公平性、傳聞／可靠性，以及證明價值與偏見風險，再作裁定。裁定錯誤會推高上訴風險或損害公眾信任（約 15 分鐘）。'+(hideChoices?" 喺下方選擇區裁定。":"")+'</p>'
+   +(hideChoices?"":'<div class="decision-zone"><p class="dz-head">👉 請裁決<small>撳下面其中一個編號掣</small></p><div class="choice-grid">'
    +'<button class="lead-btn" data-app="'+a.id+'" data-app-choice="admit">批准呈堂<small>全份證據納入考慮</small></button>'
    +'<button class="lead-btn" data-app="'+a.id+'" data-app-choice="limit">有限度接納<small>只接納相關部分，遮蓋其餘內容或限制用途</small></button>'
    +'<button class="lead-btn drop" data-app="'+a.id+'" data-app-choice="exclude">拒絕呈堂<small>證據不納入考慮</small></button>'
-   +(hideChoices?"":"</div></div>")+'</div>';
+   +'</div></div>')+'</div>';
  }).join("");
  return '<div class="panel section-panel app-sec"><h2 class="serif">新證據申請</h2>'
   +'<p class="hint">審訊中途，控辯雙方可申請呈堂新證據。申請方須交代相關性，對方可以遲交披露、偏見或傳聞／可靠性為由反對，由你裁定批准、拒絕或有限度接納。</p>'+body+'</div>';
@@ -3008,7 +3029,7 @@ function adjournHTML(hideChoices){
  }).join(""):'<p class="hint">本案休庭次數已用完（'+state.difficulty+'難度上限 '+adjournLimit()+' 次），須以現有證據繼續審訊。</p>';
  return '<div class="panel section-panel adj-sec"><h2 class="serif">休庭與進一步證據</h2>'
   +'<p class="hint">毋須一庭定案：結案陳詞前，你可休庭並指示取得進一步證供或證明，於下一聆訊日復庭。現為第 '+state.hearingDay+' 日聆訊，已休庭 '+state.adjournCount+' / '+adjournLimit()+' 次。休庭代價：公眾信任下降、法庭時間增加；結果可能有利、不利或無結論。</p>'
-  +results+(hideChoices?'<p class="hint">喺下方決定欄揀休庭指示，或者返回審訊繼續。</p>':'<div class="decision-zone"><p class="dz-head">👉 請法官選擇<small>撳下面其中一個編號掣揀休庭指示</small></p><div class="choice-grid">'+btns+'</div></div>')+'</div>';
+  +results+(hideChoices?'<p class="hint">喺下方選擇區揀休庭指示，或者返回審訊繼續。</p>':'<div class="decision-zone"><p class="dz-head">👉 請法官選擇<small>撳下面其中一個編號掣揀休庭指示</small></p><div class="choice-grid">'+btns+'</div></div>')+'</div>';
 }
 function startAdjourn(id){
  if(state.adjournCount>=adjournLimit())return;
@@ -3041,24 +3062,23 @@ function evidenceSectionHTML(side){
   }
   if(!state.examined[i]){
    return '<div class="ev-card"><span class="type"><span class="side-badge '+side+'">'+sideName(side)+'證物</span> '+evCode(c,i)+' · '+e.type+' <span class="status-pill wait">已呈堂 · 未查看</span></span><h3 class="serif">'+e.title+'</h3><p>'+e.summary+'</p>'
-    +'<p class="ev-status-line">已由'+lawyerLabel(side)+'正式呈交，但你<b>尚未查看</b>內容——唔撳下面個掣，唔會當你睇咗。查看後才可用於對質。</p>'
-    +'<button class="btn brass ev-view-btn" data-view-ev="'+i+'">👁 查看 '+evCode(c,i)+' 內容（撳呢個先算睇咗）</button></div>';
+    +'<button class="btn brass ev-view-btn" data-view-ev="'+i+'">👁 查看 '+evCode(c,i)+' 內容</button></div>';
   }
   return '<div class="ev-card"><span class="type"><span class="side-badge '+side+'">'+sideName(side)+'證物</span> '+evCode(c,i)+' · '+e.type+' <span class="status-pill done">✓ 已查看</span></span><h3 class="serif">'+e.title+'</h3><p>'+e.summary+'</p>'
-   +'<p class="ev-status-line"><span class="seen">✓ 已呈堂並已查看，可用於對質</span></p>'
+   +''
    +'<button class="btn ev-view-btn" data-ev="'+i+'">重閱 '+evCode(c,i)+' 內容</button></div>';
  }).join("");
  var extraCards=state.extraEvidence.map(function(e,i){
   if(e.side!==side)return "";
   return '<div class="ev-card"><span class="type"><span class="side-badge '+side+'">'+sideName(side)+'證物</span> 新證據'+(e.limited?"（有限度接納）":"")+' <span class="status-pill '+(state.extraEvOpen===i?"done":"wait")+'">'+(state.extraEvOpen===i?"✓ 已查看":"已呈堂 · 未查看")+'</span></span><h3 class="serif">'+esc(e.title)+'</h3><p>經法庭裁定呈堂的新證據。</p>'
-   +'<button class="btn '+(state.extraEvOpen===i?"":"brass")+' ev-view-btn" data-extra-ev="'+i+'">'+(state.extraEvOpen===i?"重閱內容":"👁 查看內容（撳呢個先算睇咗）")+'</button></div>';
+   +'<button class="btn '+(state.extraEvOpen===i?"":"brass")+' ev-view-btn" data-extra-ev="'+i+'">'+(state.extraEvOpen===i?"重閱內容":"👁 查看內容")+'</button></div>';
  }).join("");
  var detail="";
  if(state.evOpen!==null&&c.evidence[state.evOpen]&&c.evidence[state.evOpen].side===side&&exhibitReady(state.evOpen)){
   var e=c.evidence[state.evOpen];
   detail='<div class="ev-detail" style="margin:0 0 4px"><h3 class="serif"><span class="side-badge '+e.side+'">'+sideName(e.side)+'證物</span> '+evCode(c,state.evOpen)+' · '+e.title+'（已呈堂並已查看）</h3><p>'+e.detail+'</p>'
    +(e.clue?'<p style="margin-bottom:0"><b style="color:var(--brass)">'+(e.contra&&hintsOn()?"⚖ 矛盾發現":"✎ 記入筆記")+'：</b>'+e.clue+'</p>':"")
-   +'<p class="hint" style="margin-bottom:0">此證物現可用於對質：若與先前證供矛盾，可撳「重召證人」對質；法官澄清期間亦會出現具名的證物對質選項。</p></div>';
+   +'<p class="hint" style="margin-bottom:0">此證物現可用於對質。</p></div>';
  }
  if(state.extraEvOpen!==null&&state.extraEvidence[state.extraEvOpen]&&state.extraEvidence[state.extraEvOpen].side===side){
   var xe=state.extraEvidence[state.extraEvOpen];
@@ -3069,7 +3089,7 @@ function evidenceSectionHTML(side){
  var seenN=c.evidence.filter(function(e,i){return e.side===side&&exhibitReady(i)}).length;
  var totalN=c.evidence.filter(function(e){return e.side===side}).length;
  return '<div class="panel section-panel"><h2 class="serif"><span class="side-badge '+side+'">'+sideName(side)+'證物</span> 證物欄</h2>'
-  +'<p class="hint">次序：'+lawyerLabel(side)+'在傳召證人主問／覆問時正式呈交證物 → 你查看內容 → 才可用於對質。現已呈堂 '+introN+' / '+totalN+' 件，已查看 '+seenN+' 件。</p>'
+  +'<p class="hint">現已呈堂 '+introN+' / '+totalN+' 件，已查看 '+seenN+' 件。</p>'
   +detail+'<div class="ev-grid" style="margin-top:14px">'+cards+extraCards+'</div></div>';
 }
 function scrollToPanel(){window.scrollTo(0,0)}
@@ -3271,7 +3291,7 @@ function trialDockHTML(side){
    var viewBtns=unviewed.length
     ?'<div class="grounds-note" style="margin-bottom:10px"><span>📁 <b>'+unviewed.length+' 件證物已呈堂 · 未查看</b>（'
       +unviewed.map(function(i){return evCode(cur(),i)}).join("、")
-      +'）— 律師呈交唔等於你睇咗，狀態會一直係「未查看」，直到你去證物頁明確撳「查看內容」。</span>'
+      +'）</span>'
       +'<button class="chip" data-tab="exhibits">去證物頁查看 →</button></div>'
     :"";
    if(allSideDone(side)&&sideWitIdx(side).every(function(i){return state.witnessDone[i]})){
@@ -3304,16 +3324,30 @@ function trialDockHTML(side){
  }
  return '<div class="dock" id="actionDock"><div class="dock-in">'+inner+'</div></div>';
 }
-function procChipsHTML(side){
- var recallN=recallAvailable().length;
- var apps=NEW_EVIDENCE.filter(function(a){return a.caseId===cur().id&&a.side===side&&!state.applications[a.id]});
- var sideStarted=cur().witnesses.some(function(w,i){return w.side===side&&lawyerStageOf(i)>0});
- var appN=sideStarted?apps.length:0;
- return groundsNoteHTML()
-  +'<div class="chip-row" aria-label="程序事項">'
-  +'<button class="chip" data-proc="apps">新證據申請'+(appN?'<span class="n">'+appN+'</span>':"")+'</button>'
-  +'<button class="chip" data-proc="adjourn">休庭·剩'+(adjournLimit()-state.adjournCount)+'次</button>'
-  +'</div>';
+/* Procedure matters are NOT permanent top buttons. A new-evidence
+   application / adjournment is offered only at natural breaks —
+   a witness finished, a side's case complete, before closing —
+   alongside the optional recall offer. */
+function breakOptionsHTML(side){
+ var started=cur().witnesses.some(function(w,i){return w.side===side&&lawyerStageOf(i)>0});
+ if(!started)return "";
+ var pend=NEW_EVIDENCE.filter(function(a){return a.caseId===cur().id&&a.side===side&&!state.applications[a.id]})[0];
+ var btns="";
+ if(pend)btns+='<button class="chip" data-proc="apps">📁 '+sideName(side)+'申請呈堂新證據：'+esc(pend.title)+'</button>';
+ if(state.adjournCount<adjournLimit())
+  btns+='<button class="chip" data-proc="adjourn">⏸ 休庭並指示取得進一步證據（剩 '+(adjournLimit()-state.adjournCount)+' 次）</button>';
+ if(!btns)return "";
+ return '<div class="break-options"><span>停頓位程序事項（可選，唔處理亦可直接繼續審訊）：</span>'
+  +'<div class="chip-row">'+btns+'</div></div>';
+}
+function pendingAppsHTML(){
+ /* Last natural break before verdict: any application a side never
+    got to make is heard inline here, in the flow. */
+ return ["pros","def"].map(function(side){
+  var pend=NEW_EVIDENCE.filter(function(a){return a.caseId===cur().id&&a.side===side&&!state.applications[a.id]})[0];
+  var started=cur().witnesses.some(function(w,i){return w.side===side&&lawyerStageOf(i)>0});
+  return pend&&started?applicationsHTML(side,false):"";
+ }).join("");
 }
 function composureHintHTML(){
  if(state.hintSeen.composure)return "";
@@ -3343,7 +3377,7 @@ function caseSideHTML(side){
  var rulingBanner=(side==="def"&&state.midRuling==="continue"&&defOpening)
   ?'<div class="ruling-banner">🟣 <b>裁定：表證成立。</b>辯方無須答辯申請被駁回，被告須答辯。現進入辯方案情：先聽辯方開案陳詞，再傳召辯方證人。</div>':"";
  if(state.pendingObjection||state.pendingLawyer){
-  main='<div class="latest-label"><b>最新一問</b><span>反對待裁決 · 喺下方決定欄裁決</span></div>'+objectionHTML(false);
+  main='<div class="latest-label"><b>最新一問</b><span>反對待裁決 · 喺下方選擇區裁決</span></div>'+objectionHTML(false);
  }else if(allSideDone(side)&&sideWitIdx(side).every(function(i){return state.witnessDone[i]})){
   main=completePanelHTML(side);
  }else if(!isSummoned(state.witIdx)){
@@ -3355,12 +3389,12 @@ function caseSideHTML(side){
   var idx2=latestEntryIdx(state.witIdx);
   if(idx2>=0){
    main='<div class="latest-label"><b>'+(pg?"新證供（逐條睇）":"最新一問一答")+'</b><span>'
-    +(pg?"第 "+pg.pos+" / "+pg.total+" 條 · 下方按「下一條」":"撳底部「證人問答」按次序覆核全部問答")+'</span></div>'
+    +(pg?"第 "+pg.pos+" / "+pg.total+" 條 · 下方按「下一條」":"撳上方「證人問答」按次序覆核全部問答")+'</span></div>'
     +'<div class="latest-stack">'+entryHTML(state.log[idx2],{dockView:true})+'</div>';
   }else{
    main='<div class="latest-label"><b>證人入席</b><span>先律師主問、盤問、覆問，再到你提問</span></div>'
     +'<div class="latest-stack"><div class="qa-card qa-a" style="margin-left:0"><span class="tag">🟢 證人入席 — '+sideName(w.side)+'證人 '+w.name+'</span><p>'+w.intro+'</p></div></div>'
-    +'<p class="hint">'+sideName(side)+'依次傳召證人。證物會由律師喺主問／覆問時正式呈交，你查看後先可以用嚟對質；律師提問手法不當時，你可即時介入。</p>';
+    +'<p class="hint">'+sideName(side)+'依次傳召證人。律師提問手法不當時，你可即時介入。</p>';
   }
  }
  var deciding=!!(state.pendingObjection||state.pendingLawyer);
@@ -3371,9 +3405,11 @@ function caseSideHTML(side){
      (傳召下一位) also counts as 暫不重召. */
   return recallBreakHTML(state.pendingRecallBreak.key,
    cur().witnesses[state.pendingRecallBreak.finished].name+"已經作供完畢，傳召下一位證人之前係一個自然停頓位。")
+   +breakOptionsHTML(side)
    +'<p class="hint" style="text-align:center">唔想處理可以直接撳下方「▶ 傳召 '+cur().witnesses[state.witIdx].name+' 入席」繼續，同揀「暫不重召」一樣，唔扣分、唔再催。</p>';
  }
- return (isSummoned(state.witIdx)?composureHintHTML():"")+procChipsHTML(side)+deferredHTML()+main;
+ return (isSummoned(state.witIdx)?composureHintHTML():"")+groundsNoteHTML()+deferredHTML()+main
+  +(!isSummoned(state.witIdx)?breakOptionsHTML(side):"");
 }
 function procHTML(side){
  if(state.procView==="recall"){
@@ -3381,7 +3417,7 @@ function procHTML(side){
   if(state.pendingRecallObjection)extra=objectionHTML(false);
   else if(state.recallPanelWit!==null){
    var rp=recallParts();
-   extra='<div class="recall-banner"><h3 class="serif">'+esc(rp.title)+'</h3><p style="margin:0">'+rp.recap+'</p><p class="hint" style="margin:8px 0 0">喺下方決定欄揀對質理據。</p></div>';
+   extra='<div class="recall-banner"><h3 class="serif">'+esc(rp.title)+'</h3><p style="margin:0">'+rp.recap+'</p><p class="hint" style="margin:8px 0 0">喺下方選擇區揀對質理據。</p></div>';
   }
   return extra+recallSectionHTML();
  }
@@ -3398,7 +3434,7 @@ function exhibitsTabHTML(){
   +'<p class="hint" style="margin:0">狀態一覽：<span class="status-pill done">✓ 已查看 '+viewed+'</span> '
   +'<span class="status-pill wait">已呈堂未查看 '+tendered+'</span> '
   +'<span class="status-pill none">未呈堂 '+notYet+'</span><br>'
-  +'次序：律師正式呈交 → 你查看內容 → 先可用於對質。未呈堂證物唔會顯示內容。</p></div>'
+  +'</p></div>'
   +evidenceSectionHTML("pros")+evidenceSectionHTML("def");
 }
 function renderCase(){
@@ -3419,7 +3455,7 @@ function renderCase(){
   body='<div class="panel"><h2 class="serif">開庭 · 控方開案陳詞</h2>'
    +'<p class="hint" style="margin-top:0">被告 <b>'+c.defendant.name+'</b> 被控「'+c.charge+'」，否認控罪。按真實次序：先聽控方開案陳詞，再由控方傳召證人；辯方開案陳詞將在中段陳詞後、辯方案情開始時作出。</p>'
    +'<div class="speeches" style="grid-template-columns:1fr;margin-top:0">'+speechHTML(c.pros,"pros","🔵 控方開案陳詞")+'</div>'
-   +'<p class="hint">留意：每位證人先傳召入席，經主問 → 盤問 → 覆問，律師問完先到你法官澄清；律師用引導、無關、轉移視線或施壓手法提問時，你可即時介入。重召、新證據與休庭屬程序申請，可在審訊中提出。</p>'
+   +'<p class="hint">留意：每位證人先傳召入席，經主問 → 盤問 → 覆問，律師問完先到你法官澄清；律師用引導、無關、轉移視線或施壓手法提問時，你可即時介入。重召、新證據申請與休庭會在證人作供完畢、案情完結等停頓位提出，唔會阻住審訊。</p>'
    +nextHintHTML("聽完控方開案，撳「進入控方案情」傳召第一位證人。唔明流程隨時撳頂部「？玩法」。")
    +'<div class="navrow"><button class="btn" data-sheet="brief">📄 重閱案情文件</button><button class="btn primary" data-go="pros">進入控方案情：傳召第一位證人 →</button></div></div>';
  }
@@ -3443,7 +3479,7 @@ function renderCase(){
   }else if(state.midStep>=1){
    midBody=defSpeech+prosSpeech
     +'<p class="mid-step-label" style="margin-top:16px">第三步 · 你的裁定（表證是否成立）</p>'
-    +'<p class="hint" style="margin-top:0">裁定前可撳底部「證人問答」覆核控方證供，或「法官筆記」查看線索；裁定後劇情即時繼續。</p>'
+    +'<p class="hint" style="margin-top:0">裁定前可撳上方「證人問答」覆核控方證供，或「法官筆記」查看線索；裁定後劇情即時繼續。</p>'
     +'<div class="decision-zone"><p class="dz-head">👉 請裁決<small>撳下面其中一個編號掣，裁定表證是否成立</small></p>'
     +'<div class="ruling-btns">'
     +'<button class="ruling-btn" data-mid="continue">表證成立<small>駁回無須答辯申請，被告須答辯，即時進入辯方案情</small></button>'
@@ -3484,14 +3520,15 @@ function renderCase(){
    +'<div class="speeches">'+speechHTML(c.def,"def","🔵 辯方結案陳詞（先）",c.closingDef)+speechHTML(c.pros,"pros","🔵 控方結案／回應陳詞（後）",c.closingPros)+'</div>'
    +'<div class="dynamic"><h3 class="serif">雙方就你查明事實的交鋒</h3><ul class="keypoints">'+dyn+'</ul></div>'
    +'<div class="navrow"><span><button class="btn" data-go="pros">返回控方案情</button> <button class="btn" data-go="def">返回辯方案情</button></span>'
-   +'<button class="btn brass" data-go="verdict">退庭商議，準備裁決 →</button></div></div>'+adjournHTML();
+   +'<button class="btn brass" data-go="verdict">退庭商議，準備裁決 →</button></div></div>'
+   +pendingAppsHTML()+adjournHTML();
  }
  else if(state.phase==="verdict"){
   var canJudge=!!state.verdict;
   body='<div class="panel"><h2 class="serif">裁決：定罪與否</h2>'
-   +'<p>被告 <b>'+c.defendant.name+'</b> 被控「'+c.charge+'」。控方須證明至毫無合理疑點。你已掌握 '+foundClues()+' / '+totalClues(c)+' 條關鍵線索，未解矛盾 '+unresolvedContra()+' 個，可先撳底部「法官筆記」或「證人問答」重溫。</p>'
+   +'<p>被告 <b>'+c.defendant.name+'</b> 被控「'+c.charge+'」。控方須證明至毫無合理疑點。你已掌握 '+foundClues()+' / '+totalClues(c)+' 條關鍵線索，未解矛盾 '+unresolvedContra()+' 個，可先撳上方「法官筆記」或「證人問答」重溫。</p>'
    +'<p class="hint">若裁定罪名成立，法庭將進入求情環節，聽取被告處境後再量刑——不會即時判刑。</p>'
-   +nextHintHTML("裁決前先撳底部「法官筆記」睇未解矛盾同線索；有合理疑點就判罪名不成立，證據確鑿先判成立。")
+   +nextHintHTML("裁決前先撳上方「法官筆記」睇未解矛盾同線索；有合理疑點就判罪名不成立，證據確鑿先判成立。")
    +'<div class="decision-zone"><p class="dz-head">👉 請裁決<small>撳下面其中一個編號掣揀裁決，再撳下方繼續掣宣判</small></p>'
    +'<div class="verdict-grid">'
    +'<button class="verdict-btn guilty'+(state.verdict==="guilty"?" on":"")+'" data-verdict="guilty">罪名成立<small>證據確鑿，毫無合理疑點 → 進入求情量刑</small></button>'
@@ -3532,16 +3569,12 @@ function renderCase(){
   dock='<div class="dock no-tab" id="actionDock"><div class="dock-in">'
    +'<button class="btn brass open-court" data-open-court="1">⚖ 開庭 — 聽控方開案陳詞 →</button></div></div>';
  }else if(state.uiTab==="trial"&&inWitnessPhase)dock=trialDockHTML(state.phase);
+ /* Tab row under the header, story next, decision area inline after
+    the story — nothing is fixed over the text. */
  document.getElementById("app").innerHTML=
-  topbarHTML()
+  topbarHTML()+tabbarHTML()
   +'<main class="shell-main" id="shellMain"><div class="wrap trial-wrap">'+body+'</div></main>'
-  +dock+tabbarHTML();
- /* Fixed dock + tab bar must never cover content: reserve their height. */
- (function(){
-  var main=document.getElementById("shellMain"),d=document.getElementById("actionDock");
-  var tabH=(state.phase==="side"||state.phase==="adjourned"||state.phase==="brief")?16:76;
-  main.style.paddingBottom=((d?d.offsetHeight:0)+tabH+14)+"px";
- })();
+  +dock;
  document.getElementById("homeBtn").addEventListener("click",requestHome);
  saveGame(false);
  Array.prototype.forEach.call(document.querySelectorAll("[data-tab]"),function(b){
