@@ -902,6 +902,70 @@ html.font-large{font-size:19px}
 .filter-active .btn{margin-left:auto;padding:7px 14px;min-height:40px}
 .assess-explain{border:1.5px solid var(--qa-judge);background:var(--qa-judge-bg);
   border-radius:12px;padding:12px 15px;margin:0 0 12px;line-height:1.7}
+
+/* ===== Round: numbered choices everywhere / new badge / exhibit paging /
+   stage summary / recorded marker / sentence sticky / judgment TOC ===== */
+/* 1. Every choice group numbers its buttons 1,2,3... consistently,
+   whether or not it sits inside a decision-zone frame. Each group
+   restarts at 1. Continue/action buttons stay unnumbered. */
+.lead-btns,.questions,.sentences,.ruling-btns,.verdict-grid,.summon-rows,
+.choice-grid,.judge-order,.recall-list{counter-reset:dz2}
+.lead-btns .lead-btn,.questions .qbtn,.sentences .sentence,
+.ruling-btns .ruling-btn,.verdict-grid .verdict-btn,.summon-rows .summon-row,
+.choice-grid .lead-btn,.judge-order .lead-btn,.recall-list .recall-card{
+  counter-increment:dz2;position:relative;padding-left:52px;min-height:56px}
+.lead-btns .lead-btn::before,.questions .qbtn::before,.sentences .sentence::before,
+.ruling-btns .ruling-btn::before,.verdict-grid .verdict-btn::before,
+.summon-rows .summon-row::before,.choice-grid .lead-btn::before,
+.judge-order .lead-btn::before,.recall-list .recall-card::before{
+  content:counter(dz2);position:absolute;left:12px;top:50%;transform:translateY(-50%);
+  width:28px;height:28px;border-radius:50%;background:var(--brass);color:#fff8ea;
+  display:grid;place-items:center;font-weight:900;font-size:1rem;line-height:1}
+.lead-btns .lead-btn:disabled::before,.questions .qbtn:disabled::before,
+.judge-order .lead-btn:disabled::before{background:var(--muted)}
+@media (max-width:560px){
+  .lead-btns .lead-btn,.questions .qbtn,.sentences .sentence,
+  .choice-grid .lead-btn,.judge-order .lead-btn{padding-left:48px}
+}
+/* 2. Latest Q&A badge */
+.new-badge{display:inline-block;background:var(--red);color:#fff;border-radius:999px;
+  padding:0 9px;font-size:.76rem;font-weight:900;letter-spacing:.06em;vertical-align:1px}
+/* 3. Exhibit preview prev/next */
+.ev-preview-nav{display:flex;align-items:center;gap:10px;margin-top:14px}
+.ev-preview-nav .btn{flex:1;min-height:48px;padding:11px 10px}
+.ev-preview-nav .ev-pos{flex:none;font-weight:900;color:var(--muted);font-size:.9rem;white-space:nowrap}
+/* 5. Stage-complete summary card */
+.stage-summary{border:2px solid var(--navy2);background:color-mix(in srgb,var(--navy2) 6%,var(--panel2));
+  border-radius:16px;padding:16px 18px;margin:0 0 14px;line-height:1.65;text-align:left}
+.stage-summary h3{margin:0 0 8px;font-size:1.12rem}
+.stage-summary ul{margin:0;padding-left:1.2em}
+.stage-summary li{margin:5px 0}
+/* 6. Ruling explanation recorded marker */
+.recorded-mark{display:inline-block;background:color-mix(in srgb,var(--green) 16%,var(--panel2));
+  color:var(--green);border:1px solid var(--green);border-radius:999px;
+  padding:0 10px;font-size:.8rem;font-weight:900;white-space:nowrap}
+/* 7. Sentencing sticky total summary (sticks under the frozen header) */
+.sentence-sticky{position:sticky;top:var(--sticky-head-h,190px);z-index:20;
+  background:var(--navy);color:#f4eedd;border:2px solid var(--brass2);border-radius:14px;
+  padding:11px 15px;margin:0 0 14px;line-height:1.55;box-shadow:0 10px 24px rgba(29,37,49,.22)}
+.sentence-sticky b{color:#e5c374}
+.sentence-sticky .ss-total{font-size:1.05rem;font-weight:900}
+/* Result header buttons wrap instead of overflowing at phone width */
+.topbar-in{flex-wrap:wrap}
+.tb-main{flex:1 1 120px;min-width:0}
+/* 10. Judgment table of contents anchors */
+.judgment-toc{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;
+  margin:14px 0 4px;text-align:left}
+.judgment-toc .toc-label{font-weight:900;color:var(--brass)}
+.judgment-toc button{border:1.5px solid var(--brass2);background:var(--panel2);color:var(--ink);
+  border-radius:999px;padding:8px 15px;font-weight:800;min-height:44px}
+.judgment-toc button:hover{border-color:var(--brass)}
+#judgment-appeal,#judgment-trust,#judgment-attrs,#judgment-scores,
+#judgment-referral,#judgment-truth,#judgment-points{scroll-margin-top:128px}
+@media (max-width:560px){
+  #judgment-appeal,#judgment-trust,#judgment-attrs,#judgment-scores,
+  #judgment-referral,#judgment-truth,#judgment-points{scroll-margin-top:150px}
+}
 </style>
 </head>
 <body>
@@ -2234,8 +2298,12 @@ function timeWarn(){
    to the exact decision point. Counts as viewed only when the player
    explicitly taps 查看內容 inside the preview (same rule as before). */
 var _evPreviewIdx=null,_evPreviewViewed=false;
+function evPreviewList(){
+ return cur().evidence.map(function(e,i){return state.introduced[i]?i:-1}).filter(function(i){return i>=0});
+}
 function evPreviewBodyHTML(){
  var c=cur(),i=_evPreviewIdx,e=c.evidence[i],code=evCode(c,i),seen=state.examined[i];
+ var list=evPreviewList(),pos=list.indexOf(i);
  return '<span class="side-badge '+e.side+'">'+sideName(e.side)+'證物</span> '
   +'<span class="status-pill '+(seen?"done":"wait")+'">'+(seen?"✓ 已查看":"已呈堂 · 未查看")+'</span>'
   +'<h3 class="serif">🟤 '+code+' · '+esc(e.title)+'</h3>'
@@ -2246,6 +2314,12 @@ function evPreviewBodyHTML(){
      +(e.clue?'<p style="margin:8px 0 0"><b style="color:var(--brass)">'+(e.contra&&hintsOn()?"⚖ 矛盾發現":"✎ 記入筆記")+'：</b>'+esc(e.clue)+'</p>':"")
      +'<p class="hint" style="margin:10px 0 0">此證物現可用於對質。關閉預覽即返回剛才嘅決定位，唔使去證物頁再返嚟。</p>'
     :'<p class="hint" style="margin:12px 0 0">呢度只係預覽概要，<b>未計已查看</b>。撳「查看內容」先會正式查看（計入已查看、用少少法庭時間、線索記入筆記）；唔睇就關閉，返回決定位。</p>')
+  +(list.length>1
+    ?'<div class="ev-preview-nav"><button class="btn" id="evPreviewPrev" '+(pos<=0?"disabled":"")+'>← 上一件</button>'
+     +'<span class="ev-pos">已呈堂證物 '+(pos+1)+' / '+list.length+'</span>'
+     +'<button class="btn" id="evPreviewNext" '+(pos>=list.length-1?"disabled":"")+'>下一件 →</button></div>'
+     +'<p class="hint" style="margin:8px 0 0">左右切換只係預覽概要，唔會自動計已查看；要睇內容先撳「查看內容」。</p>'
+    :"")
   +'<div class="ev-preview-btns">'
   +(seen?"":'<button class="btn brass" id="evPreviewView">👁 查看 '+code+' 內容</button>')
   +'<button class="btn primary" id="evPreviewClose">✕ 關閉預覽，返回決定位</button></div>';
@@ -2268,6 +2342,17 @@ function bindEvPreview(){
  });
  var cb=document.getElementById("evPreviewClose");
  if(cb)cb.addEventListener("click",closeEvPreview);
+ function goEv(dir){
+  var list=evPreviewList(),pos=list.indexOf(_evPreviewIdx),nxt=list[pos+dir];
+  if(nxt===undefined)return;
+  _evPreviewIdx=nxt; /* switching only previews; never marks viewed */
+  document.getElementById("evPreviewBody").innerHTML=evPreviewBodyHTML();
+  bindEvPreview();
+ }
+ var pv=document.getElementById("evPreviewPrev");
+ if(pv)pv.addEventListener("click",function(){goEv(-1)});
+ var nv=document.getElementById("evPreviewNext");
+ if(nv)nv.addEventListener("click",function(){goEv(1)});
 }
 function closeEvPreview(){
  var wrap=document.getElementById("evPreviewWrap");
@@ -2582,6 +2667,8 @@ var SAVE_KEY="judgeSim.save.v1",META_KEY="judgeSim.meta.v1";
 var DEFAULT_STATE=JSON.parse(JSON.stringify(state));
 function applyFont(){
  document.documentElement.classList.toggle("font-large",state.fontSize==="large");
+ var _sh=document.querySelector(".sticky-head");
+ if(_sh)document.documentElement.style.setProperty("--sticky-head-h",(_sh.offsetHeight+8)+"px");
  Array.prototype.forEach.call(document.querySelectorAll("[data-font-toggle]"),function(b){
   b.textContent=b.getAttribute("data-font-short")
    ?(state.fontSize==="large"?"🔠 大字":"🔠 標準")
@@ -2598,8 +2685,14 @@ document.addEventListener("click",function(ev){
  if(w){state.witSummary=null;renderCasePreserve();return}
 });
 document.addEventListener("keydown",function(ev){
- if(ev.key==="Escape"){var wrap=document.getElementById("evPreviewWrap");
-  if(wrap&&wrap.classList.contains("open"))closeEvPreview();}
+ var wrap=document.getElementById("evPreviewWrap");
+ if(wrap&&wrap.classList.contains("open")){
+  if(ev.key==="Escape")closeEvPreview();
+  else if(ev.key==="ArrowLeft"||ev.key==="ArrowRight"){
+   var btn=document.getElementById(ev.key==="ArrowLeft"?"evPreviewPrev":"evPreviewNext");
+   if(btn&&!btn.disabled)btn.click();
+  }
+ }
 });
 function saveMeta(){
  try{localStorage.setItem(META_KEY,JSON.stringify({
@@ -2902,7 +2995,7 @@ function helpSheetHTML(){
  +'<li><b>表證</b>：控方案情完結後，辯方可以申請「無須答辯」。呢個階段唔衡量證人可唔可信，只問控方證據表面上夠唔夠支持定罪。表證成立，被告就要答辯，進入辯方案情。</li>'
  +'<li><b>重召證人（可選，唔使急）</b>：之後嘅證供或者證物同先前證人講法矛盾時，法庭只會先將對質理由記錄低（畫面會低調顯示「已記錄對質理由 X 個」），唔會即刻叫你重召。去到自然停頓位——證人作供完畢、控／辯方案情完結、結案陳詞之前——先會中性提出「重召證人對質（可選）／暫不重召，繼續審訊」，一次可以處理多個理由。揀暫不重召唔會扣分，提示會收起，去到下一個停頓位或者有新理由先再提；只有強矛盾去到裁決都未釐清，先會影響上訴風險。理據薄弱硬要重召，可能俾律師成功反對，或者令證人解釋得更圓滿。</li>'
  +'<li><b>證物狀態</b>：「未呈堂」／「已呈堂 · 未查看」／「✓ 已查看」。只有已查看嘅證物先可以用嚟對質。</li></ul></div>'
- +'<div class="help-sec"><h3 class="serif">邊度要撳？決定位點認</h3><p>要你做決定嘅地方，會有一個金色框，上面寫明「<b>👉 請法官選擇</b>」或者「<b>👉 請裁決</b>」，入面嘅選項有編號（1、2、3…）、全寬大掣，每個選項下面寫明後果——撳其中一個就得。問答卡、證物卡呢啲資訊卡唔係掣，唔使撳。「▶ 繼續」掣係實色大掣，同編號選項分開，代表唔使揀、直接下一步。</p></div>'
+ +'<div class="help-sec"><h3 class="serif">邊度要撳？決定位點認</h3><p>要你做決定嘅地方，會有一個金色框，上面寫明「<b>👉 請法官選擇</b>」或者「<b>👉 請裁決</b>」；所有選擇掣（追問、反對裁決、傳召、量刑每一步、判詞理由、上訴答辯等）一律有編號（1、2、3…，每組由 1 重新數）、全寬大掣，每個選項下面寫明後果——撳其中一個就得。問答卡、證物卡呢啲資訊卡唔係掣，唔使撳。「▶ 繼續」掣係實色大掣、無編號，同編號選項分開，代表唔使揀、直接下一步。最新一問一答有紅色「<b>新</b>」徽章；反對裁決嘅「💡 點解啱／錯」解釋有「<b>✓ 已記錄</b>」標記，喺「證人問答」隨時覆核。證物即場預覽可以「← 上一件／下一件 →」左右切換（切換唔會計已查看，撳「查看內容」先算）。證人作供完有證人小結，控／辯方案情完結有階段小結（查明咩、邊度動搖、仲有咩未解）。量刑時頂部有固定嘅量刑總額摘要，捲動四步都睇到總刑期同賠償。判決書頂部有目錄掣，一撳跳去上訴、公眾信任、法官屬性、綜合分、轉介、案件真相、判案要點。</p></div>'
  +'<div class="help-sec"><h3 class="serif">冷靜度（情緒指標）有咩用</h3><ul>'
  +'<li>證人入席後，頂部會顯示佢嘅<b>冷靜度</b>（0–100）同狀態（鎮定／緊張／情緒激動／接近崩潰）。</li>'
  +'<li><b>會下降</b>：律師用引導、扭曲證供、施壓等手法而你容許、盤問壓力、你無據質疑或者連環追問。</li>'
@@ -3285,7 +3378,7 @@ function answersSheetHTML(){
     head='<span class="qno">第 '+qNo+' 問</span><span class="stage">'+esc(stage)+'</span>';
    }
    return '<div class="review-entry"><div class="review-head">'+head+'</div>'
-    +'<div class="latest-stack">'+entryHTML(e)+'</div></div>';
+    +'<div class="latest-stack">'+entryHTML(e,{isNew:e===state.log[state.log.length-1]})+'</div></div>';
   }).join(""):'<p class="hint" style="margin:0">尚未作供。</p>';
   var credTl=(state.credLog||[]).some(function(x){return x.wit===i})
    ?'<div class="dynamic" style="margin:0 0 12px"><h3 class="serif">📈 '+w.name+'可信度變化</h3>'+credTimelineHTML(i)+'</div>':"";
@@ -3977,6 +4070,28 @@ function sentenceBuildInfo(){
  return {cfg:cfg,chosen:chosen,labels:labels,score:score,valid:valid,warn:warn,missing:missing,
   label:labels.length?labels.join(" + "):"尚未砌好刑罰組合"};
 }
+/* Sticky sentencing total: stays under the frozen header while the
+   player scrolls the four steps, updating on every choice. */
+function sentenceStickyHTML(info){
+ var cfg=Object.assign({},SENTENCE_PREVIEW[cur().id]||{}),ch=info.chosen;
+ if(cur().id==="plea")cfg.compGross=pleaRemaining();
+ function money(n){return n.toLocaleString("en-HK")+" 元"}
+ var parts=[];
+ if(ch.indexOf("custody")>=0)parts.push("即時監禁 "+cfg.custody+" 個月");
+ else if(ch.indexOf("suspended")>=0)parts.push("監禁 "+cfg.suspended+" 個月緩刑（唔即時入獄）");
+ else if(ch.length)parts.push("不判監");
+ if(ch.indexOf("community")>=0)parts.push("社會服務 "+cfg.community+" 小時");
+ if(ch.indexOf("probation")>=0)parts.push("感化 "+cfg.probation+" 個月");
+ if(ch.indexOf("disqualify")>=0)parts.push("停牌 "+cfg.disqualify+" 個月");
+ if(ch.indexOf("fine")>=0)parts.push("罰款 "+money(cfg.fine));
+ if(ch.indexOf("compensation")>=0)parts.push("實際再付賠償 "+money(Math.max(0,cfg.compGross-(cfg.compOffset||0)))
+   +(cfg.compOffset?"（總額 "+money(cfg.compGross)+" 已抵銷）":""));
+ return '<div class="sentence-sticky" aria-live="polite"><b>⚖ 量刑總額（捲動時固定顯示）</b><br>'
+  +'<span class="ss-total">'+(parts.length?parts.join(" · "):"尚未揀刑罰組合 — 揀咗即時喺呢度顯示總刑期同賠償")+'</span>'
+  +(info.missing.length?'<br><span>⏳ 仲差 '+info.missing.join("、")+'</span>'
+    :'<br><span>✓ 四步已揀齊'+(info.warn?"，但組合有警告（見下方）":"，可以核對摘要宣判")+'</span>')
+  +'</div>';
+}
 function sentenceBuilderHTML(){
  ensureNewState();
  var b=state.sentenceBuild,info=sentenceBuildInfo(),cfg=info.cfg;
@@ -3985,7 +4100,8 @@ function sentenceBuilderHTML(){
    return '<button class="lead-btn reason-btn'+(b[field]===x[0]?" on":"")+'" data-sent-build="'+field+":"+x[0]+'">'+x[1]+'<small>'+x[2]+'</small></button>';
   }).join("")+'</div>';
  }
- return '<p class="mid-step-label">量刑第一步 · 罪責與傷害</p>'
+ return sentenceStickyHTML(info)
+  +'<p class="mid-step-label">量刑第一步 · 罪責與傷害</p>'
   +opts("culp",[["low","罪責較低／傷害較輕","一時糊塗、傷害有限"],["medium","罪責中等／傷害明顯","有預謀或違反誠信，但有重要求情因素"],["high","罪責嚴重／傷害重大","嚴重違反誠信或造成重大傷害"]])
   +'<p class="mid-step-label" style="margin-top:14px">量刑第二步 · 認罪、坦白與賠償</p>'
   +opts("plea",[["restitution","坦白承認 + 已賠償／有還款計劃","賠償同悔意最完整，減刑幅度最大"],["plea","坦白／表現悔意，但賠償未落實","有悔意，修復未完成"],["none","否認到底／無賠償意願","唔俾認罪折扣"]])
@@ -4148,6 +4264,8 @@ function resumeSummaryHTML(st,c){
  var viewed=c.evidence.filter(function(e,i){return st.introduced&&st.introduced[i]&&st.examined&&st.examined[i]}).length;
  var sealed=st.ssPure&&st.difficulty==="expert";
  return '<div class="resume-summary" aria-label="續玩摘要">'
+  +'<span>🎚 難度：<b>'+DIFFS[st.difficulty].name+'</b></span>'
+  +'<span>🔠 字體：<b>'+(state.fontSize==="large"?"大字":"標準")+'</b></span>'
   +'<span>📍 階段：<b>'+saveStageLabel({state:st,finished:false})+'</b></span>'
   +(sealed?'<span>🔒 矛盾頁封存中（SS 純粹模式）</span>'
     :'<span>⚖ 未解矛盾：<b>'+unres+'</b> 個（已釐清 '+resolved+' 個）</span>')
@@ -4161,13 +4279,13 @@ function resumeCardHTML(){
  var when=formatSavedTime(sv.savedAt);
  if(sv.finished){
   return '<section class="resume-card" aria-label="已審結存檔"><h2 class="serif">🏛 上次判決書</h2>'
-   +'<p>'+c.no+'《'+c.title+'》· '+DIFFS[st.difficulty].name+'難度 · '+saveStageLabel(sv)
+   +'<p>'+c.no+'《'+c.title+'》· 難度：'+DIFFS[st.difficulty].name+' · 字體：'+(state.fontSize==="large"?"大字":"標準")+' · '+saveStageLabel(sv)
    +(when?' · 儲存於 '+when:'')+'。判決書同轉介決定隨時可以返去睇。</p>'
    +'<div class="resume-btns"><button class="btn brass" id="resumeBtn">🏛 查看判決書 →</button>'
    +'<button class="btn" id="restartBtn">清除此存檔</button></div></section>';
  }
  return '<section class="resume-card" aria-label="繼續審訊"><h2 class="serif">▶ 繼續審訊</h2>'
-  +'<p>你有一宗審訊未完：<b>'+c.no+'《'+c.title+'》</b> · '+DIFFS[st.difficulty].name+'難度 · 而家去到「'+saveStageLabel(sv)+'」'
+  +'<p>你有一宗審訊未完：<b>'+c.no+'《'+c.title+'》</b> · 難度：'+DIFFS[st.difficulty].name+' · 字體：'+(state.fontSize==="large"?"大字":"標準")+' · 而家去到「'+saveStageLabel(sv)+'」'
   +(when?' · 自動儲存於 '+when:'')+'。撳「繼續審訊」就返到你離開嗰個位置，唔使由頭嚟過。</p>'
   +resumeSummaryHTML(st,c)
   +'<div class="resume-btns"><button class="btn brass" id="resumeBtn">▶ 繼續審訊 →</button>'
@@ -4669,11 +4787,11 @@ function leadPanelHTML(){
  var qCard=pv?'<div class="qa-card qa-q '+(pv.isJudge?"judge":"pros")+'"><span class="tag">'
    +(pv.isJudge?"🟣 前問 — 法官（你）":"🔵 前問 — "+esc(pv.asker))+' → 證人 '+p.witName+'［'+esc(pv.stage)+'］</span>'
    +'<p>「'+esc(pv.q)+'」</p></div>':"";
- var aCard=pv?'<div class="qa-card qa-a"><span class="tag">🟢 前答 — 證人 '+p.witName+'</span>'
+ var aCard=pv?'<div class="qa-card qa-a"><span class="tag"><span class="new-badge">新</span> 🟢 前答 — 證人 '+p.witName+'</span>'
    +'<p>「'+esc(pv.a)+'」</p>'
    
    +'</div>'
-   :'<div class="qa-card qa-a"><span class="tag">🟢 前答 — 證人 '+p.witName+'</span><p>'+p.recap+'</p></div>';
+   :'<div class="qa-card qa-a"><span class="tag"><span class="new-badge">新</span> 🟢 前答 — 證人 '+p.witName+'</span><p>'+p.recap+'</p></div>';
  return firstHintHTML("follow","第一次追問","證人答話留低線索或者矛盾，而家即時決定點跟進，唔使等到最後。追問係中性補充細節；質疑係當面指出矛盾；證物對質要用已呈堂並已查看嘅證物。唔想跟進可以結束此線，線索會記入待跟進。")
   +'<section class="follow-panel" id="leadPanel" aria-label="法官追問">'
   +'<h2 class="serif">🟣 法官追問 — 你而家決定點跟進</h2>'
@@ -4718,9 +4836,10 @@ function exchangeAsker(entry,w){
 }
 function entryHTML(entry,opts){
  var c=cur(),w=c.witnesses[entry.wit],stage=exchangeStage(entry,w);
+ var newBadge=(opts&&opts.isNew)?'<span class="new-badge">新</span> ':"";
  if(entry.exhibit!==undefined){
   var e=c.evidence[entry.exhibit],code=evCode(c,entry.exhibit),seen=state.examined[entry.exhibit];
-  return '<div class="qa-card qa-exhibit"><span class="tag">🟤 證物 — '+lawyerLabel(e.side)+' 呈交 → 法庭［'+stage+'］</span>'
+  return '<div class="qa-card qa-exhibit"><span class="tag">'+newBadge+'🟤 證物 — '+lawyerLabel(e.side)+' 呈交 → 法庭［'+stage+'］</span>'
    +'<p><b>'+code+' · '+esc(e.title)+'</b>（'+e.type+'）<br>'+esc(e.summary)+'<br>'
    +'<span class="side-badge '+e.side+'">'+sideName(e.side)+'證物</span> '
    +(seen?'<span class="status-pill done">✓ 已查看</span>'
@@ -4734,12 +4853,13 @@ function entryHTML(entry,opts){
  var asker=exchangeAsker(entry,w);
  var askerCls=entry.custom&&entry.custom.askerSide?entry.custom.askerSide:"judge";
  var askIcon=askerCls==="judge"?"🟣 法官問":"🔵 律師問";
- var h='<div class="qa-card qa-q '+askerCls+'"><span class="tag">'+askIcon+' — '+esc(asker)+' → 證人 '+w.name+'［'+stage+'］</span><p>「'+esc(q.q)+'」</p></div>';
+ var h='<div class="qa-card qa-q '+askerCls+'"><span class="tag">'+newBadge+askIcon+' — '+esc(asker)+' → 證人 '+w.name+'［'+stage+'］</span><p>「'+esc(q.q)+'」</p></div>';
  if(entry.ruling){
   var r=entry.ruling;
   var ownMotion=r.by.indexOf("法庭主動")>=0;
   h+='<div class="qa-card qa-objection"><span class="tag">'+(ownMotion?"🟣 法庭主動介入 — 你":"🔴 反對 — "+esc(formatBy(r.by))+"（針對上面這條問題）")+'</span><p>「'+esc(r.ground)+'」</p></div>'
-   +'<div class="qa-card qa-ruling"><span class="tag">🟣 法官裁決 — 你</span><p><b>'+(ownMotion?(r.ruling==="sustain"?"制止提問":"容許／重問"):(r.ruling==="sustain"?"反對成立（Sustained）":"反對不成立（Overruled）"))+'</b> — '+(r.correct?"裁決正確。":"裁決有誤。")+'<br>'+esc(r.reason.indexOf("點解")===0?"💡 "+r.reason:"💡 "+(r.correct?"點解啱：":"點解錯：")+r.reason)+'</p></div>';
+   +'<div class="qa-card qa-ruling"><span class="tag">🟣 法官裁決 — 你 <span class="recorded-mark">✓ 已記錄</span></span><p><b>'+(ownMotion?(r.ruling==="sustain"?"制止提問":"容許／重問"):(r.ruling==="sustain"?"反對成立（Sustained）":"反對不成立（Overruled）"))+'</b> — '+(r.correct?"裁決正確。":"裁決有誤。")+'<br>'+esc(r.reason.indexOf("點解")===0?"💡 "+r.reason:"💡 "+(r.correct?"點解啱：":"點解錯：")+r.reason)
+   +' <span class="recorded-mark">✓ 解釋已記錄喺證人問答，隨時覆核</span></p></div>';
  }
  if(entry.excluded){
   h+='<div class="effect-flag">🚫 反對成立：上面這條問題已被剔除，證人 '+w.name+' 無須回答。</div>';
@@ -4748,7 +4868,8 @@ function entryHTML(entry,opts){
   if(entry.struck)h+='<div class="effect-flag">⚠️ 此答話已被剔除，裁決時不得考慮。</div>';
   if(entry.distressed)h+='<div class="effect-flag">😟 證人情緒激動（冷靜度低過 30）：答話簡短，可靠性下降，衡量時須格外謹慎。</div>';
   if(!entry.struck&&q.clue)h+='<div class="clue-flag"><b>'+(hintsOn()?(q.contra?"⚖ 矛盾發現":q.resolves?"⚖ 矛盾釐清":"✎ 記入筆記"):"✎ 記入筆記")+'：</b>'+esc(q.clue)+'</div>';
-  if(q.effect)h+='<div class="effect-flag">'+q.effect+'</div>';
+  if(q.effect)h+='<div class="effect-flag">'+q.effect
+   +(q.effect.indexOf("💡")>=0?' <span class="recorded-mark">✓ 已記錄</span>':"")+'</div>';
   if(entry.compassionDetail)h+='<div class="clue-flag"><b>💛 人情度令證人更願意講：</b>'+esc(entry.compassionDetail)+'</div>';
  }
  return h;
@@ -4860,10 +4981,45 @@ function summonPanelHTML(side){
   +'<div class="decision-zone"><p class="dz-head">👉 請法官選擇<small>撳一位證人揀選，再撳下方「傳召入席」繼續掣</small></p>'
   +'<div class="summon-rows">'+rows+'</div></div></section>';
 }
+
+/* Stage-complete summary card: when a side's case finishes, recap what
+   was established, where witnesses wavered and what is still open, so
+   the player need not piece it together from notes. */
+function stageSummaryHTML(side){
+ var c=cur(),idx=sideWitIdx(side);
+ var names=idx.map(function(i){return c.witnesses[i].name}).join("、");
+ var facts=state.notes.filter(function(n){
+  return !n.contra&&idx.some(function(i){return n.source.indexOf(c.witnesses[i].name)>=0});
+ });
+ var downs=(state.credLog||[]).filter(function(x){return idx.indexOf(x.wit)>=0&&x.delta<0});
+ var sealed=ssPureActive();
+ var unContra=sealed?null:unresolvedContra();
+ var sideEv=c.evidence.map(function(e,i){return e.side===side?i:-1}).filter(function(i){return i>=0});
+ var viewed=sideEv.filter(function(i){return state.introduced[i]&&state.examined[i]}).length;
+ var unviewed=sideEv.filter(function(i){return state.introduced[i]&&!state.examined[i]}).length;
+ var ob=objectionStats();
+ var nextStage=side==="pros"?"中段陳詞（表證裁定）":"結案陳詞（辯方先、控方後）";
+ return '<section class="stage-summary" aria-label="'+sideName(side)+'案情階段小結">'
+  +'<h3 class="serif">🧾 階段小結：'+sideName(side)+'案情完結</h3><ul>'
+  +'<li><b>作供證人：</b>'+names+'（主問、盤問、覆問及法官澄清已完成）'
+  +(hintsOn()?"；可信度："+idx.map(function(i){return c.witnesses[i].name+" "+credOf(i)}).join("、"):"")+'</li>'
+  +'<li><b>查明咩：</b>'+(facts.length?"已記入筆記 "+facts.length+" 項，最新："+esc(facts[facts.length-1].text)
+     :"未有記入筆記嘅查明事項（可去「法官筆記」覆核）。")+'</li>'
+  +'<li><b>邊度動搖：</b>'+(downs.length?"呢個階段可信度下跌 "+downs.length+" 次，詳情喺「法官筆記 → 可信度時間線」。"
+     :"呢個階段未見明顯動搖。")+'</li>'
+  +'<li><b>證物：</b>'+sideName(side)+'證物已查看 '+viewed+' 件'
+  +(unviewed?"，已呈堂未查看 "+unviewed+" 件（證物頁／即場預覽可補睇）":"，已呈堂嘅都睇晒")+'。</li>'
+  +'<li><b>仲有咩未解：</b>'+(sealed?"🔒 SS 純粹模式：矛盾數量封存，靠自己衡量。"
+     :"全案未解矛盾 "+unContra+" 個（已釐清 "+contraResolved()+" 個）")
+  +' · 反對／介入裁決 '+(ob.total?ob.ok+" / "+ob.total+" 正確":"未有")
+  +' · 法庭時間 '+state.courtMinutes+" / "+diff().time+' 分鐘。</li>'
+  +'<li><b>下一步：</b>'+nextStage+'。</li>'
+  +'</ul></section>';
+}
 function completePanelHTML(side){
  var c=cur();
  return '<section class="complete-panel"><h2 class="serif">✓ '+sideName(side)+'案情完結</h2>'
-  +'<p style="margin:0 0 8px">'+sideName(side)+'證人已全部作供完畢（主問、盤問、覆問及法官澄清）。</p>'
+  +stageSummaryHTML(side)
   +(function(){var br=recallBreakHTML(side==="pros"?"pros-end":"before-closing",
      sideName(side)+"案情已經完結，係一個自然停頓位。",true);
     return br||recallStatusHTML()})()
@@ -5688,7 +5844,7 @@ function caseSideHTML(side){
   if(idx2>=0){
    main='<div class="latest-label"><b>'+(pg?"新證供（逐條睇）":"最新一問一答")+'</b><span>'
     +(pg?"第 "+pg.pos+" / "+pg.total+" 條 · 下方按「下一條」":"撳上方「證人問答」按次序覆核全部問答")+'</span></div>'
-    +'<div class="latest-stack">'+entryHTML(state.log[idx2],{dockView:true})+'</div>';
+    +'<div class="latest-stack">'+entryHTML(state.log[idx2],{dockView:true,isNew:true})+'</div>';
   }else{
    main='<div class="latest-label"><b>證人入席</b><span>先律師主問、盤問、覆問，再到你提問</span></div>'
     +'<div class="latest-stack"><div class="qa-card qa-a" style="margin-left:0"><span class="tag">🟢 證人入席 — '+sideName(w.side)+'證人 '+w.name+'</span><p>'+w.intro+'</p></div></div>'
@@ -5719,7 +5875,7 @@ function procHTML(side){
   if(state.recallAnswered){
    var idx=latestEntryIdx(state.witIdx);
    return '<div class="latest-label"><b>重召對質 — 證人答話</b><span>'+cur().witnesses[state.witIdx].name+'</span></div>'
-    +(idx>=0?'<div class="latest-stack">'+entryHTML(state.log[idx])+'</div>':"")
+    +(idx>=0?'<div class="latest-stack">'+entryHTML(state.log[idx],{isNew:true})+'</div>':"")
     +'<div class="decision-zone"><p class="dz-head">👉 請法官選擇<small>對質完成，撳下面繼續</small></p>'
     +'<div class="lead-btns"><button class="lead-btn" data-recall-continue="1">完成對質，繼續審訊 →</button></div></div>';
   }
@@ -5962,6 +6118,7 @@ function renderCase(){
     +'<button class="btn primary" data-mid-next="1">聽控方回應 →</button></div>';
   }
    body=recallBreakHTML("pros-end","控方案情已經完結，進入中段陳詞之前係一個自然停頓位。")
+    +stageSummaryHTML("pros")
     +'<div class="panel mid-inline"><h2 class="serif">控方案情完結 · 中段陳詞</h2>'
    +'<p>控方證人已全部作供完畢。辯方提出「無須答辯」申請，控方作出回應，最後由你裁定<b>表證是否成立</b>。法庭在此階段<b>不衡量證人是否可信</b>，只問：控方證據在表面上，是否足以支持定罪、要求被告答辯？</p>'
    +midBody+'</div>';
@@ -5985,6 +6142,7 @@ function renderCase(){
    return '<li><b style="color:var(--green)">辯方：</b>'+(hit?chk.def:chk.defMissing)+'<br><b style="color:var(--red)">控方回應：</b>'+(hit?chk.pros:chk.prosMissing)+'</li>';
   }).join("");
   body=recallBreakHTML("before-closing","結案陳詞開始之前，係最後一個自然停頓位。")
+   +stageSummaryHTML("def")
    +participationHintHTML()
    +'<div class="panel"><h2 class="serif">結案陳詞（辯方先、控方後）</h2>'
    +'<p class="hint" style="margin-top:0">辯方案情完結。按香港慣例，先聽辯方結案陳詞，再聽控方結案／回應陳詞，其後退庭商議裁決。</p>'
@@ -6135,6 +6293,8 @@ function renderCase(){
   +'<main class="shell-main" id="shellMain"><div class="wrap trial-wrap">'+attrFlashHTML()+body+'</div></main>'
   +dock;
  document.getElementById("homeBtn").addEventListener("click",requestHome);
+ var _sh=document.querySelector(".sticky-head");
+ if(_sh)document.documentElement.style.setProperty("--sticky-head-h",(_sh.offsetHeight+8)+"px");
  saveGame(false);
  Array.prototype.forEach.call(document.querySelectorAll("[data-tab]"),function(b){
   b.addEventListener("click",function(){
@@ -6799,7 +6959,7 @@ function appealChapterHTML(){
       :ch.score>=50?"判詞大致企得住，但有理由交代不足，綜合分小幅調整。"
       :"答辯薄弱，判詞理由被上訴法庭批評，綜合分同公眾信任下跌，生涯信任受損。")+'</p>'
   :'<p style="margin:0 0 8px">判決後，上訴方提出三項理由。你要<b>用自己嘅判詞理由、證物證明範圍同量刑預覽答辯</b>——「理由先行」唔係寫完就算，要經得起上訴審查。答辯結果會影響綜合分、公眾信任同生涯信任（細步幅：答辯分 100 約 +4、50 不變、0 約 -4）。選項次序已隨機洗牌，唔好靠位置估答案。</p>';
- return '<section class="appeal-chapter" aria-label="判決後上訴短章"><h3 class="serif">⚖ 判決後上訴短章：用判詞答辯</h3>'+head+body+'</section>';
+ return '<section class="appeal-chapter" id="judgment-appeal" aria-label="判決後上訴短章"><h3 class="serif">⚖ 判決後上訴短章：用判詞答辯</h3>'+head+body+'</section>';
 }
 function renderResult(){
  ensureNewState();
@@ -6947,7 +7107,7 @@ function renderResult(){
  var appealChScore=appealChapterScore();
  var appealAdj=appealChScore===null?0:Math.max(-5,Math.min(5,Math.round((appealChScore-50)/10)));
  var overall=Math.max(0,Math.min(100,Math.round(rawOverall*diff().mult)+referralBonus+appealAdj));
- var scoreTableHTML='<div style="text-align:left"><h3 class="serif">綜合分逐項明細</h3>'
+ var scoreTableHTML='<div style="text-align:left" id="judgment-scores"><h3 class="serif">綜合分逐項明細</h3>'
   +'<table class="score-table"><tr><th>項目</th><th>得分</th><th>權重</th><th>貢獻</th></tr>'
   +components.map(function(x){return '<tr><td>'+x[0]+'</td><td>'+x[1]+'</td><td>'+x[2]+'%</td><td>'+(x[1]*x[2]/100).toFixed(1)+'</td></tr>'}).join("")
   +'<tr><td>小計 × 難度倍率 '+diff().mult+'</td><td></td><td></td><td>'+(rawOverall*diff().mult).toFixed(1)+'</td></tr>'
@@ -6955,7 +7115,7 @@ function renderResult(){
   +(appealChScore!==null?'<tr><td>上訴短章答辯（'+appealChScore+' / 100）</td><td></td><td></td><td>'+(appealAdj>=0?"+":"")+appealAdj+'</td></tr>':"")
   +'<tr><td><b>綜合得分</b></td><td></td><td></td><td>'+overall+' / 100</td></tr></table>'
   +'<p class="hint" style="margin:0">公眾信任 '+trust+'%（逐項拆解見下表；判錯會大跌：誤判有罪 -15、誤判無罪 -10、刑罰被推翻 -8）。法庭時間 '+state.courtMinutes+' / '+diff().time+' 分鐘；'+timeUseHTML()+'。😵 懵懂度 '+(state.clueless||0)+'（有效 '+effectiveClueless()+'）。生涯紀錄：審結 '+(state.profile.cases||0)+' 宗 · 正確 '+(state.profile.correct||0)+' · 上訴推翻 '+(state.profile.overturned||0)+' · 轉介 '+(state.profile.referrals||0)+' 次。</p></div>';
- var trustTableHTML='<div style="text-align:left"><h3 class="serif">公眾信任逐項拆解（今案判決書信任 '+trust+'%）</h3>'
+ var trustTableHTML='<div style="text-align:left" id="judgment-trust"><h3 class="serif">公眾信任逐項拆解（今案判決書信任 '+trust+'%）</h3>'
   +'<table class="score-table"><tr><th>項目</th><th>加／減</th></tr>'
   +trustParts.map(function(x){
      var v=Math.round(x[1]*10)/10;
@@ -7002,7 +7162,7 @@ function renderResult(){
  }
  var referralPanel="";
  if(basis.length>=referralThreshold()&&!state.referralDecision){
-  referralPanel='<div class="referral-panel"><h3 class="serif">📨 '+refInfo.title+'？</h3>'
+  referralPanel='<div class="referral-panel" id="judgment-referral"><h3 class="serif">📨 '+refInfo.title+'？</h3>'
    +'<p style="margin:0 0 8px">主案判決及量刑已完成。審訊中揭露嘅證據顯示：'+refInfo.who+'。真實法庭唔會喺主案判完即刻審埋第三方——你可以將疑點<b>轉介跟進</b>，記錄喺判決書，調查喺主案以外進行。</p>'
    +'<p style="margin:0 0 4px"><b>證據基礎（'+basis.length+' 項第三方疑點證據）：</b>呢個數只計指向第三方／程序問題嘅證據項目，同關鍵線索 '+foundClues()+' / '+totalClues(c)+' 係兩回事——線索計全案查明事實，轉介基礎只計支持轉介嗰幾項，所以兩個數字唔會相等。</p><ul class="keypoints">'
    +basis.map(function(x){return "<li>"+esc(x)+"</li>"}).join("")+'</ul>'
@@ -7011,7 +7171,7 @@ function renderResult(){
    +'<button class="lead-btn drop" data-referral="decline">不轉介<small>唔作跟進：冇獎勵，公眾信任 -3，判決書會記錄未有轉介。</small></button>'
    +'</div></div></div>';
  }else if(state.referralDecision){
-  referralPanel='<div class="referral-panel"><h3 class="serif">📨 轉介決定</h3><p style="margin:0">'
+  referralPanel='<div class="referral-panel" id="judgment-referral"><h3 class="serif">📨 轉介決定</h3><p style="margin:0">'
    +(state.referralDecision==="refer"?refInfo.doneText+"（綜合分 +"+referralBonus+"、公眾信任按證據質素加）":refInfo.declineText+"（公眾信任 -3）")
    +'</p><p style="margin:8px 0 4px"><b>證據基礎（'+basis.length+' 項第三方疑點證據）：</b>只計指向第三方／程序問題嘅項目，同關鍵線索 '+foundClues()+' / '+totalClues(c)+' 分開計，兩個數字唔會相等。</p>'
    +'<ul class="keypoints">'+basis.map(function(x){return "<li>"+esc(x)+"</li>"}).join("")+'</ul></div>';
@@ -7020,7 +7180,7 @@ function renderResult(){
  (state.attrLog||[]).forEach(function(x){attrDelta[x.attr]+=x.delta});
  var cluelessStart=(state.cluelessStart===undefined?10:state.cluelessStart);
  var cluelessDelta=(state.clueless||0)-cluelessStart;
- var attrLogHTML='<div style="text-align:left"><h3 class="serif">法官屬性變化（今案）</h3>'
+ var attrLogHTML='<div style="text-align:left" id="judgment-attrs"><h3 class="serif">法官屬性變化（今案）</h3>'
   +'<p class="hint" style="margin-top:0">🏛 威嚴度 '+(state.attrStart?state.attrStart.authority:"?")+' → '+state.profile.authority
   +'（'+(attrDelta.authority>=0?"+":"")+attrDelta.authority+'）· 💛 人情度 '+(state.attrStart?state.attrStart.compassion:"?")
   +' → '+state.profile.compassion+'（'+(attrDelta.compassion>=0?"+":"")+attrDelta.compassion+'）· 🔎 審慎度 '
@@ -7072,6 +7232,14 @@ function renderResult(){
   +attrSummaryHTML()
   +(sentenceScore!==null?'<span>⚖ 量刑酌情評分 '+sentenceScore+' / 100</span>':"")
   +'</div>'
+  +'<nav class="judgment-toc" aria-label="判決書目錄"><span class="toc-label">📑 判決書目錄：</span>'
+  +'<button data-toc="judgment-appeal">⚖ 上訴</button>'
+  +'<button data-toc="judgment-trust">公眾信任</button>'
+  +'<button data-toc="judgment-attrs">法官屬性</button>'
+  +'<button data-toc="judgment-scores">綜合分</button>'
+  +(referralPanel?'<button data-toc="judgment-referral">📨 轉介</button>':"")
+  +'<button data-toc="judgment-truth">案件真相</button>'
+  +'<button data-toc="judgment-points">判案要點</button></nav>'
   +'<div class="dynamic" style="text-align:left"><h3 class="serif">判詞理由評估</h3>'
   +(reasonInfo?'<p style="margin:0 0 6px"><b>你揀嘅理由：</b>'+esc(reasonInfo.label)+'</p><p style="margin:0">'+esc(reasonInfo.assess)
     +(defensibleAcquittal?' <b>雖然裁決同真相不符，但理由可辯護，裁決正確性俾部分分（55），唔當完全估錯。</b>':"")
@@ -7085,8 +7253,8 @@ function renderResult(){
   +appealPanel+appealChapterHTML()+profileHTML()+attrLogHTML+scoreTableHTML+trustTableHTML
   +(lenientAccepted?" 💛 人情度 "+state.profile.compassion+"：酌情輕判更易被公眾接受（信任 +4、上訴風險 -4）。":lenientDoubted?" 人情度偏低，酌情輕判惹公眾質疑（信任 -2、上訴風險 +3）。":"")+'</p>'
   +referralPanel
-  +'<div class="truth" style="text-align:left"><h3 class="serif">案件真相</h3><p style="margin:0">'+c.truth+'</p></div>'
-  +'<div style="text-align:left"><h3 class="serif">判案要點</h3><ul class="keypoints">'
+  +'<div class="truth" style="text-align:left" id="judgment-truth"><h3 class="serif">案件真相</h3><p style="margin:0">'+c.truth+'</p></div>'
+  +'<div style="text-align:left" id="judgment-points"><h3 class="serif">判案要點</h3><ul class="keypoints">'
   +c.keyPoints.map(function(k){return "<li>"+k+"</li>"}).join("")
   +(state.midRuling==="nocase"?"<li><b>中段裁定：</b>你在中段接納無須答辯申請。表證門檻甚低，中段不衡量證人可信度——此裁定很可能屬法律錯誤，上訴風險因此大增。</li>":state.midRuling==="continue"?"<li><b>中段裁定：</b>表證成立，被告須答辯。表證成立只代表表面證據足夠，不代表證據可靠。</li>":"")
   +(Object.keys(state.applications).length?"<li><b>新證據申請：</b>你裁定了 "+Object.keys(state.applications).length+" 項控辯新證據申請，後果已反映在上訴風險與公眾信任。</li>":"")
@@ -7115,6 +7283,12 @@ function renderResult(){
   +'</div></div></div></main>';
  document.getElementById("homeBtn").addEventListener("click",renderHome);
  document.getElementById("noteBtn").addEventListener("click",openDrawer);
+ Array.prototype.forEach.call(document.querySelectorAll("[data-toc]"),function(b){
+  b.addEventListener("click",function(){
+   var el=document.getElementById(b.getAttribute("data-toc"));
+   if(el)el.scrollIntoView({block:"start"}); /* instant anchor jump: judgment is long */
+  });
+ });
  Array.prototype.forEach.call(document.querySelectorAll("[data-result-sheet]"),function(b){
   b.addEventListener("click",function(){openSheet(b.getAttribute("data-result-sheet"))});
  });
