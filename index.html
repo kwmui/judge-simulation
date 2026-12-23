@@ -61,6 +61,15 @@ h1,h2,h3,.serif{font-family:"Noto Serif TC","Songti TC",serif;line-height:1.3}
 .tb-btn.brief{border-color:var(--brass2);color:var(--brass)}
 .tb-btn.help{border-color:var(--qa-judge);color:var(--qa-judge);background:var(--qa-judge-bg)}
 .tb-title{flex:1;min-width:0;font-family:"Noto Serif TC",serif;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.roster-row{max-width:920px;margin:0 auto;padding:2px 12px 0;display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:.84rem;line-height:1.5}
+.roster-row .who{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:1px 10px;white-space:nowrap}
+.roster-row .who b{color:var(--brass)}
+.roster-row .who.charge-who{background:var(--navy);border-color:var(--navy);color:#f0e6cf}
+.current-row{max-width:920px;margin:0 auto;padding:3px 12px 0;font-size:.88rem;line-height:1.5}
+.current-row .cur-name{font-family:"Noto Serif TC",serif;font-weight:900}
+.current-row .cur-rel{color:var(--brass);font-weight:800}
+.current-row .cur-summon{color:var(--muted)}
+.current-row .cur-summon b{color:var(--ink)}
 .stage-row{max-width:920px;margin:0 auto;padding:4px 12px 8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .stage-pill{background:var(--navy);color:#f4eedd;border-radius:999px;padding:2px 12px;font-size:.84rem;font-weight:900;white-space:nowrap}
 .time-pill{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:2px 11px;font-size:.84rem;font-weight:700;white-space:nowrap}
@@ -468,21 +477,29 @@ function startBeat(){
   S.court+=5;S.pending={type:"mid"}}
  else if(b.type==="closing"){S.pending={type:"closing",part:0}}
 }
-function advanceBeat(){S.beat++;startBeat();saveGame();render(true)}
+function pendingScrollTarget(){
+ var p=S.pending;if(!p)return "latest";
+ if(p.type==="exhibit"||p.type==="rejectReason"||p.type==="exhibitInspect"||p.type==="objection"||p.type==="recallOffer"||p.type==="recallPick"||p.type==="mid")return "decision";
+ if(p.type==="exhibitViewed")return "exhibit";
+ return "latest";
+}
+function advanceBeat(){S.beat++;startBeat();saveGame();render(pendingScrollTarget())}
 function witnessSteps(w){var steps=w.steps.filter(function(st){return !st.expertOnly||S.difficulty==="expert"});return steps.filter(function(st,i){return !(st.t==="qa"&&steps[i+1]&&steps[i+1].t==="object"&&steps[i+1].q===st.q)})}
 function nextWitnessStep(){
  var b=curBeat(),w=WITNESSES[b.id],steps=witnessSteps(w);
- if(S.step>=steps.length){S.pending={type:"judgeQ"};saveGame();render(true);return}
+ if(S.step>=steps.length){S.pending={type:"judgeQ"};saveGame();render("decision");return}
  var st=steps[S.step];
  if(st.t==="qa"){logQA(lawyerName(st.by),st.q,w.name+"（"+w.rel+"）",st.a);if(st.clue)addClue(st.clue);S.court+=3;S.step++;S.pending={type:"continue",label:"繼續聆聽"}}
  else if(st.t==="exhibit"){S.pending={type:"exhibit",id:st.id}}
  else if(st.t==="object"){logQA(lawyerName(st.by),st.q,"（問題提出，尚未回答）","");S.pending={type:"objection",step:st}}
- saveGame();render(true);
+ saveGame();render(pendingScrollTarget());
 }
 
 /* ---------- 玩家行動 ---------- */
 function actContinue(){
  var p=S.pending;
+ if(p&&(p.type==="exhibitViewed"||p.type==="exhibitDone")){finishExhibitBeat();return}
+ if(p&&p.type==="beatDone"){advanceBeat();return}
  if(p&&p.type==="closing"){return actClosing()}
  var b=curBeat();
  if(b&&b.type==="witness"){
@@ -515,7 +532,7 @@ function actExhibit(choice){
  }else{
   S.pending={type:"rejectReason",id:id};
  }
- saveGame();render(true);
+ saveGame();render("decision");
 }
 function actRejectReason(reason){
  var id=S.pending.id,ex=EXHIBITS[id],st=S.ex[id];
@@ -525,14 +542,17 @@ function actRejectReason(reason){
  if(right){S.exRight++;addAttr("dignity",2);addAttr("prudence",1)}
  else{addAttr("naivety",3);S.appeal+=18}
  decide("拒絕證物「"+ex.title+"」",right?6:14);
- beep("ruling");finishExhibitBeat();
+ beep("ruling");S.pending={type:"exhibitDone",id:id};saveGame();render("latest");
 }
 function actInspect(){
  var id=S.pending.id,ex=EXHIBITS[id];
  S.ex[id].status="inspected";
- S.log.push({kind:"exhibit",title:ex.title,text:T(ex.detail)});
+ S.log.forEach(function(e){delete e.focus});
+ S.log.push({kind:"exhibit",title:ex.title,text:T(ex.detail),focus:true});
  if(ex.clue)addClue(ex.clue);
- S.court+=3;beep("good");finishExhibitBeat();
+ S.court+=3;beep("good");
+ /* 檢視後停在證物本身：不自動推進問答、不捲走。玩家看清後按繼續才往下。 */
+ S.pending={type:"exhibitViewed",id:id};saveGame();render("exhibit");
 }
 function finishExhibitBeat(){
  var b=curBeat();
@@ -572,17 +592,17 @@ function actFollow(pursue){
  S.followDone[p.wit+":"+p.idx]=true;
  if(pursue){S.court+=3;S.questionsAsked++;logQA("法官（你）· 即時追問",item.follow.q,w.name+"（"+w.rel+"）",item.follow.a);
   if(item.follow.clue)addClue(item.follow.clue);S.keyClues++;addAttr("prudence",1,"即時追問查清疑點");decide("即時追問"+w.name,9)}
- S.pending={type:"judgeQ"};saveGame();render(true);
+ S.pending={type:"judgeQ"};saveGame();render(pursue?"latest":"decision");
 }
 function actJudgeQDone(){advanceBeat()}
 /* 重召：在自然段落出現，可選不騷擾；一次可問多條，每條計法庭時間，自己揀結束。 */
 function actRecallOffer(choice){
  if(choice==="skip"){advanceBeat();return}
- S.pending={type:"recallPick",side:S.pending.side};saveGame();render(true);
+ S.pending={type:"recallPick",side:S.pending.side};saveGame();render("decision");
 }
 function actRecallPick(witId){S.recallWitness=witId;S.currentWitness=witId;
  S.log.push({kind:"system",text:"法官重召證人："+WITNESSES[witId].name+"（"+WITNESSES[witId].rel+"）。可問多條問題，每條計法庭時間，問完自行結束。"});
- S.pending={type:"recall",wit:witId};saveGame();render(true)}
+ S.pending={type:"recall",wit:witId};saveGame();render("decision")}
 function actRecallQ(idx){
  var wit=S.pending.wit,w=WITNESSES[wit],item=w.recallQs[idx];
  S.recallAsked[wit+":"+idx]=true;S.recallCount++;S.questionsAsked++;S.court+=4;
@@ -597,7 +617,7 @@ function actMid(choice){
  S.midChoice=choice;
  if(choice==="dismiss"){
   S.log.push({kind:"ruling",text:"法官裁定：控方已提出表面證據，辯方須答辯。中段申請駁回，審訊繼續。"});
-  addAttr("prudence",1);decide("駁回中段無須答辯申請",7);beep("ruling");advanceBeat();
+  addAttr("prudence",1);decide("駁回中段無須答辯申請",7);beep("ruling");S.pending={type:"beatDone"};saveGame();render("latest");
  }else{
   S.log.push({kind:"ruling",text:"法官裁定：接納中段申請，被告無須答辯，裁定罪名不成立。"});
   S.verdict="not";S.verdictViaMid=true;S.appeal+=12;addAttr("naivety",2);decide("接納中段申請即時判無罪",15);
@@ -798,6 +818,21 @@ function stageLabel(){
  var b=curBeat();return b?b.stage:"審訊";
 }
 function unviewedCount(){return EXHIBIT_ORDER.filter(function(id){return S.ex[id].status==="admitted"}).length}
+function currentPersonHTML(){
+ var p=S.pending;
+ if(p&&(p.type==="exhibit"||p.type==="rejectReason"||p.type==="exhibitInspect"||p.type==="exhibitViewed"||p.type==="exhibitDone")){
+  var ex=EXHIBITS[p.id];
+  return '<div class="current-row"><span class="cur-name">'+lawyerName(ex.side)+'</span> <span class="cur-rel">'+(ex.side==="pros"?"控方":"辯方")+'呈交證物</span> <span class="cur-summon"><b>證物：</b>'+esc(ex.title)+'</span></div>';
+ }
+ if(S.currentWitness&&WITNESSES[S.currentWitness]){
+  var w=WITNESSES[S.currentWitness];
+  var why=w.summon.replace(/^(控方|辯方)傳召原因：/,"").replace(/^辯方安排被告作供：/,"");
+  return '<div class="current-row"><span class="cur-name">'+w.name+'</span> <span class="cur-rel">'+w.rel+'</span> <span class="cur-summon"><b>傳召原因：</b>'+esc(why)+'</span></div>';
+ }
+ for(var i=S.log.length-1;i>=0;i--){if(S.log[i].kind==="speech"){
+  return '<div class="current-row"><span class="cur-name">'+esc(S.log[i].who)+'</span> <span class="cur-rel">'+esc(S.log[i].role)+'</span></div>';}}
+ return "";
+}
 function trialHeader(){
  var tabs=[["trial","審訊"],["notes","筆記"],["exhibits","證物"]].map(function(t){
   var badge=t[0]==="exhibits"&&unviewedCount()?' <span class="n">'+unviewedCount()+'</span>':"";
@@ -806,8 +841,15 @@ function trialHeader(){
  '<button class="tb-btn" onclick="goHome()">離開</button>'+
  '<span class="tb-title">深夜便利店的收銀機</span>'+
  '<button class="tb-btn brief" onclick="showBrief()">案情</button>'+
- '<span class="tb-btn" aria-label="難度">'+DIFFS[S.difficulty].name+'</span>'+
  '<button class="tb-btn help" onclick="showHelp()">？玩法</button></div>'+
+ '<div class="roster-row">'+
+ '<span class="who"><b>法官</b> 你</span>'+
+ '<span class="who"><b>被告</b> 陳志明</span>'+
+ '<span class="who charge-who">盜竊罪</span>'+
+ '<span class="who"><b>控方</b> 黃敏儀</span>'+
+ '<span class="who"><b>辯方</b> 劉家俊</span>'+
+ '<span class="who">'+DIFFS[S.difficulty].name+'難度</span></div>'+
+ currentPersonHTML()+
  '<div class="stage-row"><span class="stage-pill">'+stageLabel()+'</span>'+
  '<span class="time-pill">法庭時間 '+S.court+' 分鐘</span>'+
  '<span class="tabs">'+tabs+'</span></div></div>';
@@ -822,13 +864,13 @@ function logHTML(){
    return h}
   if(e.kind==="object")return '<div class="qa-card qa-object"'+last+'><span class="tag">反對</span><p>'+esc(e.text)+'</p></div>';
   if(e.kind==="ruling")return '<div class="qa-card qa-ruling"'+last+'><span class="tag">法官裁定</span><p>'+esc(e.text)+'</p></div>';
-  if(e.kind==="exhibit")return '<div class="qa-card qa-exhibit"'+last+'><span class="tag">呈堂證物 · '+esc(e.title)+'</span><p>'+esc(e.text)+'</p></div>';
+  if(e.kind==="exhibit")return '<div class="qa-card qa-exhibit"'+(e.focus?' id="exhibit-view"':last)+'><span class="tag">呈堂證物 · '+esc(e.title)+'</span><p>'+esc(e.text)+'</p></div>';
   if(e.kind==="clue")return '<div class="clue-flag"'+last+'><b>線索</b>　'+esc(e.text)+'</div>';
   return '<div class="qa-card qa-system"'+last+'><span class="tag">法庭程序</span><p>'+esc(e.text)+'</p></div>';
  }).join("")+'</div>';
 }
 function dz(head,sub,buttons){
- return '<div class="decision-zone" id="decision"><p class="dz-head">👉 '+head+(sub?'<small>'+sub+'</small>':"")+'</p><div class="dz-choices">'+buttons+'</div></div>';
+ return '<div class="decision-zone" id="decision"><p class="dz-head">'+head+(sub?'<small>'+sub+'</small>':"")+'</p><div class="dz-choices">'+buttons+'</div></div>';
 }
 function dzBtn(onclick,label,sub,extra){return '<button class="dz-btn '+(extra||"")+'" onclick="'+onclick+'">'+label+(sub?'<small>'+sub+'</small>':"")+'</button>'}
 function decisionHTML(){
@@ -863,6 +905,13 @@ function decisionHTML(){
   var ex3=EXHIBITS[p.id];
   return dz("已接納：「"+ex3.title+"」","現在檢視證物內容，一步看清，然後繼續問答。",
    dzBtn("actInspect()","檢視證物內容",""));
+ }
+ if(p.type==="exhibitViewed"){
+  var ex4=EXHIBITS[p.id];
+  return '<div class="continue-row" id="decision"><button class="btn primary" onclick="actContinue()">已看清證物「'+esc(ex4.title)+'」，繼續問答</button></div>';
+ }
+ if(p.type==="exhibitDone"||p.type==="beatDone"){
+  return '<div class="continue-row" id="decision"><button class="btn primary" onclick="actContinue()">繼續審訊</button></div>';
  }
  if(p.type==="objection"){
   var st=p.step;
@@ -1010,23 +1059,24 @@ function endScreenHTML(){
  }
  return "";
 }
+function scrollUnderHeader(el){
+ if(!el)return;
+ var bar=document.querySelector(".topbar"),off=(bar?bar.offsetHeight:0)+8;
+ window.scrollTo(0,Math.max(0,el.getBoundingClientRect().top+window.scrollY-off));
+}
 function renderTrial(scroll){
- var b=curBeat();
- var witHead="";
- if(S.screen==="trial"&&S.currentWitness&&WITNESSES[S.currentWitness]){
-  var w=WITNESSES[S.currentWitness];
-  witHead='<div class="wit-head"><span class="wit-name">'+w.name+'</span><span class="wit-rel">'+w.rel+'</span><div class="summon"><b>傳召原因：</b>'+w.summon.replace(/^(控方|辯方)傳召原因：/,"").replace(/^辯方安排被告作供：/,"")+'</div></div>';
- }
  var main;
  if(S.tab==="notes")main=notesHTML();
  else if(S.tab==="exhibits")main=exhibitsHTML();
  else if(S.screen!=="trial")main=endScreenHTML();
- else main=witHead+logHTML()+decisionHTML();
+ else main=logHTML()+decisionHTML();
  document.getElementById("app").innerHTML=trialHeader()+'<div class="trial-wrap">'+main+'</div>';
  if(scroll&&S.tab==="trial"){
-  var latest=document.getElementById("latest"),dec=document.getElementById("decision");
-  if(latest)latest.scrollIntoView({block:"center"});
-  else if(dec)dec.scrollIntoView({block:"center"});
+  if(S.screen!=="trial"){window.scrollTo(0,0);return}
+  var target=scroll===true?"latest":scroll;
+  if(target==="exhibit")scrollUnderHeader(document.getElementById("exhibit-view")||document.getElementById("latest"));
+  else if(target==="decision")scrollUnderHeader(document.getElementById("decision")||document.getElementById("latest"));
+  else scrollUnderHeader(document.getElementById("latest")||document.getElementById("decision"));
  }
 }
 function renderTutorial(){
