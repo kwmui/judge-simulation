@@ -69,11 +69,20 @@ h1,h2,h3,.serif{font-family:"Noto Serif TC","Songti TC",serif;line-height:1.3}
 .current-row .cur-name{font-family:"Noto Serif TC",serif;font-weight:900}
 .current-row .cur-rel{color:var(--brass);font-weight:800}
 .current-row .cur-summon{color:var(--muted)}
-.composure{display:inline-flex;align-items:center;gap:6px;font-size:.82rem;font-weight:800}
-.composure .bar{width:74px}
+.current-row.witness-row{flex-wrap:nowrap}
+.current-row.witness-row .dot{flex:none}
+.current-row.witness-row .cur-name{flex:none;white-space:nowrap}
+.current-row.witness-row .cur-rel{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wit-chip{flex:none;min-height:34px;padding:3px 10px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);font-size:.82rem;font-weight:800;white-space:nowrap}
+.wit-chip:first-of-type{margin-left:auto}
+.wit-chip:hover{border-color:var(--brass2)}
+.wit-chip.low{border-color:var(--red);color:var(--red)}
+.wit-info-sec{margin:0 0 16px}
+.wit-info-sec h3{margin:0 0 7px;font-size:1.05rem;border-bottom:2px solid var(--brass2);padding-bottom:4px}
+.wit-info-sec p{margin:0}
+.wit-info-sec .bar{display:block;width:100%;height:12px;margin:8px 0}
 .stage-row{max-width:1180px;margin:0 auto;padding:4px 12px 8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .stage-pill{background:var(--navy);color:#f4eedd;border-radius:999px;padding:2px 12px;font-size:.84rem;font-weight:900;white-space:nowrap}
-.time-pill{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:2px 11px;font-size:.84rem;font-weight:700;white-space:nowrap}
 .flow{display:flex;gap:4px;flex-wrap:wrap;font-size:.8rem}
 .flow span{border:1px solid var(--line);border-radius:999px;padding:1px 9px;color:var(--muted);background:var(--panel)}
 .flow span.on{background:var(--brass);border-color:var(--brass);color:#fff8ea;font-weight:900}
@@ -800,7 +809,7 @@ function recallPool(side){
 }
 function actRecallPick(witId){
  S.currentWitness=witId;
- S.log.push({kind:"system",text:"法官重召證人："+WITNESSES[witId].name+"（"+WITNESSES[witId].rel+"）。可問多條問題，每條計法庭時間，問完可再重召其他證人或繼續審訊。"});
+ S.log.push({kind:"system",text:"法官重召證人："+WITNESSES[witId].name+"（"+WITNESSES[witId].rel+"）。可問多條問題，問完可再重召其他證人或繼續審訊。"});
  S.pending={type:"recall",wit:witId,side:S.pending.side};saveGame();render("decision");
 }
 function actRecallQ(idx){
@@ -959,10 +968,10 @@ function computeResult(){
  var biggest=S.decisions.slice().sort(function(a,b){return b.impact-a.impact})[0];
  /* 法庭時間只影響屬性，唔扣分：合理範圍 140–360 分鐘（全查清＋重召＋休庭約 330 分鐘） */
  var timeEffect=[];
- if(S.court<140){timeEffect.push("審訊偏快（"+S.court+" 分鐘）：決斷度 +2，懵懂度 +2——快而未查清，代價在屬性反映。");if(!S.timeApplied){addAttr("decisiveness",2);addAttr("naivety",2)}}
- else if(S.court>430){timeEffect.push("審訊大幅超時（"+S.court+" 分鐘）：審慎度 +2，決斷度 -3——查得仔細，但拖延影響決斷。");if(!S.timeApplied){addAttr("prudence",2);addAttr("decisiveness",-3)}}
- else if(S.court>360){timeEffect.push("審訊稍為超時（"+S.court+" 分鐘）：審慎度 +1，決斷度 -1。");if(!S.timeApplied){addAttr("prudence",1);addAttr("decisiveness",-1)}}
- else{timeEffect.push("法庭時間 "+S.court+" 分鐘，屬合理範圍（140–360 分鐘）：決斷度 +1。");if(!S.timeApplied)addAttr("decisiveness",1)}
+ if(S.court<140){timeEffect.push("審訊偏快：決斷度 +2，懵懂度 +2——快而未查清，代價在屬性反映。");if(!S.timeApplied){addAttr("decisiveness",2);addAttr("naivety",2)}}
+ else if(S.court>430){timeEffect.push("審訊大幅超時：審慎度 +2，決斷度 -3——查得仔細，但拖延影響決斷。");if(!S.timeApplied){addAttr("prudence",2);addAttr("decisiveness",-3)}}
+ else if(S.court>360){timeEffect.push("審訊稍為超時：審慎度 +1，決斷度 -1。");if(!S.timeApplied){addAttr("prudence",1);addAttr("decisiveness",-1)}}
+ else{timeEffect.push("審訊節奏屬合理範圍：決斷度 +1。");if(!S.timeApplied)addAttr("decisiveness",1)}
  S.timeApplied=true;
  return {verdictScore:verdictScore,wordingScore:wordingScore,objScore:objScore,exScore:exScore,midScore:midScore,
   endScore:endScore,thorough:thorough,total:total,overall:overall,grade:grade,caps:caps,outcome:outcome,
@@ -994,7 +1003,7 @@ var TUTORIAL=[
    {label:"反對成立，剔除問題",feedback:"正確：品格猜測不是證據。反對成立，證人無需回答，法庭不會知道她的猜測。",next:3},
    {label:"反對不成立，證人須回答",feedback:"這題只邀請猜測品格，與當晚發生何事無關，較適合裁定反對成立。",next:3}]},
  {title:"第三步：傳召、提問與重召",body:"控辯雙方證人按真實法庭次序傳召，同方證人由你揀次序，被告最後。每位證人經主問、盤問、覆問後，你可親自提問——答案尾有「追問」按鈕，按下才彈追問選項。\n\n在自然段落，你可重召多位證人、休庭索取新證據。跳過提問當下不扣分，但查不清疑點可能誤判。",choices:[{label:"明白，繼續",next:4}]},
- {title:"第四步：裁決",body:"結案陳詞後，先選你的信心（不計分），再裁決有罪或無罪，宣判前會請你確認。判有罪才進入求情量刑；判無罪直接處理轉介。\n\n記住：控方要證明至排除合理疑點。被告承認部分事實，不等於承認盜竊。法庭時間只影響法官屬性，不扣分。",choices:[{label:"完成教學",next:5}]},
+ {title:"第四步：裁決",body:"結案陳詞後，先選你的信心（不計分），再裁決有罪或無罪，宣判前會請你確認。判有罪才進入求情量刑；判無罪直接處理轉介。\n\n記住：控方要證明至排除合理疑點。被告承認部分事實，不等於承認盜竊。審訊節奏只影響法官屬性，不扣分。",choices:[{label:"完成教學",next:5}]},
  {title:"教學完成",body:"你已掌握證物呈交、反對裁決、傳召提問與裁決次序。正式案件真相每局不同，證物會驗證辯方說法哪一半真、哪一半假。",choices:[
    {label:"開始正式案件",action:"start"},{label:"返回主頁",action:"home"}]}
 ];
@@ -1022,14 +1031,14 @@ function sheetHead(title){return '<div class="sheet-head"><h2 class="serif">'+ti
 function showAttrs(){
  var rows=ATTRS.map(function(a){var v=meta.attrs[a[0]];
   return '<div class="attr-row" style="grid-template-columns:118px 1fr 44px"><b><span class="dot" style="background:'+a[2]+'"></span>'+a[1]+'<br><span class="hint">'+a[3]+'</span></b><div class="bar" style="display:block"><i style="width:'+v+'%;background:'+a[2]+'"></i></div><span>'+v+'</span></div>'}).join("");
- openSheet(sheetHead("法官屬性")+rows+'<p class="hint">屬性合併為五項：威嚴度、人情度、審慎度、決斷度、懵懂度。公正與洞察併入審慎度，耐心併入人情度，權威即威嚴度。五項屬性會隨裁決改變，完案後一次總結。法庭時間只影響屬性（包括決斷度），不扣分。職級：'+meta.rank+' · 公眾信任 '+meta.trust+'／100 · 已審結 '+meta.casesDone+' 宗'+(meta.bestGrade?' · 最佳評級 '+meta.bestGrade:'')+'。</p>');
+ openSheet(sheetHead("法官屬性")+rows+'<p class="hint">屬性合併為五項：威嚴度、人情度、審慎度、決斷度、懵懂度。公正與洞察併入審慎度，耐心併入人情度，權威即威嚴度。五項屬性會隨裁決改變，完案後一次總結。審訊節奏只影響屬性（包括決斷度），不扣分。職級：'+meta.rank+' · 公眾信任 '+meta.trust+'／100 · 已審結 '+meta.casesDone+' 宗'+(meta.bestGrade?' · 最佳評級 '+meta.bestGrade:'')+'。</p>');
 }
 function showHelp(){
  openSheet(sheetHead("玩法")+
  '<div class="help-sec"><h3>三步上手</h3><ol><li><b>聽證供</b>：顏色標籤寫明誰在說話——藍色控方、青色辯方、綠色證人、紫色法官、紅色反對、啡色證物、灰色書記員、梅色被告。</li><li><b>作裁定</b>：所有選擇都在金色決定區，編號按鈕一按即定，亦可用鍵盤數字鍵 1–9。</li><li><b>查疑點後裁決</b>：控方須證明至排除合理疑點。</li></ol></div>'+
  '<div class="help-sec"><h3>傳召與提問</h3><ul><li>按真實法庭次序：答辯 → 控方證人 → 中段陳詞 → 辯方證人（被告最後，可作供或緘默）→ 結案陳詞（辯方先、控方回應）→ 裁決 → 求情量刑。</li><li>同方證人由你揀傳召次序。每位證人經主問、盤問、覆問，再到法官提問；答案尾有「追問」按鈕。</li><li>律師用引導、複合、施壓等手法時，你可介入要求澄清重問、警告律師，或不介入。證人冷靜度太低可休庭安撫。</li><li>自然段落可重召多位證人（列明理由）、休庭索取全新證據；已拒絕證物不能靠休庭取回內容。</li></ul></div>'+
  '<div class="help-sec"><h3>證物與反對</h3><ul><li>律師先講明呈交原因，你未看內容只靠原因與名稱裁定；接納後才檢視。拒絕須選理由，理由是否對應會影響評分與上訴風險。</li><li>反對成立，問題剔除，證人無需回答，法庭不會知道猜測答案。裁定後會有解釋。</li><li>入門難度有原則提示與線索旗；標準、專家沒有。專家證據更矛盾、律師更狡猾、評級門檻更高。</li></ul></div>'+
- '<div class="help-sec"><h3>裁決、量刑與生涯</h3><ul><li>裁決前選信心（不計分），宣判前請你確認。判有罪才入求情量刑（分步：刑罰種類 → 賠償與預覽）；判無罪直接處理轉介。</li><li>法庭時間只影響法官屬性（威嚴度、人情度、審慎度、決斷度、懵懂度；公正／洞察併入審慎，耐心併入人情，權威即威嚴），不扣分。屬性變化完案後一次總結。</li><li>上訴風險高或裁決與真相不符，會有上訴聆訊。生涯包括職級、公眾信任與晉升。</li></ul></div>');
+ '<div class="help-sec"><h3>裁決、量刑與生涯</h3><ul><li>裁決前選信心（不計分），宣判前請你確認。判有罪才入求情量刑（分步：刑罰種類 → 賠償與預覽）；判無罪直接處理轉介。</li><li>審訊節奏只影響法官屬性（威嚴度、人情度、審慎度、決斷度、懵懂度；公正／洞察併入審慎，耐心併入人情，權威即威嚴），不扣分。屬性變化完案後一次總結。</li><li>上訴風險高或裁決與真相不符，會有上訴聆訊。生涯包括職級、公眾信任與晉升。</li></ul></div>');
 }
 function briefHTML(){
  function wit(side){var ids=Object.keys(WITNESSES).filter(function(id){return WITNESSES[id].side===side});
@@ -1047,9 +1056,16 @@ function briefHTML(){
  '<h3>控方證人</h3>'+wit("pros")+
  '<h3>辯方證人</h3>'+wit("def")+
  '<h3>爭議問題</h3><ul class="brief-issues"><li>店長有否指示被告夜間存款？「照舊處理」是甚麼意思？</li><li>保險箱故障是否屬實，移走現金是否合理？</li><li>存款金額與封條狀態，證明了甚麼？</li><li>報稱失款 16,000 元，計算是否可靠？</li></ul>'+
- '<p class="hint">證物會在問答中逐件呈交：律師講明原因，你未看內容先裁定是否接納，接納後才檢視。傳召原因會在傳召時於頂欄顯示。</p></div>';
+ '<p class="hint">證物會在問答中逐件呈交：律師講明原因，你未看內容先裁定是否接納，接納後才檢視。傳召原因與冷靜度在頂欄證人列，點按即彈出詳情。</p></div>';
 }
 function showBrief(){openSheet(sheetHead("案情文件")+briefHTML())}
+function showWitnessInfo(focus){
+ if(!S||!S.currentWitness||!WITNESSES[S.currentWitness])return;
+ var w=WITNESSES[S.currentWitness],c=S.composure[S.currentWitness];
+ var summon='<div class="wit-info-sec"><h3>傳召原因</h3><p>'+esc(w.summon)+'</p></div>';
+ var composure='<div class="wit-info-sec"><h3>冷靜度 '+c+'／100</h3><span class="bar'+(c<30?" low":"")+'"><i style="width:'+c+'%"></i></span><p class="hint">'+(c<30?"冷靜度偏低，證供可能受影響。可在法官提問階段選擇休庭安撫，或繼續聆訊。":"冷靜度太低會影響證供；跌至 30 以下時，可在法官提問階段選擇休庭安撫。")+'</p></div>';
+ openSheet(sheetHead(w.name+" · "+w.rel)+(focus==="composure"?composure+summon:summon+composure));
+}
 function toggleMenu(){ui.menu=!ui.menu;render()}
 function setDiff(k){ui.diff=k;meta.difficulty=k;saveMeta();render()}
 function menuAction(a){
@@ -1077,7 +1093,7 @@ function renderHome(){
  if(save){
   var stage=save.beat?save.beat.stage:(save.screen||"審訊");
   var wit=save.currentWitness&&WITNESSES[save.currentWitness]?WITNESSES[save.currentWitness].name:"—";
-  resume='<div class="resume-card"><h2 class="serif">有未完成的審訊</h2><p class="hint" style="margin:0 0 12px">案件一 · '+DIFFS[save.difficulty].name+'難度 · 階段：'+esc(stage)+' · 目前證人：'+wit+' · 法庭時間 '+save.court+' 分鐘 · 已查清關鍵疑點 '+save.keyClues+' 個。進度已自動保存。</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn brass" style="flex:1" onclick="resumeGame()">繼續審訊</button><button class="btn" style="flex:1" onclick="askDiscard()">放棄，重新開始</button></div></div>';
+  resume='<div class="resume-card"><h2 class="serif">有未完成的審訊</h2><p class="hint" style="margin:0 0 12px">案件一 · '+DIFFS[save.difficulty].name+'難度 · 階段：'+esc(stage)+' · 目前證人：'+wit+' · 已查清關鍵疑點 '+save.keyClues+' 個。進度已自動保存。</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn brass" style="flex:1" onclick="resumeGame()">繼續審訊</button><button class="btn" style="flex:1" onclick="askDiscard()">放棄，重新開始</button></div></div>';
  }
  var diffs=Object.keys(DIFFS).map(function(k){var d=DIFFS[k];
   return '<button class="diff-btn'+(ui.diff===k?" on":"")+'" onclick="setDiff(\''+k+'\')" aria-pressed="'+(ui.diff===k)+'">'+d.name+'<small>'+d.desc+'</small></button>'}).join("");
@@ -1124,8 +1140,9 @@ function currentPersonHTML(){
  }
  if(S.currentWitness&&WITNESSES[S.currentWitness]){
   var w=WITNESSES[S.currentWitness],c=S.composure[S.currentWitness];
-  return '<div class="current-row"><span class="dot" style="background:'+w.color+'"></span><span class="cur-name">'+w.name+'</span> <span class="cur-rel">'+w.rel+'</span> <span class="cur-summon"><b>傳召原因：</b>'+esc(w.summon)+'</span>'+
-  '<span class="composure" title="冷靜度：太低會影響證供，可休庭安撫">冷靜度 <span class="bar'+(c<30?" low":"")+'"><i style="width:'+c+'%"></i></span>'+c+'</span></div>';
+  return '<div class="current-row witness-row"><span class="dot" style="background:'+w.color+'"></span><span class="cur-name">'+w.name+'</span> <span class="cur-rel">'+w.rel+'</span>'+
+  '<button type="button" class="wit-chip" onclick="showWitnessInfo(\'summon\')" aria-label="查看'+w.name+'的傳召原因">傳召原因</button>'+
+  '<button type="button" class="wit-chip'+(c<30?" low":"")+'" onclick="showWitnessInfo(\'composure\')" aria-label="查看'+w.name+'的冷靜度">冷靜度 '+c+'</button></div>';
  }
  if(p&&(p.type==="pick"||p.type==="break"||p.type==="recallPick"||p.type==="adjourn")){
   var side=p.side||(S.beat&&S.beat.side);
@@ -1157,7 +1174,6 @@ function trialHeader(){
  '<span class="who">'+DIFFS[S.difficulty].name+'難度</span></div>'+
  currentPersonHTML()+
  '<div class="stage-row"><span class="stage-pill">'+stageLabel()+'</span>'+flow+
- '<span class="time-pill">法庭時間 '+S.court+' 分鐘</span>'+
  '<span class="tabs">'+tabs+'</span></div></div>';
 }
 function logHTML(){
@@ -1191,7 +1207,7 @@ function decisionHTML(){
  if(p.type==="continue"){
   if(S.beat&&S.beat.type==="witness"&&S.step===0&&p.label==="開始聆聽證供"){
    var w=WITNESSES[S.beat.id];
-   return dz("傳召證人："+w.name,"證人已入席。作供次序：主問 → 盤問 → 覆問 → 法官提問。傳召原因見頂欄。",
+   return dz("傳召證人："+w.name,"證人已入席。作供次序：主問 → 盤問 → 覆問 → 法官提問。點按頂欄證人列的「傳召原因」或「冷靜度」可查看詳情。",
     dzBtn("actContinue()","開始聆聽證供",""));
   }
   return '<div class="continue-row" id="decision"><button class="btn primary" onclick="actContinue()">'+p.label+'</button></div>';
@@ -1253,21 +1269,21 @@ function decisionHTML(){
   var wit=S.beat.id,w2=WITNESSES[wit];
   var btns=w2.judgeQs.map(function(item,i){
    var done=S.judgeAsked[wit+":"+i];
-   return '<button class="dz-btn'+(done?" done":"")+'" '+(done?"disabled":"")+' onclick="actJudgeQ('+i+')">'+esc(item.q)+'<small>法庭時間 +4 分鐘</small></button>'}).join("");
-  var comfort=S.composure[wit]<30?dzBtn("actAdjournComfort()","休庭安撫證人","休庭二十分鐘，冷靜度回升；法庭時間 +20 分鐘。"):"";
+   return '<button class="dz-btn'+(done?" done":"")+'" '+(done?"disabled":"")+' onclick="actJudgeQ('+i+')">'+esc(item.q)+'</button>'}).join("");
+  var comfort=S.composure[wit]<30?dzBtn("actAdjournComfort()","休庭安撫證人","休庭安撫後，冷靜度回升。"):"";
   return dz("法官提問："+w2.name,"可選提問，不一定要全部都問，挑關鍵疑點問即可。問完後答案尾有「追問」按鈕。無關問題會影響法官屬性；跳過當下不扣分，但查不清疑點可能誤判。",
    btns+comfort+dzBtn("actJudgeQDone()","提問完畢，繼續審訊","不問亦可，審訊照常進行。","plain"));
  }
  if(p.type==="follow"){
   var w3=WITNESSES[p.wit],item3=w3.judgeQs[p.idx];
   return dz("追問","證人剛才的回答留有疑點，可即時追問，亦可放下繼續。",
-   dzBtn("actFollow(true)","追問："+esc(item3.follow.q),"法庭時間 +3 分鐘")+
+   dzBtn("actFollow(true)","追問："+esc(item3.follow.q),"")+
    dzBtn("actFollow(false)","不追問，繼續",""));
  }
  if(p.type==="break"){
   var sideName2=p.side==="pros"?"控方":"辯方";
   var btns2=dzBtn("actBreak('recall')","重召證人","可重召多位，每位可問多條；邀請會列明理由。");
-  if(!S.adjourned)btns2+=dzBtn("actBreak('adjourn')","休庭索取新證據","休庭取得全新證據；已拒絕證物不能靠休庭取回內容。法庭時間 +60 分鐘。");
+  if(!S.adjourned)btns2+=dzBtn("actBreak('adjourn')","休庭索取新證據","休庭取得全新證據；已拒絕證物不能靠休庭取回內容。");
   if(p.side==="def"&&S.silent&&!S.silentRecallAsked)btns2+=dzBtn("actSilentRecall(true)","辯方申請：被告就封條程序作供","被告已緘默；辯方申請只就程序作供，由你批准或拒絕。")+
    dzBtn("actSilentRecall(false)","拒絕辯方申請","維持緘默，按現有證據繼續。");
   btns2+=dzBtn("actBreak('continue')","不重召，繼續審訊","未查清的疑點會留在案中。","plain");
@@ -1278,7 +1294,7 @@ function decisionHTML(){
   var rejected=EXHIBIT_ORDER.filter(function(id){return S.ex[id].status==="rejected"});
   var rejText=rejected.length?"已拒絕證物（"+rejected.map(function(id){return EXHIBITS[id].no}).join("、")+"）內容不會因休庭而取得。":"";
   return dz("休庭索取新證據","休庭取得後巷閉路電視片段，復庭後雙方同意呈堂。"+rejText,
-   dzBtn("actAdjourn('go')","休庭，索取後巷片段","法庭時間 +60 分鐘，只影響法官屬性，不扣分。")+
+   dzBtn("actAdjourn('go')","休庭，索取後巷片段","復庭後後巷片段會呈堂。")+
    dzBtn("actAdjourn('cancel')","取消，返回",""));
  }
  if(p.type==="recallPick"){
@@ -1294,7 +1310,7 @@ function decisionHTML(){
   var btns3=w4.recallQs.map(function(item,i){
    var done=S.recallAsked[p.wit+":"+i];
    var locked=item.needsClue&&S.clueIds.indexOf(item.needsClue)<0;
-   return '<button class="dz-btn'+(done?" done":"")+'" '+(done||locked?"disabled":"")+' onclick="actRecallQ('+i+')">'+esc(item.q)+'<small>'+(locked?"須先查清相關疑點，才有理由問這條。":"法庭時間 +4 分鐘")+'</small></button>'}).join("");
+   return '<button class="dz-btn'+(done?" done":"")+'" '+(done||locked?"disabled":"")+' onclick="actRecallQ('+i+')">'+esc(item.q)+(locked?'<small>須先查清相關疑點，才有理由問這條。</small>':"")+'</button>'}).join("");
   return dz("重召提問："+w4.name,"可問多條，問完自行結束；之後可再重召其他證人。",
    btns3+dzBtn("actRecallDone()","結束重召","返回段落選擇。","plain"));
  }
@@ -1401,7 +1417,7 @@ function endScreenHTML(){
  if(S.screen==="mitigation"){
   var qs=["被告的家庭狀況如何？","被告的工作紀錄如何？","被告有沒有還款計劃？"];
   var btns=qs.map(function(q,i){var done=S.mitigationAsked[i];
-   return '<button class="dz-btn'+(done?" done":"")+'" '+(done?"disabled":"")+' onclick="actMitigationQ('+i+')">'+q+'<small>向品格證人提問 · 法庭時間 +3 分鐘</small></button>'}).join("");
+   return '<button class="dz-btn'+(done?" done":"")+'" '+(done?"disabled":"")+' onclick="actMitigationQ('+i+')">'+q+'<small>向品格證人提問</small></button>'}).join("");
   return '<div class="panel"><h2 class="serif">求情</h2>'+
   '<div class="qa-card qa-speech def-side"><span class="tag">辯方律師 劉家俊 · 求情</span><p>法官閣下，被告無案底，任職兩年紀錄良好，承認大部分事實，願意賠償實際損失。懇請法庭考慮其家庭狀況，給他更生機會。辯方傳召品格證人林社工。</p></div>'+
   '<div class="qa-card qa-speech" style="margin-top:10px"><span class="tag">控方律師 黃敏儀 · 量刑陳詞</span><p>法官閣下，被告身為店員，違反僱主信任，金額雖不大，仍須有阻嚇作用。控方不反對賠償令，但刑罰應反映失信性質。</p></div>'+
@@ -1494,7 +1510,7 @@ function endScreenHTML(){
   (unresolved.length?'<tr><td>未解矛盾：'+unresolved.map(function(c){return c.text}).join("；")+'</td><td></td></tr>':"")+
   '</table>'+
   '<h3 class="sec-title serif" id="sec-attrs">法官屬性總結（完案一次結算）</h3><p>'+attrRows+'</p>'+
-  '<p class="hint">'+r.timeEffect.join("")+'法庭時間不扣分，只影響屬性。</p>'+
+  '<p class="hint">'+r.timeEffect.join("")+'審訊節奏不扣分，只影響屬性。</p>'+
   '<h3 class="sec-title serif" id="sec-exhibits">證物裁定回顧</h3><table class="breakdown">'+admRows+rejRows+'</table>'+
   '<h3 class="sec-title serif" id="sec-career">生涯</h3><p>'+meta.rank+' · 公眾信任 '+meta.trust+'／100（本局 '+(S.trustDelta>0?"+":"")+S.trustDelta+'）· 已審結 '+meta.casesDone+' 宗 · 最佳評級 '+(meta.bestGrade||"—")+'</p>'+
   '<p class="hint">新聞：'+(r.correct?"臨海市法院裁決獲公眾肯定，法官查清疑點、判詞嚴謹。":"臨海市法院裁決引起爭議，公眾關注證據是否查清。")+(S.referral?"店長帳目已轉介跟進。":"")+'</p>'+
