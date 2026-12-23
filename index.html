@@ -222,7 +222,28 @@ var DIFFS={
  expert:{name:"專家",cap:"SS",mult:1.25,desc:"證據更矛盾 · 律師更狡猾 · 門檻更高 · 上限 SS",thresholds:{SS:96,S:90,A:80,B:66,C:52}}
 };
 var GRADE_ORDER=["D","C","B","A","S","SS"];
-var ATTRS=[["dignity","威嚴度","#22304a"],["compassion","人情度","#2e7d5b"],["prudence","審慎度","#9a6b1f"],["naivety","懵懂度","#a83a32"],["decisiveness","決斷度","#6b3fa0"]];
+/* 法官屬性合併為五項：威嚴度、人情度、審慎度、決斷度、懵懂度。
+   公正／洞察併入審慎度，耐心併入人情度，權威即威嚴度。 */
+var ATTRS=[["dignity","威嚴度","#22304a","權威與法庭秩序"],["compassion","人情度","#2e7d5b","耐心、同理與體諒"],["prudence","審慎度","#9a6b1f","公正、洞察與查證"],["decisiveness","決斷度","#6b3fa0","果斷裁定、不拖延"],["naivety","懵懂度","#a83a32","易受誤導、未查清就判斷"]];
+var ATTR_MERGE={fairness:"prudence",insight:"prudence",patience:"compassion",authority:"dignity",
+ "公正":"prudence","公正度":"prudence","洞察":"prudence","洞察度":"prudence",
+ "耐心":"compassion","耐心度":"compassion","權威":"dignity","權威度":"dignity"};
+function mergeAttrValues(attrs){
+ if(!attrs||typeof attrs!=="object")return {dignity:50,compassion:50,prudence:50,decisiveness:50,naivety:50};
+ var groups={dignity:["dignity","authority","權威","權威度"],
+  compassion:["compassion","patience","耐心","耐心度"],
+  prudence:["prudence","fairness","insight","公正","公正度","洞察","洞察度"],
+  decisiveness:["decisiveness"],naivety:["naivety"]};
+ var out={};
+ for(var key in groups){var vals=[];
+  groups[key].forEach(function(k){if(typeof attrs[k]==="number"&&isFinite(attrs[k]))vals.push(attrs[k])});
+  out[key]=vals.length?Math.max(0,Math.min(100,Math.round(vals.reduce(function(x,y){return x+y},0)/vals.length))):50}
+ return out}
+function mergeAttrDelta(delta){
+ var out={};if(!delta||typeof delta!=="object")return out;
+ for(var k in delta){var key=ATTR_MERGE[k]||k;
+  if(ATTRS.some(function(a){return a[0]===key})&&typeof delta[k]==="number")out[key]=(out[key]||0)+delta[k]}
+ return out}
 var REJECT_REASONS=["與本案爭議無關","偏見大於證明價值","來源未經核實","遲交披露，對方無時間核實"];
 function T(v){return (v&&typeof v==="object"&&("i" in v||"g" in v))?(S&&S.truth==="guilty"?v.g:v.i):v}
 
@@ -488,16 +509,18 @@ var WITNESSES={
 };
 
 var meta=null,S=null,ui={menu:false,diff:"easy",confirm:null,noteFilter:"all"};
-function defaultMeta(){return {attrs:{dignity:50,compassion:50,prudence:50,naivety:50,decisiveness:50},casesDone:0,bestGrade:null,tutorialDone:false,fontLarge:false,sound:true,difficulty:"easy",trust:50,rank:"裁判官",lastReview:null,lastResult:null}}
+function defaultMeta(){return {attrs:{dignity:50,compassion:50,prudence:50,decisiveness:50,naivety:50},casesDone:0,bestGrade:null,tutorialDone:false,fontLarge:false,sound:true,difficulty:"easy",trust:50,rank:"裁判官",lastReview:null,lastResult:null}}
 function loadMeta(){try{meta=JSON.parse(localStorage.getItem(META_KEY)||"null")||defaultMeta()}catch(e){meta=defaultMeta()}
  var d=defaultMeta();for(var k in d)if(meta[k]===undefined)meta[k]=d[k];
- for(var a in d.attrs)if(meta.attrs[a]===undefined)meta.attrs[a]=50;
+ meta.attrs=mergeAttrValues(meta.attrs);
  ui.diff=meta.difficulty||"easy";return meta}
 function saveMeta(){try{localStorage.setItem(META_KEY,JSON.stringify(meta))}catch(e){}}
 function saveGame(){if(!S||S.tutorial||S.screen==="result"||S.screen==="brief")return;try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}}
 function loadSave(){try{var s=JSON.parse(localStorage.getItem(SAVE_KEY)||"null");
  if(!s)return null;
  if(s.ver!==SAVE_VER||!s.ex||!s.log||!s.truth){clearSave();return null}
+ s.attrDelta=mergeAttrDelta(s.attrDelta);
+ if(s.appliedAttrs)s.appliedAttrs=mergeAttrDelta(s.appliedAttrs);
  return s}catch(e){clearSave();return null}}
 function clearSave(){try{localStorage.removeItem(SAVE_KEY)}catch(e){}}
 function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
@@ -507,7 +530,7 @@ function gavel(){if(!meta.sound)return;try{var C=window.AudioContext||window.web
  o.type="triangle";o.frequency.setValueAtTime(160,t);o.frequency.exponentialRampToValueAtTime(55,t+.18);
  f.type="lowpass";f.frequency.value=500;g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.001,t+.28);
  o.connect(f);f.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+.3)}catch(e){}}
-function addAttr(key,delta){if(!S||S.tutorial)return;S.attrDelta[key]=(S.attrDelta[key]||0)+delta}
+function addAttr(key,delta){if(!S||S.tutorial)return;key=ATTR_MERGE[key]||key;S.attrDelta[key]=(S.attrDelta[key]||0)+delta}
 function addClue(c){if(!c)return;var text=T(c.text||c),id=c.id||text;
  if(S.clueIds.indexOf(id)>=0)return;S.clueIds.push(id);S.clues.push(text);
  if(hintsOn())S.log.push({kind:"clue",text:text})}
@@ -998,15 +1021,15 @@ function closeSheet(){document.getElementById("sheetWrap").classList.remove("ope
 function sheetHead(title){return '<div class="sheet-head"><h2 class="serif">'+title+'</h2><button class="btn" onclick="closeSheet()">關閉</button></div>'}
 function showAttrs(){
  var rows=ATTRS.map(function(a){var v=meta.attrs[a[0]];
-  return '<div class="attr-row"><b><span class="dot" style="background:'+a[2]+'"></span>'+a[1]+'</b><div class="bar" style="display:block"><i style="width:'+v+'%;background:'+a[2]+'"></i></div><span>'+v+'</span></div>'}).join("");
- openSheet(sheetHead("法官屬性")+rows+'<p class="hint">五項屬性會隨裁決改變，完案後一次總結。法庭時間只影響屬性（包括決斷度），不扣分。職級：'+meta.rank+' · 公眾信任 '+meta.trust+'／100 · 已審結 '+meta.casesDone+' 宗'+(meta.bestGrade?' · 最佳評級 '+meta.bestGrade:'')+'。</p>');
+  return '<div class="attr-row" style="grid-template-columns:118px 1fr 44px"><b><span class="dot" style="background:'+a[2]+'"></span>'+a[1]+'<br><span class="hint">'+a[3]+'</span></b><div class="bar" style="display:block"><i style="width:'+v+'%;background:'+a[2]+'"></i></div><span>'+v+'</span></div>'}).join("");
+ openSheet(sheetHead("法官屬性")+rows+'<p class="hint">屬性合併為五項：威嚴度、人情度、審慎度、決斷度、懵懂度。公正與洞察併入審慎度，耐心併入人情度，權威即威嚴度。五項屬性會隨裁決改變，完案後一次總結。法庭時間只影響屬性（包括決斷度），不扣分。職級：'+meta.rank+' · 公眾信任 '+meta.trust+'／100 · 已審結 '+meta.casesDone+' 宗'+(meta.bestGrade?' · 最佳評級 '+meta.bestGrade:'')+'。</p>');
 }
 function showHelp(){
  openSheet(sheetHead("玩法")+
  '<div class="help-sec"><h3>三步上手</h3><ol><li><b>聽證供</b>：顏色標籤寫明誰在說話——藍色控方、青色辯方、綠色證人、紫色法官、紅色反對、啡色證物、灰色書記員、梅色被告。</li><li><b>作裁定</b>：所有選擇都在金色決定區，編號按鈕一按即定，亦可用鍵盤數字鍵 1–9。</li><li><b>查疑點後裁決</b>：控方須證明至排除合理疑點。</li></ol></div>'+
  '<div class="help-sec"><h3>傳召與提問</h3><ul><li>按真實法庭次序：答辯 → 控方證人 → 中段陳詞 → 辯方證人（被告最後，可作供或緘默）→ 結案陳詞（辯方先、控方回應）→ 裁決 → 求情量刑。</li><li>同方證人由你揀傳召次序。每位證人經主問、盤問、覆問，再到法官提問；答案尾有「追問」按鈕。</li><li>律師用引導、複合、施壓等手法時，你可介入要求澄清重問、警告律師，或不介入。證人冷靜度太低可休庭安撫。</li><li>自然段落可重召多位證人（列明理由）、休庭索取全新證據；已拒絕證物不能靠休庭取回內容。</li></ul></div>'+
  '<div class="help-sec"><h3>證物與反對</h3><ul><li>律師先講明呈交原因，你未看內容只靠原因與名稱裁定；接納後才檢視。拒絕須選理由，理由是否對應會影響評分與上訴風險。</li><li>反對成立，問題剔除，證人無需回答，法庭不會知道猜測答案。裁定後會有解釋。</li><li>入門難度有原則提示與線索旗；標準、專家沒有。專家證據更矛盾、律師更狡猾、評級門檻更高。</li></ul></div>'+
- '<div class="help-sec"><h3>裁決、量刑與生涯</h3><ul><li>裁決前選信心（不計分），宣判前請你確認。判有罪才入求情量刑（分步：刑罰種類 → 賠償與預覽）；判無罪直接處理轉介。</li><li>法庭時間只影響法官屬性（威嚴、人情、審慎、懵懂、決斷），不扣分。屬性變化完案後一次總結。</li><li>上訴風險高或裁決與真相不符，會有上訴聆訊。生涯包括職級、公眾信任與晉升。</li></ul></div>');
+ '<div class="help-sec"><h3>裁決、量刑與生涯</h3><ul><li>裁決前選信心（不計分），宣判前請你確認。判有罪才入求情量刑（分步：刑罰種類 → 賠償與預覽）；判無罪直接處理轉介。</li><li>法庭時間只影響法官屬性（威嚴度、人情度、審慎度、決斷度、懵懂度；公正／洞察併入審慎，耐心併入人情，權威即威嚴），不扣分。屬性變化完案後一次總結。</li><li>上訴風險高或裁決與真相不符，會有上訴聆訊。生涯包括職級、公眾信任與晉升。</li></ul></div>');
 }
 function briefHTML(){
  function wit(side){var ids=Object.keys(WITNESSES).filter(function(id){return WITNESSES[id].side===side});
