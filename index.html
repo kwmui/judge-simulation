@@ -426,7 +426,7 @@ var WITNESSES={
    {t:"qa",phase:"主問",by:"pros",q:"保險箱密碼有誰知道？",a:"得我同阿明。佢夜班負責點算收銀機現金、入存款袋封好，再開保險箱放入去；保險箱壞嗰陣就按指示處理。翌晨保險箱開住，係因為鎖壞閂唔實，定係有人開過，要睇證供。"},
    {t:"exhibit",id:"fingerprint"},
    {t:"qa",phase:"盤問",by:"def",q:"你當晚有沒有指示被告把現金拿去銀行夜間存款？",a:"我有叫佢「照舊處理」，但我意思係將存款袋封好放入保險箱、影封條俾我。我冇叫佢拎去銀行，更冇叫佢扣起啲錢！",cred:-6,credLabel:"「照舊處理」的解釋與訊息字眼待核對"},
-   {t:"object",phase:"盤問",by:"def",q:"扣減員工薪金的帳目，是不是由你一人處理、沒有其他人核對？",ground:"控方反對：扣薪爭議與本案無關，是人身攻擊，只會令法庭產生偏見。",
+   {t:"object",phase:"盤問",by:"def",q:"你剛才說扣薪都經你手入帳——扣減員工薪金的帳目，是不是由你一人處理、沒有其他人核對？",ground:"控方反對：店長剛才只係交代帳目由佢處理；扣薪爭議本身與本案無關，追問係人身攻擊，只會令法庭產生偏見。",
     correct:"overrule",hint:"原則：涉及證人可信度與帳目操守的提問，與呈交整批扣薪文件不同；先看問題與可信度有否關係。",
     explain:"提問針對報案人帳目可信度，與失款計算直接相關，較適合裁定反對不成立、讓證人回答。整批扣薪訊息呈堂則是另一回事。",
     answer:"係……扣薪係公司政策，帳目係我處理，冇第二個人核對。但呢啲同阿明偷錢無關！",cred:-8,credLabel:"承認扣薪帳目無人核對"},
@@ -449,7 +449,7 @@ var WITNESSES={
   ],
   recallQs:[
    {q:"舊差額 3,200 元，最後去了哪裡？",a:"入帳嗰陣寫大咗損耗三千二百，嗰筆數同供應商單據有關……我承認我處理得唔好。",clue:{id:"writedown",text:"店長承認以虛報損耗 3,200 元處理舊差額，帳目操守有問題，宜轉介跟進。"},key:true,cred:-10,credLabel:"重召承認虛報損耗",grounds:true},
-   {q:"損耗帳目與供應商單據對不上，是甚麼原因？",a:"（沉默）……供應商俾我介紹費，合計約二萬三千，入咗我私人戶口。今次寫大損耗三千二百，係用嚟掩飾其中一筆。",clue:{id:"kickback",text:"店長承認收取供應商回佣合計約 23,000 元，並以虛報損耗 3,200 元掩飾其中一筆，宜轉介警方跟進。此與扣薪一萬八千元是兩筆不同的錢。"},key:true,cred:-12,credLabel:"重召承認收取回佣",grounds:true,needsClue:"writedown"},
+   {q:"你剛才說那筆數與供應商單據有關，是甚麼意思？",a:"（沉默）……供應商俾我介紹費，合計約二萬三千，入咗我私人戶口。今次寫大損耗三千二百，係用嚟掩飾其中一筆。",clue:{id:"kickback",text:"店長承認收取供應商回佣合計約 23,000 元，並以虛報損耗 3,200 元掩飾其中一筆，宜轉介警方跟進。此屬供應商帳目問題，與當晚存款短少分開計算。"},key:true,cred:-12,credLabel:"重召承認收取回佣",grounds:true,needsClue:"writedown"},
    {q:"你與被告平日關係如何？",a:"普通上司下屬，冇私怨。"}
   ]},
  morning:{name:"何佩儀",rel:"早班店員 · 發現保險箱空置",side:"pros",color:"#b97a1c",composure:66,
@@ -619,9 +619,9 @@ var QUESTION_CTX={
  "馬先生，你報稱店舖失去了多少錢？":"法官閣下，我先交代報案背景：店長翌晨七點到店、被告已交更離開，店長係報案人。先問佢報稱金額，之後先拆計算。",
  "保險箱密碼有誰知道？":"法官閣下，我跟住問邊個有機會接觸保險箱：店長持有密碼、負責點算。呢條係交代邊個知密碼，唔係問案發時邊個在場。",
  "你當晚有沒有指示被告把現金拿去銀行夜間存款？":"法官閣下，而家由我盤問。案發當晚店長唔喺店內、被告獨自當值；辯方要查店長當晚有冇俾指示，先問佢有冇叫被告去銀行存款。",
- "扣減員工薪金的帳目，是不是由你一人處理、沒有其他人核對？":"法官閣下，我盤問轉到帳目可信度：店長負責店內帳目，我先確認扣薪帳目邊個處理，先至判斷佢報案金額嘅計算可唔可信。",
+ "你剛才說扣薪都經你手入帳——扣減員工薪金的帳目，是不是由你一人處理、沒有其他人核對？":"法官閣下，我盤問轉到帳目可信度。店長係報案人，報稱金額由佢計算，店內帳目亦由佢負責；我先確認店內現金同員工薪金帳目邊個處理、有冇人核對，先至判斷佢報案金額嘅計算可唔可信。",
  "一萬六千元是怎樣計算出來的？":"我跟住追問報稱金額點計：店長剛交代帳目由佢處理，而家要佢逐項講一萬六千元點嚟。",
- "你把舊差額算入失款、又未向銀行核實就報警，是不是想把舊差額推到被告頭上？":"我盤問去到報案經過：店長已交代金額含舊差額、報案前未向銀行核實，辯方而家想追問佢點解咁報案。",
+ "你把舊差額算入失款、又未向銀行核實就報警，是不是想把舊差額推到被告頭上？":"我盤問去到報案經過：店長剛交代報稱金額含上星期舊差額三千二百元，基礎問答亦確認佢報案前未向銀行核實，辯方而家想追問佢點解咁報案。",
  "保險箱鎖有故障，你知不知道？":"我再問保險箱故障背景：被告曾報告故障，呢條係要確認店長案發前知唔知、幾時知。",
  "你翌晨為甚麼報警？":"法官閣下，而家由我覆問，只澄清盤問提過嘅報案決定：店長翌晨七點到店見到甚麼，先至報警。",
  "你翌晨到店時，發現了甚麼？":"法官閣下，我先交代在場時間：何佩儀案發凌晨唔喺店，翌晨七點十五分返早班，店長比佢先到。先問佢到店親眼見到甚麼。",
@@ -659,7 +659,7 @@ var QUESTION_CTX={
 /* 反對／手法問題之前，證人親自交代在場／時間嘅基礎問答 */
 QUESTION_CTX["店長報案金額一萬六千元，是不是即是被告偷了一萬六千元？"]="法官閣下，我先交代在場同時間：何佩儀案發凌晨唔在場，翌晨七點十五分到店，店長已喺收銀機旁、親口講過已經報警。證人親眼見保險箱空置；我而家問佢對報稱金額嘅理解，係想交代失款講法點嚟。";
 var QUESTION_PRE={
- "扣減員工薪金的帳目，是不是由你一人處理、沒有其他人核對？":[
+ "你剛才說扣薪都經你手入帳——扣減員工薪金的帳目，是不是由你一人處理、沒有其他人核對？":[
   {by:"def",q:"店內現金與員工薪金的帳目，平日由誰負責處理？",a:"係我負責。現金、薪金同扣薪都經我手入帳。"}],
  "你把舊差額算入失款、又未向銀行核實就報警，是不是想把舊差額推到被告頭上？":[
   {by:"def",q:"你翌晨七點到店後，報案之前有沒有先向銀行核實夜間存款？",a:"冇。我見保險箱空、存款袋唔喺度，就報咗警，冇打去銀行核實。"},
@@ -677,7 +677,7 @@ var QUESTION_PRE={
   {by:"def",q:"你案發當晚在不在店內？你今日作供的範圍係咩？",a:"我當晚唔喺店內，冇親眼見邊個開袋。我只可以解釋銀行紀錄同封條代表咩，唔可以講邊個做過咩。"}]};
 /* 反對之後，提問一方回應點解要問——聽完雙方先裁決 */
 var OBJECTION_REPLY={
- "扣減員工薪金的帳目，是不是由你一人處理、沒有其他人核對？":"法官閣下，唔係問扣薪啱唔啱，係問報案人一人處理帳目、冇人核對，會唔會影響佢失款計算嘅可信度。失款金額正係本案爭議。",
+ "你剛才說扣薪都經你手入帳——扣減員工薪金的帳目，是不是由你一人處理、沒有其他人核對？":"法官閣下，扣薪係店長剛才自己講出嚟，唔係我憑空提出。我唔係問扣薪啱唔啱，係順住佢講法問：報案人一人處理帳目、冇人核對，會唔會影響佢失款計算嘅可信度。失款金額正係本案爭議。",
  "店長當時面對面跟你說了甚麼？":"法官閣下，證人剛交代翌晨七點十五分店長在場、兩人面對面傾過，佢親耳聽到。我只問店長講過甚麼，以交代證人其後點解等警察、現場點處理，唔要求法庭信店長指控屬實。",
  "個袋看來是不是很重、裝滿現金？":"法官閣下，只問證人隔遠睇到嘅外觀印象，唔要求佢講袋入面實際裝咩。",
  "你因為扣薪辭職，是不是想藉作供報復店長？":"法官閣下，證人剛交代因扣薪離職。盤問查作供動機同偏頗，係要法庭衡量佢證供有幾可信，唔係人身攻擊。",
@@ -698,7 +698,7 @@ var EXHIBIT_CTX={
 var EXHIBIT_REPLY={
  creditcard:"法官閣下，欠款總額同逾期紀錄同動機有關；無關消費明細可以遮蔽，只呈摘要，辯方亦可休庭核實。請法庭考慮有限度接納，唔好全份排除。",
  messages:"法官閣下，訊息係店長當晚親自發出、時間明確，同「有冇指示存款」直接有關。字眼含糊係份量問題，應接納後由法庭衡量。",
- groupmsg:"法官閣下，訊息顯示店長多年扣薪、帳目去向未交代，想證明店長不可信、可能誣告被告。"};
+ groupmsg:"法官閣下，截圖係陳美玲提供嘅員工群組訊息，佢係群組成員之一。內容顯示店長多年以短數為由扣薪、去向未交代，辯方想證明店長帳目不可信、可能誇大報案金額。"};
 /* 法官提問／追問／重召／求情：每條按鈕講明點解問 */
 var QUESTION_WHY={
  "為甚麼把上星期的舊差額，一併算入當晚失款？":"查報稱 16,000 元點計、舊差額同被告有冇關係",
@@ -707,7 +707,7 @@ var QUESTION_WHY={
  "你今早食咗早餐未？":"了解證人今早狀況",
  "你當晨有沒有阻止何佩儀向銀行核實？為甚麼？":"追問報案前點解冇核實存款",
  "舊差額 3,200 元，最後去了哪裡？":"重召查舊差額去向",
- "損耗帳目與供應商單據對不上，是甚麼原因？":"重召查帳目對唔上嘅原因",
+ "你剛才說那筆數與供應商單據有關，是甚麼意思？":"重召順住店長剛才講法，查供應商單據一事",
  "你與被告平日關係如何？":"重召查兩人有冇私怨",
  "點算程序是怎樣的？誰負責核對存款袋封條？":"查正常存款程序同封條核對",
  "你有沒有見過當晚的存款袋？":"查證人翌晨有冇見過存款袋",
@@ -745,7 +745,7 @@ var QUESTION_WHY={
  "被告的工作紀錄如何？":"求情：了解工作紀錄",
  "被告有沒有還款計劃？":"求情：了解賠償安排"};
 
-var meta=null,S=null,ui={menu:false,diff:"easy",confirm:null,noteFilter:"all",credSel:null,cmpA:null,cmpB:null,evZoom:1,evPanX:0,evPanY:0};
+var meta=null,S=null,ui={menu:false,diff:"easy",confirm:null,noteFilter:"all",credSel:null,cmpA:null,cmpB:null,evZoom:1,evPanX:0,evPanY:0,lastLogLen:null};
 function defaultMeta(){return {attrs:{dignity:50,compassion:50,prudence:50,decisiveness:50,naivety:50},casesDone:0,bestGrade:null,tutorialDone:false,fontLarge:false,sound:true,difficulty:"easy",trust:50,rank:"裁判官",lastReview:null,lastResult:null,precedent:null,history:[],diffSuggestOff:false,diffSuggestDismissedAt:-1}}
 function loadMeta(){try{meta=JSON.parse(localStorage.getItem(META_KEY)||"null")||defaultMeta()}catch(e){meta=defaultMeta()}
  var d=defaultMeta();for(var k in d)if(meta[k]===undefined)meta[k]=d[k];
@@ -774,6 +774,7 @@ function loadSave(){try{var s=JSON.parse(localStorage.getItem(SAVE_KEY)||"null")
  if(s.pending&&s.pending.step&&s.currentWitness&&WITNESSES[s.currentWitness]){
   var wit=WITNESSES[s.currentWitness],pq=s.pending.step.q;
   if(pq==="店長當晨跟你說了甚麼？"||pq==="店長當晨是不是跟你說，被告偷了錢？")pq="店長當時面對面跟你說了甚麼？";
+  if(pq==="扣減員工薪金的帳目，是不是由你一人處理、沒有其他人核對？")pq="你剛才說扣薪都經你手入帳——扣減員工薪金的帳目，是不是由你一人處理、沒有其他人核對？";
   var fresh=wit.steps.filter(function(st){return st.q===pq||(st.q&&typeof st.q==="object"&&(st.q.i===pq||st.q.g===pq))})[0];
   if(!fresh&&s.pending.step.t==="object")fresh=wit.steps.filter(function(st){return st.t==="object"})[0];
   if(fresh)s.pending.step=fresh;
@@ -789,6 +790,8 @@ function loadSave(){try{var s=JSON.parse(localStorage.getItem(SAVE_KEY)||"null")
  }
  s.log.forEach(function(e){
   if(e.q==="店長當晨是不是跟你說，被告偷了錢？"||e.q==="店長當晨跟你說了甚麼？")e.q="店長當時面對面跟你說了甚麼？";
+  if(e.q==="扣減員工薪金的帳目，是不是由你一人處理、沒有其他人核對？")e.q="你剛才說扣薪都經你手入帳——扣減員工薪金的帳目，是不是由你一人處理、沒有其他人核對？";
+  if(e.text==="法官閣下，我盤問轉到帳目可信度：店長負責店內帳目，我先確認扣薪帳目邊個處理，先至判斷佢報案金額嘅計算可唔可信。")e.text=QUESTION_CTX["你剛才說扣薪都經你手入帳——扣減員工薪金的帳目，是不是由你一人處理、沒有其他人核對？"];
   if(e.text==="辯方反對：問題邀請證人轉述店長的指控，屬傳聞與意見，不是證人親身所見。"||e.text==="辯方反對：答案會轉述店長的指控，屬傳聞，不能用來證明被告偷錢。")e.text=WITNESSES.morning.steps[2].ground;
   if(e.kind==="feedback"&&e.text)e.text=String(e.text).replace("問題邀請轉述店長指控，較適合裁定反對成立、剔除問題；即使證人回答，轉述亦只屬傳聞，份量有限，法庭應以她親眼所見為準。",WITNESSES.morning.steps[2].explain)
    .replace("問題問店長當晨講過甚麼，證人親耳聽到，屬她親身所聞的事實，可交代其後為何報警，較適合裁定反對不成立。但答案只證明店長曾作指控，不能證明指控屬實；被告有否偷錢，仍須看證人親眼所見及其他證據。",WITNESSES.morning.steps[2].explain);
@@ -1286,6 +1289,7 @@ function stopDiffSuggest(){meta.diffSuggestOff=true;saveMeta();render()}
 
 
 function newGame(diff,tutorial){
+ ui.lastLogLen=0;
  var silent=tutorial?false:(Math.random()<0.3);
  S={ver:SAVE_VER,screen:tutorial?"tutorial":"brief",difficulty:diff||"easy",tutorial:!!tutorial,
   truth:tutorial?"innocent":(Math.random()<0.5?"innocent":"guilty"),silent:silent,
@@ -1818,6 +1822,13 @@ var REFERRAL_SENTENCES=[
  {id:"rprobation",title:"感化令 12 個月＋賠償",term:"感化令 12 個月，接受財務操守輔導，分期賠償已證明的扣薪與回佣（如有）",level:3},
  {id:"rsuspended",title:"監禁 2 個月，緩刑 12 個月",term:"監禁 2 個月，緩刑 12 個月，另賠償已證明的扣薪與回佣（如有）",level:4},
  {id:"rprison",title:"即時監禁 3 個月",term:"即時監禁 3 個月，另賠償已證明的扣薪與回佣（如有）",level:5}];
+/* 賠償講法只提第一輪已查清嘅事項：未查清扣薪／回佣就唔好喺選項突然彈出 */
+function referralCompPhrase(){
+ var parts=[];
+ if(S.clueIds.indexOf("group")>=0||S.clueIds.indexOf("accounts")>=0)parts.push("已證明的扣薪");
+ if(S.clueIds.indexOf("kickback")>=0)parts.push("已證明的回佣");
+ return parts.length?parts.join("與"):"已證明的款項"}
+function referralSentenceTerm(o){return o.term.replace("已證明的扣薪與回佣",referralCompPhrase()).replace("已證明的扣薪",referralCompPhrase())}
 function actReferral(yes){
  S.referral=yes;
  if(yes){addAttr("prudence",2);addAttr("dignity",1);decide("轉介警方跟進店長帳目",5);
@@ -1838,7 +1849,7 @@ function actReferralSentence(id){
  else if(opt.level<rc.severity){addAttr("compassion",1);addAttr("dignity",-1)}
  else{addAttr("dignity",1);addAttr("compassion",-2);addAttr("naivety",1)}
  decide("店長認罪庭量刑："+opt.title,diff===0?6:9);
- S.log.push({kind:"ruling",text:"店長馬國強認罪庭判刑："+opt.term+"。嚴重性按第一輪已查清證據評定為「"+rc.level+"」；未查清的事項不作加重。"});
+ S.log.push({kind:"ruling",text:"店長馬國強認罪庭判刑："+referralSentenceTerm(opt)+"。嚴重性按第一輪已查清證據評定為「"+rc.level+"」；未查清的事項不作加重。"});
  S.screen="appeal";saveGame();render(true);
 }
 /* 上訴（輕量優化）：同一玩家以原審法官身分，按律師提出嘅理由同
@@ -2137,7 +2148,7 @@ function renderHome(){
  '<p class="career-line">'+meta.rank+' · 公眾信任 '+meta.trust+'／100 · 已審結 '+meta.casesDone+' 宗'+(meta.bestGrade?' · 最佳評級 '+meta.bestGrade:'')+' · 點按標題旁圖示查看法官屬性</p>'+
  '</div>';
 }
-function resumeGame(){var sv=loadSave();if(sv){S=sv;render(true)}}
+function resumeGame(){var sv=loadSave();if(sv){S=sv;ui.lastLogLen=S.log.length;render(true)}}
 function goHome(){if(S&&S.screen==="brief")clearSave();else saveGame();S=null;ui.menu=false;render()}
 
 function stageLabel(){
@@ -2209,22 +2220,23 @@ function trialHeader(){
 function logHTML(){
  return '<div class="dialogue">'+S.log.map(function(e,i){
   var last=i===S.log.length-1?' id="latest"':"";
+  var dl=' data-log="'+i+'"';
   if(e.kind==="speech"){var cls=e.side==="def"?"def-side":e.side==="clerk"?"clerk":e.side==="defendant"?"defendant":e.side==="judge"?"judge-side":"";
-   return '<div class="qa-card qa-speech '+cls+'"'+last+'><span class="tag">'+esc(e.who)+' · '+esc(e.role)+'</span><p>'+esc(e.text)+'</p></div>'}
+   return '<div class="qa-card qa-speech '+cls+'"'+last+dl+'><span class="tag">'+esc(e.who)+' · '+esc(e.role)+'</span><p>'+esc(e.text)+'</p></div>'}
   if(e.kind==="qa"){var h="";
    if(e.q){var qc=e.qby.indexOf("法官")===0?"judge":e.qby.indexOf("辯方")===0?"deflawyer":"lawyer";
-    h+='<div class="qa-card qa-q '+qc+'"'+(e.a?"":last)+'><span class="tag">'+esc(e.qby)+' 提問'+(e.phase?' · '+e.phase:'')+'</span><p'+(e.struckQ?' class="struck"':"")+'>'+esc(e.q)+'</p></div>'}
+    h+='<div class="qa-card qa-q '+qc+'"'+(e.a?"":last)+dl+'><span class="tag">'+esc(e.qby)+' 提問'+(e.phase?' · '+e.phase:'')+'</span><p'+(e.struckQ?' class="struck"':"")+'>'+esc(e.q)+'</p></div>'}
    if(e.a){var ac=e.wit==="defendant"?" defendant":"";
     var follow=(e.followWit&&S.pending&&S.pending.type==="judgeQ")?'<button class="follow-btn" onclick="showFollow(\''+e.followWit+'\','+e.followIdx+')">追問</button>':"";
-    h+='<div class="qa-card qa-a'+ac+'"'+last+'><span class="tag">'+esc(e.aby)+' 回答</span><p>'+esc(e.a)+'</p>'+follow+'</div>'}
+    h+='<div class="qa-card qa-a'+ac+'"'+last+dl+'><span class="tag">'+esc(e.aby)+' 回答</span><p>'+esc(e.a)+'</p>'+follow+'</div>'}
    return h}
-  if(e.kind==="object")return '<div class="qa-card qa-object"'+last+'><span class="tag">反對</span><p>'+esc(e.text)+'</p></div>';
-  if(e.kind==="ruling")return '<div class="qa-card qa-ruling"'+last+'><span class="tag">法官裁定</span><p>'+esc(e.text)+'</p></div>';
-  if(e.kind==="feedback"){if(S.difficulty==="expert")return "";return '<div class="qa-card qa-feedback"'+last+'><span class="tag">裁定解釋</span><p>'+esc(e.text)+'</p></div>'}
-  if(e.kind==="summary")return '<div class="qa-card qa-summary"'+last+'><span class="tag">小結 · '+esc(e.title)+'</span><p>'+esc(e.text)+'</p></div>';
-  if(e.kind==="exhibit")return '<div class="qa-card qa-exhibit"'+(e.focus?' id="exhibit-view"':last)+'><span class="tag">呈堂證物 · '+esc(codedExhibitTitle(e.title))+'</span><p>'+esc(e.text)+'</p>'+(e.proves&&S.difficulty!=="expert"?'<p style="margin-top:8px"><b>'+esc(e.proves)+'</b><br>'+esc(e.notProves)+'</p>':"")+'</div>';
-  if(e.kind==="clue"){if(!hintsOn())return "";return '<div class="clue-flag"'+last+'><b>線索</b>　'+esc(e.text)+'</div>'}
-  return '<div class="qa-card qa-system"'+last+'><span class="tag">法庭程序</span><p>'+esc(e.text)+'</p></div>';
+  if(e.kind==="object")return '<div class="qa-card qa-object"'+last+dl+'><span class="tag">反對</span><p>'+esc(e.text)+'</p></div>';
+  if(e.kind==="ruling")return '<div class="qa-card qa-ruling"'+last+dl+'><span class="tag">法官裁定</span><p>'+esc(e.text)+'</p></div>';
+  if(e.kind==="feedback"){if(S.difficulty==="expert")return "";return '<div class="qa-card qa-feedback"'+last+dl+'><span class="tag">裁定解釋</span><p>'+esc(e.text)+'</p></div>'}
+  if(e.kind==="summary")return '<div class="qa-card qa-summary"'+last+dl+'><span class="tag">小結 · '+esc(e.title)+'</span><p>'+esc(e.text)+'</p></div>';
+  if(e.kind==="exhibit")return '<div class="qa-card qa-exhibit"'+(e.focus?' id="exhibit-view"':last)+dl+'><span class="tag">呈堂證物 · '+esc(codedExhibitTitle(e.title))+'</span><p>'+esc(e.text)+'</p>'+(e.proves&&S.difficulty!=="expert"?'<p style="margin-top:8px"><b>'+esc(e.proves)+'</b><br>'+esc(e.notProves)+'</p>':"")+'</div>';
+  if(e.kind==="clue"){if(!hintsOn())return "";return '<div class="clue-flag"'+last+dl+'><b>線索</b>　'+esc(e.text)+'</div>'}
+  return '<div class="qa-card qa-system"'+last+dl+'><span class="tag">法庭程序</span><p>'+esc(e.text)+'</p></div>';
  }).join("")+'</div>';
 }
 function dz(head,sub,buttons){
@@ -2610,7 +2622,7 @@ function endScreenHTML(){
   '<div class="qa-card qa-speech clerk" style="margin-top:10px"><span class="tag">感化主任 何姑娘 · 出庭交代</span><p>法官閣下，我受法庭委託撰寫感化報告，今日在庭接受提問。報告資料嚟自被告面談、家庭探訪同工作紀錄；財務部分只用已呈堂材料，未呈堂嘅財務細節我唔會講，亦唔作量刑依據。法庭可就還款能力、家庭／工作狀況同再犯風險問我。</p></div>'+
   '<div class="qa-card qa-speech def-side"><span class="tag">辯方律師 劉家俊 · 求情</span><p>法官閣下，被告無案底，任職兩年紀錄良好，承認大部分事實，願意賠償實際損失。懇請法庭考慮其家庭狀況，給他更生機會。辯方傳召品格證人林社工——她受辯方委託，曾探訪被告家庭並查閱其工作紀錄，今日交代求情背景。</p></div>'+
   '<div class="qa-card qa-speech" style="margin-top:10px"><span class="tag">控方律師 黃敏儀 · 量刑陳詞</span><p>法官閣下，被告身為店員，違反僱主信任，金額雖不大，仍須有阻嚇作用。控方不反對賠償令，但刑罰應反映失信性質。</p></div>'+
-  '<div class="dialogue" style="margin-top:10px">'+S.log.filter(function(e){return e.phase==='求情'||e.phase==='感化主任'}).map(function(e){return '<div class="qa-card qa-q judge"><span class="tag">'+esc(e.qby)+' 提問</span><p>'+esc(e.q)+'</p></div><div class="qa-card qa-a"><span class="tag">'+esc(e.aby)+' 回答</span><p>'+esc(e.a)+'</p></div>'}).join('')+'</div>'+
+  '<div class="dialogue" style="margin-top:10px">'+S.log.map(function(e,i){if(e.phase!=='求情'&&e.phase!=='感化主任')return "";return '<div class="qa-card qa-q judge" data-log="'+i+'"><span class="tag">'+esc(e.qby)+' 提問</span><p>'+esc(e.q)+'</p></div><div class="qa-card qa-a" data-log="'+i+'"><span class="tag">'+esc(e.aby)+' 回答</span><p>'+esc(e.a)+'</p></div>'}).join('')+'</div>'+
   dz("向感化主任提問（可選）","查還款能力、家庭／工作同再犯風險；答案只用已呈堂材料。唔問亦可照常量刑，唔會鎖死任何刑罰選項。",probBtns)+
   dz("向品格證人提問（可選）","了解被告背景，有助量刑兼顧懲戒與更生。",btns+
    dzBtn("actMitigationDone()","求情完畢，進入量刑","","plain"))+'</div>';
@@ -2627,7 +2639,7 @@ function endScreenHTML(){
   var kind=SENTENCE_KINDS.filter(function(x){return x.id===S.sentenceKind})[0]||SENTENCE_KINDS[0];
   var depositSeen=S.ex.deposit.status==="inspected";
   var loss=(depositSeen&&S.truth==="guilty")?5500:0;
-  var compText=loss>0?"按已呈堂存款紀錄，應存 12,800 元 − 實存 7,300 元 = 實際損失 5,500 元（3,200 元舊差額不計入賠償）。賠償令可全數賠償，考慮被告欠債與還款計劃，分期繳付。已賠償金額可抵銷賠償令，未賠償部分仍須繳付。":
+  var compText=loss>0?"按已呈堂存款紀錄，應存 12,800 元 − 實存 7,300 元 = 實際損失 5,500 元（3,200 元舊差額不計入賠償）。賠償令可全數賠償，"+(S.ex.creditcard.status==="inspected"?"考慮已呈堂摘要顯示的欠債與還款計劃，":"按感化報告的還款能力評估，")+"分期繳付。已賠償金額可抵銷賠償令，未賠償部分仍須繳付。":
    depositSeen?"按已呈堂存款紀錄，應存 12,800 元、實存 12,800 元，短少 0 元，未證明有實際損失，不應作出賠償令。":
    "存款紀錄未呈堂，實際損失金額未有呈堂證據證明，不應作出賠償令。";
   var guide2=kind.guideline;
@@ -2660,10 +2672,10 @@ function endScreenHTML(){
   return '<div class="panel"><h2 class="serif">轉介跟進 · 店長認罪庭</h2>'+
   '<p>三個月後，警方調查完成。店長馬國強被控以下罪行，佢喺庭上<b>認罪</b>，今日只處理量刑。控罪只包括第一輪審訊已查清／已呈堂證據證明嘅事項；未查清嘅唔會憑空加重。</p>'+
   chargeList+
-  '<div class="qa-card qa-speech" style="margin-top:10px"><span class="tag">控方律師 · 量刑陳詞</span><p>法官閣下，被告身為店長，違反僱主與員工信任。按已證明事項，嚴重性屬「'+rc.level+'」。'+esc(rc.harm)+'請法庭判處與嚴重性相稱的刑罰，並命令賠償已證明的扣薪與回佣（如有）。</p></div>'+
+  '<div class="qa-card qa-speech" style="margin-top:10px"><span class="tag">控方律師 · 量刑陳詞</span><p>法官閣下，被告身為店長，違反僱主與員工信任。按已證明事項，嚴重性屬「'+rc.level+'」。'+esc(rc.harm)+'請法庭判處與嚴重性相稱的刑罰，並命令賠償'+referralCompPhrase()+'（如有）。</p></div>'+
   '<div class="qa-card qa-speech def-side" style="margin-top:10px"><span class="tag">辯方律師 · 求情</span><p>法官閣下，被告無案底，今日認罪，願意賠償已證明的款項。懇請法庭考慮認罪與賠償，給予更生機會。</p></div>'+
   dz("店長量刑","嚴重性按第一輪已查清證據評定："+rc.level+"。揀與嚴重性相稱的刑罰；太輕或太重都會影響法官屬性。",
-   REFERRAL_SENTENCES.map(function(o){return dzBtn("actReferralSentence('"+o.id+"')",o.title,o.term)}).join(""))+'</div>';
+   REFERRAL_SENTENCES.map(function(o){return dzBtn("actReferralSentence('"+o.id+"')",o.title,referralSentenceTerm(o))}).join(""))+'</div>';
  }
  if(S.screen==="appeal"){
   if(!appealNeeded()){
@@ -2758,13 +2770,24 @@ function renderTrial(scroll){
  else if(S.screen!=="trial"&&S.screen!=="brief")main='<div class="full-col">'+endScreenHTML()+'</div>';
  else main=logHTML()+'<div class="side-col">'+decisionHTML()+'</div>';
  document.getElementById("app").innerHTML=trialHeader()+'<div class="trial-wrap">'+main+'</div>';
+ /* 捲動規則：揀完選項彈返去之前對話之後、第一段新增對話嘅頂部，
+    俾玩家順住讀落去；唔好跳去最底／決策區跳過新對話。
+    ui.lastLogLen 記住上次渲染時對話長度，>= 佢嘅第一段就係新增。
+    無新增對話（例如只係開選項清單）先捲去決策區；
+    換咗新畫面又無新對話就由頂開始。 */
  if(scroll&&S.tab==="trial"){
-  if(S.screen!=="trial"){window.scrollTo(0,0);return}
   var target=scroll===true?"latest":scroll;
-  if(target==="exhibit")scrollUnderHeader(document.getElementById("exhibit-view")||document.getElementById("latest"));
-  else if(target==="decision")scrollUnderHeader(document.getElementById("decision")||document.getElementById("latest"));
-  else scrollUnderHeader(document.getElementById("latest")||document.getElementById("decision"));
+  var firstNew=null;
+  if(ui.lastLogLen!=null&&S.log.length>ui.lastLogLen){
+   var cards=document.querySelectorAll("[data-log]");
+   for(var ci=0;ci<cards.length;ci++){
+    if(parseInt(cards[ci].getAttribute("data-log"),10)>=ui.lastLogLen){firstNew=cards[ci];break}}}
+  if(target==="exhibit"&&document.getElementById("exhibit-view"))scrollUnderHeader(document.getElementById("exhibit-view"));
+  else if(firstNew)scrollUnderHeader(firstNew);
+  else if(S.screen!=="trial")window.scrollTo(0,0);
+  else scrollUnderHeader(document.getElementById("decision")||document.getElementById("latest"));
  }
+ ui.lastLogLen=S.log.length;
 }
 function renderTutorial(){
  var step=TUTORIAL[S.tutStep];
