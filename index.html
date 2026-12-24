@@ -62,6 +62,10 @@ h1,h2,h3,.serif{font-family:"Noto Serif TC","Songti TC",serif;line-height:1.3}
 .tb-btn.help{border-color:var(--qa-judge);color:var(--qa-judge);background:var(--qa-judge-bg)}
 .tb-title{flex:1;min-width:0;font-family:"Noto Serif TC",serif;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:baseline}
+.people-row{max-width:1180px;margin:0 auto;padding:2px 12px 3px;display:flex;flex-wrap:wrap;gap:4px}
+.person-pill{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:999px;padding:1px 9px;font-size:.8rem;font-weight:800;line-height:1.5;white-space:nowrap}
+.person-pill .dot{flex:none;margin-right:0;width:9px;height:9px}
+.person-pill.charge-pill{background:var(--navy);border-color:var(--navy);color:#f4eedd}
 .status-row{max-width:1180px;margin:0 auto;padding:2px 12px 4px;display:flex;align-items:center;gap:6px;font-size:.86rem;line-height:1.45;white-space:nowrap;overflow:hidden}
 .status-row .dot{flex:none;margin-right:0}
 .cur-name{flex:none;font-family:"Noto Serif TC",serif;font-weight:900}
@@ -1101,7 +1105,15 @@ function askStart(){
  newGame(ui.diff,false);
 }
 function askDiscard(){ui.confirm={title:"放棄未完成審訊？",body:"進度會被刪除，不能復原。",yes:"確定放棄",fn:function(){clearSave();render()}};render();window.scrollTo(0,0)}
-function askLeave(){ui.confirm={title:"離開審訊？",body:"進度已自動保存，下次可繼續審訊。",yes:"離開，返回主頁",fn:function(){saveGame();S=null;ui.menu=false;render()}};render()}
+/* 離開確認必須即時彈出：舊版確認框只在審訊分頁的決定區渲染，
+   在其他分頁／畫面或畫面下方時按「離開」完全無反應。改用彈窗，
+   任何分頁、任何捲動位置都即時見到。 */
+function askLeave(){
+ openSheet(sheetHead("離開審訊？")+'<p>進度已自動保存，下次可繼續審訊。</p>'+
+ '<div class="home-actions"><button class="btn brass" onclick="leaveNow()">離開，返回主頁</button>'+
+ '<button class="btn" onclick="closeSheet()">取消，繼續審訊</button></div>');
+}
+function leaveNow(){closeSheet();saveGame();S=null;ui.menu=false;render();window.scrollTo(0,0)}
 function renderHome(){
  var save=loadSave();
  var resume="";
@@ -1172,9 +1184,21 @@ function currentPersonHTML(){
  if(p&&p.type==="closing")return '<span class="cur-name">雙方律師</span><span class="cur-rel">結案陳詞</span>';
  return "";
 }
-/* 置頂只留三行：標題行、目前證人／階段行、分頁行。
-   人物名牌與難度不在頂欄顯示——說話者由對白顏色標籤寫明，
-   被告、控罪與律師資料在「案情」內。 */
+/* 置頂：標題行、人物顏色名牌行、目前證人／階段行、分頁行。
+   人物名牌（法官／被告／控罪／控方／辯方／書記員，顏色圓點區分）
+   必須保留——曾在壓縮置頂時被擅自刪走，現還原。
+   難度與法庭時間按批准不顯示在介面。 */
+function peopleRowHTML(){
+ function pill(color,label){return '<span class="person-pill"><span class="dot" style="background:'+color+'"></span>'+label+'</span>'}
+ return '<div class="people-row" aria-label="法庭人物">'+
+  pill("#6b3fa0","法官 你")+
+  pill("#7c2d6e","被告 陳志明")+
+  '<span class="person-pill charge-pill">盜竊罪</span>'+
+  pill("#1d5fa8","控方 黃敏儀")+
+  pill("#0f766e","辯方 劉家俊")+
+  pill("#5b6472","書記員")+
+ '</div>';
+}
 function trialHeader(){
  var tabs=[["trial","審訊"],["qa","證人問答"],["notes","法官筆記"],["exhibits","證物"]].map(function(t){
   var badge=t[0]==="exhibits"&&unviewedCount()?' <span class="n">'+unviewedCount()+'</span>':"";
@@ -1185,6 +1209,7 @@ function trialHeader(){
  '<span class="tb-title">深夜便利店的收銀機</span>'+
  '<button class="tb-btn brief" onclick="showBrief()">案情</button>'+
  '<button class="tb-btn help" onclick="showHelp()">？玩法</button></div>'+
+ peopleRowHTML()+
  '<div class="status-row">'+status+'</div>'+
  '<div class="tabs-row"><span class="tabs">'+tabs+'</span></div></div>';
 }
