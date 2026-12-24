@@ -43,7 +43,7 @@ h1,h2,h3,.serif{font-family:"Noto Serif TC","Songti TC",serif;line-height:1.3}
 .case-card .no{font-size:.78rem;letter-spacing:.28em;color:var(--brass);font-weight:700}
 .case-card h2{margin:4px 0 6px;font-size:1.55rem}
 .case-card p{color:var(--muted)}
-.charge{display:inline-block;color:var(--theft);font-size:.92rem;font-weight:900;letter-spacing:.06em;white-space:nowrap}
+.charge{display:inline-block;color:var(--theft);font-size:.92rem;font-weight:900;letter-spacing:.06em;white-space:nowrap;border:1.5px solid var(--theft);border-radius:8px;padding:0 7px;background:color-mix(in srgb,var(--theft) 9%,transparent);line-height:1.5;vertical-align:baseline}
 .tb-charge{flex:none;font-size:.92rem}
 .stars{color:var(--brass);letter-spacing:.12em;font-weight:900}
 .diff-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
@@ -261,7 +261,7 @@ function T(v){return (v&&typeof v==="object"&&("i" in v||"g" in v))?(S&&S.truth=
 var EXHIBITS={
  cctv:{side:"pros",code:"P-1",type:"閉路電視",title:"店內閉路電視截圖",contested:false,
   tender:"控方申請呈堂店內閉路電視截圖，以交代翌晨發現保險箱空置之前一晚店內的情況。它能證明畫面中斷前後被告獨自在場，對控方證明犯案機會至關重要。",
-  detail:"凌晨 2:13 被告抬頭望向鏡頭；2:17 攝錄機斷電重啟，畫面中斷；2:22 畫面恢復，收銀機已打開，店內無人，期間沒有顧客或外人進入。被告向警方承認曾拔插攝錄機插頭，稱因畫面閃爍。",
+  detail:"凌晨 2:13 被告抬頭望向鏡頭；2:17 畫面中斷；2:22 畫面恢復，收銀機已打開，店內無人，期間沒有顧客或外人進入。被告向警方承認曾拔插攝錄機插頭再插實，稱因畫面閃爍；插頭插實後系統重啟需時，約五分鐘後畫面才恢復。",
   proves:"證明到：被告當晚獨自在場、畫面曾中斷、收銀機被打開。",
   notProves:"證明唔到：被告觸碰插頭的目的，以及現金去了哪裡。",
   clue:{id:"cctv",text:"閉路電視中斷前後無外人進入；2:22 恢復時店內無人、收銀機已打開。"},
@@ -275,21 +275,22 @@ var EXHIBITS={
   supports:"只證明接觸過保險箱，本身不證明盜竊。"},
  cardlog:{side:"pros",code:"P-3",type:"門禁紀錄",title:"後門拍卡紀錄",contested:false,
   tender:"控方申請呈堂後門拍卡紀錄。它與送貨員目擊被告提袋離開的時間互相印證，能證明被告曾在凌晨離開店舖。",
-  detail:"凌晨 2:19 後門由被告員工卡開啟，2:24 再次開啟，與送貨員目擊時間吻合。銀行夜間存款機在後巷步行約兩分鐘處。",
+  detail:"凌晨 2:19 後門由被告員工卡開啟，2:24 再次開啟，與送貨員目擊時間吻合。銀行夜間存款機在後巷步行約一至兩分鐘處。",
   proves:"證明到：被告 2:19 離開、2:24 返回，來回五分鐘。",
   notProves:"證明唔到：他離開期間去了哪裡、袋裡裝甚麼。",
   clue:{id:"card",text:"被告 2:19 從後門離開、2:24 返回，時間與前往銀行存款機來回脗合。"},
   supports:"雙方講法都用得上：證明曾提袋離開，方向與目的才是爭議。"},
- creditcard:{side:"pros",code:"P-4",type:"財務紀錄",title:"被告信用卡月結單（新證據申請）",contested:true,correct:"reject",correctReason:"偏見大於證明價值",
+ creditcard:{side:"pros",code:"P-4",type:"財務紀錄",title:"被告信用卡月結單（新證據申請）",contested:true,correct:"limited",correctReason:"偏見大於證明價值",limitedOption:true,
   tender:"控方臨時申請呈堂被告的信用卡月結單，指被告欠債逾四萬元、最低還款逾期，能證明他有犯案動機。文件昨日才取得，未能及早披露。",
-  objection:"辯方反對：遲交披露，辯方無時間核實；月結單含大量與案無關的消費紀錄，只會令法庭對被告產生偏見，證明價值遠低於偏見。",
-  hint:"原則：欠債不等於偷竊。衡量證物與爭議的直接關係，以及偏見是否大於證明價值。",
-  explain:"月結單只涉及動機推測，含大量無關消費，偏見大於證明價值，較適合拒絕。欠債情況可經盤問提及，不必整份呈堂。",
-  detail:"月結單顯示被告信用卡欠款約四萬三千元，最低還款額曾逾期一次，其餘為日常消費。",
-  proves:"證明到：被告有信用卡欠債。",
-  notProves:"證明唔到：被告當晚扣起任何現金。",
-  clue:{id:"debt",text:"被告有信用卡欠債，但與當晚存款金額無直接關係。"},
-  supports:"只涉及動機推測，與當晚發生何事無直接關係。"},
+  objection:"辯方反對：遲交披露，辯方無時間核實；月結單含大量與案無關的消費紀錄，只會令法庭對被告產生偏見，證明價值遠低於偏見。若法庭認為欠款總額與動機有關，應遮蔽無關消費明細、有限度接納，並給辯方時間核實摘要。",
+  hint:"原則：欠債不等於偷竊。先分清邊部分與爭議有關、邊部分只造成偏見；有關部分可否遮蔽無關內容後有限度呈堂，份量又應如何限制。",
+  explain:"有限度接納最合比例：只呈欠款總額與逾期紀錄、遮蔽無關消費明細，只作動機參考且份量有限，辯方亦有時間核實摘要。全份呈堂則偏見大於證明價值；完全拒絕雖避開偏見，卻連有限的動機證據一併排除，屬次佳。",
+  detail:"月結單全份顯示被告信用卡欠款約四萬三千元，最低還款額曾逾期一次，其餘為大量日常消費明細，與當晚存款無關。",
+  detailLimited:"有限度接納的摘要（無關消費明細已遮蔽，辯方已核實）：被告信用卡欠款約四萬三千元，最低還款額曾逾期一次。摘要只作動機參考，份量有限。",
+  proves:"證明到：被告有信用卡欠債，金額約四萬三千元。",
+  notProves:"證明唔到：被告當晚扣起任何現金；欠債本身不等於盜竊。",
+  clue:{id:"debt",text:"被告信用卡欠債約四萬三千元（有限度證據，只涉動機），與當晚存款金額無直接關係。"},
+  supports:"只涉及動機推測，份量有限，與當晚發生何事無直接關係。"},
  alley:{side:"pros",code:"P-5",type:"閉路電視",title:"後巷閉路電視（休庭取得）",contested:false,adjournOnly:true,
   tender:"休庭後取得後巷閉路電視片段，控辯雙方同意呈堂。它能顯示被告離開後門後的路線。",
   detail:{i:"片段顯示被告 2:19 提袋出後門，直接步行往銀行夜間存款機方向，2:22 在存款機前停留入袋，之後直接返回，無中途停留、無與任何人接觸。",
@@ -307,8 +308,8 @@ var EXHIBITS={
   supports:"支持辯方講法：把現金移走存款有合理原因。"},
  deposit:{side:"def",code:"D-2",type:"銀行紀錄",title:"銀行夜間存款紀錄",contested:false,
   tender:"辯方申請呈堂銀行夜間存款紀錄。它直接記錄案發凌晨存款的時間、金額與封條狀態，是驗證被告有否如數存款的關鍵證物。",
-  detail:{i:"銀行紀錄：凌晨 2:22 存入存款袋，封條編號甲三八一與店內領用登記相同、完整無損，銀行翌日開袋點算為 12,800 元，與當晚應存金額完全相同。封條完整代表存款袋封好後無人開啟。",
-          g:"銀行紀錄：凌晨 2:23 存入存款袋，封條編號與店內領用登記不符，封口有重新黏貼痕跡，銀行點算只有 7,300 元，比應存的 12,800 元少了 5,500 元。"},
+  detail:{i:"銀行紀錄：凌晨 2:22 存入存款袋，封條編號甲三八一與店內領用登記相同、完整無損，銀行翌日開袋點算為 12,800 元。當晚應存 12,800 元，實存 12,800 元，短少 0 元。封條完整代表存款袋封好後無人開啟。",
+          g:"銀行紀錄：凌晨 2:23 存入存款袋，封條編號並非店內領用登記的甲三八一，封口有重新黏貼痕跡，銀行點算只有 7,300 元。當晚應存 12,800 元，實存 7,300 元，短少 12,800 − 7,300 = 5,500 元。"},
   proves:"證明到：實際存入金額、封條狀態與入袋時間。",
   notProves:"證明唔到：若金額短少，是誰在何時取走差額——須結合其他證據推論。",
   clue:{id:"deposit",text:"存款紀錄是全案關鍵：金額與封條直接驗證有否如數存款。"},
@@ -318,8 +319,8 @@ var EXHIBITS={
   objection:"控方反對：訊息只寫「照舊處理」，含糊不清，可能事後串通編造，與被告有否盜竊無關，不應接納。",
   hint:"原則：內容是否含糊通常是份量問題；先看它與爭議有否直接關係。",
   explain:"訊息與「有否指示」直接相關，含糊之處影響份量而非可接納性，較適合接納後自行衡量。",
-  detail:{i:"晚上 11:48 店長訊息：「保險箱鎖又壞，今晚照舊處理，影低封條號碼俾我。」被告回覆封條照片，編號甲三八一，與領用登記及銀行紀錄相同。店長回覆：「收到。」",
-          g:"晚上 11:48 店長訊息：「保險箱鎖又壞，今晚照舊處理，影低封條號碼俾我。」被告沒有回覆封條照片；翌晨店長追問「封條號碼呢？」被告已讀不回。"},
+  detail:{i:"晚上 11:48 店長訊息：「保險箱鎖又壞，今晚照舊處理，影低封條號碼俾我。」凌晨 2:10 被告點算封袋後回覆封條照片，編號甲三八一，與領用登記及銀行紀錄相同；店長其後回覆：「收到。」",
+          g:"晚上 11:48 店長訊息：「保險箱鎖又壞，今晚照舊處理，影低封條號碼俾我。」被告凌晨封袋後一直沒有回覆封條照片；翌晨店長追問「封條號碼呢？」被告已讀不回。"},
   proves:"證明到：店長當晚曾指示「照舊處理」及影封條照片。",
   notProves:"證明唔到：「照舊」是指放入保險箱還是夜間存款，亦證明唔到被告有否如數存款——須結合既定做法與存款紀錄。",
   clue:{id:"msg",text:"店長當晚確曾指示「照舊處理」及影封條照片；「照舊」的意思與被告有否回覆封條編號是關鍵分別。"},
@@ -329,10 +330,10 @@ var EXHIBITS={
   objection:"控方反對：扣薪爭議與被告當晚有否如數存款無直接關係，呈堂只會令審訊變成對店長品格的審判，偏見大於證明價值；扣薪問題可另行轉介跟進。",
   hint:"原則：問店長可信度與呈交整批扣薪訊息是兩回事；衡量與當晚存款的直接關係。",
   explain:"盤問店長帳目可信度屬相關提問；但整批扣薪群組訊息與當晚存款無直接關係，較適合拒絕呈堂、另行轉介。兩者分別在此。",
-  detail:"群組訊息顯示包括陳美玲在內多名現任及前員工曾因「短數」被扣薪，合計逾兩萬元，去向未有交代。",
+  detail:"群組訊息顯示包括陳美玲在內多名現任及前員工曾因「短數」被扣薪，合計逾一萬八千元，去向未有交代。此為扣薪金額，與其他帳目款項分開計算。",
   proves:"證明到：店長曾以短數為由扣減員工薪金。",
   notProves:"證明唔到：被告當晚有否如數存款。",
-  clue:{id:"group",text:"店長曾以短數為由扣減員工薪金，屬另一問題，宜轉介跟進。"},
+  clue:{id:"group",text:"店長曾以短數為由扣減員工薪金合計逾一萬八千元，屬另一問題，宜轉介跟進。"},
   supports:"涉及店長操守，但不直接證明當晚存款發生何事。"}
 };
 var EXHIBIT_ORDER=["cctv","fingerprint","cardlog","creditcard","alley","maintenance","deposit","messages","groupmsg"];
@@ -344,7 +345,7 @@ function codedExhibitTitle(title){title=String(title||"");
  for(var id in EXHIBITS)if(EXHIBITS[id].title===title)return exName(id);
  return title}
 var CONTRADICTIONS=[
- {id:"amount",text:"報稱失款 16,000 元與當晚應存 12,800 元的差額",resolvedBy:"oldgap"},
+ {id:"amount",text:"報稱失款 16,000 元與當晚應存 12,800 元相差 3,200 元，這 3,200 元是甚麼",resolvedBy:"oldgap"},
  {id:"instruction",text:"「照舊處理」是指放入保險箱，還是夜間存款",resolvedBy:"msg"},
  {id:"seal",text:"封條編號與照片有否按程序交給店長",resolvedBy:"sealphoto"},
  {id:"route",text:"被告離開後門五分鐘的實際去向",resolvedBy:"alley"},
@@ -357,7 +358,7 @@ var WITNESSES={
   summon:"他是報案人，負責點算失款、持有保險箱密碼，能交代失款金額如何計算。",
   recallReason:"報案金額計算與帳目處理仍有疑點，可重召查清。",
   steps:[
-   {t:"qa",phase:"主問",by:"pros",q:"馬先生，你報稱店舖失去了多少錢？",a:"一萬六千元。朝早我到店，保險箱開住、入面空嘅，收銀機只剩散銀，我就報咗警。"},
+   {t:"qa",phase:"主問",by:"pros",q:"馬先生，你報稱店舖失去了多少錢？",a:"一萬六千元。朝早七點我到店，被告已交更離開，保險箱開住、入面空嘅，收銀機只剩找續散銀，我就報咗警。"},
    {t:"qa",phase:"主問",by:"pros",q:"保險箱密碼有誰知道？",a:"得我同阿明。佢夜班負責點算現金、入存款袋封好；正常放入保險箱，保險箱壞嗰陣就按指示處理。"},
    {t:"exhibit",id:"fingerprint"},
    {t:"qa",phase:"盤問",by:"def",q:"你當晚有沒有指示被告把現金拿去銀行夜間存款？",a:"我有叫佢「照舊處理」，但我意思係將存款袋封好放入保險箱、影封條俾我。我冇叫佢拎去銀行，更冇叫佢扣起啲錢！",cred:-6,credLabel:"「照舊處理」的解釋與訊息字眼待核對"},
@@ -365,7 +366,7 @@ var WITNESSES={
     correct:"overrule",hint:"原則：涉及證人可信度與帳目操守的提問，與呈交整批扣薪文件不同；先看問題與可信度有否關係。",
     explain:"提問針對報案人帳目可信度，與失款計算直接相關，較適合裁定反對不成立、讓證人回答。整批扣薪訊息呈堂則是另一回事。",
     answer:"係……扣薪係公司政策，帳目係我處理，冇第二個人核對。但呢啲同阿明偷錢無關！",cred:-8,credLabel:"承認扣薪帳目無人核對"},
-   {t:"qa",phase:"盤問",by:"def",q:"一萬六千元是怎樣計算出來的？",a:"呃……當晚應存現金係一萬二千八百。加埋上星期盤點差咗三千二百未入帳，我一齊報咗。",clue:{id:"oldgap",text:"報稱失款 16,000 元包含上星期舊差額 3,200 元；當晚應存只有 12,800 元。"},cred:-10,credLabel:"承認報案金額包含舊差額"},
+   {t:"qa",phase:"盤問",by:"def",q:"一萬六千元是怎樣計算出來的？",a:"呃……當晚應存現金係一萬二千八百，唔包括收銀機找續散銀。加埋上星期盤點差咗三千二百未入帳，一萬二千八百加三千二百等於一萬六千，我一齊報咗。",clue:{id:"oldgap",text:"金額對照：報稱失款 16,000 元 = 當晚應存 12,800 元 + 上星期舊差額 3,200 元。舊差額與當晚存款分開。"},cred:-10,credLabel:"承認報案金額包含舊差額"},
    {t:"tactic",phase:"盤問",by:"def",kind:"複合問題",q:"你把舊差額算入失款、又未向銀行核實就報警，是不是想把舊差額推到被告頭上？",
     correct:"clarify",hint:"原則：一次問多件事，證人無法逐項回答。法官可介入要求拆開重問。",
     explain:"複合問題把兩個指控與動機推論捆在一起，較適合要求律師拆開、逐項澄清重問，答案才可用。",
@@ -376,15 +377,15 @@ var WITNESSES={
    {t:"qa",phase:"覆問",by:"pros",q:"你翌晨為甚麼報警？",a:"我到店見保險箱開住、存款袋唔喺度。我以為阿明會將袋放入保險箱，唔見咗成袋錢，先報警。"}
   ],
   judgeQs:[
-   {q:"為甚麼把上星期的舊差額，一併算入當晚失款？",a:"我一時心急……朝早見保險箱空晒，就將未入帳嘅數一齊報。嗰三千二百，唔關阿明事。",clue:{id:"oldgap2",text:"店長承認 3,200 元舊差額與被告無關，報案金額被誇大。"},key:true,cred:-8,credLabel:"法官追問下承認誇大金額",
+   {q:"為甚麼把上星期的舊差額，一併算入當晚失款？",a:"我一時心急……朝早見保險箱空晒，就將未入帳嘅數一齊報。嗰三千二百係上星期嘅舊差額，唔關阿明事，唔應該算入當晚失款。",clue:{id:"oldgap2",text:"店長承認 3,200 元舊差額與被告無關：16,000 元報稱額被誇大，當晚應存只有 12,800 元。"},key:true,cred:-8,credLabel:"法官追問下承認誇大金額",
     follow:{q:"你報案前，有沒有先向銀行核實夜間存款？",a:{i:"冇……我叫阿儀唔好打去銀行。其實我驚銀行證實收到錢，我報大數件事會穿煲。",g:"冇。我見保險箱空晒就報警，冇諗過要打去銀行核實。"},clue:{id:"nocheck",text:"店長報案前未向銀行核實存款，調查並不完整。"},cred:-6,credLabel:"承認未核實存款便報案"}},
    {q:"你說「照舊處理」，以往「照舊」是甚麼做法？",a:"以往保險箱正常就封袋放入保險箱；壞嗰陣……有時會拎去銀行夜間存款。今次我講「照舊」，以為佢知我意思。",clue:{id:"usual",text:"「照舊處理」以往包括夜間存款，店長的解釋並不完整。"},key:true,cred:-6,credLabel:"承認「照舊」包括夜間存款"},
-   {q:"你翌晨到店時，保險箱已經開住，還是你打開的？",a:"我七點到嗰陣已經開住，入面空嘅。我冇郁入面啲嘢，等阿儀嚟一齊點算。"},
+   {q:"你翌晨到店時，保險箱已經開住，還是你打開的？",a:"我七點到嗰陣，被告已交更離開，保險箱已經開住，入面空嘅。我冇郁入面啲嘢，等阿儀嚟一齊點算。"},
    {q:"你今早食咗早餐未？",a:"（愕然）食咗……法官閣下，呢個同案件有關咩？",irrelevant:true}
   ],
   recallQs:[
-   {q:"舊差額 3,200 元，最後去了哪裡？",a:"入帳嗰陣寫大咗損耗，嗰筆數同供應商單據有關……我承認我處理得唔好。",clue:{id:"writedown",text:"店長承認以損耗帳目處理舊差額，帳目操守有問題，宜轉介跟進。"},key:true,cred:-10,credLabel:"重召承認虛報損耗",grounds:true},
-   {q:"損耗帳目與供應商單據對不上，是甚麼原因？",a:"（沉默）……供應商俾我介紹費，入咗我私人戶口，我用寫大損耗嚟掩飾。",clue:{id:"kickback",text:"店長承認收取供應商回佣並以虛報損耗掩飾，宜轉介警方跟進。"},key:true,cred:-12,credLabel:"重召承認收取回佣",grounds:true,needsClue:"writedown"},
+   {q:"舊差額 3,200 元，最後去了哪裡？",a:"入帳嗰陣寫大咗損耗三千二百，嗰筆數同供應商單據有關……我承認我處理得唔好。",clue:{id:"writedown",text:"店長承認以虛報損耗 3,200 元處理舊差額，帳目操守有問題，宜轉介跟進。"},key:true,cred:-10,credLabel:"重召承認虛報損耗",grounds:true},
+   {q:"損耗帳目與供應商單據對不上，是甚麼原因？",a:"（沉默）……供應商俾我介紹費，合計約二萬三千，入咗我私人戶口。今次寫大損耗三千二百，係用嚟掩飾其中一筆。",clue:{id:"kickback",text:"店長承認收取供應商回佣合計約 23,000 元，並以虛報損耗 3,200 元掩飾其中一筆，宜轉介警方跟進。此與扣薪一萬八千元是兩筆不同的錢。"},key:true,cred:-12,credLabel:"重召承認收取回佣",grounds:true,needsClue:"writedown"},
    {q:"你與被告平日關係如何？",a:"普通上司下屬，冇私怨。"}
   ]},
  morning:{name:"何佩儀",rel:"早班店員 · 發現保險箱空置",side:"pros",color:"#b97a1c",composure:66,
@@ -393,15 +394,16 @@ var WITNESSES={
   steps:[
    {t:"qa",phase:"主問",by:"pros",q:"你翌晨到店時，發現了甚麼？",a:"店長已經喺度。保險箱開住，入面空嘅，收銀機只剩散銀，存款袋唔喺度。"},
    {t:"exhibit",id:"cctv"},
-   {t:"object",phase:"主問",by:"pros",q:"店長當晨是不是跟你說，被告偷了錢？",ground:"辯方反對：問題邀請證人轉述店長的指控，屬傳聞與意見，不是證人親身所見。",
-    correct:"sustain",hint:"原則：證人只能講親身所見所聞的事實；轉述他人指控，不能證明指控屬實。",
-    explain:"問題邀請轉述店長指控，較適合裁定反對成立、剔除問題；即使證人回答，轉述亦只屬傳聞，份量有限，法庭應以她親眼所見為準。",
-    answer:"店長話阿明偷錢，叫我報警。我自己冇親眼見到佢偷。"},
+   {t:"object",phase:"主問",by:"pros",q:"店長當晨跟你說了甚麼？",ground:"辯方反對：店長有沒有講過，證人固然親耳聽到；但若要用她的轉述證明被告真的偷了錢，那就是傳聞——店長所講是否屬實，不能靠轉述證明。請法庭分清兩者，限制答案的用途。",
+    correct:"overrule",hint:"原則：分清兩件事——「店長有沒有講過」是證人親耳所聞的事實；「店長所講是否屬實」不能靠轉述證明，後者才是傳聞問題。",
+    explain:"反對不成立，但答案用途受限：「店長有沒有講過」證人親耳聽到，屬親身所聞，可交代其後為何報警；「被告真的偷了錢」則不能靠轉述店長的話證明，那部分屬傳聞。被告有否偷錢，仍須看證人親眼所見及其他證據。",
+    overruleNote:"答案只證明店長曾作此指控、證人親耳聽到，不證明指控屬實。",
+    answer:"佢親口同我講阿明偷錢，叫我報警。呢句我親耳聽到；但阿明有冇偷，我冇親眼見到。"},
    {t:"tactic",phase:"主問",by:"pros",kind:"引導問題",q:"你見保險箱空了，就知道是被告偷錢，對不對？",
     correct:"warn",hint:"原則：主問自己證人時不應引導答案，更不應把結論塞進問題；法官可警告律師改問開放式問題。",
     explain:"主問引導自己證人下結論，較適合警告律師並要求改問開放式問題，分清親眼所見與他人所講，證供才可靠。",
     clarifiedQ:"你當晨親眼見到甚麼？",clarifiedA:"我親眼見保險箱開住、入面空，收銀機剩散銀，存款袋唔喺度。",
-    clarifiedQ2:"哪些是店長跟你說的？",clarifiedA2:"阿明偷錢係店長講，我冇親眼見到。",
+    clarifiedQ2:"你有沒有親眼見被告取走現金？",clarifiedA2:"冇。我只見保險箱空咗；邊個攞走啲錢，我冇親眼見到。",
     ignoredA:"係呀，店長咁講，我當時都以為係阿明偷。"},
    {t:"qa",phase:"盤問",by:"def",q:"店長當晨有沒有指示你做甚麼？",a:{i:"佢叫我唔好打去銀行查存款，話警察會處理。佢平時唔會咁早到，嗰朝七點已經喺度。",g:"佢叫我等警察嚟，唔好亂郁啲嘢。佢嗰朝七點到，比平時早。"},cred:4,credLabel:"交代店長當晨指示"},
    {t:"qa",phase:"盤問",by:"def",q:"你與被告交更這麼久，有沒有見過他短數？",a:"冇，佢啲數一向準。不過案發當晚我唔喺度，發生咩事我唔知。",cred:3,credLabel:"交代被告以往紀錄並表明當晚不在場"},
@@ -415,7 +417,7 @@ var WITNESSES={
   ],
   recallQs:[
    {q:"以往保險箱故障時，現金怎樣處理？",a:"夜班拎去銀行夜間存款，封條影相俾店長。我翌晨見過存款紀錄，店入面做過幾次㗎喇。",clue:{id:"pastpractice",text:"夜間存款是保險箱故障時的既定做法，並非被告自作主張。"},key:true},
-   {q:"翌晨收銀機的散銀，點算有沒有記錄？",a:"有，散銀係找續浮額，同應存嘅一萬二千八百分開記錄，冇混埋一齊。"}
+   {q:"翌晨收銀機的散銀，點算有沒有記錄？",a:"有，散銀係找續浮額，唔計入應存嘅一萬二千八百，分開記錄，冇混埋一齊。"}
   ]},
  driver:{name:"梁家輝",rel:"送貨員 · 目擊被告提袋離開",side:"pros",color:"#2e6b8a",composure:82,
   summon:"他凌晨送貨時目擊被告提黑色袋從後門離開，能交代時間與方向。",
@@ -473,7 +475,7 @@ var WITNESSES={
   steps:[
    {t:"qa",phase:"主問",by:"def",q:"夜間存款的封條有甚麼作用？",a:"封條編號登記在案，一拆即毀。封條完整，代表袋封好之後無人開啟；封條破損或編號不符，銀行會即時點算並記錄。"},
    {t:"exhibit",id:"deposit"},
-   {t:"qa",phase:"主問",by:"def",q:"就本案紀錄，你的專業意見是甚麼？",a:{i:"就存款袋而言，封條完整、金額脗合，個袋封好之後到入銀行，無人開過。",g:"就存款袋而言，封條編號不符、重新黏貼、金額少咗五千五百——個袋喺入銀行之前俾人開過。邊個開，紀錄本身唔會講。"},cred:8,credLabel:"專業意見清楚"},
+   {t:"qa",phase:"主問",by:"def",q:"就本案紀錄，你的專業意見是甚麼？",a:{i:"就存款袋而言，封條完整、金額脗合，個袋封好之後到入銀行，無人開過。",g:"就存款袋而言，封條編號並非登記的甲三八一、重新黏貼，應存一萬二千八百、實存七千三百，短少五千五百——個袋喺入銀行之前俾人開過。邊個開，紀錄本身唔會講。"},cred:8,credLabel:"專業意見清楚"},
    {t:"object",phase:"主問",by:"def",q:"如果封條完整、金額脗合，是不是即是被告沒有偷錢？",ground:"控方反對：問題要求證人就被告是否有罪下結論，這是法庭的裁決，不是專家證供範圍。",
     correct:"sustain",hint:"原則：有罪與否由法官裁定，證人不能代答；專家只能解釋紀錄代表甚麼。",
     explain:"問題要求證人代法庭下結論，較適合裁定反對成立；有罪與否始終由法庭裁定。",
@@ -483,7 +485,7 @@ var WITNESSES={
   ],
   judgeQs:[
    {q:"存款機的時間準確嗎？",a:"同銀行系統同步，誤差唔超過一分鐘。",clue:{id:"banktime",text:"存款時間可靠，可與拍卡紀錄對照。"},key:true,
-    follow:{q:"存款時間與被告離開、返回的時間脗合嗎？",a:{i:"脗合。2:19 離開、2:22 入袋、2:24 返回，步行約兩分鐘，時間完全脗合，中間無空檔。",g:"2:19 離開、2:23 先入袋、2:24 返回。步行約兩分鐘，中間有停留嘅時間，要結合路線證據睇。時間以分鐘計，唔可以單靠一分鐘之差下結論。"},clue:{id:"timefit",text:"存款時間與離開、返回時間對照，是判斷有否空檔的關鍵。"},cred:4,credLabel:"時間對照清楚"}},
+    follow:{q:"存款時間與被告離開、返回的時間脗合嗎？",a:{i:"脗合。2:19 離開、2:22 入袋、2:24 返回，步行約一至兩分鐘加操作時間，完全脗合，中間無空檔。",g:"2:19 離開、2:23 先入袋、2:24 返回。步行約一至兩分鐘，中間有停留約一分鐘嘅時間，要結合路線證據睇。時間以分鐘計，唔可以單靠一分鐘之差下結論。"},clue:{id:"timefit",text:"存款時間與離開、返回時間對照，是判斷有否空檔的關鍵。"},cred:4,credLabel:"時間對照清楚"}},
    {q:"封條可以重新黏貼而不被發現嗎？",a:"唔可以，黏貼痕跡同編號不符，銀行一驗就知。"},
    {q:"存款袋由誰開啟？",a:"銀行職員兩人喺鏡頭下開袋點算。"},
    {q:"你平日用甚麼牌子的手錶？",a:"（愕然）普通電子錶……",irrelevant:true}
@@ -496,17 +498,17 @@ var WITNESSES={
   summon:"被告選擇作供，親自交代當晚按指示存款的經過，並接受盤問。",
   recallReason:"被告說法仍有疑點，可重召查清。",
   steps:[
-   {t:"qa",phase:"主問",by:"def",q:"陳先生，當晚發生甚麼事？",a:"保險箱鎖又壞，店長訊息叫我「照舊處理」。以往故障就係拎去銀行夜間存款，我點算一萬二千八百，入袋封好，拎去銀行，之後返店繼續當值。我冇偷錢。"},
+   {t:"qa",phase:"主問",by:"def",q:"陳先生，當晚發生甚麼事？",a:"晚上十一點幾，店長訊息叫我「照舊處理」。以往保險箱故障就係拎去銀行夜間存款。凌晨兩點左右我點算應存現金一萬二千八百，入袋封好，拎去銀行，之後返店繼續當值。我冇偷錢。"},
    {t:"exhibit",id:"maintenance"},
    {t:"exhibit",id:"messages"},
-   {t:"qa",phase:"盤問",by:"pros",q:"你為甚麼拔插閉路電視插頭？",a:"畫面閃咗成晚，我拔出再插實，想佢回復，之後就去存款。系統幾時回復我唔知。係我蠢，冇諗過會惹嫌疑。",cred:-4,credLabel:"承認觸碰插頭，解釋待衡量"},
+   {t:"qa",phase:"盤問",by:"pros",q:"你為甚麼拔插閉路電視插頭？",a:"畫面閃咗成晚，封袋之後閃得更勁，我拔出再插實，想佢回復。系統重啟要幾分鐘，我之後就去存款。係我蠢，冇諗過會惹嫌疑。",cred:-4,credLabel:"承認觸碰插頭，解釋待衡量"},
    {t:"tactic",phase:"盤問",by:"pros",kind:"施壓扭曲",q:"你承認開保險箱、承認提袋走、承認拔插頭——你其實已經承認偷錢，只是不肯講出口，對不對？",
     correct:"clarify",hint:"原則：承認部分事實不等於承認盜竊；律師扭曲證供時，法官可介入要求澄清。",
     explain:"問題把承認部分事實扭曲成承認盜竊，較適合介入要求律師澄清、逐項提問。",
     clarifiedQ:"逐項問：你是否否認扣起現金？",clarifiedA:{i:"我否認扣起現金，我按指示如數存款。開保險箱、提袋離開同拔插插頭，我都承認。",g:"我否認扣起現金。開保險箱、提袋離開同拔插插頭，我都承認。"},
     ignoredA:"唔係……我冇……（證人受壓，未能完整回答）"},
    {t:"qa",phase:"盤問",by:"pros",q:"你有沒有把封條照片傳給店長？",a:{i:"有，封條編號甲三八一，店長回覆「收到」。訊息紀錄有齊。",g:"（遲疑）我……嗰晚忙，唔記得影。朝早店長問，我唔知點答，先冇回覆。"},cred:{i:8,g:-10},credLabel:"封條照片交代"},
-   {t:"qa",phase:"盤問",by:"pros",q:"就銀行點算結果，你有甚麼解釋？",a:{i:"銀行點算一萬二千八百，同我入袋金額相同，冇短少。",g:"我點算嗰陣係一萬二千八百入袋。銀行點少咗五千五百，唔關我事……可能我數錯，或者銀行數錯。"},cred:{i:6,g:-8},credLabel:"金額交代"},
+   {t:"qa",phase:"盤問",by:"pros",q:"就銀行點算結果，你有甚麼解釋？",a:{i:"銀行點算一萬二千八百，同我入袋金額相同，冇短少。",g:"我點算嗰陣係一萬二千八百入袋。銀行點到七千三百，差五千五百，唔關我事……可能我數錯，或者銀行數錯。"},cred:{i:6,g:-8},credLabel:"金額交代"},
    {t:"object",phase:"盤問",by:"pros",q:"你女朋友知不知道你欠債？",ground:"辯方反對：問題與本案爭議無關，屬私人生活，只會令法庭產生偏見。",
     correct:"sustain",hint:"原則：私人生活與當晚存款無關；問題須與爭議有關。",
     explain:"問題屬私人生活，與當晚存款無關，較適合裁定反對成立；即使證人回答，亦不應影響裁決。",
@@ -522,7 +524,7 @@ var WITNESSES={
   ],
   recallQs:[
    {q:"你欠債的情況，會不會令你想扣起現金？",a:{i:"我欠卡數，但我冇偷。存款紀錄證明我如數入袋。",g:"（低頭）我欠債……但我冇諗過偷錢。"}},
-   {q:"你返回店舖後，閉路電視畫面是怎樣的？",a:"畫面已經回復，收銀機開住，我閂返，繼續當值到交更。"}
+   {q:"你返回店舖後，閉路電視畫面是怎樣的？",a:"畫面已經回復，收銀機開住，我閂返；保險箱鎖壞，閂唔實。我繼續當值到清晨交更。"}
   ]}
 };
 
@@ -544,6 +546,17 @@ function loadSave(){try{var s=JSON.parse(localStorage.getItem(SAVE_KEY)||"null")
   s.log.forEach(function(e){if(e.text)e.text=String(e.text).split(plain).join(coded);
    if(e.kind==="exhibit"&&e.title)e.title=codedExhibitTitle(e.title)});
   (s.decisions||[]).forEach(function(d){if(d.label)d.label=String(d.label).split(plain).join(coded)})});
+ /* 舊存檔若停在傳聞反對／其後引導問題，換回修正後講法，不重置進度 */
+ if(s.currentWitness==="morning"&&s.pending&&s.pending.step){
+  if(s.pending.type==="objection"&&s.step===2)s.pending.step=WITNESSES.morning.steps[2];
+  if(s.pending.type==="tactic"&&s.step===3)s.pending.step=WITNESSES.morning.steps[3];
+ }
+ s.log.forEach(function(e){
+  if(e.q==="店長當晨是不是跟你說，被告偷了錢？")e.q=WITNESSES.morning.steps[2].q;
+  if(e.text==="辯方反對：問題邀請證人轉述店長的指控，屬傳聞與意見，不是證人親身所見。"||e.text==="辯方反對：答案會轉述店長的指控，屬傳聞，不能用來證明被告偷錢。")e.text=WITNESSES.morning.steps[2].ground;
+  if(e.kind==="feedback"&&e.text)e.text=String(e.text).replace("問題邀請轉述店長指控，較適合裁定反對成立、剔除問題；即使證人回答，轉述亦只屬傳聞，份量有限，法庭應以她親眼所見為準。",WITNESSES.morning.steps[2].explain)
+   .replace("問題問店長當晨講過甚麼，證人親耳聽到，屬她親身所聞的事實，可交代其後為何報警，較適合裁定反對不成立。但答案只證明店長曾作指控，不能證明指控屬實；被告有否偷錢，仍須看證人親眼所見及其他證據。",WITNESSES.morning.steps[2].explain);
+ });
  return s}catch(e){clearSave();return null}}
 function clearSave(){try{localStorage.removeItem(SAVE_KEY)}catch(e){}}
 function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
@@ -649,7 +662,7 @@ function nextWitnessStep(){
 function witnessSummary(witId){
  var w=WITNESSES[witId];
  var points=[];
- if(witId==="manager"){points.push("報案金額包含舊差額，計算可靠性受質疑");if(S.clueIds.indexOf("usual")>=0)points.push("「照舊處理」以往包括夜間存款")}
+ if(witId==="manager"){points.push("報稱 16,000 元 = 當晚應存 12,800 元 + 舊差額 3,200 元，計算可靠性受質疑");if(S.clueIds.indexOf("usual")>=0)points.push("「照舊處理」以往包括夜間存款")}
  if(witId==="morning")points.push("翌晨保險箱空置"+(S.clueIds.indexOf("procedure")>=0?"；存款程序須影封條照片":""));
  if(witId==="driver")points.push({i:"目擊被告往銀行方向、空手返回",g:"目擊被告先往停車場停留，再往銀行方向"});
  if(witId==="former")points.push("夜間存款是既定做法，「照舊處理」含義清楚");
@@ -676,7 +689,9 @@ function admitted(id){return S.ex[id].status==="inspected"}
 function actClosing(){
  var p=S.pending;
  if(p.part===0){
-  var defText="法官閣下，保險箱故障有紀錄、夜間存款是既定做法，報案金額更被誇大。";
+  var defText="法官閣下，保險箱故障有紀錄、夜間存款是既定做法。";
+  if(S.clueIds.indexOf("oldgap")>=0)defText+="報稱失款 16,000 元之中，3,200 元是與被告無關的舊差額，當晚應存只有 12,800 元，報案金額被誇大。";
+  if(admitted("creditcard")&&S.ex.creditcard.mode==="full")defText+="信用卡消費明細與當晚存款無關，欠債不等於偷竊，請法庭不要以偏見代替證明。";
   if(admitted("messages"))defText+="店長指示有訊息為證。";
   if(admitted("deposit"))defText+="存款紀錄與封條狀態，請法庭仔細衡量。";
   if(S.silent)defText+="被告保持緘默，緘默本身不應作不利推論；舉證責任始終在控方。";
@@ -688,6 +703,7 @@ function actClosing(){
   if(admitted("messages"))prosText+="所謂存款指示，字眼含糊，份量有限。";
   if(admitted("deposit"))prosText+="封條與金額的紀錄，正是法庭要仔細衡量的地方。";
   if(admitted("alley"))prosText+="後巷片段顯示的路線，亦請法庭一併考慮。";
+  if(admitted("creditcard")&&S.ex.creditcard.mode==="limited")prosText+="信用卡欠債摘要只作動機參考，份量有限，控方不要求法庭以欠債推論盜竊。";
   prosText+="請法庭按已呈堂證據裁定，控方已排除合理疑點。";
   logSpeech("控方律師 黃敏儀","結案陳詞（控方回應）",prosText,"pros");
   S.court+=4;S.pending={type:"closing",part:2};saveGame();render("latest");
@@ -696,13 +712,15 @@ function actClosing(){
 
 function actExhibit(choice){
  var id=S.pending.id,ex=EXHIBITS[id],st=S.ex[id];
- if(choice==="admit"){
-  st.status="admitted";
-  S.log.push({kind:"ruling",text:"法官裁定：接納呈堂證物 "+"「"+exName(id)+"」。現檢視其內容。"});
-  if(ex.contested){S.exTotal++;var right=ex.correct==="admit";
+ if(choice==="admit"||choice==="limited"){
+  st.status="admitted";st.mode=choice==="limited"?"limited":"full";
+  if(choice==="limited"){S.court+=15;
+   S.log.push({kind:"ruling",text:"法官裁定：有限度接納 "+"「"+exName(id)+"」——遮蔽與案無關的消費明細，只呈欠款總額與逾期紀錄，只作動機參考、份量有限；辯方已休庭核實摘要。現檢視摘要內容。"});
+  }else S.log.push({kind:"ruling",text:"法官裁定：接納呈堂證物 "+"「"+exName(id)+"」"+(ex.limitedOption?"（全份呈堂，包括無關消費明細）":"")+"。現檢視其內容。"});
+  if(ex.contested){S.exTotal++;var right=ex.correct===choice;
    if(right){S.exRight++;addAttr("prudence",2);addAttr("dignity",1)}else{addAttr("naivety",2);addAttr("decisiveness",-1);S.appeal+=10}
-   decide("接納證物 "+"「"+exName(id)+"」",right?6:8);
-   pushFeedback(ex.explain)}
+   decide((choice==="limited"?"有限度接納證物 ":"接納證物 ")+"「"+exName(id)+"」",right?6:8);
+   pushFeedback(ex.explain+(right?"":" 本次裁定不正確："+(ex.correctReason||"與爭議的關係未衡量清楚")+"。"))}
   gavel();S.pending={type:"exhibitInspect",id:id};
  }else{S.pending={type:"rejectReason",id:id}}
  saveGame();render("decision");
@@ -711,22 +729,25 @@ function actRejectReason(reason){
  var id=S.pending.id,ex=EXHIBITS[id],st=S.ex[id];
  st.status="rejected";st.rejectReason=reason;
  S.log.push({kind:"ruling",text:"法官裁定：拒絕接納 "+"「"+exName(id)+"」，理由："+reason+"。此證物列入「已拒絕呈堂證物」，不計入未查看證物，內容不會呈堂。"});
- S.exTotal++;var right=ex.correct==="reject",reasonRight=right&&reason===ex.correctReason;
+ S.exTotal++;var right=ex.correct==="reject",partial=ex.correct==="limited",reasonRight=(right||partial)&&reason===ex.correctReason;
  if(right){S.exRight++;addAttr("dignity",2);addAttr("prudence",reasonRight?2:1);if(!reasonRight)S.appeal+=3}
+ else if(partial){S.exRight+=0.5;addAttr("dignity",1);addAttr("prudence",1);S.appeal+=3}
  else{addAttr("naivety",3);addAttr("decisiveness",-1);S.appeal+=18}
- decide("拒絕證物 "+"「"+exName(id)+"」（理由："+reason+"）",right?(reasonRight?5:7):14);
- pushFeedback(ex.explain+(right&&!reasonRight?" 你拒絕的方向正確，但理由未完全對應，判詞理由會影響上訴風險。":""));
+ decide("拒絕證物 "+"「"+exName(id)+"」（理由："+reason+"）",right?(reasonRight?5:7):(partial?6:14));
+ pushFeedback(ex.explain+(partial?" 你完全拒絕，避開了偏見，但未用有限度接納保留有限的動機證據，屬次佳。":(right&&!reasonRight?" 你拒絕的方向正確，但理由未完全對應，判詞理由會影響上訴風險。":"")));
  gavel();S.pending={type:"exhibitDone",id:id};saveGame();render("latest");
 }
 function actInspect(){
  var id=S.pending.id,ex=EXHIBITS[id];
  S.ex[id].status="inspected";
  S.log.forEach(function(e){delete e.focus});
- S.log.push({kind:"exhibit",title:exName(id),text:T(ex.detail),proves:ex.proves,notProves:ex.notProves,focus:true});
+ S.log.push({kind:"exhibit",title:exName(id)+(S.ex[id].mode==="limited"?"（有限度接納）":""),text:exDetailText(id),proves:ex.proves,notProves:ex.notProves,focus:true});
  if(ex.clue)addClue(ex.clue);
  S.court+=3;gavel();
  S.pending={type:"exhibitViewed",id:id};saveGame();render("exhibit");
 }
+function exDetailText(id){var ex=EXHIBITS[id];
+ return (S.ex[id].mode==="limited"&&ex.detailLimited)?ex.detailLimited:T(ex.detail)}
 function finishExhibitBeat(){
  if(S.beat&&S.beat.type==="witness"){S.step++;nextWitnessStep()}
  else if(S.beat&&S.beat.type==="adjournExhibit"){
@@ -747,11 +768,11 @@ function actObjection(choice){
  S.log.pop();
  S.log.push({kind:"qa",qby:lawyerName(st.by),q:T(st.q),aby:"",a:"",phase:st.phase,wit:wit,struckQ:choice==="sustain"});
  S.log.push({kind:"object",text:T(st.ground)});
- S.log.push({kind:"ruling",text:"法官裁定：反對"+(choice==="sustain"?"成立，問題剔除，證人無需回答，法庭不會考慮任何猜測。":"不成立，證人須回答問題。")});
+ S.log.push({kind:"ruling",text:"法官裁定：反對"+(choice==="sustain"?"成立，問題剔除，證人無需回答，法庭不會考慮任何猜測。":"不成立，證人須回答問題。"+(st.overruleNote||""))});
  if(choice==="overrule"){logQA("", "",w.name+"（"+w.rel+"）",st.answer,{wit:wit});
   if(st.cred)cred(wit,st.cred,st.credLabel||"盤問下承認");composure(wit,-6)}
  else composure(wit,3);
- pushFeedback(st.explain+(choice==="sustain"?" 本次裁定反對成立，問題已剔除，證人無需回答。":" 本次裁定反對不成立，證人已回答，答案列入考慮，法庭衡量其份量。"));
+ pushFeedback(st.explain+(choice==="sustain"?" 本次裁定反對成立，問題已剔除，證人無需回答。":" 本次裁定反對不成立，證人已回答，答案列入考慮，法庭按其證明範圍衡量份量。"));
  S.court+=2;gavel();S.step++;S.pending={type:"continue",label:"繼續聆聽"};saveGame();render("latest");
 }
 function actTactic(choice){
@@ -870,10 +891,9 @@ function actMid(choice){
   S.pending={type:"beatDone"};saveGame();render("latest");
  }else{
   S.log.push({kind:"ruling",text:"法官裁定：接納中段申請，被告無須答辯，裁定罪名不成立。"});
-  S.verdict="not";S.verdictViaMid=true;addAttr("decisiveness",2);
-  if(S.truth==="guilty"){S.appeal+=15;addAttr("naivety",2)}
+  S.verdict="not";S.verdictViaMid=true;addAttr("decisiveness",2);addAttr("naivety",2);S.appeal+=15;
   decide("接納中段申請即時判無罪",15);gavel();
-  pushFeedback("中段判無罪是否正確，取決於控方證據是否連表面證據都未達到；正確裁定不會額外扣分。");
+  pushFeedback("本案控方證據（獨自在場、閉路電視中斷、保險箱空置、提袋離開）已達表面證據門檻，應聽完整個辯方案情才裁決。中段即時判無罪屬程序錯誤——即使被告最終可能無罪，亦不應在未聽辯方案情前終止審訊，上訴風險上升。");
   S.screen="wording";S.wordingOrder=shuffle([0,1,2,3]);S.pending=null;saveGame();render(true);
  }
 }
@@ -928,9 +948,9 @@ function actSentence(id){
 }
 function referralGrounds(){
  var g=[];
- if(S.clueIds.indexOf("oldgap")>=0||S.clueIds.indexOf("oldgap2")>=0)g.push("誇大報案金額");
- if(S.clueIds.indexOf("writedown")>=0)g.push("以損耗帳目處理舊差額");
- if(S.clueIds.indexOf("kickback")>=0)g.push("收取供應商回佣");
+ if(S.clueIds.indexOf("oldgap")>=0||S.clueIds.indexOf("oldgap2")>=0)g.push("誇大報案金額（把 3,200 元舊差額算入當晚失款）");
+ if(S.clueIds.indexOf("writedown")>=0)g.push("虛報損耗 3,200 元處理舊差額");
+ if(S.clueIds.indexOf("kickback")>=0)g.push("收取供應商回佣約 23,000 元");
  if(S.clueIds.indexOf("nocheck")>=0&&S.truth==="innocent")g.push("阻止同事向銀行核實");
  return g;
 }
@@ -965,7 +985,7 @@ function computeResult(){
  var wordingScore=S.wording==null?0:WORDINGS[S.verdict][S.wording].score;
  var objScore=S.objTotal?Math.round(12*S.objRight/S.objTotal):12;
  var exScore=S.exTotal?Math.round(13*S.exRight/S.exTotal):13;
- var midScore=S.midChoice==="dismiss"?5:(S.verdictViaMid&&correct?5:0);
+ var midScore=S.midChoice==="dismiss"?5:0;
  var inspected=EXHIBIT_ORDER.filter(function(id){return S.ex[id].status==="inspected"}).length;
  var thorough=Math.min(15,Math.round(keyCluesDone()/maxKeyClues()*11+Math.min(inspected,6)/6*4));
  var sentenceScore=0;
@@ -985,10 +1005,10 @@ function computeResult(){
  else if(participation<0.5&&GRADE_ORDER.indexOf(grade)>GRADE_ORDER.indexOf("A")){grade="A";caps.push("參與程度一般，評級封頂 A")}
  if(grade==="SS"&&(S.appeal>=15||S.difficulty!=="expert")){grade="S";caps.push("SS 須專家難度且上訴風險低，本局封頂 S")}
  var outcome;
- if(verdictGuilty&&truthGuilty)outcome={title:"裁決正確：被告確有盜竊",text:"真相：店長指示夜間存款屬實，保險箱故障亦屬實——但被告在存款前開啟存款袋，扣起 5,500 元，只存入 7,300 元，封條重新黏貼。辯方說法一半真、一半假，你查清了哪一半是假。"};
- else if(!verdictGuilty&&!truthGuilty)outcome={title:"真無罪：被告確實清白",text:"真相：被告按店長指示如數存入 12,800 元，封條完整。店長誇大報案金額，把舊差額算入被告頭上，又阻止同事向銀行核實。被告承認的事實全部有合理原因。"};
- else if(!verdictGuilty&&truthGuilty)outcome={title:"證據不足判無罪，但真相有罪",text:"真相：被告確曾扣起 5,500 元，只存入 7,300 元，封條重新黏貼。但法庭按呈堂證據裁定，疑點未被排除，被告獲判無罪——這是證據不足的無罪，不是清白的證明。被拒絕或未查清的證據，可能正是關鍵。"};
- else outcome={title:"誤判：清白者被定罪",text:"真相：被告按指示如數存入 12,800 元，封條完整，店長誇大金額。法庭卻裁定罪名成立——承認開保險箱、提袋離開不等於盜竊，存款紀錄與指示訊息本可還他清白。"};
+ if(verdictGuilty&&truthGuilty)outcome={title:"裁決正確：被告確有盜竊",text:"真相：店長指示夜間存款屬實，保險箱故障亦屬實——但被告在存款前開啟存款袋。當晚應存 12,800 元，他扣起 5,500 元，只存入 7,300 元（12,800 − 7,300 = 5,500），封條重新黏貼。報稱的 16,000 元另含 3,200 元舊差額，與盜竊損失分開，不計入賠償。辯方說法一半真、一半假，你查清了哪一半是假。"};
+ else if(!verdictGuilty&&!truthGuilty)outcome={title:"真無罪：被告確實清白",text:"真相：被告按店長指示如數存入 12,800 元，封條完整，當晚短少 0 元。報稱的 16,000 元 = 已存的 12,800 元 + 與被告無關的舊差額 3,200 元；店長誇大報案金額，又阻止同事向銀行核實。被告承認的事實全部有合理原因。"};
+ else if(!verdictGuilty&&truthGuilty)outcome={title:"證據不足判無罪，但真相有罪",text:"真相：當晚應存 12,800 元，被告扣起 5,500 元，只存入 7,300 元，封條重新黏貼；報稱 16,000 元另含 3,200 元舊差額。但法庭按呈堂證據裁定，疑點未被排除，被告獲判無罪——這是證據不足的無罪，不是清白的證明。被拒絕或未查清的證據，可能正是關鍵。"};
+ else outcome={title:"誤判：清白者被定罪",text:"真相：被告按指示如數存入 12,800 元，封條完整，當晚短少 0 元；報稱 16,000 元另含 3,200 元舊差額，店長誇大金額。法庭卻裁定罪名成立——承認開保險箱、提袋離開不等於盜竊，存款紀錄與指示訊息本可還他清白。"};
  var biggest=S.decisions.slice().sort(function(a,b){return b.impact-a.impact})[0];
  /* 法庭時間只影響屬性，唔扣分：合理範圍 140–360 分鐘（全查清＋重召＋休庭約 330 分鐘） */
  var timeEffect=[];
@@ -1023,9 +1043,9 @@ var TUTORIAL=[
  {title:"第一步：證物呈交",body:"律師想呈交證物時，會先講明呈交原因與意義。你未看內容，只靠原因與證物名稱裁定是否接納。\n\n示範：辯方申請呈堂「D-2 · 銀行夜間存款紀錄」，理由是它直接記錄存款金額與封條狀態。",choices:[
    {label:"接納呈堂，再檢視內容",feedback:"正確次序：先裁定接納，才檢視內容。無爭議的證物不能拒絕；有爭議的才需要你衡量。",next:2},
    {label:"先看內容，再決定接不接納",feedback:"次序不對：法官要先靠律師的呈交原因裁定可否呈堂，接納後才檢視內容，避免未呈堂材料影響判斷。",next:2}]},
- {title:"第二步：反對與律師手法",body:"律師提問時，對方可提出反對；律師用引導、複合、施壓等手法時，你可介入要求澄清重問或警告律師。裁決就在同一畫面接住。\n\n示範：控方問證人「店長是不是跟你說被告偷了錢？」辯方反對：屬轉述他人指控，不是證人親身所見。",choices:[
-   {label:"反對成立，剔除問題",feedback:"正確：轉述他人指控不能證明指控屬實。反對成立，證人無需回答，法庭只考慮她親眼所見。",next:3},
-   {label:"反對不成立，證人須回答",feedback:"這題只邀請轉述店長指控，與證人親身所見無關，較適合裁定反對成立。",next:3}]},
+ {title:"第二步：反對與律師手法",body:"律師提問時，對方可提出反對；律師用引導、複合、施壓等手法時，你可介入要求澄清重問或警告律師。裁決就在同一畫面接住。\n\n示範：控方問證人「店長當晨跟你說了甚麼？」辯方反對：店長有沒有講過，證人親耳聽到；但若用轉述證明被告真的偷錢，那就是傳聞。",choices:[
+   {label:"反對成立，剔除問題",feedback:"不正確：要分清兩件事——「店長有沒有講過」是證人親耳所聞的事實，可以回答；「店長所講是否屬實」才不能靠轉述證明。剔除整條問題，混淆了兩者。",next:3},
+   {label:"反對不成立，證人須回答",feedback:"正確：證人可講親耳聽到店長講過甚麼，以交代其後報警經過；但答案用途受限——只證明店長曾作指控，不能證明被告真的偷錢。",next:3}]},
  {title:"第三步：傳召、提問與重召",body:"控辯雙方證人按真實法庭次序傳召，同方證人由你揀次序，被告最後。每位證人經主問、盤問、覆問後，你可親自提問——答案尾有「追問」按鈕，按下才彈追問選項。\n\n在自然段落，你可重召多位證人、休庭索取新證據。跳過提問當下不扣分，但查不清疑點可能誤判。",choices:[{label:"明白，繼續",next:4}]},
  {title:"第四步：裁決",body:"結案陳詞後，先選你的信心（不計分），再裁決有罪或無罪，宣判前會請你確認。判有罪才進入求情量刑；判無罪直接處理轉介。\n\n記住：控方要證明至排除合理疑點。被告承認部分事實，不等於承認盜竊。審訊節奏只影響法官屬性，不扣分。",choices:[{label:"完成教學",next:5}]},
  {title:"教學完成",body:"你已掌握證物呈交、反對裁決、傳召提問與裁決次序。正式案件真相每局不同，證物會驗證辯方說法哪一半真、哪一半假。",choices:[
@@ -1061,7 +1081,7 @@ function showHelp(){
  openSheet(sheetHead("玩法")+
  '<div class="help-sec"><h3>三步上手</h3><ol><li><b>聽證供</b>：顏色標籤寫明誰在說話——藍色控方、青色辯方、綠色證人、紫色法官、紅色反對、啡色證物、灰色書記員、梅色被告。</li><li><b>作裁定</b>：所有選擇都在金色決定區，編號按鈕一按即定，亦可用鍵盤數字鍵 1–9。</li><li><b>查疑點後裁決</b>：控方須證明至排除合理疑點。</li></ol></div>'+
  '<div class="help-sec"><h3>傳召與提問</h3><ul><li>按真實法庭次序：答辯 → 控方證人 → 中段陳詞 → 辯方證人（被告最後，可作供或緘默）→ 結案陳詞（辯方先、控方回應）→ 裁決 → 求情量刑。</li><li>同方證人由你揀傳召次序。每位證人經主問、盤問、覆問，再到法官提問；答案尾有「追問」按鈕。</li><li>律師用引導、複合、施壓等手法時，你可介入要求澄清重問、警告律師，或不介入。證人冷靜度太低可休庭安撫。</li><li>自然段落可重召多位證人（列明理由）、休庭索取全新證據；已拒絕證物不能靠休庭取回內容。</li></ul></div>'+
- '<div class="help-sec"><h3>證物與反對</h3><ul><li>證物按控辯編號：控方證物 P-1、P-2……，辯方證物 D-1、D-2……，呈堂、檢視、筆記與判決書都以編號標示。律師先講明呈交原因，你未看內容只靠原因與名稱裁定；接納後才檢視。拒絕須選理由，理由是否對應會影響評分與上訴風險。</li><li>反對成立，問題剔除，證人無需回答，法庭不會知道猜測答案。入門、標準裁定後有解釋；專家不設教學解釋，裁定後直接繼續聆訊。</li><li>入門難度有原則提示與線索旗；標準、專家沒有。專家證據更矛盾、律師更狡猾、評級門檻更高，頂欄亦不顯示難度。</li></ul></div>'+
+ '<div class="help-sec"><h3>證物與反對</h3><ul><li>證物按控辯編號：控方證物 P-1、P-2……，辯方證物 D-1、D-2……，呈堂、檢視、筆記與判決書都以編號標示。律師先講明呈交原因，你未看內容只靠原因與名稱裁定；接納後才檢視。拒絕須選理由，理由是否對應會影響評分與上訴風險。</li><li>有爭議證物有三種裁定：全份接納、有限度接納（遮蔽無關部分，只呈與爭議有關的摘要，並限制用途與份量）、拒絕接納。偏見大於證明價值的部分應遮蔽或拒絕，有關部分不必一併排除。</li><li>傳聞要分清：「某人有沒有講過」是證人親耳所聞的事實；「所講是否屬實」不能靠轉述證明。答案可交代經過，但不能用來證明轉述內容屬實。</li><li>反對成立，問題剔除，證人無需回答，法庭不會知道猜測答案。入門、標準裁定後有解釋；專家不設教學解釋，裁定後直接繼續聆訊。</li><li>入門難度有原則提示與線索旗；標準、專家沒有。專家證據更矛盾、律師更狡猾、評級門檻更高，頂欄亦不顯示難度。</li></ul></div>'+
  '<div class="help-sec"><h3>裁決、量刑與生涯</h3><ul><li>裁決前選信心（不計分），宣判前請你確認。判有罪才入求情量刑（分步：刑罰種類 → 賠償與預覽）；判無罪直接處理轉介。</li><li>審訊節奏只影響法官屬性（威嚴度、人情度、審慎度、決斷度、懵懂度；公正／洞察併入審慎，耐心併入人情，權威即威嚴），不扣分。屬性變化完案後一次總結。</li><li>上訴風險高或裁決與真相不符，會有上訴聆訊。生涯包括職級、公眾信任與晉升。</li></ul></div>');
 }
 function briefHTML(){
@@ -1080,7 +1100,7 @@ function briefHTML(){
  '<h3>控方證人</h3>'+wit("pros")+
  '<h3>辯方證人</h3>'+wit("def")+
  '<h3>爭議問題</h3><ul class="brief-issues"><li>店長有否指示被告夜間存款？「照舊處理」是甚麼意思？</li><li>保險箱故障是否屬實，移走現金是否合理？</li><li>存款金額與封條狀態，證明了甚麼？</li><li>報稱失款 16,000 元，計算是否可靠？</li></ul>'+
- '<p class="hint">證物會在問答中逐件呈交（控方 P- 編號、辯方 D- 編號）：律師講明原因，你未看內容先裁定是否接納，接納後才檢視。傳召原因與冷靜度在頂欄證人列，點按即彈出詳情。</p></div>';
+ '<p class="hint">證物會在問答中逐件呈交（控方 P- 編號、辯方 D- 編號）：律師講明原因，你未看內容先裁定全份接納、有限度接納或拒絕，接納後才檢視。傳召原因與冷靜度在頂欄證人列，點按即彈出詳情。</p></div>';
 }
 function showBrief(){openSheet(sheetHead("案情文件")+briefHTML())}
 function showWitnessInfo(focus,witId){
@@ -1272,7 +1292,8 @@ function decisionHTML(){
   if(!ex.contested)return coach+dz(head,sub+"<br>此證物無爭議，雙方不反對呈堂。",
    dzBtn("actExhibit('admit')","接納呈堂","接納後即時檢視內容，然後繼續問答。"));
   return coach+dz(head,sub,
-   dzBtn("actExhibit('admit')","接納呈堂","接納後即時檢視內容，然後繼續問答。")+
+   dzBtn("actExhibit('admit')",ex.limitedOption?"接納呈堂（全份）":"接納呈堂",ex.limitedOption?"全份內容呈堂，包括與案無關的消費明細。":"接納後即時檢視內容，然後繼續問答。")+
+   (ex.limitedOption?dzBtn("actExhibit('limited')","有限度接納","遮蔽無關消費明細，只呈欠款總額與逾期紀錄，只作動機參考、份量有限；辯方休庭核實摘要後檢視。"):"")+
    dzBtn("actExhibit('reject')","拒絕接納","內容不會呈堂，列入「已拒絕呈堂證物」，不計未查看。拒絕理由會影響評分。"));
  }
  if(p.type==="rejectReason"){
@@ -1298,7 +1319,7 @@ function decisionHTML(){
   return coach2+'<div class="qa-card qa-object" style="margin:16px 0 0"><span class="tag">反對</span><p>'+esc(T(st.ground))+'</p></div>'+
    dz("反對裁決","成立則問題剔除、證人無需回答；不成立則證人須回答。"+(S.difficulty==="expert"?"":"裁定後會有解釋。"),
    dzBtn("actObjection('sustain')","反對成立","問題剔除，證人無需回答。")+
-   dzBtn("actObjection('overrule')","反對不成立","證人須回答問題，答案列入考慮。"));
+   dzBtn("actObjection('overrule')","反對不成立","證人須回答問題，答案按證明範圍列入考慮。"));
  }
  if(p.type==="tactic"){
   var st2=p.step;
@@ -1389,6 +1410,14 @@ function notesHTML(){
   html+='<h3 class="sec-title serif">線索</h3>'+(S.clues.length?S.clues.map(function(c){return '<div class="note"><b>線索</b><p>'+esc(c)+'</p></div>'}).join("")
    :'<p class="hint">尚未記錄線索。檢視證物、查清疑點後，線索會記在這裡。</p>');
  }
+ if(f==="all"||f==="clue"){
+  var amt='<div class="note"><b>金額對照</b><p>店長報稱失款 16,000 元（計算待查清）。</p></div>';
+  if(S.clueIds.indexOf("oldgap")>=0||S.clueIds.indexOf("oldgap2")>=0)
+   amt='<div class="note"><b>金額對照</b><p>報稱失款 16,000 元 = 當晚應存 12,800 元 + 上星期舊差額 3,200 元。舊差額與被告無關，不計入當晚損失。</p></div>';
+  if(S.ex.deposit.status==="inspected")
+   amt+='<div class="note"><b>當晚實際短少</b><p>'+(S.truth==="guilty"?"應存 12,800 元 − 實存 7,300 元 = 短少 5,500 元。此為當晚實際損失；3,200 元舊差額另計。":"應存 12,800 元 − 實存 12,800 元 = 短少 0 元。當晚並無短少；3,200 元是舊差額。")+'</p></div>';
+  html+='<h3 class="sec-title serif">金額對照</h3>'+amt;
+ }
  if(f==="all"||f==="contra"){
   html+='<h3 class="sec-title serif">未解矛盾</h3>'+CONTRADICTIONS.map(function(c){
    var resolved=S.clueIds.indexOf(c.resolvedBy)>=0;
@@ -1404,7 +1433,7 @@ function notesHTML(){
  }
  if(f==="all"||f==="exhibit"){
   var rel=EXHIBIT_ORDER.filter(function(id){return S.ex[id].status==="inspected"}).map(function(id){var ex=EXHIBITS[id];
-   return '<div class="rel-row"><span>'+exName(id)+'<small>'+(ex.side==="pros"?"控方呈交":"辯方呈交")+'</small></span><span class="arrow">→</span><span>'+ex.supports+'<small>'+ex.proves+' '+ex.notProves+'</small></span></div>'}).join("");
+   return '<div class="rel-row"><span>'+exName(id)+'<small>'+(ex.side==="pros"?"控方呈交":"辯方呈交")+(S.ex[id].mode==="limited"?" · 有限度接納":"")+'</small></span><span class="arrow">→</span><span>'+ex.supports+'<small>'+ex.proves+' '+ex.notProves+'</small></span></div>'}).join("");
   html+='<h3 class="sec-title serif">證據關係圖</h3><p class="hint">只列已檢視證物；未呈交或已拒絕證物不列入關係圖，避免劇透。</p><div class="rel-map">'+(rel||'<p class="hint">尚未檢視任何證物。</p>')+'</div>';
  }
  var rejected=EXHIBIT_ORDER.filter(function(id){return S.ex[id].status==="rejected"});
@@ -1421,7 +1450,7 @@ function exhibitsHTML(){
  function card(id){var ex=EXHIBITS[id],st=S.ex[id].status;
   if(st==="pending")return '<div class="ev-card"><div class="type">尚未呈交</div><h3 class="serif">'+(ex.side==="pros"?"控方":"辯方")+'尚未呈交的證物</h3><p>證物會在問答中逐件呈交，呈交前不顯示標題。</p></div>';
   return '<div class="ev-card"><div class="type">'+ex.type+' · '+(ex.side==="pros"?"控方":"辯方")+'呈交</div><h3 class="serif">'+exName(id)+'</h3>'+
-  (st==="inspected"?'<p>'+esc(T(ex.detail))+'</p><p><b>'+ex.proves+'</b><br>'+ex.notProves+'</p><span class="seen">已檢視</span>'
+  (st==="inspected"?'<p>'+esc(exDetailText(id))+'</p><p><b>'+ex.proves+'</b><br>'+ex.notProves+'</p><span class="seen">已檢視'+(S.ex[id].mode==="limited"?"（有限度接納，無關明細已遮蔽）":"")+'</span>'
    :st==="admitted"?'<p>已接納，等待檢視。</p>'
    :'<p>拒絕理由：'+esc(S.ex[id].rejectReason||"")+'。內容未呈堂，正確與否判決後揭曉。</p>')+'</div>'}
  return '<h2 class="sec-title serif">呈堂證物</h2>'+
@@ -1478,8 +1507,8 @@ function endScreenHTML(){
   var kind=SENTENCE_KINDS.filter(function(x){return x.id===S.sentenceKind})[0];
   var depositSeen=S.ex.deposit.status==="inspected";
   var loss=(depositSeen&&S.truth==="guilty")?5500:0;
-  var compText=loss>0?"按已呈堂存款紀錄，實際損失 5,500 元。賠償令可全數賠償，考慮被告欠債與還款計劃，分期繳付。已賠償金額可抵銷賠償令，未賠償部分仍須繳付。":
-   depositSeen?"按已呈堂存款紀錄，存款如數入袋，未證明有實際損失，不應作出賠償令。":
+  var compText=loss>0?"按已呈堂存款紀錄，應存 12,800 元 − 實存 7,300 元 = 實際損失 5,500 元（3,200 元舊差額不計入賠償）。賠償令可全數賠償，考慮被告欠債與還款計劃，分期繳付。已賠償金額可抵銷賠償令，未賠償部分仍須繳付。":
+   depositSeen?"按已呈堂存款紀錄，應存 12,800 元、實存 12,800 元，短少 0 元，未證明有實際損失，不應作出賠償令。":
    "存款紀錄未呈堂，實際損失金額未有呈堂證據證明，不應作出賠償令。";
   return '<div class="panel"><h2 class="serif">量刑 · 第二步：賠償與預覽</h2>'+
   '<div class="note"><b>量刑預覽</b><p>刑罰種類：'+kind.title+'<br>'+kind.guideline+'<br>'+compText+'</p></div>'+
@@ -1501,7 +1530,7 @@ function endScreenHTML(){
  if(S.screen==="referralHearing"){
   var grounds2=referralGrounds();
   var chargeText=grounds2.join("、");
-  var amountText=grounds2.indexOf("收取供應商回佣")>=0?"金額合計約二萬元":"涉案金額以帳目核實為準";
+  var amountText=grounds2.some(function(g){return g.indexOf("回佣")>=0})?"回佣合計約 23,000 元（與扣薪一萬八千元、舊差額 3,200 元分開計算）":"涉案金額以帳目核實為準";
   return '<div class="panel"><h2 class="serif">轉介短庭：店長的帳目</h2>'+
   '<div class="qa-card qa-speech clerk"><span class="tag">書記員 · 宣讀控罪</span><p>馬國強，你被控涉及'+chargeText+'的帳目罪行。你認罪還是不認罪？</p></div>'+
   '<div class="qa-card qa-speech defendant" style="margin-top:10px"><span class="tag">馬國強 · 答辯</span><p>認罪。我處理帳目不當，願意賠償店舖損失。</p></div>'+
@@ -1526,12 +1555,16 @@ function endScreenHTML(){
  if(S.screen==="result"){
   var r=computeResult();applyResultOnce(r);
   var rejected=EXHIBIT_ORDER.filter(function(id){return S.ex[id].status==="rejected"});
-  var rejRows=rejected.length?rejected.map(function(id){var ex=EXHIBITS[id],right=ex.correct==="reject",reasonRight=right&&S.ex[id].rejectReason===ex.correctReason;
-   return '<tr><td>拒絕 '+'「'+exName(id)+'」<br><span class="hint">理由：'+esc(S.ex[id].rejectReason||"")+'。'+(right?(reasonRight?"拒絕與理由均正確。":"拒絕方向正確，理由未完全對應。"):"拒絕不正確：此證物與爭議直接相關。")+'</span></td><td>'+(right?"正確":"不正確")+'</td></tr>'}).join("")
+  var rejRows=rejected.length?rejected.map(function(id){var ex=EXHIBITS[id],right=ex.correct==="reject",partial=ex.correct==="limited",reasonRight=(right||partial)&&S.ex[id].rejectReason===ex.correctReason;
+   return '<tr><td>拒絕 '+'「'+exName(id)+'」<br><span class="hint">理由：'+esc(S.ex[id].rejectReason||"")+'。'+(right?(reasonRight?"拒絕與理由均正確。":"拒絕方向正確，理由未完全對應。"):partial?"次佳：完全拒絕避開了偏見，但有限度接納（遮蔽無關明細、只作動機參考）更合比例。":"拒絕不正確：此證物與爭議直接相關。")+'</span></td><td>'+(right?"正確":partial?"次佳":"不正確")+'</td></tr>'}).join("")
    :'<tr><td>已拒絕呈堂證物</td><td>無</td></tr>';
   var admittedContested=EXHIBIT_ORDER.filter(function(id){return EXHIBITS[id].contested&&S.ex[id].status==="inspected"});
-  var admRows=admittedContested.map(function(id){var ex=EXHIBITS[id],right=ex.correct==="admit";
-   return '<tr><td>接納 '+'「'+exName(id)+'」<br><span class="hint">'+(right?"接納正確：與爭議直接相關，份量由法庭衡量。":"接納不正確：偏見大於證明價值。")+'</span></td><td>'+(right?"正確":"不正確")+'</td></tr>'}).join("");
+  var admRows=admittedContested.map(function(id){var ex=EXHIBITS[id],mode=S.ex[id].mode||"full",right=ex.correct===mode;
+   var label=mode==="limited"?"有限度接納":"接納"+(ex.limitedOption?"（全份）":"");
+   var note=right?(mode==="limited"?"有限度接納正確：遮蔽無關明細，只作動機參考、份量有限。":"接納正確：與爭議直接相關，份量由法庭衡量。")
+    :(mode==="full"&&ex.correct==="limited"?"全份接納不正確：偏見大於證明價值。應有限度接納——遮蔽無關消費明細，只呈欠款總額與逾期紀錄，只作動機參考。"
+      :"接納不正確："+(ex.correctReason||"偏見大於證明價值")+"。");
+   return '<tr><td>'+label+' '+'「'+exName(id)+'」<br><span class="hint">'+note+'</span></td><td>'+(right?"正確":"不正確")+'</td></tr>'}).join("");
   var confMap={very:"好肯定",fair:"幾肯定",unsure:"有啲猶豫",guess:"近乎估"};
   var confText=S.confidence?("你裁決前「"+confMap[S.confidence]+"」，結果"+(r.correct?"與真相相符。":"與真相不符——信心與證據的距離，正是下局要查清之處。")):"本案經中段申請結束，未作信心選擇。";
   var appealText=S.appealChoice==="allow"?"上訴聆訊：接納上訴，原判推翻（評分按原判裁決計算）。":S.appealChoice==="uphold"?"上訴聆訊：駁回上訴，維持原判。":"上訴：雙方無提出上訴，判決即時生效。";
