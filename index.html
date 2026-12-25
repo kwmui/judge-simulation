@@ -617,7 +617,9 @@ function codedExhibitTitle(title){title=String(title||"");
    （之前疊加同改色整爛頭髮同法袍，全部拎走）。
    組合：男／女 × 髮型 3 × 眼鏡 3（無／圓框／方框）× 法袍 2（深藍／酒紅）
    = 每邊 18 張完整圖（assets/portraits/judge-{m|f}-h{0-2}-g{0-2}-r{0-1}.webp，
-   已去背）。背景係純色、唔鮮艷、對比明顯，人物後面就係揀嘅顏色。 */
+   已去背）。背景係純色、唔鮮艷、對比明顯，人物後面就係揀嘅顏色。
+   男法官（2026-12-25 Ka 定）：半身構圖，頭身比例跟女法官一致，
+   中年正氣威嚴樣（約48歲、鬢角微白），唔用後生大頭特寫。 */
 var AVATAR_GENDERS=["男法官","女法官"];
 var AVATAR_HAIRS=[["短髮","側分","微捲"],["長髮","髮髻","短髮"]];
 var AVATAR_GLASSES=["無眼鏡","圓框眼鏡","方框眼鏡"];
@@ -678,7 +680,7 @@ function moodFilter(mood,expert){
 function judgeAvatarSVG(av){
  var a=normalizeAvatar(av||judgeAvatar());
  return hybridArtHTML("assets/portraits/judge-"+(a.gender?"f":"m")+
-  "-h"+a.hair+"-g"+a.glasses+"-r"+a.robe+".webp?v=20261225f",
+  "-h"+a.hair+"-g"+a.glasses+"-r"+a.robe+".webp?v=20261225g",
   "","none",{bg:AVATAR_BGS[a.bg],eager:true})}
 function judgeAvatarHTML(size){
  return '<span class="judge-avatar" style="width:'+size+'px;height:'+size+'px" role="img" aria-label="你的法官圖像：'+esc(judgeAvatarDesc())+'">'+judgeAvatarSVG()+'</span>'}
@@ -687,7 +689,7 @@ function showAvatarPicker(){
  /* 開自定頁先預載 36 張組合圖，之後逐項切換即時顯示，唔閃白 */
  if(!window.__avatarPreloaded){window.__avatarPreloaded=true;
   ["m","f"].forEach(function(g){for(var h=0;h<3;h++)for(var gl=0;gl<3;gl++)for(var r=0;r<2;r++){
-   var im=new Image();im.src="assets/portraits/judge-"+g+"-h"+h+"-g"+gl+"-r"+r+".webp?v=20261225f"}})}
+   var im=new Image();im.src="assets/portraits/judge-"+g+"-h"+h+"-g"+gl+"-r"+r+".webp?v=20261225g"}})}
  function optBtn(key,i,label,swatch){
   var on=a[key]===i;
   return '<button type="button" class="'+(on?"on":"")+'" aria-pressed="'+on+
