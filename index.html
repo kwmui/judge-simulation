@@ -33,6 +33,13 @@ h1,h2,h3,.serif{font-family:"Noto Serif TC","Songti TC",serif;line-height:1.3}
 .home-head .court{display:block;font-size:.78rem;letter-spacing:.34em;color:var(--brass);font-weight:700;white-space:nowrap}
 .pie-btn{flex:none;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--brass2);background:var(--panel2);display:grid;place-items:center;padding:6px}
 .pie-btn svg{width:100%;height:100%}
+.pie-slice{stroke:var(--panel2);stroke-width:1.6;stroke-linejoin:round}
+.attr-pie-wrap{display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin:8px 0 16px}
+.attr-pie{width:172px;height:172px;flex:none}
+.attr-pie-legend{flex:1;min-width:210px;display:grid;gap:8px}
+.attr-pie-legend>span{display:flex;justify-content:space-between;align-items:baseline;gap:14px;font-weight:800}
+.attr-pie-legend small{color:var(--muted);font-weight:700;white-space:nowrap}
+@media (max-width:640px){.attr-pie{width:140px;height:140px}.attr-pie-wrap{justify-content:center;gap:14px}.attr-pie-legend{min-width:min(100%,240px)}}
 .menu-btn{margin-left:auto;flex:none;width:46px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font-size:1.3rem;font-weight:900;line-height:1}
 .menu-pop{position:absolute;top:calc(100% + 8px);right:0;z-index:60;width:min(280px,calc(100vw - 32px));background:var(--panel);border:1.5px solid var(--brass2);border-radius:16px;box-shadow:var(--shadow);padding:10px}
 .menu-pop button{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:12px;color:var(--ink);font-weight:700}
@@ -498,7 +505,7 @@ var DIFFS={
 var GRADE_ORDER=["D","C","B","A","S","SS"];
 /* 法官屬性合併為五項：威嚴度、人情度、審慎度、決斷度、懵懂度。
    公正／洞察併入審慎度，耐心併入人情度，權威即威嚴度。 */
-var ATTRS=[["dignity","威嚴度","#22304a","權威與法庭秩序"],["compassion","人情度","#2e7d5b","耐心、同理與體諒"],["prudence","審慎度","#9a6b1f","公正、洞察與查證"],["decisiveness","決斷度","#6b3fa0","果斷裁定、不拖延"],["naivety","懵懂度","#a83a32","易受誤導、未查清就判斷"]];
+var ATTRS=[["dignity","威嚴度","#4f74a8","權威與法庭秩序"],["compassion","人情度","#35936b","耐心、同理與體諒"],["prudence","審慎度","#c08a2d","公正、洞察與查證"],["decisiveness","決斷度","#8256b8","果斷裁定、不拖延"],["naivety","懵懂度","#c04a3e","易受誤導、未查清就判斷"]];
 var ATTR_MERGE={fairness:"prudence",insight:"prudence",patience:"compassion",authority:"dignity",
  "公正":"prudence","公正度":"prudence","洞察":"prudence","洞察度":"prudence",
  "耐心":"compassion","耐心度":"compassion","權威":"dignity","權威度":"dignity"};
@@ -2959,22 +2966,48 @@ function actTutorial(i){
 }
 function leaveTutorial(){meta.tutorialDone=true;saveMeta();S=null;render()}
 
-function pieSVG(){
- var vals=ATTRS.map(function(a){return meta.attrs[a[0]]}),total=vals.reduce(function(x,y){return x+y},0)||1;
- var ang=-Math.PI/2,paths="";
- vals.forEach(function(v,i){var sweep=v/total*Math.PI*2,a2=ang+sweep;
-  var x1=50+46*Math.cos(ang),y1=50+46*Math.sin(ang),x2=50+46*Math.cos(a2),y2=50+46*Math.sin(a2);
-  paths+='<path d="M50 50 L'+x1.toFixed(1)+' '+y1.toFixed(1)+' A46 46 0 '+(sweep>Math.PI?1:0)+' 1 '+x2.toFixed(1)+' '+y2.toFixed(1)+' Z" fill="'+ATTRS[i][2]+'"/>';
+/* Pie chart 比例跟屬性行：每格角度 = 該屬性值 ÷ 五項總和 × 360°，
+   屬性一結算改變，格嘅大細同百分比即刻跟住變。
+   只計已結算嘅 meta.attrs，唔計本案未結算嘅 attrDelta——
+   中途提前顯示升跌會劇透裁定啱唔啱（專家難度尤其），
+   變化照舊完案一次總結，總結版面同屬性頁都會顯示新比例。 */
+function attrShares(){
+ var total=ATTRS.reduce(function(x,a){return x+Math.max(0,meta.attrs[a[0]]||0)},0);
+ var rows=ATTRS.map(function(a){var v=Math.max(0,meta.attrs[a[0]]||0);
+  return {key:a[0],name:a[1],color:a[2],desc:a[3],value:v,
+   frac:total>0?v/total:1/ATTRS.length}});
+ /* 百分比一位小數，最大餘數法分配，標示加埋啱啱 100.0% */
+ var tenths=rows.map(function(r){return Math.floor(r.frac*1000)}),
+  left=1000-tenths.reduce(function(x,y){return x+y},0),
+  order=rows.map(function(r,i){return i}).sort(function(i,j){
+   return (rows[j].frac*1000-tenths[j])-(rows[i].frac*1000-tenths[i])});
+ for(var k=0;k<left;k++)tenths[order[k%order.length]]++;
+ rows.forEach(function(r,i){r.share=total>0?(tenths[i]/10).toFixed(1):"0.0"});
+ return rows}
+function pieSVG(cls){
+ var rows=attrShares(),ang=-Math.PI/2,paths="";
+ rows.forEach(function(r){var sweep=r.frac*Math.PI*2,a2=ang+sweep;
+  if(sweep>=Math.PI*2-1e-9){
+   paths+='<circle class="pie-slice" cx="50" cy="50" r="46" fill="'+r.color+'"><title>'+r.name+' '+r.value+'（'+r.share+'%）</title></circle>'}
+  else if(sweep>0){
+   var x1=50+46*Math.cos(ang),y1=50+46*Math.sin(ang),x2=50+46*Math.cos(a2),y2=50+46*Math.sin(a2);
+   paths+='<path class="pie-slice" d="M50 50 L'+x1.toFixed(2)+' '+y1.toFixed(2)+' A46 46 0 '+(sweep>Math.PI?1:0)+' 1 '+x2.toFixed(2)+' '+y2.toFixed(2)+' Z" fill="'+r.color+'"><title>'+r.name+' '+r.value+'（'+r.share+'%）</title></path>'}
   ang=a2});
- return '<svg viewBox="0 0 100 100" aria-hidden="true">'+paths+'</svg>';
-}
+ var label="法官屬性比例："+rows.map(function(r){return r.name+" "+r.share+"%"}).join("、");
+ return '<svg viewBox="0 0 100 100"'+(cls?' class="'+cls+'" role="img" aria-label="'+label+'"':' aria-hidden="true"')+'>'+paths+'</svg>'}
+function attrPieHTML(){
+ var legend=attrShares().map(function(r){
+  return '<span><b><span class="dot" style="background:'+r.color+'"></span>'+r.name+'</b><small>'+r.value+' · 佔 '+r.share+'%</small></span>'}).join("");
+ return '<div class="attr-pie-wrap">'+pieSVG("attr-pie")+
+  '<div class="attr-pie-legend">'+legend+
+  '<span><small>每格大細按該屬性佔五項總和嘅比例</small></span></div></div>'}
 function openSheet(html){document.getElementById("sheetIn").innerHTML=html;document.getElementById("sheetWrap").classList.add("open");var sh=document.querySelector(".sheet");if(sh)sh.scrollTop=0}
 function closeSheet(){document.getElementById("sheetWrap").classList.remove("open")}
 function sheetHead(title){return '<div class="sheet-head"><h2 class="serif">'+title+'</h2><button class="btn" onclick="closeSheet()">關閉</button></div>'}
 function showAttrs(){
- var rows=ATTRS.map(function(a){var v=meta.attrs[a[0]];
-  return '<div class="attr-row" style="grid-template-columns:118px 1fr 44px"><b><span class="dot" style="background:'+a[2]+'"></span>'+a[1]+'<br><span class="hint">'+a[3]+'</span></b><div class="bar" style="display:block"><i style="width:'+v+'%;background:'+a[2]+'"></i></div><span>'+v+'</span></div>'}).join("");
- openSheet(sheetHead("法官屬性")+rows+'<p class="hint">屬性合併為五項：威嚴度、人情度、審慎度、決斷度、懵懂度。公正與洞察併入審慎度，耐心併入人情度，權威即威嚴度。五項屬性會隨裁決改變，完案後一次總結。審訊節奏只影響屬性（包括決斷度），不扣分。職級：'+meta.rank+' · 公眾信任 '+meta.trust+'／100 · 已審結 '+meta.casesDone+' 宗'+(meta.bestGrade?' · 最佳評級 '+meta.bestGrade:'')+'。</p>');
+ var rows=attrShares().map(function(r){
+  return '<div class="attr-row" style="grid-template-columns:118px 1fr 76px"><b><span class="dot" style="background:'+r.color+'"></span>'+r.name+'<br><span class="hint">'+r.desc+'</span></b><div class="bar" style="display:block"><i style="width:'+r.value+'%;background:'+r.color+'"></i></div><span>'+r.value+'<br><span class="hint">佔 '+r.share+'%</span></span></div>'}).join("");
+ openSheet(sheetHead("法官屬性")+attrPieHTML()+rows+'<p class="hint">屬性合併為五項：威嚴度、人情度、審慎度、決斷度、懵懂度。公正與洞察併入審慎度，耐心併入人情度，權威即威嚴度。Pie chart 每格按該屬性佔五項總和嘅比例繪製：屬性結算後改變，格嘅大細同百分比即刻跟住變。本案進行中未結算嘅變化唔會提前顯示，完案後一次總結，免得劇透裁定啱唔啱。審訊節奏只影響屬性（包括決斷度），不扣分。職級：'+meta.rank+' · 公眾信任 '+meta.trust+'／100 · 已審結 '+meta.casesDone+' 宗'+(meta.bestGrade?' · 最佳評級 '+meta.bestGrade:'')+'。</p>');
 }
 function showHelp(){
  openSheet(sheetHead("玩法 · 生死冊 - 模擬法官")+
@@ -2982,7 +3015,7 @@ function showHelp(){
  '<div class="help-sec"><h3>三步上手</h3><ol><li><b>聽證供</b>：每個人有固定身份色，頂欄名牌、對話標籤、案情簡介同問答回顧用同一隻色；證人圖像只會隨冷靜度／疲勞輕微郁眉角、眼瞼同嘴角，唔加汗珠、呵欠等符號，唔會用文字標示表情，專家模式幅度更細——微表情唔係測謊機，判斷可信度要睇證供同證據。</li><li><b>作裁定</b>：所有選擇都在金色決定區，編號按鈕一按即定，亦可用鍵盤數字鍵 1–9。</li><li><b>查疑點後裁決</b>：控方須證明至排除合理疑點。</li></ol></div>'+
  '<div class="help-sec"><h3>傳召與提問</h3><ul><li>按真實法庭次序：答辯 → 控方證人 → 中段陳詞 → 辯方證人（被告最後，可作供或緘默）→ 結案陳詞（控方先、辯方回應）→ 裁決 → 求情量刑。</li><li>同方證人由你揀傳召次序。每位證人經主問、盤問、覆問，再到法官提問；答案尾有「追問」按鈕。</li><li>律師用引導、複合、施壓等手法時，你可介入要求澄清重問、警告律師，或不介入。控方黃敏儀性格進取，手法較頻密；辯方劉家俊溫和細緻，手法較少但針對帳目程序；專家難度雙方頻率上升，控方仍較多。</li><li>證人疲勞：只計法官提問／追問／重召提問，律師主問盤問唔計。同一證人每次出庭首兩條答案完整、唔會疲勞；第三條起答案變簡短、細節可能未有交代，冷靜度下降。已答兩條之後，決定區、頂欄冷靜度掣同重召名單先會顯示疲勞警告，唔會問一條就疲勞。休庭安撫／休息可回復疲勞。法庭管理選項要有觸發理由先解鎖：訓示雙方律師要有律師手法、反對爭拗或秩序問題發生過，安排證人支援要證人冷靜度偏低或已答兩條法官提問；無理由時會鎖定並講明未有需要，唔可以隨時用。每案最多用 2 次，掣面會寫明觸發理由同後果預覽，只影響管理同屬性，唔會鎖死正確裁定。</li><li>自然段落可重召任何已作供證人（包括對方證人，例如重召店長對質銀碼；名單按未解矛盾多少排序並列明理由）、批准休庭由警方索取全新證據；已拒絕證物不能靠休庭取回內容。</li></ul></div>'+
  '<div class="help-sec"><h3>證物與反對</h3><ul><li>證物按控辯編號：控方證物 P-1、P-2……，辯方證物 D-1、D-2……，呈堂、檢視、筆記與判決書都以編號標示。律師先講明呈交原因，你未看內容只靠原因與名稱裁定；裁定前只顯示證物封面（編號／名稱），接納後撳檢視／查看先顯示簡單遊戲風證物圖片同內容，圖片可點「放大查看」放大，放大後按住拖動查看細節；拒絕就永遠唔顯示圖片，亦唔可以放大。警方調查員交代證物保存鏈後，警方小結、法官筆記同證物頁會顯示保存鏈圖。有限度接納只顯示遮蔽版摘要圖。拒絕須選理由，理由是否對應會影響評分與上訴風險。</li><li>有爭議證物可全份接納或拒絕接納；部分證物另有有限度接納（遮蔽無關部分，只呈與爭議有關的摘要，並限制用途與份量）。偏見大於證明價值的部分應遮蔽或拒絕，有關部分不必一併排除。</li><li>每條律師問題之前，律師會先交代邊個在場、幾時發生等事實背景，唔會講提問流程；證物呈交之前會講明呈交原因；反對會聽埋提問一方回應，先俾你裁決。唔會突然跳去問一件未交代嘅事。</li><li>傳聞要分清：「某人有沒有講過」是證人親耳所聞的事實；「所講是否屬實」不能靠轉述證明。答案可交代經過，但不能用來證明轉述內容屬實。</li><li>反對成立，問題剔除，證人無需回答，法庭不會知道猜測答案。入門、標準裁定後有解釋；專家不設教學解釋，裁定後直接繼續聆訊。</li><li>法官筆記「證物關係」有真節點網絡圖（可放大／縮小／平移，點節點跳去證物頁）同矛盾／印證連線清單：兩件證物都檢視先出現連線，紅色矛盾張力、綠色互相印證、啡色虛線證明範圍限制。</li><li>入門難度有原則提示與線索旗；標準、專家沒有。專家多兩項矛盾細節（保險箱故障確認、送貨員手錶誤差）、評級門檻更高，頂欄亦不顯示難度。</li></ul></div>'+
- '<div class="help-sec"><h3>裁決、量刑與生涯</h3><ul><li>裁決前選信心（不計分），宣判前請你確認。判有罪才入求情量刑（感化報告 → 刑罰種類 → 賠償分期與預覽）；判無罪直接處理轉介。判詞寫法之後要逐項對照證據：判斷每項事實係咪已由呈堂證據證明，判錯影響判詞分數同上訴風險；對照結果會即時自動拼成判詞段落，確認前可微調編輯，但只可引用已呈堂證物編號，引用未呈堂證物／金額會封鎖確認，改到同對照或裁決矛盾會即時提示。感化報告完整度按查清程度增減，入面有感化主任建議刑罰，量刑確認前會同你嘅選擇並排對照輕重（建議只按已呈堂材料）；量刑前感化主任會出庭，你可問還款能力、家庭／工作同再犯風險，答案只用已呈堂材料。可信度喺法官筆記有全證人疊加圖同逐位走勢圖，點按節點睇每次升跌原因；證據網絡圖點按節點跳去證物頁，之後一按返回。</li><li>轉介店長帳目後，三個月後有簡單認罪庭：控罪嚴重性只按第一輪已查清證據計，未查清唔會憑空加重。</li><li>審訊節奏只影響法官屬性（威嚴度、人情度、審慎度、決斷度、懵懂度；公正／洞察併入審慎，耐心併入人情，權威即威嚴），不扣分。屬性變化完案後一次總結。</li><li>上訴有三個層次：已呈堂證據直接推翻裁決基礎先推翻原判；程序／證據處理有缺陷但未足以直接改判，發還重審最合比例（輕量版只交代結果，唔實際重演重審）；理由不足維持原判。揀錯層次影響法官屬性同上訴處理分數。完案後有最關鍵證據對照、判詞段落、重玩對照（可自選任意兩已完成局並排比較，預設同真相上一局 vs 最新一局）同法官日誌（封面用你自定嘅法官圖像，可截圖、複製、下載文字或 PNG 圖片）；宣判後裁決會寫入生死冊頁面；上一宗裁定會成為生涯先例，律師會引用具體證物裁定調整陳詞重點，反對頻率亦微調最多 ±1 項（唔會失衡），但唔預設本案結果。難度建議按最近兩局查清率同評級：查得清建議升一級、查清率低建議降一級，唔自動改，可拒絕或唔再提示。生涯包括職級、公眾信任與晉升。</li></ul></div>');
+ '<div class="help-sec"><h3>裁決、量刑與生涯</h3><ul><li>裁決前選信心（不計分），宣判前請你確認。判有罪才入求情量刑（感化報告 → 刑罰種類 → 賠償分期與預覽）；判無罪直接處理轉介。判詞寫法之後要逐項對照證據：判斷每項事實係咪已由呈堂證據證明，判錯影響判詞分數同上訴風險；對照結果會即時自動拼成判詞段落，確認前可微調編輯，但只可引用已呈堂證物編號，引用未呈堂證物／金額會封鎖確認，改到同對照或裁決矛盾會即時提示。感化報告完整度按查清程度增減，入面有感化主任建議刑罰，量刑確認前會同你嘅選擇並排對照輕重（建議只按已呈堂材料）；量刑前感化主任會出庭，你可問還款能力、家庭／工作同再犯風險，答案只用已呈堂材料。可信度喺法官筆記有全證人疊加圖同逐位走勢圖，點按節點睇每次升跌原因；證據網絡圖點按節點跳去證物頁，之後一按返回。</li><li>轉介店長帳目後，三個月後有簡單認罪庭：控罪嚴重性只按第一輪已查清證據計，未查清唔會憑空加重。</li><li>審訊節奏只影響法官屬性（威嚴度、人情度、審慎度、決斷度、懵懂度；公正／洞察併入審慎，耐心併入人情，權威即威嚴），不扣分。屬性變化完案後一次總結；主頁同屬性頁嘅 pie chart 每格按該屬性佔五項總和嘅比例繪製，結算後屬性改變，比例即刻跟住變，未結算變化唔會喺審訊中途提前顯示。</li><li>上訴有三個層次：已呈堂證據直接推翻裁決基礎先推翻原判；程序／證據處理有缺陷但未足以直接改判，發還重審最合比例（輕量版只交代結果，唔實際重演重審）；理由不足維持原判。揀錯層次影響法官屬性同上訴處理分數。完案後有最關鍵證據對照、判詞段落、重玩對照（可自選任意兩已完成局並排比較，預設同真相上一局 vs 最新一局）同法官日誌（封面用你自定嘅法官圖像，可截圖、複製、下載文字或 PNG 圖片）；宣判後裁決會寫入生死冊頁面；上一宗裁定會成為生涯先例，律師會引用具體證物裁定調整陳詞重點，反對頻率亦微調最多 ±1 項（唔會失衡），但唔預設本案結果。難度建議按最近兩局查清率同評級：查得清建議升一級、查清率低建議降一級，唔自動改，可拒絕或唔再提示。生涯包括職級、公眾信任與晉升。</li></ul></div>');
 }
 /* ===== 人物關係與證人簡介（合拼一版）：以被告為中心，
    每人一格同時交代關係、身份同傳召原因，唔再分開兩版重覆列人。
@@ -3099,7 +3132,7 @@ function renderHome(){
  document.getElementById("app").innerHTML='<div class="wrap">'+
  '<div class="home-head"><div class="home-title"><span class="court">臨海市法院</span><h1>生死冊 - 模擬法官</h1></div>'+
  '<div class="home-tools"><button type="button" class="avatar-btn" onclick="showAvatarPicker()" aria-label="自定法官圖像">'+judgeAvatarSVG()+'<span>法官圖像</span></button>'+
- '<button class="pie-btn" onclick="showAttrs()" aria-label="查看法官屬性" title="法官屬性">'+pieSVG()+'</button>'+
+ '<button class="pie-btn" onclick="showAttrs()" aria-label="查看法官屬性" title="法官屬性比例：'+attrShares().map(function(r){return r.name+' '+r.share+'%'}).join('、')+'">'+pieSVG()+'</button>'+
  '<button class="menu-btn" onclick="toggleMenu()" aria-label="選單" aria-expanded="'+ui.menu+'">…</button></div>'+menu+'</div>'+
  confirmBox()+resume+
  (function(){var sug=difficultySuggestion();if(!sug)return "";
@@ -3816,8 +3849,9 @@ function endScreenHTML(){
   var appealText=(S.appealChoice==="allow"?"上訴許可：批出，原判推翻（評分按原判裁決計算）。":S.appealChoice==="remand"?"上訴處理：發還重審——原判不即時生效，案件發還重新審理糾正程序／證據處理缺陷（評分按原判裁決計算，本局不實際重演重審）。":S.appealChoice==="uphold"?"上訴許可：拒絕批出，維持原判。":"上訴：雙方無提出足以批出許可的理由，判決即時生效。")+(S.appealNote?" "+S.appealNote:"");
   S._journalText=journalText(r);
   var referralText=S.referral?("店長轉介：三個月後認罪庭已判刑（"+(REFERRAL_SENTENCES.filter(function(x){return x.id===S.referralSentence})[0]||{}).title+"），嚴重性按第一輪已查清證據評定為「"+referralCase().level+"」。"):"店長帳目未有轉介跟進。";
+  var shareByKey={};attrShares().forEach(function(r){shareByKey[r.key]=r.share});
   var attrRows=ATTRS.map(function(a){var d=(S.appliedAttrs&&S.appliedAttrs[a[0]]!=null)?S.appliedAttrs[a[0]]:(S.attrDelta[a[0]]||0);
-   return '<span class="dot" style="background:'+a[2]+'"></span>'+a[1]+" "+(d>0?"+":"")+d+"（現 "+meta.attrs[a[0]]+"）"}).join("<br>");
+   return '<span class="dot" style="background:'+a[2]+'"></span>'+a[1]+" "+(d>0?"+":"")+d+"（現 "+meta.attrs[a[0]]+"，佔 "+shareByKey[a[0]]+"%）"}).join("<br>");
   var unresolved=CONTRADICTIONS.filter(function(c){return S.clueIds.indexOf(c.resolvedBy)<0});
   return '<div class="panel"><div style="text-align:center;padding:8px 0"><span class="stamp '+(S.verdict==="guilty"?"guilty":"not")+'">'+(S.verdict==="guilty"?"罪名成立":"罪名不成立")+'</span>'+(S.appealChoice==="allow"?'<p><b>上訴許可批出：原判已被推翻</b>（以下評分按原判裁決計算）</p>':S.appealChoice==="remand"?'<p><b>發還重審：原判不即時生效，案件發還重新審理</b>（以下評分按原判裁決計算）</p>':"")+'</div>'+
   '<h2 class="serif" style="text-align:center" id="judgment-top">'+r.outcome.title+'</h2>'+
@@ -3839,7 +3873,7 @@ function endScreenHTML(){
   (mitigationSummaryText()?'<li><b>求情逐項裁定</b>：'+esc(mitigationSummaryText())+'</li>':"")+
   '<li><b>總分計算</b> <span class="pts">'+r.overall+' 分 · 評級 '+r.grade+'</span>：原始總分 '+r.total+' / 100'+(S.difficulty!=="normal"?'，乘'+DIFFS[S.difficulty].name+'難度乘數 '+DIFFS[S.difficulty].mult:'')+' = '+r.overall+' 分。'+(r.caps.length?'評級限制：'+r.caps.join('；')+'。':'')+'</li>'+
   '<li><b>補充紀錄</b>：律師手法控方 '+((S.tacticCount||{}).pros||0)+' 次、辯方 '+((S.tacticCount||{}).def||0)+' 次'+(S.fatigueMissed?'；證人疲勞簡短回答 '+S.fatigueMissed+' 次（細節未有交代）':'；無證人疲勞簡短回答')+'。'+(S.precedent?'生涯先例影響律師反對頻率：'+((S.precedentObjShift||0)>0?'上一宗裁定令律師今次反對較密（+1 項，上限封頂）':(S.precedentObjShift||0)<0?'上一宗裁定令律師今次反對較疏（-1 項，上限封頂）':'今次反對頻率無調整')+'，唔預設本案結果。':'')+(unresolved.length?'未解矛盾：'+unresolved.map(function(c){return c.text}).join('；')+'。':'關鍵矛盾已查清。')+'</li></ul>'+
-  '<h3 class="sec-title serif" id="sec-attrs">法官屬性總結（完案一次結算）</h3><p>'+attrRows+'</p>'+
+  '<h3 class="sec-title serif" id="sec-attrs">法官屬性總結（完案一次結算）</h3>'+attrPieHTML()+'<p>'+attrRows+'</p>'+
   '<p class="hint">'+r.timeEffect.join("")+'審訊節奏不扣分，只影響屬性。</p>'+
   '<h3 class="sec-title serif" id="sec-exhibits">證物裁定回顧（列點）</h3><ul class="point-list">'+admRows+rejRows+'</ul>'+
   '<h3 class="sec-title serif" id="sec-key">最關鍵證據對照</h3>'+keyEvidenceRows()+'<p>'+esc(keyEvidenceVerdict(r))+'</p>'+
