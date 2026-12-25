@@ -72,6 +72,7 @@ h1,h2,h3,.serif{font-family:"Noto Serif TC","Songti TC",serif;line-height:1.3}
 .person-pill .dot{flex:none;margin-right:0;width:8px;height:8px}
 .person-pill.charge-pill{background:var(--navy);border-color:var(--navy);color:#f4eedd}
 .status-row{max-width:1180px;margin:0 auto;padding:2px 12px 4px;display:flex;align-items:center;gap:5px;font-size:clamp(.78rem,3.6vw,.86rem);line-height:1.45;white-space:nowrap}
+.status-row.stage-only{justify-content:center;text-align:center}
 .status-row .dot{flex:none;margin-right:0}
 .cur-name{flex:none;font-family:"Noto Serif TC",serif;font-weight:900}
 .cur-rel{flex:none;color:var(--brass);font-weight:800}
@@ -628,10 +629,8 @@ function normalizeAvatar(a){
  if(!AVATAR_HAIR_OPTS[gender].some(function(o){return o.v===hair}))hair=gender?1:0;
  var out={gender:gender,hair:hair,glasses:cl(a.glasses,3,0),
   beard:gender?0:cl(a.beard,3,0),robe:cl(a.robe,5,0),bg:cl(a.bg,8,0)};
- /* 底圖本身有嘅配件唔可以除走：髮髻方框、灰白短髮圓框全鬚、光頭全鬚 */
- if(hair===2)out.glasses=2;
- if(hair===4){out.glasses=1;out.beard=2}
- if(hair===3)out.beard=2;
+ /* 所有髮型都可自由揀眼鏡／鬍鬚（包括髮髻、灰白短髮、光頭）：
+    底圖已改為無眼鏡、無鬍鬚版本，配件一律程式疊加，唔再鎖死選項。 */
  return out}
 function judgeAvatar(){
  return normalizeAvatar((typeof meta!=="undefined"&&meta&&meta.judgeAvatar)||{})}
@@ -676,39 +675,34 @@ function moodFilter(mood,expert){
  if(mood==="uneasy")return expert?"saturate(.94)":"saturate(.87) brightness(1.01)";
  if(mood==="tired")return expert?"saturate(.85) brightness(.98)":"saturate(.68) brightness(.96) contrast(.98)";
  return ""}
-/* 法官底圖：0 男短髮 1 女長髮 2 女髮髻方框 3 男灰髮全鬚圓框 4 男光頭全鬚；
-   face=[眼中心x,眼y,眼距] */
-var JUDGE_FACES=[[44,32,11],[51,35,11],[42,37,12],[52,38,12],[41,32,12],[50,33,11],[42,39,12],[50,39,12]];
-var JUDGE_BASE_GLASSES=[0,0,2,1,0,0,2,1];
-var JUDGE_BASE_BEARD=[0,0,0,2,2,0,0,0];
+/* 法官底圖：0 男短髮 1 女長髮 2 女髮髻 3 男灰白短髮 4 男光頭；
+   全部底圖無眼鏡、無鬍鬚，配件程式疊加；face=[眼中心x,眼y,眼距]，
+   髮髻／灰髮／光頭眼位按底圖膚色同眼部位置重新量度校準。 */
+var JUDGE_FACES=[[44,32,11],[51,35,11],[56,37,10],[46,31,9],[56,27,12]];
 function judgeBaseIndex(a){
  if(a.hair===3)return 4;
  if(a.hair===4)return 3;
  if(a.hair===2)return 2;
  return a.gender?1:0}
-var __artUid=0;
 function judgeOverlay(a,base){
- var face=JUDGE_FACES[base],x=face[0],y=face[1],h=face[2]/2,mouthY=y+13,robe=AVATAR_ROBES[a.robe],s="";
- /* 法袍顏色：下半部混色疊加（底圖法袍深藍，揀其他色先疊） */
- if(a.robe!==0){var gid="robeTint"+(++__artUid);
-  s+='<defs><linearGradient id="'+gid+'" x1="0" y1="0" x2="0" y2="1">'+
-  '<stop offset="0" stop-color="'+robe+'" stop-opacity="0"/><stop offset=".45" stop-color="'+robe+'" stop-opacity=".85"/>'+
-  '<stop offset="1" stop-color="'+robe+'" stop-opacity="1"/></linearGradient></defs>'+
-  '<rect x="0" y="52" width="100" height="48" fill="url(#'+gid+')" opacity=".52" style="mix-blend-mode:color"/>'}
- /* 眼鏡配件（底圖本身冇嗰款先疊） */
- if(a.glasses&&JUDGE_BASE_GLASSES[base]!==a.glasses){
-  var gw=h*0.98,ink2='fill="rgba(255,255,255,.05)" stroke="#241a12" stroke-width=".85"';
+ var face=JUDGE_FACES[base],x=face[0],y=face[1],h=face[2]/2,mouthY=y+13,s="";
+ /* 法袍顏色唔用疊加混色（舊版混色冇生效，只剩人物框變色）：
+    改用預先真變色嘅底圖 judge-{base}-r{robe}.webp，法袍本身轉色，
+    人物框唔再跟法袍色。見 judgeAvatarSVG。 */
+ /* 眼鏡配件：所有髮型都可揀無／圓框／方框，線條夠粗、預覽即時睇到變化 */
+ if(a.glasses){
+  var gw=h*0.92,ink2='fill="rgba(255,255,255,.12)" stroke="#17100b" stroke-width="1.6"';
   if(a.glasses===1)s+='<g '+ink2+'><circle cx="'+(x-h)+'" cy="'+y+'" r="'+gw+'"/><circle cx="'+(x+h)+'" cy="'+y+'" r="'+gw+'"/><path d="M'+(x-h+gw)+' '+(y-.6)+' Q'+x+' '+(y-1.8)+' '+(x+h-gw)+' '+(y-.6)+'" fill="none"/><path d="M'+(x-h-gw)+' '+(y-.8)+' L'+(x-h-gw-4.5)+' '+(y-2.2)+' M'+(x+h+gw)+' '+(y-.8)+' L'+(x+h+gw+4.5)+' '+(y-2.2)+'" fill="none"/></g>';
   else s+='<g '+ink2+'><rect x="'+(x-h-gw)+'" y="'+(y-gw*.72)+'" width="'+(gw*2)+'" height="'+(gw*1.44)+'" rx="1.4"/><rect x="'+(x+h-gw)+'" y="'+(y-gw*.72)+'" width="'+(gw*2)+'" height="'+(gw*1.44)+'" rx="1.4"/><path d="M'+(x-h+gw)+' '+(y-1.2)+' L'+(x+h-gw)+' '+(y-1.2)+'" fill="none"/><path d="M'+(x-h-gw)+' '+(y-1.4)+' L'+(x-h-gw-4.5)+' '+(y-2.6)+' M'+(x+h+gw)+' '+(y-1.4)+' L'+(x+h+gw+4.5)+' '+(y-2.6)+'" fill="none"/></g>'}
- /* 鬍鬚配件（底圖本身冇鬚先疊） */
- if(a.beard&&!JUDGE_BASE_BEARD[base]){
+ /* 鬍鬚配件：所有男髮型都可揀無／鬍子／全鬚 */
+ if(a.beard){
   var col=a.hair===4?"#c9ccd4":"#241a12";
   if(a.beard===1)s+='<path d="M'+(x-6)+' '+(mouthY-2.4)+' Q'+x+' '+(mouthY-4.4)+' '+(x+6)+' '+(mouthY-2.4)+' Q'+(x+3)+' '+(mouthY+0.6)+' '+x+' '+(mouthY-0.6)+' Q'+(x-3)+' '+(mouthY+0.6)+' '+(x-6)+' '+(mouthY-2.4)+'Z" fill="'+col+'" opacity=".94"/>';
   else s+='<path d="M'+(x-10.5)+' '+(y+4)+' Q'+(x-9)+' '+(mouthY+8)+' '+x+' '+(mouthY+9.5)+' Q'+(x+9)+' '+(mouthY+8)+' '+(x+10.5)+' '+(y+4)+' Q'+(x+6)+' '+(mouthY+1)+' '+x+' '+(mouthY+2.4)+' Q'+(x-6)+' '+(mouthY+1)+' '+(x-10.5)+' '+(y+4)+'Z" fill="'+col+'" opacity=".94"/>'}
- return s+frameRect(robe)}
+ return s}
 function judgeAvatarSVG(av){
  var a=normalizeAvatar(av||judgeAvatar()),base=judgeBaseIndex(a);
- return hybridArtHTML("assets/portraits/judge-"+base+".webp",
+ return hybridArtHTML("assets/portraits/judge-"+base+(a.robe?"-r"+a.robe:"")+".webp",
   overlaySVG(judgeOverlay(a,base)),"",{bg:AVATAR_BGS[a.bg],eager:true})}
 function judgeAvatarHTML(size){
  return '<span class="judge-avatar" style="width:'+size+'px;height:'+size+'px" role="img" aria-label="你的法官圖像：'+esc(judgeAvatarDesc())+'">'+judgeAvatarSVG()+'</span>'}
@@ -722,9 +716,9 @@ function showAvatarPicker(){
  function optRow(title,btns){return '<div class="avatar-opt"><b>'+title+'</b><div class="opts">'+btns+'</div></div>'}
  var hairBtns=AVATAR_HAIR_OPTS[a.gender].map(function(o){return optBtn("hair",o.v,o.n)}).join("");
  var glassesBtns=AVATAR_GLASSES.map(function(n,i){
-  return optBtn("glasses",i,n,(a.hair===2&&i!==2)||(a.hair===4&&i!==1))}).join("");
+  return optBtn("glasses",i,n)}).join("");
  var beardBtns=a.gender?"":AVATAR_BEARDS.map(function(n,i){
-  return optBtn("beard",i,n,(a.hair===3||a.hair===4)&&i!==2)}).join("");
+  return optBtn("beard",i,n)}).join("");
  var robeBtns=AVATAR_ROBE_NAMES.map(function(n,i){return optBtn("robe",i,n,false,AVATAR_ROBES[i])}).join("");
  var bgBtns=AVATAR_BG_NAMES.map(function(n,i){return optBtn("bg",i,n,false,AVATAR_BGS[i])}).join("");
  var genderBtns=[0,1].map(function(g){
@@ -3208,7 +3202,10 @@ function trialHeader(){
  var tabs=[["trial","審訊"],["qa","證人問答"],["notes","法官筆記"],["exhibits","證物"]].map(function(t){
   var badge=t[0]==="exhibits"&&unviewedCount()?' <span class="n">'+unviewedCount()+'</span>':"";
   return '<button class="'+(S.tab===t[0]?"on":"")+'" onclick="S.tab=\''+t[0]+'\';saveGame();render()">'+t[1]+badge+'</button>'}).join("");
- var status=currentPersonHTML()||('<span class="stage-pill">'+stageLabel()+'</span>'+(S.silent&&S.screen==="trial"?'<span class="cur-stage">被告陳志明 · 緘默</span>':""));
+ var personStatus=currentPersonHTML();
+ /* 案件流程階段牌（例如「控方開案陳詞」）置中顯示，唔靠左；
+    證人行維持原位，傳召原因／冷靜度掣喺右邊。 */
+ var status=personStatus||('<span class="stage-pill">'+stageLabel()+'</span>'+(S.silent&&S.screen==="trial"?'<span class="cur-stage">被告陳志明 · 緘默</span>':""));
  var stars={easy:"★",normal:"★★",expert:"★★★"}[S.difficulty]||"★";
  var starN={easy:1,normal:2,expert:3}[S.difficulty]||1;
  var menu=ui.menu?'<div class="menu-pop" role="menu">'+
@@ -3223,7 +3220,7 @@ function trialHeader(){
  '<button class="tb-btn menu" onclick="toggleMenu()" aria-label="選單" aria-expanded="'+ui.menu+'">…</button>'+
  '<button class="tb-btn" onclick="askLeave()">離開</button>'+menu+'</div>'+
  peopleRowHTML()+
- '<div class="status-row">'+status+'</div>'+
+ '<div class="status-row'+(personStatus?"":" stage-only")+'">'+status+'</div>'+
  '<div class="tabs-row"><span class="tabs">'+tabs+'</span></div></div>';
 }
 function logHTML(){
