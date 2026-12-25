@@ -34,8 +34,6 @@ h1,h2,h3,.serif{font-family:"Noto Serif TC","Songti TC",serif;line-height:1.3}
 .home-head{position:relative;display:flex;align-items:center;gap:10px;margin:6px 0 14px}
 .home-head h1{margin:0;font-size:clamp(26px,4.6vw,43px);font-weight:900;letter-spacing:.03em;white-space:nowrap}
 .home-head .court{display:block;font-size:.78rem;letter-spacing:.34em;color:var(--brass);font-weight:700;white-space:nowrap}
-.pie-btn{flex:none;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--brass2);background:var(--panel2);display:grid;place-items:center;padding:6px}
-.pie-btn svg{width:100%;height:100%}
 .pie-slice{stroke:var(--panel2);stroke-width:1.6;stroke-linejoin:round}
 .attr-pie-wrap{display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin:8px 0 16px}
 .attr-pie{width:172px;height:172px;flex:none}
@@ -278,8 +276,7 @@ h1,h2,h3,.serif{font-family:"Noto Serif TC","Songti TC",serif;line-height:1.3}
  .avatar-btn{padding:2px 4px;font-size:10px;border-radius:11px}
  .avatar-btn svg{width:30px;height:30px}
  .avatar-btn .hybrid-art{width:30px;height:30px}
- .pie-btn{width:38px;height:38px;padding:4px}
- .menu-btn{width:38px;height:38px;border-radius:11px}
+  .menu-btn{width:38px;height:38px;border-radius:11px}
 }
 /* 人物關係圖：以被告為中心分組，手機直向堆疊唔橫捲 */
 .rel-diagram{border:1.5px solid var(--brass2);background:var(--panel2);border-radius:16px;padding:16px;margin:14px 0}
@@ -1618,7 +1615,7 @@ var WITNESSES={
     correct:"clarify",hint:"原則：一次問多件事，證人無法逐項回答。法官可介入要求拆開重問。",
     explain:"複合問題把兩個指控與動機推論捆在一起，較適合要求律師拆開、逐項澄清重問，答案才可用。",
     clarifiedQ:"逐項問：舊差額3,200元，是否與被告無關？",clarifiedA:"嗰3,200元唔關阿明事，係之前嘅數嚟㗎。",
-    clarifiedQ2:"案發前一日下午，存款袋由邊個點算封好？夜班可唔可以拆開存款袋逐張數？",clarifiedA2:"個袋係我下晝6點40分數好封好嘅，封條係甲三八一。夜班唔准拆袋，邊個拆咗邊個負責。",
+    clarifiedQ2:"你有沒有想把舊差額推到阿明頭上？",clarifiedA2:"冇呀！我嗰朝慌起上嚟先加錯數，唔係想屈阿明。個袋係我下晝6點40分數好封好嘅，封條係甲三八一，夜班唔准拆袋。",
     ignoredA:"唔係呀！你唔好亂講！我邊有咁做！（佢越講越激動，答唔落去）"},
    {t:"qa",phase:"盤問",by:"def",q:"保險箱鎖有故障，你知不知道？",a:"知呀……阿明同我講過兩次，仲寫咗紙俾我，我簽咗名㗎。公司一直唔批錢換鎖，我都冇辦法㗎。",expertOnly:true,cred:-4,credLabel:"承認知悉保險箱故障"},
    {t:"qa",phase:"覆問",by:"pros",q:"你翌晨為甚麼報警？",a:"我返到舖頭，見保險箱開住，個存款袋又唔見咗。我以為阿明會將個袋留喺保險箱㗎嘛，成袋錢唔見咗，我梗係即刻報警啦。"}
@@ -1661,7 +1658,7 @@ var WITNESSES={
   judgeQs:[
    {q:"點算程序是怎樣的？誰負責核對存款袋封條？",a:"下晝店長數好啲錢，放入存款袋封好，擺入保險箱。夜班唔准拆袋，淨係影封條相俾店長睇。平時個袋留喺保險箱，第二朝店長睇啱封條先開袋；保險箱壞咗，就拎去後巷對面間24小時銀行，交俾夜更職員簽收，職員唔即場開袋，第二日銀行先開袋數。",clue:{id:"procedure",text:"正常程序：店長下午點算封袋，夜班唔拆袋、影封條照片給店長核對——有否做到是關鍵。"},key:true},
    {q:"平日你與阿明交更，現金與封條怎樣核對？",a:"阿明會留低一張找續零錢數目表，封條編號就影相俾店長。我返早班淨係數找續零錢咋，存款袋平時留喺保險箱，係店長開保險箱攞出嚟對封條㗎。"},
-   {q:"店長當晨的態度有甚麼不尋常？",a:{i:"佢好緊張，話報咗警。講起封條冇爛但少咗錢，佢即刻話自己封袋嗰陣入面有12,800元，一定係阿明夜晚開袋攞走。",g:"佢好嬲，話已經報咗警，話一定要告阿明。"}},
+   {q:"店長當晨的態度有甚麼不尋常？",a:{i:"佢好緊張，話報咗警，話個袋係佢下晝封好嘅、入面有12,800元，一定係阿明夜晚攞走啲錢。嗰陣銀行未開袋點算，佢未講過銀行數到幾多。",g:"佢好嬲，話已經報咗警，話一定要告阿明。"}},
    {q:"你鍾唔鍾意返早班？",a:"（呆一呆）一般啦，冇話鍾唔鍾意……",irrelevant:true}
   ],
   recallQs:[
@@ -1709,13 +1706,13 @@ var WITNESSES={
    {t:"object",phase:"盤問",by:"def",q:"你們一開始就認定阿明偷錢，根本沒有查其他可能性，是不是？",ground:"控方反對：問題屬結論式兼複合，調查範圍與陳志明當晚有否扣起現金無直接關係，只會令法庭分心。",
     correct:"overrule",hint:"原則：調查有冇考慮其他可能性，涉及證據完整性同合理疑點；先看問題與爭議有冇關係。",
     explain:"調查範圍同有冇查其他可能性，直接涉及證據是否完整、合理疑點有冇被排除，較適合裁定反對不成立、讓證人回答。",
-    answer:{i:"唔係唔知封條線索就落案。完整紀錄落案前已經取得，封條甲三八一完整、銀行只數到7,300元，我哋全部知悉，亦有考慮外人入店、店長封袋前取走、被告開袋呢啲可能性。仍落案係因為店長堅持封袋時袋入面有12,800元，而被告夜間獨自保管已封存款袋、閉路電視中斷、開保險箱提袋離開——呢啲構成可審議爭議。但我承認，店長私人帳目同住所查得比較慢，法庭衡量合理疑點時可以一併考慮。",g:"唔係一開始就認定。完整紀錄落案前已經取得，短少5,500元屬實、封條不符，我哋有考慮過外人入店、存款程序出錯呢啲可能性，先去檢取閉路電視核對。被告夜間獨自保管已封存款袋、閉路電視中斷、提袋離開，先構成落案理由。但我承認，封條存貨點算做得比較慢。"},cred:-5,credLabel:"承認調查重心集中陳志明"},
+    answer:{i:"唔係唔知封條線索就落案。完整紀錄落案前已經取得，封條甲三八一完整、銀行只數到7,300元，我哋全部知悉，亦有考慮外人入店、店長封袋前取走、陳志明開袋呢啲可能性。仍落案係因為店長堅持封袋時袋入面有12,800元，而陳志明夜間獨自保管已封存款袋、閉路電視中斷、開保險箱提袋離開——呢啲構成可審議爭議。但我承認，店長私人帳目同住所查得比較慢，法庭衡量合理疑點時可以一併考慮。",g:"唔係一開始就認定。完整紀錄落案前已經取得，短少5,500元屬實、封條不符，我哋有考慮過外人入店、存款程序出錯呢啲可能性，先去檢取閉路電視核對。陳志明夜間獨自保管已封存款袋、閉路電視中斷、提袋離開，先構成落案理由。但我承認，封條存貨點算做得比較慢。"},cred:-5,credLabel:"承認調查重心集中陳志明"},
    {t:"qa",phase:"盤問",by:"def",q:"店長最初報稱16,000元，你們是怎樣核實這個金額的？",a:"接報初期，我哋按馬國強報稱嘅16,000元記錄，冇即時逐項核實佢點計出嚟。但落案前我哋已向銀行取得完整存款紀錄，點算金額同封條情況一併確認：銀行數到7,300元；應存12,800元係店方帳目數字，對照差額5,500元，先按呢個差額落案，唔係按報稱16,000元，亦唔係只核實金額就落案。報稱數點計同邊個取走差額，係另外兩回事。",cred:-4,credLabel:"報稱未逐項核實、完整紀錄落案前已取得"},
    {t:"qa",phase:"盤問",by:"def",q:"存款袋封條的領用登記，你們核對過沒有？店內封條存貨有沒有逐條點算？",a:"領用登記冊由店方提供；落案前取得完整銀行紀錄後，我哋已將紀錄封條編號同登記冊對照。但店內封條存貨調查初期冇逐條點算，亦冇即時查有冇未登記領用嘅封條；存貨點算係我哋做遲咗嘅一步，法庭可以衡量。",clue:{id:"investgap",text:"調查漏洞：警方核對過封條領用登記，但初期未逐條點算店內封條存貨，亦未即時查未登記封條；報稱金額初期亦未逐項核實。"},cred:-6,credLabel:"承認封條存貨未即時點算"},
    {t:"qa",phase:"覆問",by:"pros",q:"由檢取到呈堂，證物保存鏈有沒有中斷過？",a:"冇中斷。每件證物封口之後存證物房，攞出嚟做鑑定或者呈堂都有簽收紀錄，封口完整先會交收。邊件證物證明到咩，係法庭按內容衡量；保存鏈只保證呈堂嗰件，就係當日檢取嗰件。"}
   ],
   judgeQs:[
-   {q:"拘捕陳志明的決定，基於哪些已核實事實？哪些只是報稱、未核實？",a:{i:"落案前已知悉嘅係完整銀行紀錄全部內容：銀行開袋數到7,300元，封條甲三八一完整；對照店方應存12,800元，差額5,500元。知悉呢個對被告有利嘅線索仍拘捕落案，具體理由係：店長口供堅持封袋時袋入面有12,800元、指被告夜間開袋取走；被告獨自當值同保管已封存款袋、閉路電視無外人進入但畫面中斷、佢承認開保險箱同提袋離開。未核實嘅係報稱16,000元點計，同差額究竟邊個、何時取走。落案係按表面證據將可審議爭議交法庭，唔等於已排除合理疑點；店長同時另案調查。",g:"落案前已知悉完整銀行紀錄全部內容：銀行開袋數到7,300元，封條不符並重新黏貼；對照店方應存12,800元，差額5,500元。拘捕理由係短少屬實、存款袋入銀行前俾人開過，被告夜間獨自保管已封存款袋、閉路電視中斷、承認開保險箱同提袋離開。未核實嘅係報稱16,000元點計，同邊個開袋取走差額，要靠呈堂證據證明。"},clue:{id:"arrestbasis",text:"拘捕基礎：警方落案前已取得完整銀行紀錄並知悉封條線索；仍落案嘅具體理由包括店長堅持封袋時袋入面有 12,800 元、被告夜間獨自保管已封存款袋、閉路電視中斷、開保險箱提袋離開。報稱 16,000 元計算同邊個取走差額仍待呈堂證據證明。"},key:true,cred:4,credLabel:"分清拘捕基礎與未核實報稱",
+   {q:"拘捕陳志明的決定，基於哪些已核實事實？哪些只是報稱、未核實？",a:{i:"落案前已知悉嘅係完整銀行紀錄全部內容：銀行開袋數到7,300元，封條甲三八一完整；對照店方應存12,800元，差額5,500元。知悉呢個對陳志明有利嘅線索仍拘捕落案，具體理由係：店長口供堅持封袋時袋入面有12,800元、指陳志明夜間開袋取走；陳志明獨自當值同保管已封存款袋、閉路電視無外人進入但畫面中斷、佢承認開保險箱同提袋離開。未核實嘅係報稱16,000元點計，同差額究竟邊個、何時取走。落案係按表面證據將可審議爭議交法庭，唔等於已排除合理疑點；店長同時另案調查。",g:"落案前已知悉完整銀行紀錄全部內容：銀行開袋數到7,300元，封條不符並重新黏貼；對照店方應存12,800元，差額5,500元。拘捕理由係短少屬實、存款袋入銀行前俾人開過，陳志明夜間獨自保管已封存款袋、閉路電視中斷、承認開保險箱同提袋離開。未核實嘅係報稱16,000元點計，同邊個開袋取走差額，要靠呈堂證據證明。"},clue:{id:"arrestbasis",text:"拘捕基礎：警方落案前已取得完整銀行紀錄並知悉封條線索；仍落案嘅具體理由包括店長堅持封袋時袋入面有 12,800 元、被告夜間獨自保管已封存款袋、閉路電視中斷、開保險箱提袋離開。報稱 16,000 元計算同邊個取走差額仍待呈堂證據證明。"},key:true,cred:4,credLabel:"分清拘捕基礎與未核實報稱",
     follow:{q:"你剛才分清已核實事實同未核實報稱；如果報稱16,000元後來證實計錯，會不會影響你們對其他證據的判斷？",a:"會影響我哋點睇報案人講法嘅可信度；但完整銀行紀錄確認嘅點算7,300元同封條情況，唔會因為報稱計錯而改變；對照應存12,800元計出嘅差額5,500元亦一樣；落案前我哋已經知悉成份紀錄。閉路電視同指紋亦係獨立檢取。法庭衡量嗰陣，應該分開睇：短少屬實，邊個取走係另一問題。",cred:3,credLabel:"分清報稱可信度與獨立證據"}},
    {q:"調查有沒有遺漏或做遲的步驟？",a:"有幾步做遲咗：完整銀行紀錄我哋落案前已經取得，金額同封條情況冇分開查、冇做漏；但報稱16,000元點計冇即時逐項核實，店內封條存貨冇即時逐條點算，店長私人帳目同住所亦查得慢，後巷商戶片段要逐間查詢。呢啲係調查上嘅不足，法庭衡量合理疑點時可以一併考慮，我唔會掩飾。",clue:{id:"investgap2",text:"警方承認調查做遲：報稱金額未即時逐項核實、封條存貨未即時點算、店長私人帳目查得慢、後巷片段要逐間查詢；完整銀行紀錄落案前已取得，金額同封條情況一併知悉。"},cred:-5,credLabel:"承認調查步驟做遲"},
    {q:"證物由檢取到呈堂，經手人怎樣記錄？",a:"每件證物有編號，入袋封口嗰陣檢取人員簽名；存入證物房、攞去鑑定、交去法庭，每次交收雙方簽收，封口唔完整就唔會接收。紀錄跟住證物走，隨時查得返邊個經手。"},
@@ -1756,7 +1753,7 @@ var WITNESSES={
    {q:"你而家做緊咩工？",a:"（呆一呆）做文員囉……",irrelevant:true}
   ],
   recallQs:[
-   {q:"以往存款金額，有沒有出現短少？",a:"冇呀，次次銀行數出嚟都啱數㗎。"},
+   {q:"以往存款金額，有沒有出現短少？",a:"我任職嗰陣，冇聽過邊次存款數唔啱。銀行點算結果係店長第二朝先知，我淨係交袋拎收據，唔會即場知數到幾多。"},
    {q:"店長有沒有叫你不要影封條照片？",a:"冇呀，佢次次都要我影㗎。唔影佢仲會追問添。",clue:{id:"sealexpect",text:"店長以往必定追問封條照片——今次有否追問值得留意。"},key:true}
   ]},
  technician:{name:"周偉倫",rel:"銀行夜更櫃位職員 · 當晚簽收存款袋",side:"def",color:"#0f766e",composure:88,
@@ -1782,7 +1779,7 @@ var WITNESSES={
   ],
   recallQs:[
    {q:"以往這間店的存款，有沒有短少紀錄？",a:"銀行只記錄每次開袋數到幾多、封條有冇問題，唔知袋入面本來應該有幾多，所以冇「短少」呢個紀錄。查過過去一年，呢間店嘅存款袋封條都完整，冇出現封條不符。"},
-   {q:"封條編號登記由誰負責？",a:"封條編號由公司預先登記，店長下午封袋領用時記錄。我簽收嗰陣記錄袋面編號，翌日開袋前同公司登記對照，對唔上就記錄同覆核。店內另有未領用後備封條，邊個攞過邊條，銀行紀錄唔會知。"}
+   {q:"封條編號登記由誰負責？",a:"封條編號由公司預先登記，店長下午封袋領用時記錄。我簽收嗰陣記錄袋面編號，翌日開袋前同公司登記對照，對唔上就記錄同覆核。店內封條點領用、有冇後備封條，係店方嘅事，銀行紀錄唔會知。"}
   ]},
  defendant:{name:"陳志明",rel:"被告 · 夜班店員",side:"def",color:"#7c2d6e",composure:58,
   summon:"被告選擇作供，親自交代當晚按指示存款的經過，並接受盤問。",
@@ -1913,7 +1910,8 @@ var OBJECTION_REPLY={
  "封條完整，是不是即是被告沒有偷錢、店長才是真兇？":"法官閣下，只想請銀行職員總結簽收紀錄嘅含義，唔係要佢代替法庭裁決，更唔係要佢指認真兇。",
  "封條編號不符、金額短少，是不是即是被告偷了錢？":"法官閣下，只想請銀行職員講明紀錄能否指出開袋者，唔係要佢代替法庭裁決。",
  "你女朋友知不知道你欠債？":"法官閣下，想證明被告欠債造成財務壓力、身邊人亦知情，以支持犯案動機。",
- "店長最初報稱16,000元，是不是即是控罪差額就是16,000元？":"法官閣下，證人親耳聽到店長講最初報稱16,000元；控方明白控罪差額係5,500元，唔要求證人就差額下結論，只請法庭容許佢交代聽到嘅報稱數目。"};
+ "店長最初報稱16,000元，是不是即是控罪差額就是16,000元？":"法官閣下，證人親耳聽到店長講最初報稱16,000元；控方明白控罪差額係5,500元，唔要求證人就差額下結論，只請法庭容許佢交代聽到嘅報稱數目。",
+ "你們一開始就認定阿明偷錢，根本沒有查其他可能性，是不是？":"法官閣下，辯方問嘅係調查範圍：警方落案前已取得完整銀行紀錄、知悉封條線索，有冇查過其他可能性，直接影響證據完整性同合理疑點有冇被排除，唔係結論式人身攻擊。"};
 var EXHIBIT_CTX={
  cctv:"法官閣下，呢份係案發凌晨店內閉路電視截圖，警方翌晨取得。何佩儀翌晨曾同警方翻看，確認係店內鏡頭同收銀機位置；佢案發凌晨唔在場，唔會就片段內容作供。雙方同意截圖真確，只爭議片段證明到甚麼。我呈交係要交代畫面中斷前後邊個在場、收銀機狀態。",
  fingerprint:"法官閣下，警方翌晨喺保險箱密碼盤採集指紋，鑑定報告真確性雙方同意，店長在席確認邊部保險箱。我呈交係要核對邊個接觸過密碼盤；報告本身唔會講指紋幾時留下。",
@@ -2950,6 +2948,7 @@ function logExhibitContext(id){var ex=EXHIBITS[id];
  if(ex.objection)S.log.push({kind:"object",text:ex.objection});
  if(EXHIBIT_REPLY[id])logSpeech(lawyerName(ex.side),"回應反對",EXHIBIT_REPLY[id],ex.side);}
 function actExhibit(choice){
+ if(!S||!S.pending||S.pending.type!=="exhibit")return;
  var id=S.pending.id,ex=EXHIBITS[id],st=S.ex[id];
  if(choice==="admit"||choice==="limited"){
   logExhibitContext(id);
@@ -2972,6 +2971,7 @@ function actExhibit(choice){
  saveGame();render("decision");
 }
 function actRejectReason(reason){
+ if(!S||!S.pending||S.pending.type!=="rejectReason")return;
  var id=S.pending.id,ex=EXHIBITS[id],st=S.ex[id];
  logExhibitContext(id);
  st.status="rejected";st.rejectReason=reason;
@@ -2989,6 +2989,7 @@ function actRejectReason(reason){
  gavel();S.pending={type:"exhibitDone",id:id};saveGame();render("latest");
 }
 function actInspect(){
+ if(!S||!S.pending||S.pending.type!=="exhibitInspect")return;
  var id=S.pending.id;
  inspectExhibit(id);
  S.pending={type:"exhibitViewed",id:id};saveGame();render("exhibit");
@@ -3023,6 +3024,7 @@ function finishExhibitBeat(){
  else advanceBeat();
 }
 function actObjection(choice){
+ if(!S||!S.pending||S.pending.type!=="objection")return;
  var st=S.pending.step,wit=S.beat.id,w=WITNESSES[wit];
  var right=choice===st.correct;S.objTotal++;
  if(right){S.objRight++;addAttr("prudence",1);addAttr("dignity",1);addAttr("decisiveness",1)}
@@ -3048,6 +3050,7 @@ function actObjection(choice){
  S.court+=2;gavel();S.step++;S.pending={type:"continue",label:"繼續聆聽"};saveGame();render("latest");
 }
 function actTactic(choice){
+ if(!S||!S.pending||S.pending.type!=="tactic")return;
  var st=S.pending.step,wit=S.beat.id,w=WITNESSES[wit];
  if(!S.tacticCount)S.tacticCount={pros:0,def:0};S.tacticCount[st.by]=(S.tacticCount[st.by]||0)+1;
  var right=choice===st.correct;S.objTotal++;
@@ -3186,6 +3189,7 @@ function actRecallDone(){
  S.currentWitness=null;S.pending={type:"break",side:side};saveGame();render("decision");
 }
 function actSilentRecall(allow){
+ if(!S||S.silentRecallAsked)return;
  S.silentRecallAsked=true;
  if(allow){addAttr("prudence",1);
   S.log.push({kind:"system",text:"辯方表示被告改變決定，自願放棄緘默、親自作供。被告作供須接受控方盤問，不能只答對自己有利的問題。辯方傳召被告作最後一位辯方證人。"});
@@ -3203,6 +3207,7 @@ function primaFacieEstablished(){
  return (S.ex.repayment&&S.ex.repayment.status==="inspected")||
   (S.ex.alley.status==="inspected"&&S.truth==="guilty")}
 function actMid(choice){
+ if(!S||!S.pending||S.pending.type!=="mid")return;
  S.midChoice=choice;
  var established=primaFacieEstablished();
  S.midCorrect=(choice==="dismiss")===established;
@@ -3252,13 +3257,15 @@ var SENTENCE_KINDS=[
  {id:"fine",title:"罰款",term:"罰款8,000元，分期繳付",desc:"向法庭繳付指定金額。",score:3,guideline:"指引：罰款須考慮繳付能力；欠債者實際執行成疑。"},
  {id:"prison",title:"即時監禁",term:"即時監禁兩個月",desc:"在監獄服刑指定期限。",score:1,guideline:"指引：違反信任屬加重因素，但無案底、金額不大者，即時監禁通常屬較重選項。"}
 ];
-function actConfidence(v){S.confidence=v;S.screen="verdict";saveGame();render(true)}
-function actVerdict(v){S.verdict=v;S.pendingVerdict=v;S.screen="pronounce";saveGame();render(true)}
+function actConfidence(v){if(!S||S.screen!=="confidence")return;S.confidence=v;S.screen="verdict";saveGame();render(true)}
+function actVerdict(v){if(!S||S.screen!=="verdict")return;S.verdict=v;S.pendingVerdict=v;S.screen="pronounce";saveGame();render(true)}
 function actPronounce(confirm){
+ if(!S||S.screen!=="pronounce")return;
  if(!confirm){S.screen="verdict";S.pendingVerdict=null;saveGame();render(true);return}
  S.verdict=S.pendingVerdict;S.wordingOrder=shuffle([0,1,2,3]);S.screen="wording";gavel();saveGame();render(true);
 }
 function actWording(idx){
+ if(!S||S.screen!=="wording")return;
  S.wording=idx;var w=WORDINGS[S.verdict][idx];
  decide("判詞寫法選擇",w.score>=10?5:9);
  if(w.score<10)S.appeal+=(10-w.score);
@@ -3309,6 +3316,7 @@ function toggleReasoning(i){
  if(!S.judgmentEdited)S.judgmentDraft=null;
  saveGame();render()}
 function actReasoning(){
+ if(!S||S.screen!=="reasoning")return;
  var items=S.reasoningItems||reasoningItems();
  var correct=0;
  items.forEach(function(it,i){if(!!S.reasoningSelected[i]===it.correct)correct++});
@@ -3330,6 +3338,7 @@ function actReasoning(){
  S.screen=S.verdict==="guilty"?"mitigation":"referral";saveGame();render(true);
 }
 function actMitigationQ(idx){
+ if(!S||S.screen!=="mitigation"||S.mitigationAsked[idx])return;
  var qs=[
   {q:"被告的家庭狀況如何？",a:"阿明照顧年邁父親，父親行動不便，日常起居靠佢。失去收入，家庭即時陷入困境。"},
   {q:"被告的工作紀錄如何？",a:"任職兩年無短數紀錄，同事評價可靠。今次是首次犯案，無案底。"},
@@ -3340,8 +3349,8 @@ function actMitigationQ(idx){
  saveGame();render("latest");
 }
 function actMitigationDone(){if(mitigationRuledCount()<mitigationPoints().length)return;S.screen="sentence";S.sentenceOrder=shuffle([0,1,2,3]);saveGame();render(true)}
-function actSentenceKind(id){S.sentenceKind=id;S.screen="sentence2";saveGame();render(true)}
-function actSentencePlan(id,plan){S.compensationPlan=plan;actSentence(id)}
+function actSentenceKind(id){if(!S||S.screen!=="sentence")return;S.sentenceKind=id;S.screen="sentence2";saveGame();render(true)}
+function actSentencePlan(id,plan){if(!S||S.screen!=="sentence2")return;S.compensationPlan=plan;actSentence(id)}
 function actSentence(id){
  S.sentence=id;var s=SENTENCE_KINDS.filter(function(x){return x.id===id})[0];
  if(s.score>=5)addAttr("compassion",2);
@@ -3396,6 +3405,7 @@ function referralCompPhrase(){
  return parts.length?parts.join("與"):"已證明的款項"}
 function referralSentenceTerm(o){return o.term.replace("已證明的扣薪與回佣",referralCompPhrase()).replace("已證明的扣薪",referralCompPhrase())}
 function actReferral(yes){
+ if(!S||S.screen!=="referral")return;
  S.referral=yes;
  if(yes){addAttr("prudence",2);addAttr("dignity",1);decide("轉介警方跟進店長帳目",5);
   S.log.push({kind:"system",text:"法庭將店長帳目疑點轉介警方調查。本案不即時審理第三方；調查完成後另案處理。"});
@@ -3406,6 +3416,7 @@ function actReferral(yes){
  saveGame();render(true);
 }
 function actReferralSentence(id){
+ if(!S||S.screen!=="referralHearing")return;
  var rc=referralCase();
  var opt=REFERRAL_SENTENCES.filter(function(x){return x.id===id})[0];
  S.referralSentence=id;
@@ -3466,6 +3477,7 @@ function appealAssessment(){
  var best=sub>=3?"allow":(proc>=2||total>=2)?"remand":"uphold";
  return {best:best,substantive:sub,procedural:proc,total:total}}
 function actAppeal(choice){
+ if(!S||S.screen!=="appeal"||S.appealDone)return;
  S.appealChoice=choice;S.appealDone=true;
  var a=appealAssessment(),best=a.best;
  if(choice===best){
@@ -3502,7 +3514,7 @@ function actAppeal(choice){
  S.log.push({kind:"ruling",text:"上訴許可裁定："+(choice==="allow"?"批出上訴許可，原判推翻。":choice==="remand"?"發還重審：原判不即時生效，案件發還重新審理，糾正程序／證據處理缺陷（本局到此完結，不實際重演重審）。":"拒絕批出上訴許可，維持原判。")+S.appealNote});
  S.screen="result";clearSave();render(true);
 }
-function actAppealSkip(){S.appealDone=true;S.appealScore=3;S.screen="result";clearSave();render(true)}
+function actAppealSkip(){if(!S||S.screen!=="appeal"||S.appealDone)return;S.appealDone=true;S.appealScore=3;S.screen="result";clearSave();render(true)}
 /* 關鍵疑點分母按疲勞下實際可達數目計：第三條起疲勞答案唔計數，
    近完美玩法約查清 13 個；分母定 13（緘默局 11），全面仔細滿分先攞得到。
    分子永不超過分母。 */
@@ -3624,7 +3636,7 @@ var TUTORIAL=[
  {title:"試玩 5／5：裁決",body:"試玩證據總結：短少 5,500 元屬實，但封條完整、存款袋自店長下午封袋後無人開過，短少喺店長下午封袋之前已經存在；佢承認開過保險箱、提袋離開，但有合理原因。主審只判被告有冇偷，控方要證明至排除合理疑點。\n\n你裁決：",choices:[
    {label:"罪名不成立",feedback:"正確：短少屬實，但封條線索製造合理疑點，控方未能證明差額由被告取走；承認部分事實唔等於盜竊。正式案件真相每局唔同，唔好預設結果。",next:6},
    {label:"罪名成立",feedback:"唔正確：短少屬實唔等於被告取走；封條完整、存款袋封好後無人開過已製造合理疑點，未排除。承認開保險箱、提袋離開，唔等於盜竊。",next:6}]},
- {title:"試玩完成",body:"你已試過證物封面裁定、檢視圖片、反對裁決、法官提問同裁決。正式案件真相每局不同，證物會驗證辯方說法邊部分可信。\n\n開庭前可以喺主頁點按法官圖像，輸入法官名稱（有骰仔掣隨機生成）同自定圖像。",choices:[
+ {title:"試玩完成",body:"你已試過證物封面裁定、檢視圖片、反對裁決、法官提問同裁決。正式案件真相每局不同，證物會驗證辯方說法邊部分可信。\n\n開庭前可以喺「…」選單揀「法官名稱同形象」，輸入法官名稱（有骰仔掣隨機生成）同自定圖像；主頁點按法官頭像就睇到法官屬性比例。",choices:[
    {label:"開始正式案件",action:"start"},{label:"返回主頁",action:"home"}]}
 ];
 function actTutorial(i){
@@ -3681,11 +3693,11 @@ function showAttrs(){
 }
 function showHelp(){
  openSheet(sheetHead("玩法 · 生死冊 - 模擬法官")+
- '<div class="help-sec"><h3>《生死冊 - 模擬法官》</h3><p>你係臨海市法院法官，聽證供、裁定證物同反對、查清矛盾，再裁決。新玩家可先玩主頁「三分鐘試玩」。法官同人物係誇張動漫半身圖像：生成圖片做底圖（每人獨立原創造型，服裝跟職業——法官真法袍、收銀員制服、店長、警員制服、律師西裝等，頭大而清晰），程式繪製疊加證人微表情；主頁點按法官圖像可輸入法官名稱（旁邊骰仔掣隨機生成一個名）同自定圖像（揀男／女法官、髮型、眼鏡、法袍顏色同背景顏色），名稱會顯示喺審訊名牌、裁決記錄同法官日誌，儲存喺本機，唔使上傳相。案情簡介同法官筆記有人物關係與證人簡介合拼一版，以被告為中心，一格睇晒關係、邊方傳召同傳召原因。開庭生死冊翻頁動畫約六秒、每次開新案自動播，案件元素（便利店、收銀機、保險箱、封條、閉路電視）會逐一出現，最後案件名寫入冊，可點「跳過動畫」即時開庭，亦可喺主頁「…」選單關閉或重播；生死冊法槌聲亦可喺同一選單開關。重玩玩家可喺「…」選單開快速模式：「繼續」一次過顯示到下一個決定（證物／反對／提問），對話照樣完整記錄，可向上捲回睇。</p></div>'+
+ '<div class="help-sec"><h3>《生死冊 - 模擬法官》</h3><p>你係臨海市法院法官，聽證供、裁定證物同反對、查清矛盾，再裁決。新玩家可先玩主頁「三分鐘試玩」。法官同人物係誇張動漫半身圖像：生成圖片做底圖（每人獨立原創造型，服裝跟職業——法官真法袍、收銀員制服、店長、警員制服、律師西裝等，頭大而清晰），程式繪製疊加證人微表情；喺「…」選單揀「法官名稱同形象」可輸入法官名稱（旁邊骰仔掣隨機生成一個名）同自定圖像（揀男／女法官、髮型、眼鏡、法袍顏色同背景顏色），名稱會顯示喺審訊名牌、裁決記錄同法官日誌，儲存喺本機，唔使上傳相。案情簡介同法官筆記有人物關係與證人簡介合拼一版，以被告為中心，一格睇晒關係、邊方傳召同傳召原因。開庭生死冊翻頁動畫約六秒、每次開新案自動播，案件元素（便利店、收銀機、保險箱、封條、閉路電視）會逐一出現，最後案件名寫入冊，可點「跳過動畫」即時開庭，亦可喺主頁「…」選單關閉或重播；生死冊法槌聲亦可喺同一選單開關。重玩玩家可喺「…」選單開快速模式：「繼續」一次過顯示到下一個決定（證物／反對／提問），對話照樣完整記錄，可向上捲回睇。</p></div>'+
  '<div class="help-sec"><h3>三步上手</h3><ol><li><b>聽證供</b>：每個人有固定身份色，頂欄名牌、對話標籤、案情簡介同問答回顧用同一隻色；證人圖像只會隨冷靜度／疲勞輕微郁眉角、眼瞼同嘴角，唔加汗珠、呵欠等符號，唔會用文字標示表情，專家模式幅度更細——微表情唔係測謊機，判斷可信度要睇證供同證據。</li><li><b>作裁定</b>：所有選擇都在金色決定區，編號按鈕一按即定，亦可用鍵盤數字鍵 1–9。</li><li><b>查疑點後裁決</b>：控方須證明至排除合理疑點。</li></ol></div>'+
  '<div class="help-sec"><h3>傳召與提問</h3><ul><li>按真實法庭次序：答辯 → 控方證人 → 中段陳詞 → 辯方證人（被告最後，可作供或緘默）→ 結案陳詞（控方先、辯方回應）→ 裁決 → 求情量刑。</li><li>同方證人由你揀傳召次序。每位證人經主問、盤問、覆問，再到法官提問；答案尾有「追問」按鈕。</li><li>律師用引導、複合、施壓等手法時，你可介入要求澄清重問、警告律師，或不介入。控方黃敏儀性格進取，手法較頻密；辯方劉家俊溫和細緻，手法較少但針對帳目程序；專家難度雙方頻率上升，控方仍較多。</li><li>證人疲勞：只計法官提問／追問／重召提問，律師主問盤問唔計。同一證人每次出庭首兩條答案完整、唔會疲勞；第三條起答案變簡短、細節可能未有交代，冷靜度下降。已答兩條之後，決定區、頂欄冷靜度掣同重召名單先會顯示疲勞警告，唔會問一條就疲勞。休庭安撫／休息可回復疲勞。法庭管理選項要有觸發理由先解鎖：訓示雙方律師要有律師手法、反對爭拗或秩序問題發生過，安排證人支援要證人冷靜度偏低或已答兩條法官提問；無理由時會鎖定並講明未有需要，唔可以隨時用。每案最多用 2 次，掣面會寫明觸發理由同後果預覽，只影響管理同屬性，唔會鎖死正確裁定。</li><li>自然段落可重召任何已作供證人（包括對方證人，例如重召店長對質銀碼；名單按未解矛盾多少排序並列明理由）、批准休庭由警方索取全新證據——休庭係唯一取得後巷閉路電視片段（被告離開後實際路線）嘅機會，唔休庭就永遠冇呢段片段；已拒絕證物不能靠休庭取回內容。中段陳詞要睇表面證據仲成唔成立：控方指向扣起現金嘅關鍵一環（還款紀錄、後巷停留片段）被拒絕或未取得，只剩獨自在場同提袋離開，接納無須答辯申請可以係正確裁定，唔扣分；關鍵一環已呈堂就應聽完整個辯方案情。</li></ul></div>'+
  '<div class="help-sec"><h3>證物與反對</h3><ul><li>證物按控辯編號：控方證物 P-1、P-2……，辯方證物 D-1、D-2……，呈堂、檢視、筆記與判決書都以編號標示。律師先提出申請講明原因，新證據申請另交代來源；對方先講反對理由，呈交一方回應，聽完雙方你先裁定；你未看內容，只靠申請、來源、反對理由、回應與名稱裁定；裁定前只顯示證物封面（編號／名稱／來源），接納後撳檢視／查看先顯示簡單遊戲風證物圖片同內容，圖片可點「放大查看」放大，放大後按住拖動查看細節；拒絕就永遠唔顯示圖片，亦唔可以放大。警方調查員交代證物保存鏈後，警方小結、法官筆記同證物頁會顯示保存鏈圖。有限度接納只顯示遮蔽版摘要圖。拒絕須選理由，理由是否對應會影響評分與上訴風險。呈交申請只講證物性質同爭議，具體金額要接納檢視先顯示，拒絕咗唔會知金額。</li><li>有爭議證物可全份接納或拒絕接納；部分證物另有有限度接納（遮蔽無關部分，只呈與爭議有關的摘要，並限制用途與份量）。偏見大於證明價值的部分應遮蔽或拒絕，有關部分不必一併排除。</li><li>每條律師問題之前，律師會先交代邊個在場、幾時發生等事實背景，唔會講提問流程；證物呈交按次序：律師先提出申請講明原因，新證據申請另交代來源，對方先講反對理由，呈交一方回應，聽完雙方先俾你裁定接唔接納；問題反對同樣由反對律師先講明理由、聽埋提問一方回應，先俾你裁決。證人首次出庭會先出身份牌，列明姓名、身份同傳召原因。唔會突然跳去問一件未交代嘅事。</li><li>傳聞要分清：「某人有沒有講過」是證人親耳所聞的事實；「所講是否屬實」不能靠轉述證明。答案可交代經過，但不能用來證明轉述內容屬實。</li><li>反對成立，問題剔除，證人無需回答，法庭不會知道猜測答案。入門、標準裁定後有解釋；專家不設教學解釋，裁定後直接繼續聆訊。</li><li>還款紀錄由律師呈堂、唔係警方證人提交：兩筆還款分開幾日、合共接近但不等於已核實短少，單一紀錄唔可以定案，要結合已核實短少、保管證據、後巷路線、還款來源同店長可信度先夠判斷；辯方可呈堂來源紀錄解釋，法庭判斷解釋合唔合理。法官筆記「證物關係」有真節點網絡圖（可放大／縮小／平移，點節點跳去證物頁）同矛盾／印證連線清單：兩件證物都檢視先出現連線，紅色矛盾張力、綠色互相印證、啡色虛線證明範圍限制。</li><li>入門難度有原則提示與線索提示：查到重要線索時，審訊記錄會直接寫出「線索提示」，講明要留意邊一點；標準、專家沒有。專家多兩項矛盾細節（保險箱故障確認、送貨員手錶誤差）、評級門檻更高、錯誤扣分更重（失分另扣四分一，粗疏玩法唔可以靠乘數托高評級），頂欄亦不顯示難度。結果頁會列明查清關鍵疑點幾多、邊啲矛盾未查清、失分主因同升評級路徑；中段正確判無罪豁免參與封頂、全面仔細保底。</li></ul></div>'+
- '<div class="help-sec"><h3>裁決、量刑與生涯</h3><ul><li>裁決前選信心（不計分），宣判前請你確認。判有罪才入求情量刑（感化報告 → 刑罰種類 → 賠償分期與預覽）；判無罪直接處理轉介。判詞寫法之後要逐項對照證據：判斷每項事實係咪已由呈堂證據證明，判錯影響判詞分數同上訴風險；對照結果會即時自動拼成判詞段落，確認前可微調編輯，但只可引用已呈堂證物編號，引用未呈堂證物／金額會封鎖確認，改到同對照或裁決矛盾會即時提示。感化報告完整度按查清程度增減，入面有感化主任建議刑罰，量刑確認前會同你嘅選擇並排對照輕重（建議只按已呈堂材料）；量刑前感化主任會出庭，你可問還款能力、家庭／工作同再犯風險，答案只用已呈堂材料。可信度喺法官筆記有全證人疊加圖同逐位走勢圖，點按節點睇每次升跌原因；證據網絡圖點按節點跳去證物頁，之後一按返回。</li><li>轉介店長帳目後，三個月後有簡單認罪庭：控罪嚴重性只按第一輪已查清證據計，未查清唔會憑空加重。</li><li>審訊節奏只影響法官屬性（威嚴度、人情度、審慎度、決斷度、懵懂度；公正／洞察併入審慎，耐心併入人情，權威即威嚴），不扣分。屬性變化完案後一次總結；主頁同屬性頁嘅 pie chart 每格按該屬性佔五項總和嘅比例繪製，結算後屬性改變，比例即刻跟住變，未結算變化唔會喺審訊中途提前顯示。</li><li>上訴有三個層次：已呈堂證據直接推翻裁決基礎先推翻原判；程序／證據處理有缺陷但未足以直接改判，發還重審最合比例（輕量版只交代結果，唔實際重演重審）；理由不足維持原判。揀錯層次影響法官屬性同上訴處理分數。完案後有最關鍵證據對照、判詞段落、重玩對照（可自選任意兩已完成局並排比較，預設同真相上一局 vs 最新一局）同法官日誌（封面用你自定嘅法官圖像，可截圖、複製、下載文字或 PNG 圖片）；宣判後裁決會寫入生死冊頁面；上一宗裁定會成為生涯先例，律師會引用具體證物裁定調整陳詞重點，反對頻率亦微調最多 ±1 項（唔會失衡），但唔預設本案結果。難度建議按最近兩局查清率同評級：查得清建議升一級、查清率低建議降一級，唔自動改，可拒絕或唔再提示。生涯包括職級、公眾信任與晉升；每案只取最高分一次，屬性、公眾信任、已審結宗數同職級只按每案最高分嗰局計，重玩同一案唔累積、唔可以刷分升級，打得高過舊最高分先取代紀錄，同分保留先前紀錄。</li></ul></div>');
+ '<div class="help-sec"><h3>裁決、量刑與生涯</h3><ul><li>裁決前選信心（不計分），宣判前請你確認。判有罪才入求情量刑（感化報告 → 刑罰種類 → 賠償分期與預覽）；判無罪直接處理轉介。判詞寫法之後要逐項對照證據：判斷每項事實係咪已由呈堂證據證明，判錯影響判詞分數同上訴風險；對照結果會即時自動拼成判詞段落，確認前可微調編輯，但只可引用已呈堂證物編號，引用未呈堂證物／金額會封鎖確認，改到同對照或裁決矛盾會即時提示。感化報告完整度按查清程度增減，入面有感化主任建議刑罰，量刑確認前會同你嘅選擇並排對照輕重（建議只按已呈堂材料）；量刑前感化主任會出庭，你可問還款能力、家庭／工作同再犯風險，答案只用已呈堂材料。可信度喺法官筆記有全證人疊加圖同逐位走勢圖，點按節點睇每次升跌原因；證據網絡圖點按節點跳去證物頁，之後一按返回。</li><li>轉介店長帳目後，三個月後有簡單認罪庭：控罪嚴重性只按第一輪已查清證據計，未查清唔會憑空加重。</li><li>審訊節奏只影響法官屬性（威嚴度、人情度、審慎度、決斷度、懵懂度；公正／洞察併入審慎，耐心併入人情，權威即威嚴），不扣分。屬性變化完案後一次總結；主頁點按法官頭像開屬性頁，pie chart 每格按該屬性佔五項總和嘅比例繪製，結算後屬性改變，比例即刻跟住變，未結算變化唔會喺審訊中途提前顯示。</li><li>上訴有三個層次：已呈堂證據直接推翻裁決基礎先推翻原判；程序／證據處理有缺陷但未足以直接改判，發還重審最合比例（輕量版只交代結果，唔實際重演重審）；理由不足維持原判。揀錯層次影響法官屬性同上訴處理分數。完案後有最關鍵證據對照、判詞段落、重玩對照（可自選任意兩已完成局並排比較，預設同真相上一局 vs 最新一局）同法官日誌（封面用你自定嘅法官圖像，可截圖、複製、下載文字或 PNG 圖片）；宣判後裁決會寫入生死冊頁面；上一宗裁定會成為生涯先例，律師會引用具體證物裁定調整陳詞重點，反對頻率亦微調最多 ±1 項（唔會失衡），但唔預設本案結果。難度建議按最近兩局查清率同評級：查得清建議升一級、查清率低建議降一級，唔自動改，可拒絕或唔再提示。生涯包括職級、公眾信任與晉升；每案只取最高分一次，屬性、公眾信任、已審結宗數同職級只按每案最高分嗰局計，重玩同一案唔累積、唔可以刷分升級，打得高過舊最高分先取代紀錄，同分保留先前紀錄。</li></ul></div>');
 }
 /* ===== 人物關係與證人簡介（合拼一版）：以被告為中心，
    每人一格同時交代關係、身份同傳召原因，唔再分開兩版重覆列人。
@@ -3728,7 +3740,7 @@ function personRelationshipHTML(){
  '</div></section>'}
 function briefHTML(){
  return '<div class="brief-doc"><h2 class="serif">深夜便利店的收銀機 <span class="charge" title="盜竊系列">盜竊罪</span></h2>'+
- '<span class="stars">★★</span> <span class="hint">臨海市法院 · 案件一（入門版）</span>'+
+ '<span class="stars" aria-label="難度'+({easy:1,normal:2,expert:3}[(S&&S.difficulty)||"easy"]||1)+'星">'+({easy:"★",normal:"★★",expert:"★★★"}[(S&&S.difficulty)||"easy"]||"★")+'</span> <span class="hint">臨海市法院 · 案件一（入門版）</span>'+
  '<h3>案情摘要</h3><p>錢只有一筆、一個存款袋。當日現金收入應有 12,800 元；下午 6:40，店長馬國強親手點算當日現金，全部放入存款袋，用封條甲三八一封好、登記編號，放入保險箱。夜班規矩係唔可以拆袋。晚上 11:48，店長傳訊息叫夜班店員陳志明「照舊處理」，影低封條號碼。凌晨時分，陳志明獨自當值，開保險箱拎出已封存款袋；閉路電視畫面中斷約五分鐘，他提袋從後門離開，數分鐘後返回。後巷對面係 24 小時銀行分行，夜更櫃位有職員當值，商戶存款袋交職員簽收、唔即場開袋，入庫後翌日先開袋點算。銀行開袋只數到 7,300 元，短少 5,500 元。翌晨店長最初報稱失款 16,000 元，但控罪唔係 16,000 元。</p>'+'<div class="note"><b>金額先分清</b><ul class="point-list"><li><b>應存 12,800 元，實存 7,300 元，短少 5,500 元：</b>警方落案前已向銀行取得完整存款紀錄，實存金額同封條情況一併記錄，差額 12,800 − 7,300 = 5,500 元，短少屬實，唔係靠聲稱，亦唔係只核實金額就落案。</li><li><b>爭議只有一個：</b>5,500 元係店長封袋之前已經唔喺袋入面，定係被告拎袋去銀行途中開袋取走？封條狀態係判斷關鍵，完整存款紀錄 D-2 落案前已取得並披露，審訊中呈堂後先可以引用細節。</li><li><b>知悉封條線索仍起訴嘅理由：</b>店長堅持下午封袋時袋入面有 12,800 元；被告夜間獨自保管已封存款袋、閉路電視中斷、開保險箱提袋離開。控方指差額由被告扣起，辯方否認，法庭要判斷控方推論係咪排除合理疑點；店長另案調查。</li><li><b>店長最初報稱 16,000 元：</b>係店長翌晨報案的數字，計算待查清，唔等於控罪金額。</li><li><b>法官角色：</b>主審只判被告有冇偷；真兇線索如製造合理疑點，被告應判無罪，其他人責任轉介另案調查，唔喺本案定罪。</li></ul></div>'+amountChartHTML()+'<p>被告承認開過保險箱、承認提袋離開，但否認盜竊：他稱保險箱鎖早有故障，店長指示他「照舊處理」並影低封條號碼，而故障時拎已封存款袋去後巷對面 24 小時銀行、交俾夜更職員簽收是店內既定做法，他按規矩冇拆袋。店長則稱「照舊」是指將存款袋留喺保險箱。</p>'+
  '<p><b>爭議核心：</b>被告承認的部分事實，是否有合理原因？已核實短少嘅 5,500 元，係咪由被告取走？證物會驗證辯方說法哪一部分可信。</p>'+
  (S&&S.precedent?'<p class="hint">'+esc(precedentSummary())+'</p>':'')+
@@ -3754,7 +3766,8 @@ function showWitnessInfo(focus,witId){
 function toggleMenu(){ui.menu=!ui.menu;render()}
 function setDiff(k){ui.diff=k;meta.difficulty=k;saveMeta();render()}
 function menuAction(a){
- if(a==="help"){ui.menu=false;render();showHelp()}
+ if(a==="avatar"){ui.menu=false;render();showAvatarPicker()}
+ else if(a==="help"){ui.menu=false;render();showHelp()}
  else if(a==="font"){meta.fontLarge=!meta.fontLarge;saveMeta();document.documentElement.classList.toggle("font-lg",meta.fontLarge);render()}
  else if(a==="sound"){meta.sound=!meta.sound;saveMeta();render();if(meta.sound)gavel()}
  else if(a==="openingAnim"){meta.openingAnim=meta.openingAnim===false?true:false;saveMeta();render()}
@@ -3795,6 +3808,7 @@ function renderHome(){
   return '<button class="diff-btn'+(ui.diff===k?" on":"")+'" onclick="setDiff(\''+k+'\')" aria-pressed="'+(ui.diff===k)+'">'+d.name+'<small>'+d.desc+'</small><small>評級門檻：'+th+'</small></button>'}).join("");
  var menu=ui.menu?'<div class="menu-pop" role="menu">'+
   '<button onclick="menuAction(\'help\')">玩法<span class="val">›</span></button>'+
+  '<button onclick="menuAction(\'avatar\')">法官名稱同形象<span class="val">›</span></button>'+
   '<button onclick="menuAction(\'font\')">字體大小<span class="val">'+(meta.fontLarge?"大字":"標準")+'</span></button>'+
   '<button onclick="menuAction(\'sound\')">生死冊法槌聲<span class="val">'+(meta.sound?"開啟":"關閉")+'</span></button>'+
   '<button onclick="menuAction(\'openingAnim\')">開場動畫<span class="val">'+(meta.openingAnim===false?"關閉":"每次開新案")+'</span></button>'+
@@ -3805,13 +3819,11 @@ function renderHome(){
  document.getElementById("app").innerHTML='<div class="wrap">'+
  '<div class="home-head"><div class="home-title"><span class="court">臨海市法院</span><h1>生死冊 - 模擬法官</h1></div>'+
  '<div class="home-tools">'+
- '<button class="pie-btn" onclick="showAttrs()" aria-label="查看法官屬性" title="法官屬性比例：'+attrShares().map(function(r){return r.name+' '+r.share+'%'}).join('、')+'">'+pieSVG()+'</button>'+
  '<button class="menu-btn" onclick="toggleMenu()" aria-label="選單" aria-expanded="'+ui.menu+'">…</button></div>'+menu+'</div>'+
  confirmBox()+
- '<button type="button" class="judge-nameplate" onclick="showAvatarPicker()" aria-label="主審法官名牌，點按設定法官名稱同圖像">'+judgeAvatarHTML(54)+
+ '<button type="button" class="judge-nameplate" onclick="showAttrs()" aria-label="主審法官名牌，點按查看法官屬性比例">'+judgeAvatarHTML(54)+
  '<span><span class="np-label">主審法官</span><span class="np-name">'+esc(judgeName()||"未命名法官")+'</span>'+
- '<span class="np-sub">臨海市法院 · '+esc(meta.rank)+(judgeName()?"":" · 點按輸入名稱，或用骰仔隨機生成")+'</span></span>'+
- '<span class="np-edit">改名 ›</span></button>'+resume+
+ '<span class="np-sub">臨海市法院 · '+esc(meta.rank)+' · 點按頭像查看法官屬性</span></span></button>'+resume+
  (function(){var sug=difficultySuggestion();if(!sug)return "";
   return '<div class="suggest-card"><h2 class="serif">難度建議（按查清率）</h2><p style="margin:0 0 12px">你最近兩局查清率平均 '+sug.clearance+'%（評級 '+sug.grades+'）。'+(sug.dir==="up"?'查得清又穩定，建議下一局升一級試<b>'+DIFFS[sug.to].name+'難度</b>（'+DIFFS[sug.to].desc+'）。':'查清率偏低，建議下一局降一級去<b>'+DIFFS[sug.to].name+'難度</b>（'+DIFFS[sug.to].desc+'），先練熟查證節奏。')+'唔會自動改難度，由你決定。</p>'+
   '<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn brass" style="flex:1" onclick="acceptDiffSuggest()">好，轉'+DIFFS[sug.to].name+'難度</button>'+
@@ -3825,7 +3837,7 @@ function renderHome(){
  '<div class="home-actions"><button class="btn brass" onclick="askStart()">開庭審理</button>'+
  '<button class="btn" onclick="newGame(ui.diff,true)">三分鐘試玩（新玩家 · 不計分）</button>'+
  ((meta.history&&meta.history.length)?'<button class="btn" onclick="showCompare()">重玩對照（已保存 '+meta.history.length+' 局）</button>':"")+'</div>'+review+'</div>'+
- '<p class="career-line">'+esc(caseBestText())+' · 公眾信任 '+meta.trust+'／100 · 已審結 '+meta.casesDone+' 宗（每案只取最高分一次，重玩唔累積）'+(meta.bestGrade?' · 最佳評級 '+meta.bestGrade:'')+' · 點按標題旁圖示查看法官屬性</p>'+
+ '<p class="career-line">'+esc(caseBestText())+' · 公眾信任 '+meta.trust+'／100 · 已審結 '+meta.casesDone+' 宗（每案只取最高分一次，重玩唔累積）'+(meta.bestGrade?' · 最佳評級 '+meta.bestGrade:'')+' · 點按法官頭像查看法官屬性；改名同改形象喺「…」選單</p>'+
  '</div>';
 }
 function resumeGame(){var sv=loadSave();if(sv){S=sv;ui.lastLogLen=S.log.length;render(true)}}
@@ -3897,6 +3909,7 @@ function trialHeader(){
  var starN={easy:1,normal:2,expert:3}[S.difficulty]||1;
  var menu=ui.menu?'<div class="menu-pop" role="menu">'+
   '<button onclick="menuAction(\'help\')">玩法<span class="val">›</span></button>'+
+  '<button onclick="menuAction(\'avatar\')">法官名稱同形象<span class="val">›</span></button>'+
   '<button onclick="menuAction(\'font\')">字體大小<span class="val">'+(meta.fontLarge?"大字":"標準")+'</span></button>'+
   '<button onclick="menuAction(\'sound\')">生死冊法槌聲<span class="val">'+(meta.sound?"開啟":"關閉")+'</span></button>'+
   '<button onclick="menuAction(\'openingAnim\')">開場動畫<span class="val">'+(meta.openingAnim===false?"關閉":"每次開新案")+'</span></button>'+
@@ -4161,7 +4174,7 @@ function exhibitsHTML(){
  var rejected=EXHIBIT_ORDER.filter(function(id){return S.ex[id].status==="rejected"});
  var pending=EXHIBIT_ORDER.filter(function(id){return S.ex[id].status==="pending"});
  function card(id){var ex=EXHIBITS[id],st=S.ex[id].status;
-  if(st==="pending")return '<div class="ev-card"><div class="type">尚未呈交</div><h3 class="serif">'+(ex.side==="pros"?"控方":"辯方")+'尚未呈交的證物</h3><p>證物會在問答中逐件呈交，呈交前不顯示標題。</p></div>';
+  if(st==="pending")return "";
   return '<div class="ev-card'+(S.focusExhibit===id?" focus":"")+'" id="ev-'+id+'"><div class="type">'+ex.type+' · '+(ex.side==="pros"?"控方":"辯方")+'呈交</div><h3 class="serif">'+exName(id)+'</h3>'+
   (st==="inspected"?exhibitArtHTML(id)+'<p>'+esc(exDetailText(id))+'</p>'+(S.difficulty==='expert'?'':'<p><b>'+exProves(id)+'</b><br>'+exNotProves(id)+'</p>')+'<span class="seen">已檢視'+(S.ex[id].mode==="limited"?"（有限度接納，無關明細已遮蔽）":"")+'</span>'
    :st==="admitted"?exhibitCoverHTML(id,"已接納 · 未檢視，撳查看先顯示證物圖片")+'<p>已接納，等待檢視。</p><button type="button" class="btn brass" onclick="actInspectFromTab(\''+id+'\')">查看證物圖片同內容</button>'
@@ -4172,7 +4185,7 @@ function exhibitsHTML(){
  '<h3 class="sec-title serif">已拒絕呈堂證物</h3>'+
  (rejected.length?rejected.map(card).join(""):'<p class="hint">尚未拒絕任何證物。已拒絕證物不計入未查看。</p>')+
  '<h3 class="sec-title serif">尚未呈交</h3>'+
- (pending.length?'<p class="hint">尚有證物會在問答中逐件呈交，呈交前不顯示標題、數量或所屬一方。</p>':'<p class="hint">全部證物已處理。</p>');
+ (pending.length?'<div class="ev-card"><div class="type">尚未呈交</div><h3 class="serif">證物會在問答中逐件呈交</h3><p>呈交前不顯示標題、數量或所屬一方。</p></div>':'<p class="hint">全部證物已處理。</p>');
 }
 
 
@@ -4667,8 +4680,7 @@ function renderTutorial(){
  var fb=S.tutFeedback?'<div class="coach"><b>教學回饋</b>　'+esc(S.tutFeedback)+'</div>':"";
  var choices=step.choices.map(function(c,i){return dzBtn("actTutorial("+i+")",c.label,"")}).join("");
  document.getElementById("app").innerHTML='<div class="wrap"><div class="home-head"><div class="home-title"><span class="court">三分鐘試玩 · 不計分</span><h1>生死冊 - 模擬法官</h1></div>'+
- '<div class="home-tools"><button type="button" class="avatar-btn" onclick="showAvatarPicker()" aria-label="自定法官名稱同圖像" title="自定法官名稱同圖像">'+judgeAvatarSVG()+'<span>'+esc(judgeName()||"法官圖像")+'</span></button>'+
- '<button class="menu-btn" style="width:auto;padding:0 14px;font-size:.95rem" onclick="leaveTutorial()">離開試玩</button></div></div>'+
+ '<div class="home-tools"><button class="menu-btn" style="width:auto;padding:0 14px;font-size:.95rem" onclick="leaveTutorial()">離開試玩</button></div></div>'+
  '<div class="panel"><h2 class="serif">'+step.title+'</h2>'+body+
  (step.cover?exhibitCoverHTML(step.cover):"")+
  (step.art?exhibitArtHTML(step.art,true):"")+fb+
