@@ -13,8 +13,11 @@
 :root{--bg:#e9eae4;--bg2:#dfe1d8;--panel:#f7f5ee;--panel2:#fffdf7;--ink:#1d2531;--muted:#5d6673;--line:#cfc9b8;--navy:#22304a;--brass:#9a6b1f;--brass2:#c49a45;--red:#a83a32;--green:#2e7d5b;--shadow:0 18px 44px rgba(29,37,49,.16);--radius:18px;--qa-lawyer:#1d5fa8;--qa-lawyer-bg:#e3eefb;--qa-def:#0f766e;--qa-def-bg:#dff3ef;--qa-answer:#1e7a46;--qa-answer-bg:#e2f3e7;--qa-judge:#6b3fa0;--qa-judge-bg:#efe7fa;--qa-object:#b3261e;--qa-object-bg:#fdecea;--qa-exhibit:#7a5a21;--qa-exhibit-bg:#f6eeda;--qa-clerk:#5b6472;--qa-clerk-bg:#e8eaee;--qa-defendant:#7c2d6e;--qa-defendant-bg:#f6e3f1;--theft:#b3261e}
 @media (prefers-color-scheme:dark){:root{--bg:#10151e;--bg2:#0b0f16;--panel:#1a2230;--panel2:#212c3e;--ink:#ece5d5;--muted:#a7b0bf;--line:#354155;--navy:#141d2c;--brass:#d4a94e;--brass2:#e5c374;--red:#e07a6d;--green:#5cb894;--shadow:0 18px 44px rgba(0,0,0,.45);--qa-lawyer:#7db3ec;--qa-lawyer-bg:#1c2f47;--qa-def:#5ec8bc;--qa-def-bg:#14322f;--qa-answer:#6fd598;--qa-answer-bg:#173527;--qa-judge:#c4a3f2;--qa-judge-bg:#2e2145;--qa-object:#ff9d94;--qa-object-bg:#45201d;--qa-exhibit:#e0bc72;--qa-exhibit-bg:#3a2f18;--qa-clerk:#aeb6c2;--qa-clerk-bg:#262d38;--qa-defendant:#eda6dd;--qa-defendant-bg:#3a1f34;--theft:#ff9d94}}
 *{box-sizing:border-box}
-html{font-size:16px}html.font-lg{font-size:19px}
-@media (max-width:640px){html{font-size:17.5px}html.font-lg{font-size:20.5px}body{line-height:1.72}}
+/* 流動字級：跟玩家螢幕闊度連續縮放（320px 手機→桌面），唔係單一固定字號；
+   「大字」設定喺同一流動基準上放大 18%，任何螢幕都保持比例。 */
+:root{--fs-root:clamp(14.5px,calc(13.1px + .55vw),16.5px)}
+html{font-size:var(--fs-root)}
+html.font-lg{font-size:calc(var(--fs-root)*1.18)}
 body{margin:0;background:linear-gradient(180deg,var(--bg),var(--bg2));color:var(--ink);font-family:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.65;min-height:100vh;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
 button{font:inherit;cursor:pointer;min-height:44px}
 button:focus-visible,textarea:focus-visible{outline:3px solid var(--brass2);outline-offset:2px}
@@ -483,6 +486,162 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradi
  .tb-stars{font-size:8px}
  .tb-btn{width:40px;padding:0;font-size:12px}
  .tb-btn.menu{font-size:14px}
+}
+
+/* ===== 螢幕自適應排版（2026-12-25 Ka：字調整大小、顯示簡潔、按玩家螢幕調整）=====
+   唔係淨改 font-size：字級（流動 --fs-root）、行距、卡片內距、對話間距、人像欄寬、
+   頂欄／分頁字級、決定區按鈕密度一齊按螢幕闊度分級；分行長度由 JS 按實際欄寬計。
+   主要按鈕保持 ≥44px 觸控高度，頂欄小按鈕維持原有固定尺寸唔再縮。 */
+body{line-height:1.6}
+.wrap{padding:14px 16px 64px}
+.trial-wrap{padding:11px 14px 64px}
+.dialogue{gap:9px}
+.qa-card{padding:11px 14px;border-radius:13px}
+.qa-card p{font-size:1.02rem;line-height:1.66;text-wrap:pretty}
+.qa-card .tag{font-size:.78rem;line-height:1.5;padding:1px 9px;margin-bottom:6px}
+.pline+.pline{margin-top:.34em}
+.dz-head small .pline+.pline,.dz-btn small .pline+.pline{margin-top:.28em}
+/* 法庭程序卡：長說明靠左排（置中會令每行兩邊參差、短尾行更礙眼），字略細過對話 */
+.qa-system{text-align:left}
+.qa-system p{font-size:.97rem;line-height:1.62}
+.qa-ruling p{text-wrap:balance}
+.brief-doc p,.help-sec p,.note p,.wit-info-sec p{line-height:1.7;margin:.55em 0}
+.brief-doc li,.help-sec li,.point-list li{line-height:1.65}
+.decision-zone{padding:13px;margin:13px 0}
+.dz-head{font-size:1.06rem;margin-bottom:9px}
+.dz-head small{font-size:.9rem;line-height:1.55}
+.dz-choices{gap:8px}
+.dz-btn{padding:11px 13px 11px 48px;line-height:1.5;min-height:48px}
+.dz-btn::before{left:11px;top:11px;width:26px;height:26px}
+.dz-btn small{font-size:.88rem;line-height:1.5}
+.coach{padding:10px 13px;margin-bottom:10px;line-height:1.58}
+.clue-flag{padding:7px 12px;font-size:.92rem;line-height:1.55}
+.follow-btn{margin-top:8px;padding:5px 14px;min-height:40px}
+.continue-row{margin:13px 0}
+.continue-row .btn{padding:13px;font-size:1.02rem}
+.fatigue-warn{padding:9px 12px;line-height:1.5}
+/* 頂欄：字級跟螢幕闊度走，窄屏自動收細但唔低過可讀下限 */
+.person-pill{font-size:clamp(11.5px,3.15vw,13px)}
+.status-row{font-size:clamp(12.5px,3.5vw,14px);line-height:1.4}
+.wit-chip{font-size:max(12.5px,.8rem);height:27px;padding:0 7px}
+.tabs button{height:35px;min-height:35px;font-size:clamp(13.5px,3.7vw,15px)}
+/* 首頁／面板／結果 */
+.panel{padding:18px}
+.case-card{padding:18px}
+.case-card h2{font-size:1.42rem}
+.case-card p{margin:.45em 0;line-height:1.62}
+.diff-row{gap:7px;margin:11px 0}
+.diff-btn{padding:9px 5px}
+.home-actions{gap:9px;margin-top:12px}
+.home-actions .btn{padding:13px;font-size:1.02rem}
+.resume-card{padding:15px}
+.review-card{padding:12px 14px}
+.hero{margin-bottom:13px}
+.hero img{height:min(26vh,250px);min-height:150px}
+.suggest-card{padding:14px}
+.journal-card{padding:17px}
+.truth{padding:17px}
+.verdict-btn{padding:20px 12px;font-size:1.42rem}
+.score{padding:13px 10px}
+.score .num{font-size:1.85rem}
+.grade{font-size:3.1rem}
+.stamp{font-size:1.72rem;padding:7px 19px}
+.sec-title{margin:18px 0 7px;font-size:1.1rem}
+/* 底頁（案情／證人／證物／筆記／說明） */
+.sheet{padding:12px 14px calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.sheet-head h2{font-size:1.18rem}
+.brief-doc h2{font-size:1.3rem}
+.brief-doc h3,.help-sec h3{margin:16px 0 7px;font-size:1.04rem}
+.brief-person,.brief-wit{padding:10px 12px}
+.brief-person .person-portrait{width:52px;height:52px;margin-bottom:6px}
+.brief-wit .person-portrait{width:48px;height:48px}
+.brief-person span{font-size:.86rem;line-height:1.5}
+.note{padding:10px 12px;margin:8px 0}
+.ev-card{padding:13px 14px;margin:8px 0}
+.key-ev{padding:10px 12px;margin:8px 0}
+.exhibit-cover{padding:12px 14px;gap:12px}
+.exhibit-cover .cover-folder{width:66px;height:52px}
+.rel-diagram{padding:14px}
+.rel-center{padding:11px 14px}
+.rel-center .person-portrait{width:68px;height:68px}
+.rel-person{grid-template-columns:60px minmax(0,1fr);gap:10px;padding:9px 0}
+.rel-person .person-portrait,.rel-person .judge-avatar{width:60px;height:60px}
+.rel-row{padding:9px 12px}
+.chain-card{padding:14px}
+.chain-step{padding:10px 8px}
+.amount-chart{padding:12px 14px}
+.judgment-para{padding:14px 16px;line-height:1.78}
+.judgment-edit{line-height:1.7;padding:11px 13px}
+.user-note{line-height:1.55;padding:11px 13px}
+.toc a{padding:4px 11px;font-size:.86rem}
+.filter-row button,.ev-controls button{min-height:37px;padding:3px 13px}
+.menu-pop button{padding:11px}
+.gender-grid{gap:10px}
+.gender-grid button{padding:12px 7px}
+.avatar-preview{padding:9px 11px}
+.avatar-preview .judge-avatar{width:62px;height:62px}
+@media (max-width:640px){
+ .wrap{padding:12px 12px 58px}
+ .trial-wrap{padding:10px 10px 58px}
+ .dialogue{gap:8px}
+ .qa-card{padding:10px 12px}
+ .qa-card.has-portrait{grid-template-columns:40px minmax(0,1fr);column-gap:10px}
+ .decision-zone{padding:11px;margin:12px 0}
+ .dz-btn{padding:10px 11px 10px 44px}
+ .dz-btn::before{left:10px;top:10px;width:25px;height:25px}
+ .panel{padding:15px}
+ .case-card{padding:15px}
+ .case-card h2{font-size:1.34rem}
+ .hero img{height:148px;min-height:0}
+ .diff-btn small{font-size:.72rem}
+ .home-actions .btn{padding:12px}
+ .resume-card{padding:14px}
+ .attr-pie{width:124px;height:124px}
+ /* 案情人物同裁決二選一：手機都雙欄，一眼睇晒，唔使逐張碌 */
+ .brief-people{grid-template-columns:1fr 1fr;gap:8px}
+ .brief-person .person-portrait{width:44px;height:44px}
+ .verdict-grid{grid-template-columns:1fr 1fr;gap:10px;margin:13px 0}
+ .verdict-btn{padding:16px 8px;font-size:1.3rem}
+ .verdict-btn small{font-size:.8rem}
+ .scores{gap:8px;margin:16px 0}
+ .score{padding:11px 6px}
+ .score .num{font-size:1.62rem}
+ .grade{font-size:2.8rem}
+ .stamp{font-size:1.55rem;padding:6px 16px}
+ .sheet{padding:11px 12px calc(15px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+ .rel-person{grid-template-columns:54px minmax(0,1fr);gap:9px}
+ .rel-person .person-portrait,.rel-person .judge-avatar{width:54px;height:54px}
+ .rel-center .person-portrait{width:60px;height:60px}
+ .gender-grid{gap:9px}
+ .gender-grid .hybrid-art{width:min(104px,30vw);height:min(104px,30vw)}
+ .journal-card{padding:15px}
+ .truth{padding:15px}
+}
+@media (max-width:380px){
+ .wrap{padding-left:10px;padding-right:10px}
+ .trial-wrap{padding:8px 8px 54px}
+ .qa-card{padding:9px 10px}
+ .qa-card.has-portrait{grid-template-columns:36px minmax(0,1fr);column-gap:9px}
+ .decision-zone{padding:10px}
+ .dz-btn{padding-left:42px}
+ .case-card{padding:13px}
+ .tabs{gap:4px}
+ .people-row{gap:3px}
+ .status-row{gap:4px}
+ .wit-chip{padding:0 6px}
+ .brief-person,.brief-wit{padding:9px 10px}
+}
+@media (min-width:641px) and (max-width:1023px){
+ /* 平板：欄寬封頂唔拉到太闊，一行字數維持易讀範圍 */
+ .wrap,.trial-wrap{max-width:860px;padding-left:20px;padding-right:20px}
+ .qa-card{padding:12px 16px}
+ .qa-card.has-portrait{grid-template-columns:50px minmax(0,1fr);column-gap:13px}
+ .dialogue{gap:10px}
+}
+@media (min-width:1024px){
+ .qa-card{padding:13px 17px}
+ .qa-card p{font-size:1.03rem}
+ .dialogue{gap:10px}
 }
 </style>
 </head>
@@ -3491,7 +3650,7 @@ function decisionHTML(){
  if(p.type==="exhibit"){
   var ex=EXHIBITS[p.id];
   var head="證物呈交裁定："+"「"+exName(p.id)+"」";
-  var sub=(EXHIBIT_CTX[p.id]?EXHIBIT_CTX[p.id]+"<br><br>":"")+lawyerName(ex.side)+"："+ex.tender+(ex.objection?"<br><br>"+ex.objection:"")+(EXHIBIT_REPLY[p.id]?"<br><br>"+lawyerName(ex.side)+"回應反對："+EXHIBIT_REPLY[p.id]:"")+"<br><br>你尚未看見證物內容，只靠事實背景、呈交原因與證物名稱裁定。";
+  var sub=(EXHIBIT_CTX[p.id]?EXHIBIT_CTX[p.id]+"<br>":"")+lawyerName(ex.side)+"："+ex.tender+(ex.objection?"<br>"+ex.objection:"")+(EXHIBIT_REPLY[p.id]?"<br>"+lawyerName(ex.side)+"回應反對："+EXHIBIT_REPLY[p.id]:"")+"<br>你尚未看見證物內容，只靠事實背景、呈交原因與證物名稱裁定。";
   var coach=(hintsOn()&&ex.hint)?'<div class="coach"><b>入門提示</b>　'+ex.hint+'</div>':"";
   if(!ex.contested)return exhibitCoverHTML(p.id)+coach+dz(head,sub+"<br>此證物無爭議，雙方不反對呈堂。",
    dzBtn("actExhibit('admit')","接納呈堂","接納後撳檢視先顯示內容同圖片，然後繼續問答。"));
@@ -4187,32 +4346,40 @@ document.addEventListener("keydown",function(e){
 });
 
 /* ===== 文字分段分行（2026-12-25 Ka：對話／文字／案情唔好一段講晒）=====
-   長文自動逐句分行：每行約一至兩句，太長嘅一句再喺逗號位分行。
-   渲染後處理畫面上嘅文字區塊，唔改原文內容同邏輯。 */
-function splitLines(text){
+   長文自動分行，但每行幾長跟玩家螢幕走：按文字區塊嘅實際欄寬÷字級
+   計「一行約幾多字」，窄屏分得密、闊屏分得疏；短文唔夾硬分，
+   一行顯示得晒就一行。渲染後處理畫面上嘅文字區塊，唔改原文內容同邏輯。 */
+function charsPerLine(el){
+ var cs=getComputedStyle(el),fs=parseFloat(cs.fontSize)||16;
+ var w=el.clientWidth-(parseFloat(cs.paddingLeft)||0)-(parseFloat(cs.paddingRight)||0);
+ if(!(w>0))return 24;
+ return Math.max(14,Math.min(48,Math.floor(w/fs)))}
+function splitLines(text,cpl){
  var t=String(text||"").replace(/\s+/g," ").trim();
- if(t.length<34)return null;
+ var target=Math.round(cpl*1.95); /* 每段約兩行：短句合併填滿行寬，唔逐句碎開浪費行數 */
+ if(t.length<Math.round(cpl*1.7))return null; /* 一至兩行顯示得晒就唔分 */
  var sents=t.match(/[^。！？；…]+(?:[。！？；]|……)?/g)||[t];
  var lines=[],cur="";
  sents.forEach(function(sn){
   sn=sn.trim();if(!sn)return;
-  if(sn.length>48){ /* 一句太長：喺逗號／頓號位分 */
+  if(sn.length>target){ /* 一句長過兩行：喺逗號／頓號位分 */
    if(cur){lines.push(cur);cur=""}
    var parts=sn.match(/[^，、：]+[，、：]?/g)||[sn],c2="";
    parts.forEach(function(p){
-    if(c2&&(c2.length+p.length>30)){lines.push(c2);c2=p}else c2+=p});
+    if(c2&&(c2.length+p.length>target)){lines.push(c2);c2=p}else c2+=p});
    if(c2)lines.push(c2);return}
-  if(cur&&(cur.length+sn.length>32)){lines.push(cur);cur=sn}
+  if(cur&&(cur.length+sn.length>target)){lines.push(cur);cur=sn}
   else cur+=sn});
  if(cur)lines.push(cur);
  return lines.length>1?lines:null}
 function paragraphizeEl(el){
  if(el.getAttribute("data-para"))return;
  if(el.querySelector("button,a,input,select,textarea,svg,img,ul,ol,table"))return;
+ var cpl=charsPerLine(el);
  var nodes=Array.prototype.slice.call(el.childNodes),changed=false;
  nodes.forEach(function(n){
   if(n.nodeType!==3)return;
-  var lines=splitLines(n.textContent);
+  var lines=splitLines(n.textContent,cpl);
   if(!lines)return;
   var frag=document.createDocumentFragment();
   lines.forEach(function(l){
@@ -4229,6 +4396,21 @@ var __render0=render;
 render=function(scroll){__render0(scroll);paragraphize()};
 var __openSheet0=openSheet;
 openSheet=function(html){__openSheet0(html);paragraphize()};
+/* 轉方向／改視窗大小：還原原文再按新欄寬重新分行（只理闊度明顯變化，
+   避開手機捲動時網址列收放觸發嘅高度變化）。 */
+var __paraW=window.innerWidth,__paraTimer=null;
+window.addEventListener("resize",function(){
+ if(Math.abs(window.innerWidth-__paraW)<24)return;
+ __paraW=window.innerWidth;
+ clearTimeout(__paraTimer);
+ __paraTimer=setTimeout(function(){
+  document.querySelectorAll("[data-para]").forEach(function(el){
+   el.querySelectorAll(".pline").forEach(function(sp){
+    var prev=sp.previousSibling;
+    var join=(prev&&prev.nodeType===3&&/[A-Za-z0-9]$/.test(prev.textContent)&&/^[A-Za-z0-9]/.test(sp.textContent))?" ":"";
+    sp.replaceWith(document.createTextNode(join+sp.textContent))});
+   el.removeAttribute("data-para");el.normalize()});
+  paragraphize()},180)});
 
 loadMeta();
 document.documentElement.classList.toggle("font-lg",!!meta.fontLarge);
