@@ -1992,11 +1992,50 @@ var QUESTION_WHY={
  "還款來源有沒有紀錄可以核實？入帳日期同金額逐項講一次。":"重召逐項核實還款來源日期金額"};
 
 var meta=null,S=null,ui={menu:false,diff:"easy",confirm:null,noteFilter:"all",credSel:null,cmpA:null,cmpB:null,evZoom:1,evPanX:0,evPanY:0,lastLogLen:null,exhibitZoom:1,exhibitZoomId:null,opening:false};
-function defaultMeta(){return {attrs:{dignity:50,compassion:50,prudence:50,decisiveness:50,naivety:50},casesDone:0,bestGrade:null,tutorialDone:false,fontLarge:false,sound:true,difficulty:"easy",trust:50,rank:"裁判官",lastReview:null,lastResult:null,precedent:null,history:[],diffSuggestOff:false,diffSuggestDismissedAt:-1,judgeAvatar:null,judgeName:"",openingAnim:true,openingSeen:false,fastMode:false}}
+function defaultMeta(){return {attrs:{dignity:50,compassion:50,prudence:50,decisiveness:50,naivety:50},casesDone:0,bestGrade:null,tutorialDone:false,fontLarge:false,sound:true,difficulty:"easy",trust:50,rank:"裁判官",lastReview:null,lastResult:null,precedent:null,history:[],diffSuggestOff:false,diffSuggestDismissedAt:-1,judgeAvatar:null,judgeName:"",openingAnim:true,openingSeen:false,fastMode:false,scoreScheme:2,caseBest:{}}}
+/* 每案只取最高分（2026-12-25 Ka 定）：屬性、公眾信任、已審結宗數、職級
+   全部只按「每案最高分嗰一局」計算，重玩同一案唔累積、唔可以刷分升級。
+   重玩打得更好（總分更高）先取代該案舊紀錄；未超越或同分，生涯數值維持
+   最高分嗰局，今局唔另外加。舊制累積（scoreScheme 未到 2）一次清零重計：
+   屬性同信任返 50、已審結同最佳評級清零、職級返裁判官；設定、法官
+   名稱／圖像、歷史局對照同先例保留，唔影響計分。 */
+var CASE_ID="case1";
+function baseAttrs(){return {dignity:50,compassion:50,prudence:50,decisiveness:50,naivety:50}}
+function recomputeCareer(){
+ var attrs=baseAttrs(),trust=50,done=0;
+ Object.keys(meta.caseBest||{}).forEach(function(id){var b=meta.caseBest[id];if(!b)return;done++;
+  ATTRS.forEach(function(a){attrs[a[0]]=Math.max(0,Math.min(100,attrs[a[0]]+((b.attrDelta&&b.attrDelta[a[0]])||0)))});
+  trust=Math.max(0,Math.min(100,trust+(b.trustDelta||0)))});
+ meta.attrs=attrs;meta.trust=trust;meta.casesDone=done;
+ meta.rank=(done>=3&&trust>=60)?"區域法院法官":(done>=1&&trust>=55)?"裁判官（資深）":"裁判官";
+ return meta}
+function caseBestText(){
+ var b=meta.caseBest&&meta.caseBest[CASE_ID];
+ return b?("案件一最高分 "+b.overall+" 分（評級 "+b.grade+"）"):"案件一未有最高分紀錄"}
+function bestRunNote(){
+ var info=S&&S.caseBestInfo;
+ if(!info)return "每案只取最高分一次，重玩唔累積。"+caseBestText()+"。";
+ if(info.isNewBest&&info.prevOverall==null)
+  return "每案只取最高分一次，重玩唔累積。本局 "+info.runOverall+" 分係案件一第一個最高分紀錄，法官屬性、公眾信任同已審結宗數按本局計入。";
+ if(info.isNewBest)
+  return "每案只取最高分一次，重玩唔累積。本局 "+info.runOverall+" 分超越舊最高分 "+info.prevOverall+" 分，成為案件一新最高分；法官屬性同公眾信任已按本局取代舊紀錄，唔係加落舊數，已審結宗數唔重複計。";
+ if(info.runOverall===info.bestOverall)
+  return "每案只取最高分一次，重玩唔累積。本局 "+info.runOverall+" 分同案件一最高分相同，同分保留先前紀錄；法官屬性、公眾信任同已審結宗數維持不變，今局唔另外加分。";
+ return "每案只取最高分一次，重玩唔累積。本局 "+info.runOverall+" 分未超越案件一最高分 "+info.bestOverall+" 分；法官屬性、公眾信任同已審結宗數維持最高分嗰局，今局唔另外加分。要更新生涯數值，要打得高過 "+info.bestOverall+" 分。"}
 function loadMeta(){try{meta=JSON.parse(localStorage.getItem(META_KEY)||"null")||defaultMeta()}catch(e){meta=defaultMeta()}
  try{meta=depositWording(meta)}catch(e){}
+ /* 先記低原本計分版本，先至補預設值——唔係舊存檔會俾預設 scoreScheme
+    填成新版，清零永遠唔觸發。 */
+ var rawScoreScheme=meta.scoreScheme;
  var d=defaultMeta();for(var k in d)if(meta[k]===undefined)meta[k]=d[k];
  meta.attrs=mergeAttrValues(meta.attrs);
+ var migrated=false;
+ if(rawScoreScheme!==2){
+  meta.caseBest={};meta.bestGrade=null;meta.diffSuggestDismissedAt=-1;
+  meta.scoreScheme=2;migrated=true}
+ if(!meta.caseBest||typeof meta.caseBest!=="object")meta.caseBest={};
+ recomputeCareer();
+ if(migrated)saveMeta();
  ui.diff=meta.difficulty||"easy";return meta}
 function saveMeta(){try{localStorage.setItem(META_KEY,JSON.stringify(meta))}catch(e){}}
 function saveGame(){if(!S||S.tutorial||S.screen==="result"||S.screen==="brief")return;try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}}
@@ -2677,7 +2716,8 @@ function difficultySuggestion(){
  if(meta.diffSuggestOff)return null;
  var hist=meta.history||[];
  if(hist.length<2)return null;
- if(meta.diffSuggestDismissedAt===meta.casesDone)return null;
+ /* 已審結宗數而家只計唔同案件（重玩唔加），建議提示改按完成局數判讀。 */
+ if(meta.diffSuggestDismissedAt===hist.length)return null;
  var last2=hist.slice(-2);
  var clearance=last2.reduce(function(x,h){return x+(h.maxKey?h.keyClues/h.maxKey:0)},0)/2;
  var cur=meta.difficulty||"easy";
@@ -2689,8 +2729,8 @@ function difficultySuggestion(){
   return {to:order[idx-1],dir:"down",clearance:Math.round(clearance*100),grades:last2.map(function(h){return h.grade}).join("、")};
  return null}
 function acceptDiffSuggest(){var sug=difficultySuggestion();if(!sug)return;
- meta.difficulty=sug.to;ui.diff=sug.to;meta.diffSuggestDismissedAt=meta.casesDone;saveMeta();render()}
-function dismissDiffSuggest(){meta.diffSuggestDismissedAt=meta.casesDone;saveMeta();render()}
+ meta.difficulty=sug.to;ui.diff=sug.to;meta.diffSuggestDismissedAt=(meta.history||[]).length;saveMeta();render()}
+function dismissDiffSuggest(){meta.diffSuggestDismissedAt=(meta.history||[]).length;saveMeta();render()}
 function stopDiffSuggest(){meta.diffSuggestOff=true;saveMeta();render()}
 
 
@@ -3527,17 +3567,28 @@ function computeResult(){
 }
 function applyResultOnce(r){
  if(S.resultApplied||S.tutorial)return;S.resultApplied=true;
+ /* 每案只取最高分：本局總分超越本案舊最高分，先以本局屬性／信任變化
+    取代舊紀錄（唔係加落去）；未超越或同分，生涯維持舊最高分嗰局。
+    appliedAttrs／trustDelta 記「實際計入生涯嘅變化」，同本局變化分開顯示。 */
+ var runTrustDelta=r.correct?4:-8;if(S.referral)runTrustDelta+=2;if(S.appeal>=60)runTrustDelta-=3;
+ if(S.appealScore===3&&S.appealChoice)runTrustDelta+=1;else if(S.appealScore===0)runTrustDelta-=2;
+ if(!meta.caseBest||typeof meta.caseBest!=="object")meta.caseBest={};
+ var prevBest=meta.caseBest[CASE_ID]||null;
+ var isNewBest=!prevBest||r.overall>prevBest.overall;
+ var beforeAttrs={},beforeTrust=meta.trust;
+ ATTRS.forEach(function(a){beforeAttrs[a[0]]=meta.attrs[a[0]]});
+ if(isNewBest){
+  var bestDelta={};ATTRS.forEach(function(a){bestDelta[a[0]]=S.attrDelta[a[0]]||0});
+  meta.caseBest[CASE_ID]={overall:r.overall,grade:r.grade,difficulty:S.difficulty,
+   date:new Date().toISOString().slice(0,10),attrDelta:bestDelta,trustDelta:runTrustDelta}}
+ recomputeCareer();
  var applied={};
- ATTRS.forEach(function(a){var d=S.attrDelta[a[0]]||0;var before=meta.attrs[a[0]];
-  meta.attrs[a[0]]=Math.max(0,Math.min(100,before+d));applied[a[0]]=meta.attrs[a[0]]-before});
+ ATTRS.forEach(function(a){applied[a[0]]=meta.attrs[a[0]]-beforeAttrs[a[0]]});
  S.appliedAttrs=applied;
- meta.casesDone++;
+ S.trustDelta=meta.trust-beforeTrust;
+ S.caseBestInfo={isNewBest:isNewBest,prevOverall:prevBest?prevBest.overall:null,
+  bestOverall:meta.caseBest[CASE_ID].overall,runOverall:r.overall,runTrustDelta:runTrustDelta};
  if(!meta.bestGrade||GRADE_ORDER.indexOf(r.grade)>GRADE_ORDER.indexOf(meta.bestGrade))meta.bestGrade=r.grade;
- var trustDelta=r.correct?4:-8;if(S.referral)trustDelta+=2;if(S.appeal>=60)trustDelta-=3;
- if(S.appealScore===3&&S.appealChoice)trustDelta+=1;else if(S.appealScore===0)trustDelta-=2;
- meta.trust=Math.max(0,Math.min(100,meta.trust+trustDelta));S.trustDelta=trustDelta;
- if(meta.casesDone>=3&&meta.trust>=60)meta.rank="區域法院法官";
- else if(meta.casesDone>=1&&meta.trust>=55)meta.rank="裁判官（資深）";
  meta.lastReview={note:S.note||"",clues:S.clues.slice(),grade:r.grade,overall:r.overall,verdict:S.verdict,correct:r.correct,date:new Date().toISOString().slice(0,10),difficulty:S.difficulty};
  meta.lastResult={grade:r.grade,overall:r.overall,title:r.outcome.title,date:meta.lastReview.date};
  meta.precedent={verdict:S.verdict,correct:r.correct,grade:r.grade,appealChoice:S.appealChoice||null,
@@ -3626,7 +3677,7 @@ function sheetHead(title){return '<div class="sheet-head"><h2 class="serif">'+ti
 function showAttrs(){
  var rows=attrShares().map(function(r){
   return '<div class="attr-row" style="grid-template-columns:118px 1fr 76px"><b><span class="dot" style="background:'+r.color+'"></span>'+r.name+'<br><span class="hint">'+r.desc+'</span></b><div class="bar" style="display:block"><i style="width:'+r.value+'%;background:'+r.color+'"></i></div><span>'+r.value+'<br><span class="hint">佔 '+r.share+'%</span></span></div>'}).join("");
- openSheet(sheetHead("法官屬性")+attrPieHTML()+rows+'<p class="hint">屬性合併為五項：威嚴度、人情度、審慎度、決斷度、懵懂度。公正與洞察併入審慎度，耐心併入人情度，權威即威嚴度。Pie chart 每格按該屬性佔五項總和嘅比例繪製：屬性結算後改變，格嘅大細同百分比即刻跟住變。本案進行中未結算嘅變化唔會提前顯示，完案後一次總結，免得劇透裁定啱唔啱。審訊節奏只影響屬性（包括決斷度），不扣分。職級：'+meta.rank+' · 公眾信任 '+meta.trust+'／100 · 已審結 '+meta.casesDone+' 宗'+(meta.bestGrade?' · 最佳評級 '+meta.bestGrade:'')+'。</p>');
+ openSheet(sheetHead("法官屬性")+attrPieHTML()+rows+'<p class="hint">屬性合併為五項：威嚴度、人情度、審慎度、決斷度、懵懂度。公正與洞察併入審慎度，耐心併入人情度，權威即威嚴度。Pie chart 每格按該屬性佔五項總和嘅比例繪製：屬性結算後改變，格嘅大細同百分比即刻跟住變。本案進行中未結算嘅變化唔會提前顯示，完案後一次總結，免得劇透裁定啱唔啱。審訊節奏只影響屬性（包括決斷度），不扣分。每案只取最高分一次：屬性、公眾信任、已審結宗數同職級只按每案最高分嗰局計，重玩同一案唔累積、唔可以刷分升級；打得高過舊最高分先取代紀錄。'+esc(caseBestText())+'。職級：'+meta.rank+' · 公眾信任 '+meta.trust+'／100 · 已審結 '+meta.casesDone+' 宗'+(meta.bestGrade?' · 最佳評級 '+meta.bestGrade:'')+'。</p>');
 }
 function showHelp(){
  openSheet(sheetHead("玩法 · 生死冊 - 模擬法官")+
@@ -3634,7 +3685,7 @@ function showHelp(){
  '<div class="help-sec"><h3>三步上手</h3><ol><li><b>聽證供</b>：每個人有固定身份色，頂欄名牌、對話標籤、案情簡介同問答回顧用同一隻色；證人圖像只會隨冷靜度／疲勞輕微郁眉角、眼瞼同嘴角，唔加汗珠、呵欠等符號，唔會用文字標示表情，專家模式幅度更細——微表情唔係測謊機，判斷可信度要睇證供同證據。</li><li><b>作裁定</b>：所有選擇都在金色決定區，編號按鈕一按即定，亦可用鍵盤數字鍵 1–9。</li><li><b>查疑點後裁決</b>：控方須證明至排除合理疑點。</li></ol></div>'+
  '<div class="help-sec"><h3>傳召與提問</h3><ul><li>按真實法庭次序：答辯 → 控方證人 → 中段陳詞 → 辯方證人（被告最後，可作供或緘默）→ 結案陳詞（控方先、辯方回應）→ 裁決 → 求情量刑。</li><li>同方證人由你揀傳召次序。每位證人經主問、盤問、覆問，再到法官提問；答案尾有「追問」按鈕。</li><li>律師用引導、複合、施壓等手法時，你可介入要求澄清重問、警告律師，或不介入。控方黃敏儀性格進取，手法較頻密；辯方劉家俊溫和細緻，手法較少但針對帳目程序；專家難度雙方頻率上升，控方仍較多。</li><li>證人疲勞：只計法官提問／追問／重召提問，律師主問盤問唔計。同一證人每次出庭首兩條答案完整、唔會疲勞；第三條起答案變簡短、細節可能未有交代，冷靜度下降。已答兩條之後，決定區、頂欄冷靜度掣同重召名單先會顯示疲勞警告，唔會問一條就疲勞。休庭安撫／休息可回復疲勞。法庭管理選項要有觸發理由先解鎖：訓示雙方律師要有律師手法、反對爭拗或秩序問題發生過，安排證人支援要證人冷靜度偏低或已答兩條法官提問；無理由時會鎖定並講明未有需要，唔可以隨時用。每案最多用 2 次，掣面會寫明觸發理由同後果預覽，只影響管理同屬性，唔會鎖死正確裁定。</li><li>自然段落可重召任何已作供證人（包括對方證人，例如重召店長對質銀碼；名單按未解矛盾多少排序並列明理由）、批准休庭由警方索取全新證據——休庭係唯一取得後巷閉路電視片段（被告離開後實際路線）嘅機會，唔休庭就永遠冇呢段片段；已拒絕證物不能靠休庭取回內容。中段陳詞要睇表面證據仲成唔成立：控方指向扣起現金嘅關鍵一環（還款紀錄、後巷停留片段）被拒絕或未取得，只剩獨自在場同提袋離開，接納無須答辯申請可以係正確裁定，唔扣分；關鍵一環已呈堂就應聽完整個辯方案情。</li></ul></div>'+
  '<div class="help-sec"><h3>證物與反對</h3><ul><li>證物按控辯編號：控方證物 P-1、P-2……，辯方證物 D-1、D-2……，呈堂、檢視、筆記與判決書都以編號標示。律師先提出申請講明原因，新證據申請另交代來源；對方先講反對理由，呈交一方回應，聽完雙方你先裁定；你未看內容，只靠申請、來源、反對理由、回應與名稱裁定；裁定前只顯示證物封面（編號／名稱／來源），接納後撳檢視／查看先顯示簡單遊戲風證物圖片同內容，圖片可點「放大查看」放大，放大後按住拖動查看細節；拒絕就永遠唔顯示圖片，亦唔可以放大。警方調查員交代證物保存鏈後，警方小結、法官筆記同證物頁會顯示保存鏈圖。有限度接納只顯示遮蔽版摘要圖。拒絕須選理由，理由是否對應會影響評分與上訴風險。呈交申請只講證物性質同爭議，具體金額要接納檢視先顯示，拒絕咗唔會知金額。</li><li>有爭議證物可全份接納或拒絕接納；部分證物另有有限度接納（遮蔽無關部分，只呈與爭議有關的摘要，並限制用途與份量）。偏見大於證明價值的部分應遮蔽或拒絕，有關部分不必一併排除。</li><li>每條律師問題之前，律師會先交代邊個在場、幾時發生等事實背景，唔會講提問流程；證物呈交按次序：律師先提出申請講明原因，新證據申請另交代來源，對方先講反對理由，呈交一方回應，聽完雙方先俾你裁定接唔接納；問題反對同樣由反對律師先講明理由、聽埋提問一方回應，先俾你裁決。證人首次出庭會先出身份牌，列明姓名、身份同傳召原因。唔會突然跳去問一件未交代嘅事。</li><li>傳聞要分清：「某人有沒有講過」是證人親耳所聞的事實；「所講是否屬實」不能靠轉述證明。答案可交代經過，但不能用來證明轉述內容屬實。</li><li>反對成立，問題剔除，證人無需回答，法庭不會知道猜測答案。入門、標準裁定後有解釋；專家不設教學解釋，裁定後直接繼續聆訊。</li><li>還款紀錄由律師呈堂、唔係警方證人提交：兩筆還款分開幾日、合共接近但不等於已核實短少，單一紀錄唔可以定案，要結合已核實短少、保管證據、後巷路線、還款來源同店長可信度先夠判斷；辯方可呈堂來源紀錄解釋，法庭判斷解釋合唔合理。法官筆記「證物關係」有真節點網絡圖（可放大／縮小／平移，點節點跳去證物頁）同矛盾／印證連線清單：兩件證物都檢視先出現連線，紅色矛盾張力、綠色互相印證、啡色虛線證明範圍限制。</li><li>入門難度有原則提示與線索提示：查到重要線索時，審訊記錄會直接寫出「線索提示」，講明要留意邊一點；標準、專家沒有。專家多兩項矛盾細節（保險箱故障確認、送貨員手錶誤差）、評級門檻更高、錯誤扣分更重（失分另扣四分一，粗疏玩法唔可以靠乘數托高評級），頂欄亦不顯示難度。結果頁會列明查清關鍵疑點幾多、邊啲矛盾未查清、失分主因同升評級路徑；中段正確判無罪豁免參與封頂、全面仔細保底。</li></ul></div>'+
- '<div class="help-sec"><h3>裁決、量刑與生涯</h3><ul><li>裁決前選信心（不計分），宣判前請你確認。判有罪才入求情量刑（感化報告 → 刑罰種類 → 賠償分期與預覽）；判無罪直接處理轉介。判詞寫法之後要逐項對照證據：判斷每項事實係咪已由呈堂證據證明，判錯影響判詞分數同上訴風險；對照結果會即時自動拼成判詞段落，確認前可微調編輯，但只可引用已呈堂證物編號，引用未呈堂證物／金額會封鎖確認，改到同對照或裁決矛盾會即時提示。感化報告完整度按查清程度增減，入面有感化主任建議刑罰，量刑確認前會同你嘅選擇並排對照輕重（建議只按已呈堂材料）；量刑前感化主任會出庭，你可問還款能力、家庭／工作同再犯風險，答案只用已呈堂材料。可信度喺法官筆記有全證人疊加圖同逐位走勢圖，點按節點睇每次升跌原因；證據網絡圖點按節點跳去證物頁，之後一按返回。</li><li>轉介店長帳目後，三個月後有簡單認罪庭：控罪嚴重性只按第一輪已查清證據計，未查清唔會憑空加重。</li><li>審訊節奏只影響法官屬性（威嚴度、人情度、審慎度、決斷度、懵懂度；公正／洞察併入審慎，耐心併入人情，權威即威嚴），不扣分。屬性變化完案後一次總結；主頁同屬性頁嘅 pie chart 每格按該屬性佔五項總和嘅比例繪製，結算後屬性改變，比例即刻跟住變，未結算變化唔會喺審訊中途提前顯示。</li><li>上訴有三個層次：已呈堂證據直接推翻裁決基礎先推翻原判；程序／證據處理有缺陷但未足以直接改判，發還重審最合比例（輕量版只交代結果，唔實際重演重審）；理由不足維持原判。揀錯層次影響法官屬性同上訴處理分數。完案後有最關鍵證據對照、判詞段落、重玩對照（可自選任意兩已完成局並排比較，預設同真相上一局 vs 最新一局）同法官日誌（封面用你自定嘅法官圖像，可截圖、複製、下載文字或 PNG 圖片）；宣判後裁決會寫入生死冊頁面；上一宗裁定會成為生涯先例，律師會引用具體證物裁定調整陳詞重點，反對頻率亦微調最多 ±1 項（唔會失衡），但唔預設本案結果。難度建議按最近兩局查清率同評級：查得清建議升一級、查清率低建議降一級，唔自動改，可拒絕或唔再提示。生涯包括職級、公眾信任與晉升。</li></ul></div>');
+ '<div class="help-sec"><h3>裁決、量刑與生涯</h3><ul><li>裁決前選信心（不計分），宣判前請你確認。判有罪才入求情量刑（感化報告 → 刑罰種類 → 賠償分期與預覽）；判無罪直接處理轉介。判詞寫法之後要逐項對照證據：判斷每項事實係咪已由呈堂證據證明，判錯影響判詞分數同上訴風險；對照結果會即時自動拼成判詞段落，確認前可微調編輯，但只可引用已呈堂證物編號，引用未呈堂證物／金額會封鎖確認，改到同對照或裁決矛盾會即時提示。感化報告完整度按查清程度增減，入面有感化主任建議刑罰，量刑確認前會同你嘅選擇並排對照輕重（建議只按已呈堂材料）；量刑前感化主任會出庭，你可問還款能力、家庭／工作同再犯風險，答案只用已呈堂材料。可信度喺法官筆記有全證人疊加圖同逐位走勢圖，點按節點睇每次升跌原因；證據網絡圖點按節點跳去證物頁，之後一按返回。</li><li>轉介店長帳目後，三個月後有簡單認罪庭：控罪嚴重性只按第一輪已查清證據計，未查清唔會憑空加重。</li><li>審訊節奏只影響法官屬性（威嚴度、人情度、審慎度、決斷度、懵懂度；公正／洞察併入審慎，耐心併入人情，權威即威嚴），不扣分。屬性變化完案後一次總結；主頁同屬性頁嘅 pie chart 每格按該屬性佔五項總和嘅比例繪製，結算後屬性改變，比例即刻跟住變，未結算變化唔會喺審訊中途提前顯示。</li><li>上訴有三個層次：已呈堂證據直接推翻裁決基礎先推翻原判；程序／證據處理有缺陷但未足以直接改判，發還重審最合比例（輕量版只交代結果，唔實際重演重審）；理由不足維持原判。揀錯層次影響法官屬性同上訴處理分數。完案後有最關鍵證據對照、判詞段落、重玩對照（可自選任意兩已完成局並排比較，預設同真相上一局 vs 最新一局）同法官日誌（封面用你自定嘅法官圖像，可截圖、複製、下載文字或 PNG 圖片）；宣判後裁決會寫入生死冊頁面；上一宗裁定會成為生涯先例，律師會引用具體證物裁定調整陳詞重點，反對頻率亦微調最多 ±1 項（唔會失衡），但唔預設本案結果。難度建議按最近兩局查清率同評級：查得清建議升一級、查清率低建議降一級，唔自動改，可拒絕或唔再提示。生涯包括職級、公眾信任與晉升；每案只取最高分一次，屬性、公眾信任、已審結宗數同職級只按每案最高分嗰局計，重玩同一案唔累積、唔可以刷分升級，打得高過舊最高分先取代紀錄，同分保留先前紀錄。</li></ul></div>');
 }
 /* ===== 人物關係與證人簡介（合拼一版）：以被告為中心，
    每人一格同時交代關係、身份同傳召原因，唔再分開兩版重覆列人。
@@ -3774,7 +3825,7 @@ function renderHome(){
  '<div class="home-actions"><button class="btn brass" onclick="askStart()">開庭審理</button>'+
  '<button class="btn" onclick="newGame(ui.diff,true)">三分鐘試玩（新玩家 · 不計分）</button>'+
  ((meta.history&&meta.history.length)?'<button class="btn" onclick="showCompare()">重玩對照（已保存 '+meta.history.length+' 局）</button>':"")+'</div>'+review+'</div>'+
- '<p class="career-line">公眾信任 '+meta.trust+'／100 · 已審結 '+meta.casesDone+' 宗'+(meta.bestGrade?' · 最佳評級 '+meta.bestGrade:'')+' · 點按標題旁圖示查看法官屬性</p>'+
+ '<p class="career-line">'+esc(caseBestText())+' · 公眾信任 '+meta.trust+'／100 · 已審結 '+meta.casesDone+' 宗（每案只取最高分一次，重玩唔累積）'+(meta.bestGrade?' · 最佳評級 '+meta.bestGrade:'')+' · 點按標題旁圖示查看法官屬性</p>'+
  '</div>';
 }
 function resumeGame(){var sv=loadSave();if(sv){S=sv;ui.lastLogLen=S.log.length;render(true)}}
@@ -4240,8 +4291,9 @@ function journalText(r){
   "律師手法：控方 "+((S.tacticCount||{}).pros||0)+" 次、辯方 "+((S.tacticCount||{}).def||0)+" 次",
   "轉介："+(S.referral?"店長帳目已轉介，三個月後認罪庭判刑（嚴重性："+referralCase().level+"）":"未有轉介店長帳目"),
   "上訴："+appealLine+"（上訴處理 "+r.appealScore+"／3 分）",
-  "法官屬性變化："+attrLine,
-  "生涯："+meta.rank+" · 公眾信任 "+meta.trust+"／100 · 已審結 "+meta.casesDone+" 宗"];
+  "法官屬性變化（計入生涯）："+attrLine,
+  "本案最高分："+bestRunNote(),
+  "生涯："+meta.rank+" · 公眾信任 "+meta.trust+"／100 · 已審結 "+meta.casesDone+" 宗（每案只計一次）"];
  if(mitigationSummaryText())lines.push(mitigationSummaryText());
  var _losses=scoreLosses(r);
  lines.push(_losses.length?"失分主因："+_losses.slice(0,3).map(function(c){return c.name+" 失 "+c.lost+" 分"}).join("、"):"失分主因：無失分");
@@ -4516,8 +4568,9 @@ function endScreenHTML(){
   S._journalText=journalText(r);
   var referralText=S.referral?("店長轉介：三個月後認罪庭已判刑（"+(REFERRAL_SENTENCES.filter(function(x){return x.id===S.referralSentence})[0]||{}).title+"），嚴重性按第一輪已查清證據評定為「"+referralCase().level+"」。"):"店長帳目未有轉介跟進。";
   var shareByKey={};attrShares().forEach(function(r){shareByKey[r.key]=r.share});
-  var attrRows=ATTRS.map(function(a){var d=(S.appliedAttrs&&S.appliedAttrs[a[0]]!=null)?S.appliedAttrs[a[0]]:(S.attrDelta[a[0]]||0);
-   return '<span class="dot" style="background:'+a[2]+'"></span>'+a[1]+" "+(d>0?"+":"")+d+"（現 "+meta.attrs[a[0]]+"，佔 "+shareByKey[a[0]]+"%）"}).join("<br>");
+  var attrRows=ATTRS.map(function(a){var run=S.attrDelta[a[0]]||0;
+   var d=(S.appliedAttrs&&S.appliedAttrs[a[0]]!=null)?S.appliedAttrs[a[0]]:run;
+   return '<span class="dot" style="background:'+a[2]+'"></span>'+a[1]+" 本局 "+(run>0?"+":"")+run+" · 計入生涯 "+(d>0?"+":"")+d+"（現 "+meta.attrs[a[0]]+"，佔 "+shareByKey[a[0]]+"%）"}).join("<br>");
   var unresolved=CONTRADICTIONS.filter(function(c){return S.clueIds.indexOf(c.resolvedBy)<0});
   var need70=Math.ceil(maxKeyClues()*0.7);
   var clueDetail='<li><b>查清疑點明細</b>：關鍵疑點查清率 '+Math.round(keyCluesDone()/maxKeyClues()*100)+'%；矛盾查清 '+(CONTRADICTIONS.length-unresolved.length)+'／'+CONTRADICTIONS.length+' 項。'+
@@ -4550,9 +4603,10 @@ function endScreenHTML(){
   scoreLossHTML(r)+appealWhy+
   (mitigationSummaryText()?'<li><b>求情逐項裁定</b>：'+esc(mitigationSummaryText())+'</li>':"")+
   '<li><b>總分計算</b> <span class="pts">'+r.overall+' 分 · 評級 '+r.grade+'</span>：原始總分 '+r.total+' / 100'+(S.difficulty!=="normal"?'，乘'+DIFFS[S.difficulty].name+'難度乘數 '+DIFFS[S.difficulty].mult:'')+(r.expertPenalty?'，再扣專家錯誤扣分 '+r.expertPenalty+' 分（失分愈多扣愈重，粗疏玩法唔靠乘數托高）':'')+' = '+r.overall+' 分。'+(r.caps.length?'評級限制：'+r.caps.join('；')+'。':'')+'</li>'+'<li><b>升評級路徑</b>：'+esc(nextText)+'</li>'+
-  '<li><b>補充紀錄</b>：律師手法控方 '+((S.tacticCount||{}).pros||0)+' 次、辯方 '+((S.tacticCount||{}).def||0)+' 次'+(S.fatigueMissed?'；證人疲勞簡短回答 '+S.fatigueMissed+' 次（細節未有交代）':'；無證人疲勞簡短回答')+'。'+(S.precedent?'生涯先例影響律師反對頻率：'+((S.precedentObjShift||0)>0?'上一宗裁定令律師今次反對較密（+1 項，上限封頂）':(S.precedentObjShift||0)<0?'上一宗裁定令律師今次反對較疏（-1 項，上限封頂）':'今次反對頻率無調整')+'，唔預設本案結果。':'')+'</li></ul>'+
+  '<li><b>補充紀錄</b>：律師手法控方 '+((S.tacticCount||{}).pros||0)+' 次、辯方 '+((S.tacticCount||{}).def||0)+' 次'+(S.fatigueMissed?'；證人疲勞簡短回答 '+S.fatigueMissed+' 次（細節未有交代）':'；無證人疲勞簡短回答')+'。'+(S.precedent?'生涯先例影響律師反對頻率：'+((S.precedentObjShift||0)>0?'上一宗裁定令律師今次反對較密（+1 項，上限封頂）':(S.precedentObjShift||0)<0?'上一宗裁定令律師今次反對較疏（-1 項，上限封頂）':'今次反對頻率無調整')+'，唔預設本案結果。':'')+'</li>'+
+  '<li><b>本案最高分</b> <span class="pts">'+((S.caseBestInfo&&S.caseBestInfo.bestOverall)!=null?S.caseBestInfo.bestOverall:r.overall)+' 分</span>：'+esc(bestRunNote())+'</li></ul>'+
   '<h3 class="sec-title serif" id="sec-attrs">法官屬性總結（完案一次結算）</h3>'+attrPieHTML()+'<p>'+attrRows+'</p>'+
-  '<p class="hint">'+r.timeEffect.join("")+'審訊節奏不扣分，只影響屬性。</p>'+
+  '<p class="hint">'+r.timeEffect.join("")+'審訊節奏不扣分，只影響屬性。上面「計入生涯」係實際入帳嘅變化：每案只取最高分一次，未超越最高分嗰局計入 0，唔會累積刷分。</p>'+
   '<h3 class="sec-title serif" id="sec-exhibits">證物裁定回顧（列點）</h3><ul class="point-list">'+admRows+rejRows+'</ul>'+
   '<h3 class="sec-title serif" id="sec-key">最關鍵證據對照</h3>'+keyEvidenceRows()+'<p>'+esc(keyEvidenceVerdict(r))+'</p>'+
   (S.judgmentPara?'<h3 class="sec-title serif" id="sec-para">判詞段落（'+(S.judgmentEdited?"自動生成後經你微調":"自動生成")+'）</h3><div class="judgment-para"><p style="margin:0">'+esc(S.judgmentPara)+'</p>'+
@@ -4563,7 +4617,8 @@ function endScreenHTML(){
   '<div class="journal-card">'+journalCoverHTML(r)+journalBodyHTML()+'</div>'+
   '<div class="journal-actions"><button class="btn" onclick="copyJournal()">複製日誌文字</button><button class="btn" onclick="downloadJournal()">下載日誌文字</button><button class="btn brass" onclick="downloadJournalPNG()">下載日誌 PNG 圖片</button></div>'+
   '<p class="hint" id="journal-msg" role="status"></p>'+
-  '<h3 class="sec-title serif" id="sec-career">生涯</h3><p>'+meta.rank+' · 公眾信任 '+meta.trust+'／100（本局 '+(S.trustDelta>0?"+":"")+S.trustDelta+'）· 已審結 '+meta.casesDone+' 宗 · 最佳評級 '+(meta.bestGrade||"—")+'</p>'+
+  '<h3 class="sec-title serif" id="sec-career">生涯</h3><p>'+meta.rank+' · 公眾信任 '+meta.trust+'／100（本局計入 '+(S.trustDelta>0?"+":"")+S.trustDelta+'）· 已審結 '+meta.casesDone+' 宗（每案只計一次）· '+esc(caseBestText())+' · 最佳評級 '+(meta.bestGrade||"—")+'</p>'+
+  '<p class="hint">'+esc(bestRunNote())+'職級同晉升按已審結嘅唔同案件同公眾信任計，重玩同一案唔會刷到晉升。</p>'+
   '<p class="hint">新聞：'+(r.correct?"臨海市法院裁決獲公眾肯定，法官查清疑點、判詞嚴謹。":"臨海市法院裁決引起爭議，公眾關注證據是否查清。")+(S.referral?"店長帳目已轉介跟進。":"")+'</p>'+
   (r.biggest?'<p><b>重玩提示：</b>今局影響最大的一個決定是「'+esc(r.biggest.label)+'」。下局試試在這一步多查一點，或換個裁定，看看結果如何改變。</p>':"")+
   '<div class="home-actions"><button class="btn brass" onclick="newGame(S.difficulty,false)">再審一次（真相每局不同）</button>'+
