@@ -118,7 +118,7 @@ h1,h2,h3,.serif{font-family:"Noto Serif TC","Songti TC",serif;line-height:1.3}
 .clue-flag b{color:var(--brass)}
 .follow-btn{margin-top:10px;border:1.5px solid var(--qa-judge);background:var(--qa-judge-bg);color:var(--qa-judge);border-radius:999px;padding:6px 16px;font-weight:900}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.case-elem,.book-case-name{opacity:1!important;clip-path:none!important}.book-cover,.book-leaf{display:none!important}}
 .decision-zone{counter-reset:dz;border:2.5px solid var(--brass);border-radius:16px;background:color-mix(in srgb,var(--brass) 13%,var(--panel2));box-shadow:0 10px 26px rgba(29,37,49,.16);padding:14px;margin:16px 0}
 .dz-head{font-family:"Noto Serif TC",serif;font-weight:900;font-size:1.1rem;margin:0 0 10px}
 .dz-head small{display:block;font-family:"Noto Sans TC",sans-serif;font-weight:400;font-size:.92rem;color:var(--muted);margin-top:3px;line-height:1.55}
@@ -370,7 +370,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradi
 .chain-items{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
 .chain-items span{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 10px;font-size:.9rem}
 @media (max-width:720px){.chain-flow{grid-template-columns:1fr;gap:22px}.chain-step:not(:last-child){margin-right:0}.chain-step:not(:last-child)::after{right:50%;top:auto;bottom:-24px;transform:translateX(50%) rotate(90deg)}.chain-items{grid-template-columns:1fr}}
-/* 開庭：古老神話風生死冊翻頁（約六秒半，可跳過、只第一次自動播） */
+/* 開庭：古老神話風生死冊翻頁（約六秒半，每次開新案播，可跳過、設定可關） */
 .book-overlay{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:20px;overflow-y:auto;background:radial-gradient(2px 2px at 18% 22%,#ffe9b0 50%,transparent 51%),radial-gradient(1.6px 1.6px at 82% 16%,#fff3cf 50%,transparent 51%),radial-gradient(1.8px 1.8px at 68% 78%,#ffe9b0 50%,transparent 51%),radial-gradient(1.4px 1.4px at 28% 84%,#fff3cf 50%,transparent 51%),radial-gradient(ellipse at 50% 42%,rgba(154,107,31,.34),transparent 58%),linear-gradient(180deg,#070a12,#10182a 58%,#070a12);backdrop-filter:blur(3px)}
 .book-scene{position:relative;width:min(560px,94vw);text-align:center;color:#f0e6cf;padding:18px 0 6px}
 .myth-halo{position:absolute;left:50%;top:44%;width:min(520px,96vw);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:2px dashed rgba(229,195,116,.5);box-shadow:0 0 0 14px rgba(196,154,69,.06),0 0 70px rgba(196,154,69,.35),inset 0 0 70px rgba(196,154,69,.18);animation:halo-spin 26s linear infinite;pointer-events:none}
@@ -599,149 +599,167 @@ function judgeAvatar(){
  return {hair:cl(a.hair,5),glasses:cl(a.glasses,3),beard:cl(a.beard,3),skin:cl(a.skin,4),robe:cl(a.robe,5),robeStyle:cl(a.robeStyle,4)}}
 function judgeAvatarDesc(){var a=judgeAvatar();
  return AVATAR_HAIRS[a.hair]+"、"+AVATAR_GLASSES[a.glasses]+"、"+AVATAR_BEARDS[a.beard]+"、"+AVATAR_SKIN_NAMES[a.skin]+"、"+AVATAR_ROBE_NAMES[a.robe]+"、"+AVATAR_ROBE_STYLES[a.robeStyle]}
-/* 誇張動漫半身圖：粗黑線、銳利眼神、強陰影、寬肩同戲劇化手勢，
-   全部原創人物造型，唔抄任何現成角色、服裝或替身。
-   微表情只輕微郁眉角、眼瞼、視線同嘴角；唔加汗珠、呵欠、紅暈等符號，
-   專家模式幅度再收細，唔會變成測謊機。所有人物中性外貌，唔以樣貌暗示好壞。 */
-var JOJO_INK="#14100c";
-/* 鮮艷純色底 + 網點 + 放射速度線 + 黑色漫畫格邊，好似參考圖逐格主角海報 */
-function jojoBg(bg){
+/* ===== 人物圖像：砍掉重做（2026-12-25） =====
+   舊版正面對稱半身成套棄用。新構圖由零畫：細頭、寬肩肌肉、扭身斜構圖、
+   前景透視大手、時裝花紋布料、硬邊賽璐璐陰影、鮮艷純色底加速度線。
+   全部原創人物，唔抄任何現成角色／服裝。微表情只輕微郁眉、眼瞼、視線、嘴角，
+   專家模式幅度收細，唔加汗珠等符號，唔當測謊機；外貌中性，唔暗示好壞。 */
+var JOJO_INK="#120d08";
+var ART_SEQ=0;
+function artBg(bg,accent){
  var dots="",x,y,row=0;
- for(y=6;y<120;y+=11,row++)for(x=(row%2?11:5);x<120;x+=11)
-  dots+='<circle cx="'+x+'" cy="'+y+'" r="1.7" fill="#fff" opacity=".20"/>';
+ for(y=5;y<70;y+=9,row++)for(x=(row%2?112:104);x<122;x+=9)
+  dots+='<circle cx="'+x+'" cy="'+y+'" r="1.6" fill="#fff" opacity=".35"/>';
  var rays="",i,a;
- for(i=0;i<16;i++){a=i*Math.PI/8;
-  rays+='<path d="M60 52 L'+(60+92*Math.cos(a)).toFixed(1)+' '+(52+92*Math.sin(a)).toFixed(1)+'" stroke="#000" stroke-width="'+(i%2?2:4)+'" opacity=".16"/>'}
- return '<rect width="120" height="120" fill="'+bg+'"/>'+dots+rays+
- '<circle cx="60" cy="50" r="43" fill="#fff" opacity=".20"/>'+
- '<circle cx="60" cy="50" r="43" fill="none" stroke="#000" stroke-width="2.5" opacity=".28"/>'+
- '<path d="M0 120 L120 84 L120 120Z" fill="#000" opacity=".20"/>'+
- '<rect width="5" height="120" fill="#0d0d0d"/><rect x="115" width="5" height="120" fill="#0d0d0d"/>'}
-function jojoFaceSVG(mood,expert){
+ for(i=0;i<14;i++){a=i*Math.PI/7+0.2;
+  rays+='<path d="M57 40 L'+(57+105*Math.cos(a)).toFixed(1)+' '+(40+105*Math.sin(a)).toFixed(1)+'" stroke="#000" stroke-width="'+(i%2?2:4.5)+'" opacity=".14"/>'}
+ return '<rect width="120" height="120" fill="'+bg+'"/>'+rays+
+ '<path d="M-10 96 L130 30 L130 52 L-10 118Z" fill="#fff" opacity=".16"/>'+
+ '<path d="M-10 118 L130 52 L130 60 L-10 126Z" fill="'+(accent||"#ffd400")+'" opacity=".55"/>'+
+ '<circle cx="57" cy="38" r="34" fill="#fff" opacity=".22"/>'+
+ '<circle cx="57" cy="38" r="34" fill="none" stroke="#000" stroke-width="3" opacity=".3"/>'+dots+
+ '<rect width="6" height="120" fill="#0a0a0a"/><rect x="114" width="6" height="120" fill="#0a0a0a"/>'}
+function artPattern(kind,color,clipId){
+ var s="",i,j;
+ if(kind==="stripes"){for(i=-4;i<10;i++)s+='<path d="M'+(i*18)+' 122 L'+(i*18+34)+' 52 L'+(i*18+42)+' 52 L'+(i*18+8)+' 122Z" fill="'+color+'" opacity=".5"/>'}
+ else if(kind==="dots"){for(i=0;i<8;i++)for(j=0;j<5;j++)s+='<circle cx="'+(6+i*16+(j%2?8:0))+'" cy="'+(66+j*14)+'" r="3.4" fill="'+color+'" opacity=".55"/>'}
+ else if(kind==="diamonds"){for(i=0;i<7;i++)for(j=0;j<4;j++){var cx=8+i*18+(j%2?9:0),cy=70+j*16;
+  s+='<path d="M'+cx+' '+(cy-7)+' L'+(cx+7)+' '+cy+' L'+cx+' '+(cy+7)+' L'+(cx-7)+' '+cy+'Z" fill="none" stroke="'+color+'" stroke-width="2.4" opacity=".6"/>'}}
+ else if(kind==="stars"){for(i=0;i<6;i++)for(j=0;j<4;j++){var sx=12+i*20+(j%2?10:0),sy=72+j*15;
+  s+='<path d="M'+sx+' '+(sy-6)+' L'+(sx+1.8)+' '+(sy-1.8)+' L'+(sx+6)+' '+(sy-1.8)+' L'+(sx+2.6)+' '+(sy+1)+' L'+(sx+3.8)+' '+(sy+5.4)+' L'+sx+' '+(sy+2.6)+' L'+(sx-3.8)+' '+(sy+5.4)+' L'+(sx-2.6)+' '+(sy+1)+' L'+(sx-6)+' '+(sy-1.8)+' L'+(sx-1.8)+' '+(sy-1.8)+'Z" fill="'+color+'" opacity=".65"/>'}}
+ else if(kind==="checker"){for(i=0;i<9;i++)for(j=0;j<5;j++)if((i+j)%2===0)
+  s+='<rect x="'+(i*15-6)+'" y="'+(58+j*14)+'" width="15" height="14" fill="'+color+'" opacity=".4"/>'}
+ if(!s)return "";
+ return '<g clip-path="url(#'+clipId+')">'+s+'</g>'}
+/* 扭身軀幹：左肩向前推大、右肩退後，成個上身斜住；胸肌、腹肌線、硬陰影 */
+var TORSO_D="M-14 124 L-4 92 Q0 68 28 59 L57 68 L87 57 Q113 60 122 85 L134 124Z";
+function artTorso(outfit,skin,accent,pattern){
+ var ink=' stroke="'+JOJO_INK+'" stroke-width="4" stroke-linejoin="round"';
+ var cid="tc"+(++ART_SEQ);
+ return '<defs><clipPath id="'+cid+'"><path d="'+TORSO_D+'"/></clipPath></defs>'+
+ /* 粗頸 + 斜方肌 */
+ '<path d="M45 50 L69 50 L77 76 L37 76Z" fill="'+skin+'"'+ink+'/>'+
+ '<path d="M45 62 Q57 72 69 62 L74 76 L40 76Z" fill="#000" opacity=".28"/>'+
+ '<path d="M37 76 L57 68 L77 76 L70 84 L44 84Z" fill="'+skin+'"'+ink+'/>'+
+ /* 軀幹主體 */
+ '<path d="'+TORSO_D+'" fill="'+outfit+'"'+ink+'/>'+
+ artPattern(pattern,accent,cid)+
+ /* 賽璐璐硬陰影：右半身一刀切暗面 + 左肩高光 */
+ '<g clip-path="url(#'+cid+')">'+
+ '<path d="M84 54 L134 124 L86 124 Q94 88 84 54Z" fill="#000" opacity=".3"/>'+
+ '<path d="M-14 124 L-4 92 Q0 68 28 59 L34 84 L16 124Z" fill="#fff" opacity=".16"/>'+
+ /* 胸肌同腹肌線 */
+ '<path d="M14 88 Q32 76 52 83 M100 84 Q84 74 66 80 M57 84 L57 118 M38 100 Q57 106 76 100 M40 112 Q57 118 74 112" fill="none" stroke="#000" stroke-width="3" opacity=".32" stroke-linecap="round"/>'+
+ /* 時裝斜帶 */
+ '<path d="M6 124 L82 58 L96 65 L30 124Z" fill="'+accent+'" stroke="'+JOJO_INK+'" stroke-width="3" stroke-linejoin="round" opacity=".94"/>'+
+ '<path d="M18 118 L88 60" stroke="#000" stroke-width="2.4" opacity=".3"/>'+
+ '</g>'+
+ /* 金鏈 + 胸針 */
+ '<path d="M36 68 Q57 90 80 64" fill="none" stroke="#ffd400" stroke-width="3.6" stroke-dasharray="5.5 4"/>'+
+ '<circle cx="88" cy="86" r="7.5" fill="'+accent+'" stroke="'+JOJO_INK+'" stroke-width="3"/>'+
+ '<path d="M88 80.5 L90.2 85 L95 85 L91.2 88 L92.6 92.8 L88 90 L83.4 92.8 L84.8 88 L81 85 L85.8 85Z" fill="#fff" opacity=".92"/>'}
+/* 頭：細頭配寬肩；長形尖下巴、高顴骨、銳利五官，頭側向一邊 */
+function artFace(mood,expert){
  mood=mood||"normal";
  var k=expert?0.45:1;
- var gaze=mood==="uneasy"?1.4*k:0;
- var lid=mood==="tired"?2.4*k:mood==="tense"?0.9*k:0;
- var browIn=mood==="tense"?1.8*k:mood==="uneasy"?-1.1*k:0;
- var mouthDip=mood==="tense"?1.3*k:mood==="tired"?0.9*k:mood==="uneasy"?0.6*k:-0.6;
+ var gaze=mood==="uneasy"?1.1*k:0;
+ var lid=mood==="tired"?1.9*k:mood==="tense"?0.8*k:0;
+ var browIn=mood==="tense"?1.5*k:mood==="uneasy"?-0.9*k:0;
+ var mouthDip=mood==="tense"?1.1*k:mood==="tired"?0.8*k:mood==="uneasy"?0.5*k:-0.5;
  function eye(side){
-  var x0=side<0?36:84,x1=side<0?55:65,cx=side<0?46:74;
-  var topY=50+lid,botY=58-lid*0.3;
-  return '<path d="M'+x0+' '+(55+lid*0.4)+' L'+x1+' '+topY+' L'+(side<0?x1-2:x1+2)+' '+botY+' L'+(x0+(side<0?5:-5))+' '+(botY+1)+'Z" fill="#fff" stroke="'+JOJO_INK+'" stroke-width="2.6" stroke-linejoin="round"/>'+
-  '<path d="M'+(cx-3.6+gaze)+' '+(51+lid*0.5)+' L'+(cx+3.6+gaze)+' '+(51+lid*0.5)+' L'+(cx+2.4+gaze)+' '+(58-lid*0.3)+' L'+(cx-2.4+gaze)+' '+(58-lid*0.3)+'Z" fill="#123a4a"/>'+
-  '<circle cx="'+(cx-1.1+gaze)+'" cy="'+(53+lid*0.4)+'" r="1.4" fill="#fff"/>'+
-  /* 粗眼線拉出眼尾，銳利眼神 */
-  '<path d="M'+(x0+(side<0?-3:3))+' '+(57+lid*0.4)+' L'+x1+' '+(48.5+lid)+'" stroke="'+JOJO_INK+'" stroke-width="5" stroke-linecap="round"/>'+
-  '<path d="M'+(x0+(side<0?2:-2))+' 61 L'+(cx+(side<0?6:-6))+' 59.5" stroke="#000" stroke-width="1.8" opacity=".35" stroke-linecap="round"/>'}
- var browL='M33 '+(44-browIn*0.3)+' L56 '+(40.5+browIn)+' L56 '+(45.5+browIn)+' L34 49Z';
- var browR='M87 '+(44-browIn*0.3)+' L64 '+(40.5+browIn)+' L64 '+(45.5+browIn)+' L86 49Z';
- return /* 眉骨陰影：成排斜線壓落眼窩 */
- '<path d="M34 40 L86 40 L82 52 L64 47 L56 47 L38 52Z" fill="#000" opacity=".16"/>'+
+  var x0=side<0?-15:15,x1=side<0?-2.5:2.5,cx=side<0?-8.5:8.5;
+  var topY=-1+lid,botY=5.5-lid*0.3;
+  return '<path d="M'+x0+' '+(3+lid*0.4)+' L'+x1+' '+topY+' L'+(x1+(side<0?1.5:-1.5))+' '+botY+' L'+(x0+(side<0?4:-4))+' '+(botY+0.8)+'Z" fill="#fff" stroke="'+JOJO_INK+'" stroke-width="2.2" stroke-linejoin="round"/>'+
+  '<path d="M'+(cx-3+gaze)+' '+(0+lid*0.5)+' L'+(cx+3+gaze)+' '+(0+lid*0.5)+' L'+(cx+2+gaze)+' '+(5-lid*0.3)+' L'+(cx-2+gaze)+' '+(5-lid*0.3)+'Z" fill="#0e3a4a"/>'+
+  '<circle cx="'+(cx-0.9+gaze)+'" cy="'+(1.6+lid*0.4)+'" r="1.15" fill="#fff"/>'+
+  '<path d="M'+(x0+(side<0?-2.5:2.5))+' '+(4.6+lid*0.4)+' L'+x1+' '+(-2.4+lid)+'" stroke="'+JOJO_INK+'" stroke-width="4.2" stroke-linecap="round"/>'}
+ var browL='M-16 '+(-7-browIn*0.3)+' L-2 '+(-10+browIn)+' L-2 '+(-6+browIn)+' L-15.5 -3Z';
+ var browR='M16 '+(-7-browIn*0.3)+' L2 '+(-10+browIn)+' L2 '+(-6+browIn)+' L15.5 -3Z';
+ return '<path d="M-15 -11 L15 -11 L13 -1 L2.5 -4.5 L-2.5 -4.5 L-13 -1Z" fill="#000" opacity=".16"/>'+
  '<path d="'+browL+'" fill="'+JOJO_INK+'"/><path d="'+browR+'" fill="'+JOJO_INK+'"/>'+
  eye(-1)+eye(1)+
- /* 高顴骨 + 下頜排線陰影 */
- '<path d="M38 60 L47 76 M42 58 L50 72 M82 60 L73 76 M78 58 L70 72" stroke="#000" stroke-width="2" opacity=".22" stroke-linecap="round"/>'+
- '<path d="M62 56 L56 68 L64 70" fill="none" stroke="#7c4a2d" stroke-width="3" stroke-linejoin="round"/>'+
- '<path d="M64 70 L68 72" stroke="#000" stroke-width="2.2" opacity=".3" stroke-linecap="round"/>'+
- /* 嘴唇有形狀，唔係一條線 */
- '<path d="M49 '+(77+mouthDip*0.3)+' Q54 '+(73+mouthDip*0.3)+' 60 '+(76+mouthDip)+' Q66 '+(73+mouthDip*0.3)+' 71 '+(77+mouthDip*0.3)+' Q66 '+(83+mouthDip*0.4)+' 60 '+(83+mouthDip*0.4)+' Q54 '+(83+mouthDip*0.4)+' 49 '+(77+mouthDip*0.3)+'Z" fill="#b8544a" stroke="'+JOJO_INK+'" stroke-width="2.4" stroke-linejoin="round"/>'+
- '<path d="M50 '+(77.5+mouthDip*0.3)+' Q60 '+(79.5+mouthDip)+' 70 '+(77.5+mouthDip*0.3)+'" fill="none" stroke="'+JOJO_INK+'" stroke-width="2.2" stroke-linecap="round"/>'}
-function jojoHairSVG(style,col){
- var ink=' stroke="'+JOJO_INK+'" stroke-width="3.6" stroke-linejoin="round"';
- var shine='<path d="M40 24 L50 13 M68 15 L79 24" stroke="#fff" stroke-width="4" opacity=".38" stroke-linecap="round"/>'+
-  '<path d="M35 38 L44 29 M85 38 L76 29" stroke="#000" stroke-width="2.6" opacity=".4" stroke-linecap="round"/>';
- /* 雕塑感尖髮：向外向上爆開，兩邊鬢角拉尖 */
- var fringe='<path d="M31 46 L24 26 L35 32 L32 8 L47 24 L53 0 L63 22 L76 2 L80 26 L93 12 L90 46 L81 34 L72 44 L63 31 L53 44 L43 33 L35 44Z" fill="'+col+'"'+ink+'/>'+
-  '<path d="M31 46 L36 62 L40 45Z M89 46 L84 62 L80 45Z" fill="'+col+'"'+ink+'/>'+shine;
- if(style==="long")return '<path d="M20 120 L24 42 L33 14 L60 4 L87 14 L96 42 L100 120 L85 104 L88 56 L77 74 L79 32 L60 24 L41 32 L43 74 L32 56 L35 104Z" fill="'+col+'"'+ink+'/>'+
-  '<path d="M28 96 Q34 70 30 48 M92 96 Q86 70 90 48" fill="none" stroke="#fff" stroke-width="3.4" opacity=".3" stroke-linecap="round"/>'+fringe;
- if(style==="bun")return '<path d="M44 14 L50 -2 L60 8 L71 -3 L77 14 L66 22 L54 22Z" fill="'+col+'"'+ink+'/>'+
-  '<circle cx="60" cy="9" r="4" fill="#ffd400" stroke="'+JOJO_INK+'" stroke-width="2.4"/>'+fringe;
- if(style==="messy")return '<path d="M28 48 L20 26 L34 33 L30 6 L46 23 L52 0 L62 21 L76 1 L81 25 L96 10 L92 48 L81 35 L71 45 L61 32 L50 45 L40 35Z" fill="'+col+'"'+ink+'/>'+
-  '<path d="M28 48 L34 63 L39 46Z M92 48 L86 63 L81 46Z" fill="'+col+'"'+ink+'/>'+shine;
- if(style==="bald")return '<path d="M38 24 Q52 12 72 17" stroke="#fff" stroke-width="5" opacity=".5" fill="none" stroke-linecap="round"/>'+
-  '<path d="M32 36 L36 58 M88 36 L84 58" stroke="#000" stroke-width="2.6" opacity=".2" stroke-linecap="round"/>';
+ '<path d="M-13 8 L-7 17 M13 8 L7 17" stroke="#000" stroke-width="1.7" opacity=".2" stroke-linecap="round"/>'+
+ '<path d="M1.5 4 L-2.5 13 L3 14.5" fill="none" stroke="#7c4a2d" stroke-width="2.6" stroke-linejoin="round"/>'+
+ '<path d="M-6 '+(19+mouthDip*0.3)+' Q-3 '+(16.2+mouthDip*0.3)+' 0 '+(18.4+mouthDip)+' Q3 '+(16.2+mouthDip*0.3)+' 6 '+(19+mouthDip*0.3)+' Q3 '+(23.4+mouthDip*0.4)+' 0 '+(23.4+mouthDip*0.4)+' Q-3 '+(23.4+mouthDip*0.4)+' -6 '+(19+mouthDip*0.3)+'Z" fill="#b8544a" stroke="'+JOJO_INK+'" stroke-width="2" stroke-linejoin="round"/>'+
+ '<path d="M-5 '+(19.4+mouthDip*0.3)+' Q0 '+(20.8+mouthDip)+' 5 '+(19.4+mouthDip*0.3)+'" fill="none" stroke="'+JOJO_INK+'" stroke-width="1.9" stroke-linecap="round"/>'}
+function artHair(style,col){
+ var ink=' stroke="'+JOJO_INK+'" stroke-width="3.4" stroke-linejoin="round"';
+ var shine='<path d="M-11 -24 L-4 -33 M6 -34 L13 -26" stroke="#fff" stroke-width="3.4" opacity=".4" stroke-linecap="round"/>'+
+  '<path d="M-15 -12 L-9 -19 M15 -12 L9 -19" stroke="#000" stroke-width="2.2" opacity=".4" stroke-linecap="round"/>';
+ var fringe='<path d="M-17 -4 L-22 -22 L-13 -17 L-15 -36 L-5 -24 L-1 -42 L5 -25 L13 -40 L15 -22 L24 -31 L19 -4 L12 -14 L6 -4 L0 -16 L-6 -4 L-12 -14Z" fill="'+col+'"'+ink+'/>'+
+  '<path d="M-17 -4 L-14 9 L-11 -5Z M19 -4 L16 9 L13 -5Z" fill="'+col+'"'+ink+'/>'+shine;
+ if(style==="long")return '<path d="M-26 66 L-22 -8 L-14 -30 L2 -38 L17 -29 L24 -6 L30 62 L17 44 L19 2 L10 16 L11 -18 L1 -24 L-9 -18 L-8 16 L-17 0 L-15 46Z" fill="'+col+'"'+ink+'/>'+
+  '<path d="M-19 40 Q-15 12 -18 -8 M22 38 Q18 10 20 -6" fill="none" stroke="#fff" stroke-width="3" opacity=".3" stroke-linecap="round"/>'+fringe;
+ if(style==="bun")return '<path d="M-9 -32 L-4 -46 L3 -37 L11 -47 L15 -32 L5 -26 L-4 -26Z" fill="'+col+'"'+ink+'/>'+
+  '<circle cx="3" cy="-37" r="3.6" fill="#ffd400" stroke="'+JOJO_INK+'" stroke-width="2.2"/>'+fringe;
+ if(style==="messy")return '<path d="M-18 -3 L-26 -20 L-14 -15 L-17 -35 L-6 -23 L-2 -41 L4 -24 L13 -39 L15 -21 L25 -29 L20 -3 L12 -13 L6 -3 L0 -15 L-7 -3 L-13 -13Z" fill="'+col+'"'+ink+'/>'+
+  '<path d="M-18 -3 L-15 10 L-12 -4Z M20 -3 L17 10 L14 -4Z" fill="'+col+'"'+ink+'/>'+shine;
+ if(style==="bald")return '<path d="M-11 -22 Q1 -31 13 -26" stroke="#fff" stroke-width="4.4" opacity=".5" fill="none" stroke-linecap="round"/>';
  return fringe}
-function jojoTorsoSVG(outfit,skin,accent){
- accent=accent||"#ffd400";
- var ink=' stroke="'+JOJO_INK+'" stroke-width="4" stroke-linejoin="round"';
- return /* 粗頸 + 斜方肌 */
- '<path d="M44 54 L76 54 L82 82 L38 82Z" fill="'+skin+'"'+ink+'/>'+
- '<path d="M44 66 Q60 76 76 66 L79 82 L41 82Z" fill="#000" opacity=".24"/>'+
- /* 扭身寬肩：左肩高、右肩低，成個上身斜住 */
- '<path d="M-6 122 L3 94 Q9 70 38 62 L62 74 L88 58 Q112 64 119 90 L127 122Z" fill="'+outfit+'"'+ink+'/>'+
- '<path d="M88 58 Q112 64 119 90 L127 122 L90 122 Q96 86 88 58Z" fill="#000" opacity=".26"/>'+
- '<path d="M3 94 Q9 70 38 62 L46 84 L26 122 L-6 122Z" fill="#fff" opacity=".13"/>'+
- /* 胸肌同手臂肌肉線 */
- '<path d="M16 92 Q32 80 50 86 M104 88 Q90 78 74 82 M22 108 Q38 100 52 104" fill="none" stroke="#000" stroke-width="3" opacity=".34" stroke-linecap="round"/>'+
- /* 時裝斜帶 + 金鏈 + 胸針 */
- '<path d="M14 122 L76 64 L90 70 L38 122Z" fill="'+accent+'" stroke="'+JOJO_INK+'" stroke-width="3" stroke-linejoin="round" opacity=".92"/>'+
- '<path d="M38 70 Q60 92 84 66" fill="none" stroke="#ffd400" stroke-width="3.4" stroke-dasharray="5 4"/>'+
- '<circle cx="88" cy="88" r="7" fill="'+accent+'" stroke="'+JOJO_INK+'" stroke-width="3"/>'+
- '<path d="M88 83 L90 88 L95 88 L91 91 L92.5 96 L88 93 L83.5 96 L85 91 L81 88 L86 88Z" fill="#fff" opacity=".9"/>'}
-function jojoHeadSVG(skin,hairSvg,mood,expert,beard,glasses,tilt){
- var ink=' stroke="'+JOJO_INK+'" stroke-width="3.8" stroke-linejoin="round"';
- return '<g transform="translate(60 40) scale(0.82) rotate('+(tilt||-4)+') translate(-60 -48)">'+
- '<path d="M35 44 L23 50 L28 68 L36 62Z" fill="'+skin+'"'+ink+'/>'+
- '<path d="M85 44 L97 50 L92 68 L84 62Z" fill="'+skin+'"'+ink+'/>'+
- /* 長形尖下巴、闊額高顴骨 */
- '<path d="M35 28 Q60 16 85 28 L83 54 L73 77 L60 91 L47 77 L37 54Z" fill="'+skin+'"'+ink+'/>'+
- '<path d="M73 34 L83 54 L73 77 L65 58 L67 38Z" fill="#000" opacity=".15"/>'+
- '<path d="M40 58 L48 78 L60 88 L52 66Z" fill="#fff" opacity=".14"/>'+
- hairSvg+jojoFaceSVG(mood,expert)+(beard||"")+(glasses||"")+'</g>'}
-function jojoPoseSVG(pose,outfit,skin,accent){
- var ink=' stroke="'+JOJO_INK+'" stroke-width="3.8" stroke-linejoin="round"';
- /* 前景大手：透視放大，戲劇化姿勢嘅主角 */
- if(pose==="point")return '<path d="M82 104 L114 72 L126 88 L102 122 L84 118Z" fill="'+outfit+'"'+ink+'/>'+
-  '<path d="M92 82 L104 50 L111 54 L106 70 L120 60 L124 70 L110 86 L96 92Z" fill="'+skin+'"'+ink+'/>'+
-  '<path d="M100 74 L110 68 M98 84 L108 80" stroke="'+JOJO_INK+'" stroke-width="2.6" stroke-linecap="round"/>'+
-  '<circle cx="107" cy="52" r="4.5" fill="'+(accent||"#ffd400")+'" stroke="'+JOJO_INK+'" stroke-width="2.6"/>';
- if(pose==="fist")return '<path d="M-4 122 L6 92 L36 84 L44 108 L34 122Z" fill="'+outfit+'"'+ink+'/>'+
-  '<path d="M8 96 L20 78 L42 76 L52 90 L46 110 L22 114 L8 108Z" fill="'+skin+'"'+ink+'/>'+
-  '<path d="M18 82 L19 98 M30 79 L31 97 M41 81 L40 97" stroke="'+JOJO_INK+'" stroke-width="2.8" stroke-linecap="round"/>'+
-  '<path d="M12 104 Q28 98 46 102" fill="none" stroke="#000" stroke-width="2.4" opacity=".3"/>';
- if(pose==="gavel")return '<path d="M82 104 L110 76 L122 90 L100 120 L84 116Z" fill="'+outfit+'"'+ink+'/>'+
-  '<path d="M94 88 L116 52" stroke="#5d3a17" stroke-width="8" stroke-linecap="round"/>'+
-  '<path d="M98 34 L126 52 L116 68 L88 50Z" fill="#8a5a2b"'+ink+'/>'+
-  '<path d="M104 40 L120 51 M96 48 L112 59" stroke="#ffd400" stroke-width="4" stroke-linecap="round"/>'+
-  '<path d="M88 84 L104 74 L112 88 L98 100 L86 94Z" fill="'+skin+'"'+ink+'/>';
- /* palm：張開大手掌推向鏡頭 */
- return '<path d="M84 110 L108 88 L122 102 L106 124 L86 120Z" fill="'+outfit+'"'+ink+'/>'+
- '<path d="M92 96 L92 66 L99 66 L101 84 L106 58 L113 60 L112 82 L119 64 L125 68 L118 92 L106 104 L94 104Z" fill="'+skin+'"'+ink+'/>'+
- '<path d="M98 92 Q106 86 114 90 M100 100 Q107 96 112 98" fill="none" stroke="'+JOJO_INK+'" stroke-width="2.4" stroke-linecap="round"/>'}
+function artHead(skin,hairSvg,mood,expert,beard,glasses,tilt){
+ var ink=' stroke="'+JOJO_INK+'" stroke-width="3.4" stroke-linejoin="round"';
+ return '<g transform="translate(57 40) rotate('+(tilt||-4)+')">'+
+ '<path d="M-16 -6 L-24 -1 L-20 12 L-15 7Z" fill="'+skin+'"'+ink+'/>'+
+ '<path d="M17 -6 L25 -1 L21 12 L16 7Z" fill="'+skin+'"'+ink+'/>'+
+ '<path d="M-16 -16 Q1 -25 17 -16 L15 7 L8 23 L0.5 31 L-7 23 L-14.5 7Z" fill="'+skin+'"'+ink+'/>'+
+ '<path d="M9 -14 L15 7 L8 23 L3.5 6 L5 -12Z" fill="#000" opacity=".15"/>'+
+ '<path d="M-12 5 L-7 20 L0.5 28 L-4 9Z" fill="#fff" opacity=".14"/>'+
+ hairSvg+artFace(mood,expert)+(beard||"")+(glasses||"")+'</g>'}
+/* 前景大手：透視放大，佔畫面一角，戲劇化姿勢主角 */
+function artPose(pose,outfit,skin,accent){
+ var ink=' stroke="'+JOJO_INK+'" stroke-width="3.6" stroke-linejoin="round"';
+ if(pose==="point")return /* 手臂由右肩伸向鏡頭，食指指向觀眾上方 */
+  '<path d="M84 70 L108 44 L120 56 L102 86 L86 84Z" fill="'+outfit+'"'+ink+'/>'+
+  '<path d="M96 52 L98 22 L105 21 L107 40 L117 30 L122 37 L112 56 L101 62Z" fill="'+skin+'"'+ink+'/>'+
+  '<path d="M102 46 L112 40 M101 55 L110 50" stroke="'+JOJO_INK+'" stroke-width="2.4" stroke-linecap="round"/>'+
+  '<circle cx="101.5" cy="24" r="4" fill="'+(accent||"#ffd400")+'" stroke="'+JOJO_INK+'" stroke-width="2.4"/>';
+ if(pose==="fist")return /* 左下前景大拳頭， knuckles 向鏡頭 */
+  '<path d="M-8 124 L2 96 L30 88 L40 108 L32 124Z" fill="'+outfit+'"'+ink+'/>'+
+  '<path d="M2 100 L12 80 L38 76 L50 90 L44 112 L18 118 L4 112Z" fill="'+skin+'"'+ink+'/>'+
+  '<path d="M13 84 L14 100 M24 81 L25 99 M35 82 L34 100" stroke="'+JOJO_INK+'" stroke-width="2.6" stroke-linecap="round"/>'+
+  '<path d="M8 108 Q24 101 42 106" fill="none" stroke="#000" stroke-width="2.2" opacity=".3"/>';
+ if(pose==="gavel")return /* 法官舉槌，槌頭佔右上角 */
+  '<path d="M84 72 L108 48 L119 60 L100 88 L85 85Z" fill="'+outfit+'"'+ink+'/>'+
+  '<path d="M100 58 L118 26" stroke="#5d3a17" stroke-width="7.5" stroke-linecap="round"/>'+
+  '<path d="M104 12 L130 28 L121 43 L95 27Z" fill="#8a5a2b"'+ink+'/>'+
+  '<path d="M109 17 L124 27 M102 25 L117 35" stroke="#ffd400" stroke-width="3.6" stroke-linecap="round"/>'+
+  '<path d="M94 54 L108 45 L115 57 L101 68 L92 63Z" fill="'+skin+'"'+ink+'/>';
+ /* palm：右下張開大手掌推向鏡頭，五指分明 */
+ return '<path d="M82 96 L104 78 L118 90 L104 118 L84 114Z" fill="'+outfit+'"'+ink+'/>'+
+ '<path d="M88 98 L86 70 L93 69 L95 86 L100 60 L107 61 L106 84 L113 66 L119 70 L112 94 L100 106 L90 106Z" fill="'+skin+'"'+ink+'/>'+
+ '<path d="M92 94 Q100 88 108 92 M94 101 Q100 97 106 99" fill="none" stroke="'+JOJO_INK+'" stroke-width="2.2" stroke-linecap="round"/>'}
 function robeDetailSVG(style,robe){
  var gold="#d9b96a",ink=' stroke="'+JOJO_INK+'" stroke-width="3" stroke-linejoin="round"';
- if(style===1)return '<path d="M4 120 L12 84 L34 76 L28 120Z" fill="'+robe+'"'+ink+'/>'+
-  '<path d="M116 120 L108 84 L86 76 L92 120Z" fill="'+robe+'"'+ink+'/>'+
-  '<path d="M10 108 L30 104 M110 108 L90 104" stroke="'+gold+'" stroke-width="5"/>'+
-  '<path d="M40 72 L60 92 L80 72 L68 66 L60 78 L52 66Z" fill="#f7f5ee"'+ink+'/>'+
-  '<path d="M44 76 L60 94 L76 76" fill="none" stroke="'+gold+'" stroke-width="4"/>';
- if(style===2)return '<path d="M42 64 L78 64 L74 84 L60 76 L46 84Z" fill="'+robe+'"'+ink+'/>'+
-  '<path d="M42 64 L78 64" stroke="'+gold+'" stroke-width="4"/>'+
-  '<circle cx="60" cy="76" r="6" fill="'+gold+'"'+ink+'/>'+
-  '<path d="M60 82 L60 120" stroke="'+gold+'" stroke-width="4"/>'+
-  '<path d="M48 96 L72 96 M48 108 L72 108" stroke="#000" stroke-width="2.4" opacity=".3"/>';
- if(style===3)return '<path d="M38 70 L60 96 L82 70 L69 64 L60 78 L51 64Z" fill="#f7f5ee"'+ink+'/>'+
-  '<path d="M42 76 L60 98 L78 76 M47 84 L60 102 L73 84" fill="none" stroke="'+gold+'" stroke-width="3.6"/>'+
-  '<circle cx="60" cy="110" r="8" fill="none" stroke="'+gold+'" stroke-width="3.4"/>'+
-  '<path d="M60 104 L60 114 M53 108 L67 108 M53 108 L50 113 L56 113Z M67 108 L64 113 L70 113Z" fill="none" stroke="'+gold+'" stroke-width="2.2" stroke-linejoin="round"/>';
- return '<path d="M38 70 L60 96 L82 70 L68 64 L60 78 L52 64Z" fill="#f7f5ee"'+ink+'/>'+
-  '<path d="M43 77 L60 97 L77 77" fill="none" stroke="'+gold+'" stroke-width="4.4"/>'+
-  '<path d="M60 97 L60 120" stroke="#000" stroke-width="2.6" opacity=".35"/>'}
+ if(style===1)return '<path d="M-6 124 L2 88 L26 78 L20 124Z" fill="'+robe+'"'+ink+'/>'+
+  '<path d="M120 124 L112 88 L88 78 L94 124Z" fill="'+robe+'"'+ink+'/>'+
+  '<path d="M0 112 L22 107 M114 112 L92 107" stroke="'+gold+'" stroke-width="4.6"/>'+
+  '<path d="M36 66 L57 88 L78 66 L66 60 L57 72 L48 60Z" fill="#f7f5ee"'+ink+'/>'+
+  '<path d="M40 71 L57 90 L74 71" fill="none" stroke="'+gold+'" stroke-width="3.8"/>';
+ if(style===2)return '<path d="M38 58 L76 58 L72 80 L57 71 L42 80Z" fill="'+robe+'"'+ink+'/>'+
+  '<path d="M38 58 L76 58" stroke="'+gold+'" stroke-width="4"/>'+
+  '<circle cx="57" cy="72" r="5.6" fill="'+gold+'"'+ink+'/>'+
+  '<path d="M57 78 L57 124" stroke="'+gold+'" stroke-width="3.8"/>';
+ if(style===3)return '<path d="M34 64 L57 92 L80 64 L66 58 L57 72 L48 58Z" fill="#f7f5ee"'+ink+'/>'+
+  '<path d="M38 70 L57 94 L76 70 M43 78 L57 98 L71 78" fill="none" stroke="'+gold+'" stroke-width="3.4"/>'+
+  '<circle cx="57" cy="108" r="7.5" fill="none" stroke="'+gold+'" stroke-width="3.2"/>'+
+  '<path d="M57 102 L57 112 M51 106 L63 106" stroke="'+gold+'" stroke-width="2.2"/>';
+ return '<path d="M34 64 L57 92 L80 64 L65 58 L57 72 L49 58Z" fill="#f7f5ee"'+ink+'/>'+
+  '<path d="M39 71 L57 93 L75 71" fill="none" stroke="'+gold+'" stroke-width="4.2"/>'+
+  '<path d="M57 93 L57 124" stroke="#000" stroke-width="2.4" opacity=".35"/>'}
 function judgeAvatarSVG(av){
  var a=av||judgeAvatar(),skin=AVATAR_SKINS[a.skin],robe=AVATAR_ROBES[a.robe];
  var hairCol=a.hair===4?"#c9ccd4":"#241a12";
  var hairStyle=a.hair===1?"long":a.hair===2?"bun":a.hair===3?"bald":"short";
  var beard="";
- if(a.beard===1)beard='<path d="M45 72 L60 66 L75 72 L70 80 L60 77 L50 80Z" fill="'+hairCol+'" stroke="'+JOJO_INK+'" stroke-width="2.6" stroke-linejoin="round"/>';
- else if(a.beard===2)beard='<path d="M36 54 L42 84 L60 94 L78 84 L84 54 L72 74 L60 78 L48 74Z" fill="'+hairCol+'" stroke="'+JOJO_INK+'" stroke-width="3" stroke-linejoin="round"/>';
+ if(a.beard===1)beard='<path d="M-8 15 L0.5 11 L9 15 L5.5 20 L0.5 18 L-4.5 20Z" fill="'+hairCol+'" stroke="'+JOJO_INK+'" stroke-width="2.2" stroke-linejoin="round"/>';
+ else if(a.beard===2)beard='<path d="M-14 2 L-10 22 L0.5 30 L11 22 L15 2 L7 16 L0.5 19 L-6 16Z" fill="'+hairCol+'" stroke="'+JOJO_INK+'" stroke-width="2.6" stroke-linejoin="round"/>';
  var glasses="";
- if(a.glasses===1)glasses='<g fill="none" stroke="'+JOJO_INK+'" stroke-width="3.6"><circle cx="46" cy="55" r="13"/><circle cx="74" cy="55" r="13"/><path d="M59 53 L61 53 M33 50 L27 46 M87 50 L93 46"/></g>';
- else if(a.glasses===2)glasses='<g fill="none" stroke="'+JOJO_INK+'" stroke-width="3.6"><path d="M32 44 L59 44 L57 66 L34 66Z"/><path d="M61 44 L88 44 L86 66 L63 66Z"/><path d="M59 52 L61 52"/></g>';
- return '<svg viewBox="0 0 120 120" aria-hidden="true">'+jojoBg("#7c3aed")+
- jojoTorsoSVG(robe,skin,"#ffd400")+robeDetailSVG(a.robeStyle,robe)+
- jojoHeadSVG(skin,jojoHairSVG(hairStyle,hairCol),"normal",false,beard,glasses,-5)+
- jojoPoseSVG("gavel",robe,skin,"#ffd400")+'</svg>'}
+ if(a.glasses===1)glasses='<g fill="none" stroke="'+JOJO_INK+'" stroke-width="3"><circle cx="-8.5" cy="1" r="9.5"/><circle cx="8.5" cy="1" r="9.5"/><path d="M1 -1 L0 -1 M-18 -2 L-23 -6 M18 -2 L23 -6"/></g>';
+ else if(a.glasses===2)glasses='<g fill="none" stroke="'+JOJO_INK+'" stroke-width="3"><path d="M-18 -7 L0 -7 L-1.5 9 L-16.5 9Z"/><path d="M1 -7 L18 -7 L16.5 9 L2.5 9Z"/></g>';
+ return '<svg viewBox="0 0 120 120" aria-hidden="true">'+artBg("#7c3aed","#ffd400")+
+ artTorso(robe,skin,"#ffd400","diamonds")+robeDetailSVG(a.robeStyle,robe)+
+ artHead(skin,artHair(hairStyle,hairCol),"normal",false,beard,glasses,-5)+
+ artPose("gavel",robe,skin,"#ffd400")+'</svg>'}
 function judgeAvatarHTML(size){
  return '<span class="judge-avatar" style="width:'+size+'px;height:'+size+'px" role="img" aria-label="你的法官圖像：'+esc(judgeAvatarDesc())+'">'+judgeAvatarSVG()+'</span>'}
 function showAvatarPicker(){
@@ -767,18 +785,18 @@ function setAvatarOpt(key,val){var a=judgeAvatar();a[key]=val;meta.judgeAvatar=a
    表情按冷靜度／疲勞變化：正常、不安、緊張、疲勞微表情。
    鮮艷純色底、誇張肌肉寬肩、銳利五官、扭身前景大手、時裝斜帶金鏈；全部原創，唔以樣貌暗示好壞。 */
 var PERSON_ART={
- manager:{name:"馬國強",skin:1,hair:"short",hairCol:"#20242c",beard:"moustache",outfit:"#c2185b",accent:"#ffd400",bg:"#7b1fa2",kind:"tie",pose:"fist",tilt:-6},
- morning:{name:"何佩儀",skin:0,hair:"long",hairCol:"#5e35b1",outfit:"#ffd400",accent:"#00897b",bg:"#00a651",kind:"apron",pose:"palm",tilt:5,earring:1},
- driver:{name:"梁家輝",skin:2,hair:"cap",hairCol:"#2b2118",outfit:"#fb8c00",accent:"#ffea00",bg:"#00acc1",kind:"vest",pose:"point",tilt:-5},
- police:{name:"鄭文浩",skin:1,hair:"policeCap",hairCol:"#1c1c1c",outfit:"#16265c",accent:"#ffd400",bg:"#2962ff",kind:"uniform",pose:"fist",tilt:4},
- former:{name:"陳美玲",skin:0,hair:"bun",hairCol:"#311b5e",outfit:"#00a676",accent:"#ffffff",bg:"#ff4081",kind:"cardigan",pose:"palm",tilt:-5,earring:1},
- technician:{name:"周偉倫",skin:1,hair:"short",hairCol:"#0d47a1",glasses:"square",outfit:"#6a1b9a",accent:"#ffd400",bg:"#00bfa5",kind:"polo",pose:"point",tilt:6},
- defendant:{name:"陳志明",skin:1,hair:"messy",hairCol:"#1f2430",outfit:"#4527a0",accent:"#00e5ff",bg:"#fb8c00",kind:"hoodie",pose:"palm",tilt:-7},
- prosLawyer:{name:"黃敏儀",skin:0,hair:"long",hairCol:"#14100c",outfit:"#1a237e",accent:"#ffd400",bg:"#c2185b",kind:"suit",pose:"point",tilt:5,earring:1},
- defLawyer:{name:"劉家俊",skin:1,hair:"short",hairCol:"#4e2600",glasses:"round",outfit:"#33691e",accent:"#ffd400",bg:"#00a651",kind:"tie",pose:"point",tilt:-4},
- clerk:{name:"書記員",skin:2,hair:"bun",hairCol:"#1c1c1c",outfit:"#37474f",accent:"#ffffff",bg:"#ffb300",kind:"suit",pose:"palm",tilt:4},
- probation:{name:"何姑娘",skin:0,hair:"bun",hairCol:"#6a1b4d",glasses:"round",outfit:"#4a148c",accent:"#ffffff",bg:"#ec407a",kind:"cardigan",pose:"palm",tilt:-4,earring:1},
- social:{name:"林社工",skin:1,hair:"long",hairCol:"#7b1f00",outfit:"#558b2f",accent:"#ffffff",bg:"#00acc1",kind:"cardigan",pose:"palm",tilt:5}};
+ manager:{name:"馬國強",skin:1,hair:"short",hairCol:"#20242c",beard:"moustache",outfit:"#c2185b",accent:"#ffd400",bg:"#7b1fa2",kind:"tie",pose:"fist",tilt:-6,pattern:"stripes"},
+ morning:{name:"何佩儀",skin:0,hair:"long",hairCol:"#5e35b1",outfit:"#ffd400",accent:"#00897b",bg:"#00a651",kind:"apron",pose:"palm",tilt:5,pattern:"dots",flip:1,earring:1},
+ driver:{name:"梁家輝",skin:2,hair:"cap",hairCol:"#2b2118",outfit:"#fb8c00",accent:"#ffea00",bg:"#00acc1",kind:"vest",pose:"point",tilt:-5,pattern:"checker"},
+ police:{name:"鄭文浩",skin:1,hair:"policeCap",hairCol:"#1c1c1c",outfit:"#16265c",accent:"#ffd400",bg:"#2962ff",kind:"uniform",pose:"fist",tilt:4,pattern:"stripes",flip:1},
+ former:{name:"陳美玲",skin:0,hair:"bun",hairCol:"#311b5e",outfit:"#00a676",accent:"#ffffff",bg:"#ff4081",kind:"cardigan",pose:"palm",tilt:-5,pattern:"diamonds",earring:1},
+ technician:{name:"周偉倫",skin:1,hair:"short",hairCol:"#0d47a1",glasses:"square",outfit:"#6a1b9a",accent:"#ffd400",bg:"#00bfa5",kind:"polo",pose:"point",tilt:6,pattern:"checker",flip:1},
+ defendant:{name:"陳志明",skin:1,hair:"messy",hairCol:"#1f2430",outfit:"#4527a0",accent:"#00e5ff",bg:"#fb8c00",kind:"hoodie",pose:"palm",tilt:-7,pattern:"stars"},
+ prosLawyer:{name:"黃敏儀",skin:0,hair:"long",hairCol:"#14100c",outfit:"#1a237e",accent:"#ffd400",bg:"#c2185b",kind:"suit",pose:"point",tilt:5,pattern:"stripes",flip:1,earring:1},
+ defLawyer:{name:"劉家俊",skin:1,hair:"short",hairCol:"#4e2600",glasses:"round",outfit:"#33691e",accent:"#ffd400",bg:"#00a651",kind:"tie",pose:"point",tilt:-4,pattern:"diamonds"},
+ clerk:{name:"書記員",skin:2,hair:"bun",hairCol:"#1c1c1c",outfit:"#37474f",accent:"#ffffff",bg:"#ffb300",kind:"suit",pose:"palm",tilt:4,pattern:"dots",flip:1},
+ probation:{name:"何姑娘",skin:0,hair:"bun",hairCol:"#6a1b4d",glasses:"round",outfit:"#4a148c",accent:"#ffffff",bg:"#ec407a",kind:"cardigan",pose:"palm",tilt:-4,pattern:"stars",earring:1},
+ social:{name:"林社工",skin:1,hair:"long",hairCol:"#7b1f00",outfit:"#558b2f",accent:"#ffffff",bg:"#00acc1",kind:"cardigan",pose:"palm",tilt:5,pattern:"dots",flip:1}};
 /* 人物身份色唯一來源：頂欄名牌、對話標籤、案情簡介、問答回顧共用，
    同一個人永遠同一隻色，唔再按「提問／回答」角色換色。 */
 var PERSON_COLORS={judge:"#6b3fa0",prosLawyer:"#1d5fa8",defLawyer:"#0f766e",
@@ -804,30 +822,31 @@ function personPortraitSVG(id,mood){
  var a=PERSON_ART[id];if(!a)return "";
  mood=mood||personMood(id);
  var skin=AVATAR_SKINS[a.skin],hair=a.hairCol;
- var ink=' stroke="'+JOJO_INK+'" stroke-width="3.2" stroke-linejoin="round"';
+ var ink=' stroke="'+JOJO_INK+'" stroke-width="3" stroke-linejoin="round"';
  var hairSvg="";
- if(a.hair==="cap")hairSvg='<path d="M29 44 L34 14 L60 6 L86 14 L91 40 L76 27 L63 39 L50 25 L39 39Z" fill="#fb8c00"'+ink+'/><path d="M16 37 L104 37 L96 47 L24 47Z" fill="#14100c"'+ink+'/><path d="M42 20 L60 12 L78 20" fill="none" stroke="#fff" stroke-width="3.4" opacity=".5"/>';
- else if(a.hair==="policeCap")hairSvg='<path d="M28 43 L33 12 L60 5 L87 12 L92 39 L77 26 L64 38 L51 24 L40 38Z" fill="#16265c"'+ink+'/><path d="M15 36 L105 36 L97 47 L23 47Z" fill="#0a1230"'+ink+'/><circle cx="60" cy="26" r="8.5" fill="#d9b96a"'+ink+'/><path d="M60 20 L62.5 24.5 L67 24.5 L63.5 27.5 L64.8 32 L60 29.2 L55.2 32 L56.5 27.5 L53 24.5 L57.5 24.5Z" fill="#22304a"/>';
- else hairSvg=jojoHairSVG(a.hair,hair);
+ if(a.hair==="cap")hairSvg='<path d="M-17 -8 L-13 -30 L1 -37 L15 -30 L19 -10 L7 -20 L0 -10 L-8 -21 L-14 -10Z" fill="#fb8c00"'+ink+'/><path d="M-27 -12 L28 -12 L21 -3 L-20 -3Z" fill="#14100c"'+ink+'/><path d="M-9 -27 L1 -32 L11 -27" fill="none" stroke="#fff" stroke-width="3" opacity=".5"/>';
+ else if(a.hair==="policeCap")hairSvg='<path d="M-17 -9 L-13 -32 L1 -38 L15 -32 L19 -11 L7 -21 L0 -11 L-8 -22 L-14 -11Z" fill="#16265c"'+ink+'/><path d="M-27 -13 L28 -13 L21 -4 L-20 -4Z" fill="#0a1230"'+ink+'/><circle cx="1" cy="-24" r="6.5" fill="#d9b96a"'+ink+'/><path d="M1 -28.5 L2.8 -25 L6.5 -25 L3.6 -22.8 L4.7 -19.2 L1 -21.4 L-2.7 -19.2 L-1.6 -22.8 L-4.5 -25 L-0.8 -25Z" fill="#22304a"/>';
+ else hairSvg=artHair(a.hair,hair);
  var outfit="";
- if(a.kind==="tie")outfit='<path d="M39 70 L60 94 L81 70 L68 64 L60 78 L52 64Z" fill="#f7f5ee"'+ink+'/><path d="M55 78 L65 78 L63 112 L60 119 L57 112Z" fill="'+a.accent+'"'+ink+'/>';
- else if(a.kind==="suit")outfit='<path d="M39 70 L60 96 L81 70 L68 64 L60 79 L52 64Z" fill="'+a.accent+'"'+ink+'/><path d="M39 70 L52 64 L60 96 L47 120 L30 120Z M81 70 L68 64 L60 96 L73 120 L90 120Z" fill="#000" opacity=".22"/>';
- else if(a.kind==="apron")outfit='<path d="M38 76 L82 76 L88 120 L32 120Z" fill="'+a.accent+'"'+ink+'/><path d="M47 76 L60 90 L73 76" stroke="#0b5a52" stroke-width="5" fill="none"/><rect x="48" y="102" width="24" height="15" fill="#0b5a52"'+ink+'/>';
- else if(a.kind==="vest")outfit='<path d="M27 78 L46 71 L50 120 L20 120Z M93 78 L74 71 L70 120 L100 120Z" fill="'+a.accent+'"'+ink+'/><path d="M22 104 L98 104 L98 112 L22 112Z" fill="#c9ccd4"'+ink+'/>';
- else if(a.kind==="uniform")outfit='<path d="M39 70 L60 92 L81 70 L68 64 L60 77 L52 64Z" fill="#8fb4d9"'+ink+'/><path d="M14 84 L38 78 L40 88 L16 94Z M106 84 L82 78 L80 88 L104 94Z" fill="'+a.accent+'"'+ink+'/><circle cx="86" cy="108" r="7" fill="'+a.accent+'"'+ink+'/><path d="M60 92 L60 120" stroke="#101c2e" stroke-width="3.4"/>';
- else if(a.kind==="hoodie")outfit='<path d="M35 76 Q60 96 85 76 L77 64 Q60 79 43 64Z" fill="'+a.accent+'"'+ink+'/><path d="M52 90 L50 108 M68 90 L70 108" stroke="#f7f5ee" stroke-width="4" stroke-linecap="round"/><rect x="42" y="108" width="36" height="12" fill="#000" opacity=".18"'+ink+'/>';
- else if(a.kind==="polo")outfit='<path d="M39 70 L60 92 L81 70 L67 63 L60 76 L53 63Z" fill="'+a.accent+'"'+ink+'/><path d="M60 92 L60 120" stroke="#0b5a52" stroke-width="3.4"/>';
- else outfit='<path d="M41 70 L60 98 L79 70 L67 64 L60 78 L53 64Z" fill="'+a.accent+'"'+ink+'/><circle cx="60" cy="105" r="3.2" fill="#000" opacity=".3"/><circle cx="60" cy="115" r="3.2" fill="#000" opacity=".3"/>';
+ if(a.kind==="tie")outfit='<path d="M35 64 L57 88 L79 64 L66 58 L57 72 L48 58Z" fill="#f7f5ee"'+ink+'/><path d="M52.5 72 L61.5 72 L59.5 108 L57 115 L54.5 108Z" fill="'+a.accent+'"'+ink+'/>';
+ else if(a.kind==="suit")outfit='<path d="M35 64 L57 90 L79 64 L66 58 L57 73 L48 58Z" fill="'+a.accent+'"'+ink+'/><path d="M35 64 L48 58 L57 90 L45 124 L26 124Z M79 64 L66 58 L57 90 L69 124 L88 124Z" fill="#000" opacity=".22"/>';
+ else if(a.kind==="apron")outfit='<path d="M34 72 L80 72 L86 124 L28 124Z" fill="'+a.accent+'"'+ink+'/><path d="M43 72 L57 86 L71 72" stroke="#0b5a52" stroke-width="4.6" fill="none"/><rect x="45" y="100" width="24" height="15" fill="#0b5a52"'+ink+'/>';
+ else if(a.kind==="vest")outfit='<path d="M22 74 L42 66 L46 124 L14 124Z M92 74 L72 66 L68 124 L100 124Z" fill="'+a.accent+'"'+ink+'/><path d="M16 102 L98 102 L98 110 L16 110Z" fill="#c9ccd4"'+ink+'/>';
+ else if(a.kind==="uniform")outfit='<path d="M35 64 L57 86 L79 64 L66 58 L57 71 L48 58Z" fill="#8fb4d9"'+ink+'/><path d="M8 80 L34 74 L36 84 L10 90Z M106 80 L80 74 L78 84 L104 90Z" fill="'+a.accent+'"'+ink+'/><circle cx="84" cy="104" r="6.5" fill="'+a.accent+'"'+ink+'/><path d="M57 86 L57 124" stroke="#101c2e" stroke-width="3.2"/>';
+ else if(a.kind==="hoodie")outfit='<path d="M31 70 Q57 90 83 70 L75 58 Q57 73 39 58Z" fill="'+a.accent+'"'+ink+'/><path d="M49 85 L47 104 M65 85 L67 104" stroke="#f7f5ee" stroke-width="3.8" stroke-linecap="round"/><rect x="39" y="106" width="36" height="12" fill="#000" opacity=".18"'+ink+'/>';
+ else if(a.kind==="polo")outfit='<path d="M35 64 L57 86 L79 64 L65 57 L57 70 L49 57Z" fill="'+a.accent+'"'+ink+'/><path d="M57 86 L57 124" stroke="#0b5a52" stroke-width="3.2"/>';
+ else outfit='<path d="M37 64 L57 92 L77 64 L65 58 L57 72 L49 58Z" fill="'+a.accent+'"'+ink+'/><circle cx="57" cy="102" r="3" fill="#000" opacity=".3"/><circle cx="57" cy="112" r="3" fill="#000" opacity=".3"/>';
  var expert=S&&S.difficulty==="expert";
- var beard=a.beard==="moustache"?'<path d="M45 72 L60 66 L75 72 L70 80 L60 77 L50 80Z" fill="'+hair+'" stroke="'+JOJO_INK+'" stroke-width="2.6" stroke-linejoin="round"/>':"";
+ var beard=a.beard==="moustache"?'<path d="M-8 15 L0.5 11 L9 15 L5.5 20 L0.5 18 L-4.5 20Z" fill="'+hair+'" stroke="'+JOJO_INK+'" stroke-width="2.2" stroke-linejoin="round"/>':"";
  var glasses="";
- if(a.glasses==="round")glasses='<g fill="none" stroke="'+JOJO_INK+'" stroke-width="3.6"><circle cx="46" cy="55" r="13"/><circle cx="74" cy="55" r="13"/><path d="M59 53 L61 53"/></g>';
- else if(a.glasses==="square")glasses='<g fill="none" stroke="'+JOJO_INK+'" stroke-width="3.6"><path d="M32 44 L59 44 L57 66 L34 66Z"/><path d="M61 44 L88 44 L86 66 L63 66Z"/><path d="M59 52 L61 52"/></g>';
- var earring=a.earring?'<circle cx="30" cy="62" r="4.5" fill="none" stroke="#ffd400" stroke-width="3"/>':'';
- return '<svg viewBox="0 0 120 120" aria-hidden="true">'+jojoBg(a.bg)+
- jojoTorsoSVG(a.outfit,skin,a.accent)+outfit+
- jojoHeadSVG(skin,hairSvg,mood,expert,beard,glasses,a.tilt)+earring+
- jojoPoseSVG(a.pose||"palm",a.outfit,skin,a.accent)+'</svg>'}
+ if(a.glasses==="round")glasses='<g fill="none" stroke="'+JOJO_INK+'" stroke-width="3"><circle cx="-8.5" cy="1" r="9.5"/><circle cx="8.5" cy="1" r="9.5"/></g>';
+ else if(a.glasses==="square")glasses='<g fill="none" stroke="'+JOJO_INK+'" stroke-width="3"><path d="M-18 -7 L0 -7 L-1.5 9 L-16.5 9Z"/><path d="M1 -7 L18 -7 L16.5 9 L2.5 9Z"/></g>';
+ var earring=a.earring?'<circle cx="35" cy="54" r="3.6" fill="none" stroke="#ffd400" stroke-width="2.6"/>':'';
+ var figure=artTorso(a.outfit,skin,a.accent,a.pattern)+outfit+
+  artHead(skin,hairSvg,mood,expert,beard,glasses,a.tilt)+earring+
+  artPose(a.pose||"palm",a.outfit,skin,a.accent);
+ if(a.flip)figure='<g transform="translate(120 0) scale(-1 1)">'+figure+'</g>';
+ return '<svg viewBox="0 0 120 120" aria-hidden="true">'+artBg(a.bg,a.accent)+figure+'</svg>'}
 function personPortraitHTML(id,size,mood){
  if(id==="judge")return judgeAvatarHTML(size||54);
  var a=PERSON_ART[id];if(!a)return "";
@@ -1565,9 +1584,7 @@ var QUESTION_WHY={
 var meta=null,S=null,ui={menu:false,diff:"easy",confirm:null,noteFilter:"all",credSel:null,cmpA:null,cmpB:null,evZoom:1,evPanX:0,evPanY:0,lastLogLen:null,exhibitZoom:1,exhibitZoomId:null,opening:false};
 function defaultMeta(){return {attrs:{dignity:50,compassion:50,prudence:50,decisiveness:50,naivety:50},casesDone:0,bestGrade:null,tutorialDone:false,fontLarge:false,sound:true,difficulty:"easy",trust:50,rank:"裁判官",lastReview:null,lastResult:null,precedent:null,history:[],diffSuggestOff:false,diffSuggestDismissedAt:-1,judgeAvatar:null,openingAnim:true,openingSeen:false}}
 function loadMeta(){try{meta=JSON.parse(localStorage.getItem(META_KEY)||"null")||defaultMeta()}catch(e){meta=defaultMeta()}
- var hadOpeningSeen=meta.openingSeen!==undefined;
  var d=defaultMeta();for(var k in d)if(meta[k]===undefined)meta[k]=d[k];
- if(!hadOpeningSeen&&(meta.casesDone>0||(meta.history&&meta.history.length)))meta.openingSeen=true;
  meta.attrs=mergeAttrValues(meta.attrs);
  ui.diff=meta.difficulty||"easy";return meta}
 function saveMeta(){try{localStorage.setItem(META_KEY,JSON.stringify(meta))}catch(e){}}
@@ -3044,7 +3061,7 @@ function showAttrs(){
 }
 function showHelp(){
  openSheet(sheetHead("玩法 · 生死冊 - 模擬法官")+
- '<div class="help-sec"><h3>《生死冊 - 模擬法官》</h3><p>你係臨海市法院法官，聽證供、裁定證物同反對、查清矛盾，再裁決。新玩家可先玩主頁「三分鐘試玩」。法官同人物係鮮艷純色底嘅誇張動漫半身圖像（粗線條、銳利五官、寬肩肌肉、扭身前景大手、時裝斜帶金鏈，全部原創造型）；法官圖像可喺主頁點按頭像自定（髮型、眼鏡、鬍鬚、膚色、法袍顏色同法袍款式：經典、寬袖、高領、鑲邊），儲存喺本機，唔使上傳相。案情簡介同法官筆記有人物關係與證人簡介合拼一版，以被告為中心，一格睇晒關係、邊方傳召同傳召原因。開庭生死冊翻頁動畫約六秒、只會第一次自動播，案件元素（便利店、收銀機、保險箱、封條、閉路電視）會逐一出現，最後案件名寫入冊，可點「跳過動畫」即時開庭，亦可喺主頁「…」選單關閉或重播；生死冊法槌聲亦可喺同一選單開關。</p></div>'+
+ '<div class="help-sec"><h3>《生死冊 - 模擬法官》</h3><p>你係臨海市法院法官，聽證供、裁定證物同反對、查清矛盾，再裁決。新玩家可先玩主頁「三分鐘試玩」。法官同人物係鮮艷純色底嘅誇張動漫半身圖像（粗線條、銳利五官、寬肩肌肉、扭身前景大手、時裝斜帶金鏈，全部原創造型）；法官圖像可喺主頁點按頭像自定（髮型、眼鏡、鬍鬚、膚色、法袍顏色同法袍款式：經典、寬袖、高領、鑲邊），儲存喺本機，唔使上傳相。案情簡介同法官筆記有人物關係與證人簡介合拼一版，以被告為中心，一格睇晒關係、邊方傳召同傳召原因。開庭生死冊翻頁動畫約六秒、每次開新案自動播，案件元素（便利店、收銀機、保險箱、封條、閉路電視）會逐一出現，最後案件名寫入冊，可點「跳過動畫」即時開庭，亦可喺主頁「…」選單關閉或重播；生死冊法槌聲亦可喺同一選單開關。</p></div>'+
  '<div class="help-sec"><h3>三步上手</h3><ol><li><b>聽證供</b>：每個人有固定身份色，頂欄名牌、對話標籤、案情簡介同問答回顧用同一隻色；證人圖像只會隨冷靜度／疲勞輕微郁眉角、眼瞼同嘴角，唔加汗珠、呵欠等符號，唔會用文字標示表情，專家模式幅度更細——微表情唔係測謊機，判斷可信度要睇證供同證據。</li><li><b>作裁定</b>：所有選擇都在金色決定區，編號按鈕一按即定，亦可用鍵盤數字鍵 1–9。</li><li><b>查疑點後裁決</b>：控方須證明至排除合理疑點。</li></ol></div>'+
  '<div class="help-sec"><h3>傳召與提問</h3><ul><li>按真實法庭次序：答辯 → 控方證人 → 中段陳詞 → 辯方證人（被告最後，可作供或緘默）→ 結案陳詞（控方先、辯方回應）→ 裁決 → 求情量刑。</li><li>同方證人由你揀傳召次序。每位證人經主問、盤問、覆問，再到法官提問；答案尾有「追問」按鈕。</li><li>律師用引導、複合、施壓等手法時，你可介入要求澄清重問、警告律師，或不介入。控方黃敏儀性格進取，手法較頻密；辯方劉家俊溫和細緻，手法較少但針對帳目程序；專家難度雙方頻率上升，控方仍較多。</li><li>證人疲勞：只計法官提問／追問／重召提問，律師主問盤問唔計。同一證人每次出庭首兩條答案完整、唔會疲勞；第三條起答案變簡短、細節可能未有交代，冷靜度下降。已答兩條之後，決定區、頂欄冷靜度掣同重召名單先會顯示疲勞警告，唔會問一條就疲勞。休庭安撫／休息可回復疲勞。法庭管理選項要有觸發理由先解鎖：訓示雙方律師要有律師手法、反對爭拗或秩序問題發生過，安排證人支援要證人冷靜度偏低或已答兩條法官提問；無理由時會鎖定並講明未有需要，唔可以隨時用。每案最多用 2 次，掣面會寫明觸發理由同後果預覽，只影響管理同屬性，唔會鎖死正確裁定。</li><li>自然段落可重召任何已作供證人（包括對方證人，例如重召店長對質銀碼；名單按未解矛盾多少排序並列明理由）、批准休庭由警方索取全新證據；已拒絕證物不能靠休庭取回內容。</li></ul></div>'+
  '<div class="help-sec"><h3>證物與反對</h3><ul><li>證物按控辯編號：控方證物 P-1、P-2……，辯方證物 D-1、D-2……，呈堂、檢視、筆記與判決書都以編號標示。律師先講明呈交原因，你未看內容只靠原因與名稱裁定；裁定前只顯示證物封面（編號／名稱），接納後撳檢視／查看先顯示簡單遊戲風證物圖片同內容，圖片可點「放大查看」放大，放大後按住拖動查看細節；拒絕就永遠唔顯示圖片，亦唔可以放大。警方調查員交代證物保存鏈後，警方小結、法官筆記同證物頁會顯示保存鏈圖。有限度接納只顯示遮蔽版摘要圖。拒絕須選理由，理由是否對應會影響評分與上訴風險。</li><li>有爭議證物可全份接納或拒絕接納；部分證物另有有限度接納（遮蔽無關部分，只呈與爭議有關的摘要，並限制用途與份量）。偏見大於證明價值的部分應遮蔽或拒絕，有關部分不必一併排除。</li><li>每條律師問題之前，律師會先交代邊個在場、幾時發生等事實背景，唔會講提問流程；證物呈交之前會講明呈交原因；反對會聽埋提問一方回應，先俾你裁決。唔會突然跳去問一件未交代嘅事。</li><li>傳聞要分清：「某人有沒有講過」是證人親耳所聞的事實；「所講是否屬實」不能靠轉述證明。答案可交代經過，但不能用來證明轉述內容屬實。</li><li>反對成立，問題剔除，證人無需回答，法庭不會知道猜測答案。入門、標準裁定後有解釋；專家不設教學解釋，裁定後直接繼續聆訊。</li><li>法官筆記「證物關係」有真節點網絡圖（可放大／縮小／平移，點節點跳去證物頁）同矛盾／印證連線清單：兩件證物都檢視先出現連線，紅色矛盾張力、綠色互相印證、啡色虛線證明範圍限制。</li><li>入門難度有原則提示與線索旗；標準、專家沒有。專家多兩項矛盾細節（保險箱故障確認、送貨員手錶誤差）、評級門檻更高，頂欄亦不顯示難度。</li></ul></div>'+
@@ -3120,7 +3137,7 @@ function menuAction(a){
  if(a==="help"){ui.menu=false;render();showHelp()}
  else if(a==="font"){meta.fontLarge=!meta.fontLarge;saveMeta();document.documentElement.classList.toggle("font-lg",meta.fontLarge);render()}
  else if(a==="sound"){meta.sound=!meta.sound;saveMeta();render();if(meta.sound)gavel()}
- else if(a==="openingAnim"){if(meta.openingAnim===false){meta.openingAnim=true;meta.openingSeen=false}else meta.openingAnim=false;saveMeta();render()}
+ else if(a==="openingAnim"){meta.openingAnim=meta.openingAnim===false?true:false;saveMeta();render()}
 }
 function confirmBox(){
  if(!ui.confirm)return "";
@@ -3158,7 +3175,7 @@ function renderHome(){
   '<button onclick="menuAction(\'help\')">玩法<span class="val">›</span></button>'+
   '<button onclick="menuAction(\'font\')">字體大小<span class="val">'+(meta.fontLarge?"大字":"標準")+'</span></button>'+
   '<button onclick="menuAction(\'sound\')">生死冊法槌聲<span class="val">'+(meta.sound?"開啟":"關閉")+'</span></button>'+
-  '<button onclick="menuAction(\'openingAnim\')">開場動畫<span class="val">'+(meta.openingAnim===false?"關閉":meta.openingSeen?"只第一次（已播）":"只第一次")+'</span></button></div>':"";
+  '<button onclick="menuAction(\'openingAnim\')">開場動畫<span class="val">'+(meta.openingAnim===false?"關閉":"每次開新案")+'</span></button></div>':"";
  var review=meta.lastReview?'<div class="review-card"><b>上局回顧</b> <span class="hint">'+meta.lastReview.date+' · '+DIFFS[meta.lastReview.difficulty].name+' · 評級 '+meta.lastReview.grade+'（'+meta.lastReview.overall+' 分）· '+(meta.lastReview.verdict==="guilty"?"罪名成立":"罪名不成立")+'</span>'+
   (meta.lastReview.note?'<p style="margin:8px 0 0"><b>我的筆記：</b>'+esc(meta.lastReview.note)+'</p>':'<p class="hint" style="margin:8px 0 0">上局沒有寫下筆記。</p>')+
   (meta.lastReview.clues&&meta.lastReview.clues.length?'<p class="hint" style="margin:6px 0 0">線索 '+meta.lastReview.clues.length+' 條，可在開庭後於法官筆記對照今局。</p>':"")+'</div>':"";
@@ -3516,12 +3533,10 @@ function keyEvidenceVerdict(r){
  if(!depSeen)return "你未有檢視最關鍵證據 D-2 · 銀行夜間存款紀錄——下局記得存款金額與封條狀態先係驗證辯方說法嘅核心。";
  if(r.correct)return "你有檢視最關鍵證據 D-2，並作出與真相相符嘅裁決。";
  return "你已檢視最關鍵證據 D-2，但裁決仍與真相不符——對照上面判詞理由逐項結果，睇下邊項事實認定出錯。"}
-/* ===== 開庭：生死冊翻頁動畫（只第一次自動播，可跳過、可在設定關閉／重播） ===== */
+/* ===== 開庭：生死冊翻頁動畫（每次開新案播，可跳過、可在設定關閉） ===== */
 function openingAnimOn(){
- if(meta&&meta.openingAnim===false)return false;
- if(meta&&meta.openingSeen)return false;
- try{if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return false}catch(e){}
- return true}
+ /* 每次開新案都播；只有玩家喺設定關閉先唔播。舊版 openingSeen 遷移令舊玩家永遠見唔到，已移除。 */
+ return !(meta&&meta.openingAnim===false)}
 function openingElemSVG(kind){
  var ink=' stroke="#2b2110" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"';
  if(kind==="store")return '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 20 L12 8 L36 8 L40 20Z" fill="#a83a32"'+ink+'/><path d="M12 20 L12 40 L36 40 L36 20" fill="#f7efdb"'+ink+'/><rect x="18" y="27" width="12" height="13" fill="#7fc4e8"'+ink+'/><path d="M8 20 Q12 25 16 20 Q20 25 24 20 Q28 25 32 20 Q36 25 40 20" fill="none"'+ink+'/></svg>';
@@ -3547,7 +3562,7 @@ function openingBookHTML(){
  '<div class="book-cover"><span class="book-title">生死冊</span><small>模擬法官</small></div></div>'+
  '<p style="margin:0 0 12px;font-weight:900;position:relative;z-index:2">翻開生死冊，案件一開庭……</p>'+
  '<button type="button" class="btn brass" onclick="finishOpening()">跳過動畫，直接開庭</button>'+
- '<p class="hint" style="color:#cbbd97;position:relative;z-index:2">開場動畫約六秒，只會第一次自動播；可在主頁「…」選單關閉或重播。</p></div></div>'}
+ '<p class="hint" style="color:#cbbd97;position:relative;z-index:2">開場動畫約六秒，每次開新案自動播；可在主頁「…」選單關閉。</p></div></div>'}
 function startTrial(){
  if(!S)return;
  if(!openingAnimOn()){ui.opening=false;S.screen="trial";saveGame();render(true);return}
@@ -3558,7 +3573,6 @@ function finishOpening(){
  if(ui.openingTimer){clearTimeout(ui.openingTimer);ui.openingTimer=null}
  if(!ui.opening)return;
  ui.opening=false;
- if(meta&&!meta.openingSeen){meta.openingSeen=true;saveMeta()}
  if(S&&S.screen==="brief"){S.screen="trial";saveGame();render(true)}
  else render()}
 /* ===== 裁決寫入生死冊 ===== */
