@@ -643,6 +643,66 @@ body{line-height:1.6}
  .qa-card p{font-size:1.03rem}
  .dialogue{gap:10px}
 }
+
+/* ===== 法官名稱輸入（2026-12-25 Ka）+ 日誌／結果頁排版重檢 ===== */
+.judge-name-row{display:flex;gap:8px;align-items:stretch;margin:6px 0 4px}
+.judge-name-row input{flex:1;min-width:0;min-height:48px;font:inherit;font-size:16px;border:1.5px solid var(--brass2);border-radius:12px;background:var(--panel2);color:var(--ink);padding:10px 13px}
+.judge-name-row input:focus-visible{outline:3px solid var(--brass2);outline-offset:2px}
+.dice-btn{flex:none;width:52px;min-height:48px;display:grid;place-items:center;border:1.5px solid var(--brass2);border-radius:12px;background:color-mix(in srgb,var(--brass) 14%,var(--panel2));color:var(--brass);padding:6px}
+.dice-btn svg{width:30px;height:30px;display:block}
+.dice-btn.rolling svg{animation:dice-roll .45s ease}
+@keyframes dice-roll{0%{transform:rotate(0)}40%{transform:rotate(-24deg) scale(1.12)}100%{transform:rotate(0)}}
+.avatar-btn span{max-width:82px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.person-pill .judge-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 結果頁頭：頭像／評級／總分三格固定，說明逐行排，唔再擠埋一舊斷行 */
+.result-head{display:grid;grid-template-columns:72px auto minmax(0,1fr);gap:16px;align-items:center;margin:14px 0 6px}
+.result-head .judge-avatar{width:72px;height:72px}
+.result-head .rh-line{display:block;margin-top:3px;line-height:1.55;text-wrap:pretty}
+@media (max-width:560px){.result-head{grid-template-columns:60px auto minmax(0,1fr);gap:12px}.result-head .judge-avatar{width:60px;height:60px}}
+.score-list li,.point-list li{text-wrap:pretty;overflow-wrap:break-word}
+.verdict-book .nowrap{white-space:nowrap}
+.verdict-book .book-sign{min-width:0}
+.verdict-book .book-sign .sign-name{font-family:"Noto Serif TC",serif;font-size:1.08rem;color:#22304a;overflow-wrap:anywhere}
+/* 法官日誌：封面 + 逐行標籤／內容，唔再一舊 pre 純文字 */
+.journal-cover>div{min-width:0}
+.journal-cover p{line-height:1.55;overflow-wrap:break-word}
+.journal-cover .cover-judge{font-family:"Noto Serif TC",serif;font-weight:900;color:#f0e6cf;font-size:1.08rem}
+.journal-rows{margin:14px 0 2px;border-top:1px dashed rgba(196,154,69,.45)}
+.j-row{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;padding:8px 0;border-bottom:1px dashed rgba(196,154,69,.32);line-height:1.6}
+.j-row dt{color:#e5c374;font-weight:900}
+.j-row dd{margin:0;min-width:0;overflow-wrap:break-word;text-wrap:pretty}
+.j-row.j-wide{grid-template-columns:1fr;gap:2px}
+.journal-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.journal-actions .btn{width:100%;padding:12px 8px}
+@media (max-width:560px){
+ .journal-cover{grid-template-columns:84px minmax(0,1fr);gap:12px;padding:13px}
+ .journal-cover .judge-avatar{width:84px;height:84px}
+ .journal-cover h3{font-size:1.12rem;line-height:1.35}
+ .journal-cover p{font-size:.92rem}
+ .j-row{grid-template-columns:82px minmax(0,1fr);gap:9px;padding:7px 0}
+ .journal-actions{grid-template-columns:1fr 1fr}
+ .journal-actions .btn.brass{grid-column:1/-1}
+}
+/* 重玩對照表：手機唔橫捲，欄寬固定自動斷行 */
+.cmp-wrap{overflow-x:visible}
+.cmp{table-layout:fixed}
+.cmp th:first-child{width:24%}
+.cmp th,.cmp td{overflow-wrap:break-word;word-break:break-word}
+
+/* 全版排版重檢補修：inline 固定尺寸唔好蓋過手機欄寬；長名牌／標題唔溢出 */
+.journal-cover .judge-avatar{width:100%!important;height:auto!important;aspect-ratio:1/1}
+.result-head .judge-avatar{width:100%!important;height:auto!important;aspect-ratio:1/1}
+.avatar-preview .judge-avatar{width:62px!important;height:62px!important}
+.rel-person .judge-avatar{width:100%!important;height:auto!important;aspect-ratio:1/1}
+.person-pill{overflow:hidden}
+.person-pill .judge-name{min-width:0}
+.tb-title{overflow:hidden;text-overflow:ellipsis}
+.status-row .cur-stage{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.exhibit-cover>div{min-width:0;overflow-wrap:break-word}
+@media (max-width:640px){
+ .home-head h1{font-size:clamp(15px,5.4vw,24px)}
+ .avatar-btn span{max-width:56px}
+}
 </style>
 </head>
 <body>
@@ -838,9 +898,36 @@ function normalizeAvatar(a){
   robe:cl(a.robe,2,0),bg:cl(a.bg,8,0)}}
 function judgeAvatar(){
  return normalizeAvatar((typeof meta!=="undefined"&&meta&&meta.judgeAvatar)||{})}
-function judgeAvatarDesc(){var a=judgeAvatar();
- return AVATAR_GENDERS[a.gender]+" · "+AVATAR_HAIRS[a.gender][a.hair]+" · "+
-  AVATAR_GLASSES[a.glasses]+" · "+AVATAR_ROBES[a.robe]+" · "+AVATAR_BG_NAMES[a.bg]+"背景"}
+/* 法官名稱（2026-12-25 Ka）：玩家自輸入，旁邊骰仔隨機生成；
+   儲喺 meta（本機），顯示喺主頁、審訊名牌、案情、裁決記錄同法官日誌。
+   外貌描述（女法官・長髮・背景…）睇圖已經知、寫出嚟無用，全部拎走。 */
+function judgeName(){return (typeof meta!=="undefined"&&meta&&meta.judgeName?String(meta.judgeName):"").trim().slice(0,12)}
+function judgeTitle(){var n=judgeName();return n?n+" 法官":"法官"}
+var JUDGE_SURNAMES="陳李張劉黃周吳鄭王林何郭馬羅梁謝宋唐許韓馮鄧曹彭曾蕭田董袁潘蔣蔡余葉蘇程魏呂丁任沈姚盧姜崔鍾譚陸汪范金石廖賈夏韋傅方白鄒孟熊秦邱江尹薛閻段雷侯龍史陶黎賀顧毛郝龔邵萬錢嚴覃武莫孔向湯";
+var JUDGE_GIVEN="子文嘉欣家俊志強美玲慧敏建國淑芬國華小明玉蘭春梅秋菊冬雪天宇浩然思遠子軒雨桐欣怡子涵梓萱一諾依諾可馨詩涵夢琪嘉怡子豪俊傑浩宇宇軒子睿思涵雨澤欣妍子墨一鳴天翔文博明哲永康振華建平志偉國強家豪偉傑俊豪子健嘉豪文俊志豪國棟建明永昌振宇文斌志強家明偉明俊明子明嘉明文華志華國華建華永華振華";
+var JUDGE_CAST=["陳志明","馬國強","何佩儀","梁家輝","鄭文浩","陳美玲","周偉倫","黃敏儀","劉家俊"];
+function randomJudgeName(){
+ for(var t=0;t<40;t++){
+  var sn=JUDGE_SURNAMES[Math.floor(Math.random()*JUDGE_SURNAMES.length)];
+  var i=Math.floor(Math.random()*(JUDGE_GIVEN.length/2))*2;
+  var name=sn+JUDGE_GIVEN.substr(i,2);
+  if(JUDGE_CAST.indexOf(name)<0&&name!==judgeName())return name}
+ return "陳子文"}
+function diceSVG(){
+ return '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="6" width="36" height="36" rx="9" fill="none" stroke="currentColor" stroke-width="3.4"/>'+
+ '<circle cx="16" cy="16" r="3.6" fill="currentColor"/><circle cx="32" cy="16" r="3.6" fill="currentColor"/>'+
+ '<circle cx="24" cy="24" r="3.6" fill="currentColor"/>'+
+ '<circle cx="16" cy="32" r="3.6" fill="currentColor"/><circle cx="32" cy="32" r="3.6" fill="currentColor"/></svg>'}
+function setJudgeName(v){
+ meta.judgeName=String(v||"").trim().slice(0,12);saveMeta();
+ var pv=document.getElementById("judgePreviewName");
+ if(pv)pv.textContent=meta.judgeName?meta.judgeName+" 法官":"你的法官"}
+function rollJudgeName(btn){
+ var name=randomJudgeName();
+ var inp=document.getElementById("judgeNameInput");
+ if(inp)inp.value=name;
+ setJudgeName(name);
+ if(btn){btn.classList.remove("rolling");void btn.offsetWidth;btn.classList.add("rolling")}}
 /* ===== 人物圖像：兩樣合拼（2026-12-25） =====
    底圖：生成圖片（assets/portraits/*.webp），每人獨立原創造型，服裝跟職業
    （法官真法袍連白領帶、收銀員制服連掃描器、店長、警員制服、律師西裝、
@@ -886,7 +973,7 @@ function judgeAvatarSVG(av){
   "-h"+a.hair+"-g"+a.glasses+"-r"+a.robe+".webp?v=20261225g",
   "","none",{bg:AVATAR_BGS[a.bg],eager:true})}
 function judgeAvatarHTML(size){
- return '<span class="judge-avatar" style="width:'+size+'px;height:'+size+'px" role="img" aria-label="你的法官圖像：'+esc(judgeAvatarDesc())+'">'+judgeAvatarSVG()+'</span>'}
+ return '<span class="judge-avatar" style="width:'+size+'px;height:'+size+'px" role="img" aria-label="'+esc(judgeTitle())+'圖像">'+judgeAvatarSVG()+'</span>'}
 function showAvatarPicker(){
  var a=judgeAvatar();
  /* 開自定頁先預載 36 張組合圖，之後逐項切換即時顯示，唔閃白 */
@@ -905,15 +992,19 @@ function showAvatarPicker(){
   var av={gender:g,hair:a.hair,glasses:a.glasses,robe:a.robe,bg:a.bg};
   return '<button type="button" class="'+(a.gender===g?"on":"")+'" aria-pressed="'+(a.gender===g)+
    '" onclick="setAvatarOpt(\'gender\','+g+')">'+judgeAvatarSVG(av)+AVATAR_GENDERS[g]+'</button>'}).join("");
- openSheet(sheetHead("自定法官圖像")+
- '<div class="avatar-preview">'+judgeAvatarHTML(72)+'<div><b class="serif" style="font-size:1.15rem">你的法官</b><p class="hint" style="margin:4px 0 0">'+esc(judgeAvatarDesc())+'<br>揀好即時儲存，首頁同審訊名牌都會顯示。</p></div></div>'+
+ openSheet(sheetHead("自定法官")+
+ '<div class="avatar-preview">'+judgeAvatarHTML(72)+'<div><b class="serif" id="judgePreviewName" style="font-size:1.15rem">'+esc(judgeName()?judgeName()+" 法官":"你的法官")+'</b><p class="hint" style="margin:4px 0 0">名稱同圖像即時儲存，主頁、審訊名牌、裁決記錄同法官日誌都會顯示。</p></div></div>'+
  '<div class="avatar-options" id="avatarOptions">'+
- '<h3 class="sec-title serif">揀法官</h3><div class="gender-grid">'+genderBtns+'</div>'+
+ '<div class="avatar-opt"><b>法官名稱</b><div class="judge-name-row">'+
+ '<input id="judgeNameInput" type="text" maxlength="12" placeholder="輸入法官名稱，例如：陳大文" value="'+esc(judgeName())+'" oninput="setJudgeName(this.value)" aria-label="法官名稱">'+
+ '<button type="button" class="dice-btn" onclick="rollJudgeName(this)" aria-label="隨機生成法官名稱" title="隨機生成法官名稱">'+diceSVG()+'</button></div>'+
+ '<p class="hint" style="margin:4px 0 0">撳骰仔隨機生成一個名；留空就只顯示「法官」。</p></div>'+
+ '<h3 class="sec-title serif">揀法官圖像</h3><div class="gender-grid">'+genderBtns+'</div>'+
  optRow("髮型","hair",AVATAR_HAIRS[a.gender])+
  optRow("眼鏡","glasses",AVATAR_GLASSES)+
  optRow("法袍顏色","robe",AVATAR_ROBES,AVATAR_ROBE_COLORS)+
  optRow("背景顏色","bg",AVATAR_BG_NAMES,AVATAR_BGS)+
- '<div class="home-actions"><button class="btn brass" onclick="closeSheet()">完成</button></div></div>')}
+ '<div class="home-actions"><button class="btn brass" onclick="closeSheet();render()">完成</button></div></div>')}
 function refreshAvatarPicker(){
  var sh=document.getElementById("avatarOptions"),st=sh?sh.scrollTop:0;
  render();showAvatarPicker();
@@ -1698,13 +1789,13 @@ var EXHIBIT_CTX={
  cctv:"法官閣下，呢份係案發凌晨店內閉路電視截圖，警方翌晨取得。何佩儀翌晨曾同警方翻看，確認係店內鏡頭同收銀機位置；佢案發凌晨唔在場，唔會就片段內容作供。雙方同意截圖真確，只爭議片段證明到甚麼。我呈交係要交代畫面中斷前後邊個在場、收銀機狀態。",
  fingerprint:"法官閣下，警方翌晨喺保險箱密碼盤採集指紋，鑑定報告真確性雙方同意，店長在席確認邊部保險箱。我呈交係要核對邊個接觸過密碼盤；報告本身唔會講指紋幾時留下。",
  cardlog:"法官閣下，呢份係後門拍卡系統紀錄，公司系統自動產生，雙方同意真確。送貨員剛交代目擊被告提袋離開，我呈交係要核對離開同返回時間。",
- creditcard:"法官閣下，控方證人作供告一段落，我臨時提出新證據申請。警方調查期間經合法程序向銀行索取紀錄，銀行昨日先回覆，所以未及早披露。爭議係被告財務背景同動機，辯方未有時間核實，所以提出反對。",
+ creditcard:"法官閣下，控方證人作供告一段落，我臨時提出新證據申請。警方調查期間經合法程序向銀行索取紀錄，銀行昨日先回覆，所以未及早披露。我申請呈堂，係要交代被告財務背景同動機。",
  alley:"法官閣下，休庭期間警方從後巷商戶取得閉路電視片段，雙方同意片段真確並同意呈堂。片段顯示被告離開後門後嘅路線。",
  maintenance:"法官閣下，呢份係公司維修紀錄，記載被告兩次書面報告保險箱鎖故障、店長簽收，雙方同意文件真確。我呈交係要證明故障早已存在，唔係事後編造。",
  deposit:"法官閣下，呢份係銀行夜間存款系統紀錄，技術員在席解釋。我呈交係要核對實際存入金額、封條狀態同入袋時間。",
  messages:"法官閣下，呢份係店長同被告案發當晚嘅訊息紀錄，由被告手機匯出，雙方同意訊息真確，只爭議「照舊處理」嘅意思同被告有冇照做。我呈交係要核對店長當晚有冇俾指示、被告有冇回覆封條編號。",
- groupmsg:"法官閣下，陳美玲係員工群組成員，截圖由佢提供，控方不爭議截圖來源，只反對同本案嘅相關性。我臨時申請呈堂，想證明店長帳目不可信。",
- repayment:"法官閣下，控方證人作供告一段落，我而家以控方律師身分申請呈堂案發後信用卡還款紀錄。紀錄經披露程序向銀行取得，今日由控方呈交，唔係警方證人提交，警方亦唔會就還款內容作供。爭議係案發後還款時間、金額同以往模式，辯方未有時間核實來源，所以提出反對。控方講明：還款本身唔等於盜竊，法庭要結合存款、路線同來源先判斷。",
+ groupmsg:"法官閣下，陳美玲係員工群組成員，截圖由佢提供。我臨時申請呈堂，想證明店長帳目不可信。",
+ repayment:"法官閣下，控方證人作供告一段落，我而家以控方律師身分申請呈堂案發後信用卡還款紀錄。紀錄經披露程序向銀行取得，今日由控方呈交，唔係警方證人提交，警方亦唔會就還款內容作供。爭議係案發後還款時間、金額同以往模式。控方講明：還款本身唔等於盜竊，法庭要結合存款、路線同來源先判斷。",
  source:"法官閣下，辯方證人作供告一段落，我以辯方律師身分申請呈堂還款來源入帳紀錄。紀錄經披露程序向銀行取得，列出案發前後入帳日期同金額。辯方呈交係要俾法庭對照還款來源，判斷辯方解釋合唔合理；金額唔逐筆相同，法庭可自行衡量份量，辯方唔要求法庭單靠呢份紀錄定案。"};
 var EXHIBIT_REPLY={
  creditcard:"法官閣下，欠款情況同動機有關；無關消費明細可以遮蔽，只呈摘要，辯方亦可休庭核實。請法庭考慮有限度接納，唔好全份排除。",
@@ -1772,7 +1863,7 @@ var QUESTION_WHY={
  "還款來源有沒有紀錄可以核實？入帳日期同金額逐項講一次。":"重召逐項核實還款來源日期金額"};
 
 var meta=null,S=null,ui={menu:false,diff:"easy",confirm:null,noteFilter:"all",credSel:null,cmpA:null,cmpB:null,evZoom:1,evPanX:0,evPanY:0,lastLogLen:null,exhibitZoom:1,exhibitZoomId:null,opening:false};
-function defaultMeta(){return {attrs:{dignity:50,compassion:50,prudence:50,decisiveness:50,naivety:50},casesDone:0,bestGrade:null,tutorialDone:false,fontLarge:false,sound:true,difficulty:"easy",trust:50,rank:"裁判官",lastReview:null,lastResult:null,precedent:null,history:[],diffSuggestOff:false,diffSuggestDismissedAt:-1,judgeAvatar:null,openingAnim:true,openingSeen:false,fastMode:false}}
+function defaultMeta(){return {attrs:{dignity:50,compassion:50,prudence:50,decisiveness:50,naivety:50},casesDone:0,bestGrade:null,tutorialDone:false,fontLarge:false,sound:true,difficulty:"easy",trust:50,rank:"裁判官",lastReview:null,lastResult:null,precedent:null,history:[],diffSuggestOff:false,diffSuggestDismissedAt:-1,judgeAvatar:null,judgeName:"",openingAnim:true,openingSeen:false,fastMode:false}}
 function loadMeta(){try{meta=JSON.parse(localStorage.getItem(META_KEY)||"null")||defaultMeta()}catch(e){meta=defaultMeta()}
  var d=defaultMeta();for(var k in d)if(meta[k]===undefined)meta[k]=d[k];
  meta.attrs=mergeAttrValues(meta.attrs);
@@ -2499,7 +2590,8 @@ function startBeat(){
  else if(b.type==="newEvidence"){
   if(b.id==="source"&&!(S.ex.repayment&&S.ex.repayment.status==="inspected")){startBeat();return}
   var exSide=EXHIBITS[b.id].side;
-  S.log.push({kind:"system",text:(exSide==="pros"?"控方":"辯方")+"律師提出新證據申請。先由律師講明呈交原因，法官未看內容、只靠原因與證物名稱裁定是否接納；接納後才檢視內容。證物由律師呈交，唔係警方證人提交。"});
+  S.log.push({kind:"system",text:(exSide==="pros"?"控方":"辯方")+"律師提出新證據申請。次序係：呈交一方先講明申請原因，對方提出反對，呈交一方回應，聽完雙方先由法官裁定接唔接納；法官未看內容，只靠申請、反對、回應同證物名稱裁定，接納後才檢視內容。證物由律師呈交，唔係警方證人提交。"});
+  logExhibitContext(b.id);
   S.pending={type:"exhibit",id:b.id}}
  else if(b.type==="break"){S.pending={type:"break",side:b.side}}
  else if(b.type==="mid"){S.log.push({kind:"system",text:"控方證人已全部作供完畢，辯方證人尚未開始。辯方提出中段無須答辯申請，控方回應，聽完雙方先裁定。"});var alleySeen=S.ex.alley.status==="inspected";var repaySeen=S.ex.repayment&&S.ex.repayment.status==="inspected";var repayRejected=S.ex.repayment&&S.ex.repayment.status==="rejected";
@@ -2558,7 +2650,7 @@ function nextWitnessStep(){
  if(st.t==="qa"){logQA(lawyerName(st.by),st.q,w.name+"（"+w.rel+"）",st.a,{phase:st.phase,wit:S.beat.id});
   if(st.clue)addClue(st.clue);if(st.cred)cred(S.beat.id,st.cred,st.credLabel||"證供");
   composure(S.beat.id,-2);S.court+=3;S.step++;S.pending={type:"continue",label:"繼續聆聽"}}
- else if(st.t==="exhibit"){S.pending={type:"exhibit",id:st.id}}
+ else if(st.t==="exhibit"){logExhibitContext(st.id);S.pending={type:"exhibit",id:st.id}}
  else if(st.t==="object"){logQA(lawyerName(st.by),st.q,"","",{phase:st.phase,wit:S.beat.id});S.pending={type:"objection",step:st}}
  else if(st.t==="tactic"){logQA(lawyerName(st.by),st.q,"","",{phase:st.phase,wit:S.beat.id});S.pending={type:"tactic",step:st}}
  saveGame();render(pendingScrollTarget());
@@ -2657,8 +2749,8 @@ function actClosing(){
 }
 
 function logExhibitContext(id){var ex=EXHIBITS[id];
- if(S.log.some(function(e){return e.kind==="speech"&&e.role==="呈交前交代"&&e.exId===id}))return;
- var e={kind:"speech",who:lawyerName(ex.side),role:"呈交前交代",text:(EXHIBIT_CTX[id]||"")+" "+ex.tender,side:ex.side,exId:id};S.log.push(e);
+ if(S.log.some(function(e){return e.kind==="speech"&&(e.role==="呈交前交代"||e.role==="證物呈交申請")&&e.exId===id}))return;
+ var e={kind:"speech",who:lawyerName(ex.side),role:"證物呈交申請",text:((EXHIBIT_CTX[id]||"")+" "+ex.tender).trim(),side:ex.side,exId:id};S.log.push(e);
  if(ex.objection)S.log.push({kind:"object",text:ex.objection});
  if(EXHIBIT_REPLY[id])logSpeech(lawyerName(ex.side),"回應反對",EXHIBIT_REPLY[id],ex.side);}
 function actExhibit(choice){
@@ -2842,7 +2934,8 @@ function actAdjourn(choice){
  S.log.push({kind:"system",text:"法庭批准休庭，警方期間向後巷商戶索取閉路電視片段。已拒絕呈堂的證物不會因休庭而重新取得內容；休庭只取得全新證據。復庭後雙方同意片段真確並同意呈堂。"});
  decide("休庭索取後巷閉路電視",7);
  S.beat={type:"adjournExhibit",stage:"復庭 · 新證據",side:side};
- S.pending={type:"exhibit",id:"alley"};saveGame();render("decision");
+ logExhibitContext("alley");
+ S.pending={type:"exhibit",id:"alley"};saveGame();render("latest");
 }
 /* 重召名單唔漏任何已作供證人：最後段落可重召對方證人，
    例如重召店長馬國強再對質銀碼。緘默被告除外。 */
@@ -3253,7 +3346,7 @@ function computeResult(){
  if(!midExempt&&participation<0.2&&GRADE_ORDER.indexOf(grade)>GRADE_ORDER.indexOf("C")){grade="C";caps.push("參與程度不足（關鍵疑點查清太少），評級封頂 C")}
  else if(!midExempt&&participation<0.45&&GRADE_ORDER.indexOf(grade)>GRADE_ORDER.indexOf("B")){grade="B";caps.push("參與程度偏低，評級封頂 B")}
  else if(!midExempt&&participation<0.7&&GRADE_ORDER.indexOf(grade)>GRADE_ORDER.indexOf("A")){grade="A";caps.push("參與程度一般，評級封頂 A（S／SS 須查清七成關鍵疑點）")}
- if(grade==="SS"&&(S.appeal>=15||S.difficulty!=="expert")){grade="S";caps.push("SS 須專家難度且上訴風險低，本局封頂 S")}
+ if(grade==="SS"&&(S.appeal>=15||S.difficulty!=="expert")){grade="S";caps.push("SS 須專家難度且原判程序缺陷少，本局封頂 S")}
  var outcome;
  if(verdictGuilty&&truthGuilty)outcome={title:"裁決正確：被告確有盜竊",text:"真相：店長指示夜間存款屬實，保險箱故障亦屬實——但被告預先帶了店內一條未登記領用的後備封條，在停車場自己電單車旁開啟存款袋，扣起 5,500 元放入電單車儲物箱，再用後備封條重新封袋。當晚應存 12,800 元，他只存入 7,300 元（12,800 − 7,300 = 5,500），所以封條編號並非登記的甲三八一。店長最初報稱的 16,000 元另含 3,200 元舊差額，唔係控罪金額，與盜竊損失分開，不計入賠償。扣起的錢其後分兩筆還信用卡：第 2 日還 2,800 元、第 5 日還 2,400 元，合共 5,200 元，餘下 300 元使掉；所以還款接近但不等於短少，來源亦無案發前入帳支持。辯方說法一半真、一半假，你查清了哪一半是假。"};
  else if(!verdictGuilty&&!truthGuilty)outcome={title:"真無罪：被告確實清白",text:"真相：被告按店長指示如數存入 12,800 元，封條完整，當晚短少 0 元，控方指實存 7,300 元、差額 5,500 元不成立。店長最初報稱的 16,000 元 = 已存的 12,800 元 + 與被告無關的舊差額 3,200 元；店長誇大報案金額，又阻止同事向銀行核實。案發後兩筆還款合共 5,200 元，來源係案發前已入帳的兼職薪金 2,600 元同姊姊轉帳 3,000 元，合共 5,600 元，唔係存款現金。被告承認的事實全部有合理原因。"};
@@ -3320,7 +3413,7 @@ var TUTORIAL=[
  {title:"試玩 5／5：裁決",body:"試玩證據總結：存款紀錄顯示實存 12,800 元、封條完整、短少 0 元；陳志明承認開過保險箱、提袋離開，但有合理原因。控方要證明至排除合理疑點。\n\n你裁決：",choices:[
    {label:"罪名不成立",feedback:"正確：短少 0 元，控方指嘅 5,500 元差額唔成立；承認部分事實唔等於盜竊。正式案件真相每局唔同，唔好預設結果。",next:6},
    {label:"罪名成立",feedback:"唔正確：存款紀錄證明如數存款、短少 0 元，合理疑點未排除。承認開保險箱、提袋離開，唔等於盜竊。",next:6}]},
- {title:"試玩完成",body:"你已試過證物封面裁定、檢視圖片、反對裁決、法官提問同裁決。正式案件真相每局不同，證物會驗證辯方說法邊部分可信。\n\n開庭前可以喺主頁點按頭像自定法官圖像。",choices:[
+ {title:"試玩完成",body:"你已試過證物封面裁定、檢視圖片、反對裁決、法官提問同裁決。正式案件真相每局不同，證物會驗證辯方說法邊部分可信。\n\n開庭前可以喺主頁點按法官圖像，輸入法官名稱（有骰仔掣隨機生成）同自定圖像。",choices:[
    {label:"開始正式案件",action:"start"},{label:"返回主頁",action:"home"}]}
 ];
 function actTutorial(i){
@@ -3377,10 +3470,10 @@ function showAttrs(){
 }
 function showHelp(){
  openSheet(sheetHead("玩法 · 生死冊 - 模擬法官")+
- '<div class="help-sec"><h3>《生死冊 - 模擬法官》</h3><p>你係臨海市法院法官，聽證供、裁定證物同反對、查清矛盾，再裁決。新玩家可先玩主頁「三分鐘試玩」。法官同人物係誇張動漫半身圖像：生成圖片做底圖（每人獨立原創造型，服裝跟職業——法官真法袍、收銀員制服、店長、警員制服、律師西裝等，頭大而清晰），程式繪製疊加證人微表情；法官圖像可喺主頁點按頭像自定（揀男／女法官、髮型、眼鏡、法袍顏色同背景顏色），儲存喺本機，唔使上傳相。案情簡介同法官筆記有人物關係與證人簡介合拼一版，以被告為中心，一格睇晒關係、邊方傳召同傳召原因。開庭生死冊翻頁動畫約六秒、每次開新案自動播，案件元素（便利店、收銀機、保險箱、封條、閉路電視）會逐一出現，最後案件名寫入冊，可點「跳過動畫」即時開庭，亦可喺主頁「…」選單關閉或重播；生死冊法槌聲亦可喺同一選單開關。重玩玩家可喺「…」選單開快速模式：「繼續」一次過顯示到下一個決定（證物／反對／提問），對話照樣完整記錄，可向上捲回睇。</p></div>'+
+ '<div class="help-sec"><h3>《生死冊 - 模擬法官》</h3><p>你係臨海市法院法官，聽證供、裁定證物同反對、查清矛盾，再裁決。新玩家可先玩主頁「三分鐘試玩」。法官同人物係誇張動漫半身圖像：生成圖片做底圖（每人獨立原創造型，服裝跟職業——法官真法袍、收銀員制服、店長、警員制服、律師西裝等，頭大而清晰），程式繪製疊加證人微表情；主頁點按法官圖像可輸入法官名稱（旁邊骰仔掣隨機生成一個名）同自定圖像（揀男／女法官、髮型、眼鏡、法袍顏色同背景顏色），名稱會顯示喺審訊名牌、裁決記錄同法官日誌，儲存喺本機，唔使上傳相。案情簡介同法官筆記有人物關係與證人簡介合拼一版，以被告為中心，一格睇晒關係、邊方傳召同傳召原因。開庭生死冊翻頁動畫約六秒、每次開新案自動播，案件元素（便利店、收銀機、保險箱、封條、閉路電視）會逐一出現，最後案件名寫入冊，可點「跳過動畫」即時開庭，亦可喺主頁「…」選單關閉或重播；生死冊法槌聲亦可喺同一選單開關。重玩玩家可喺「…」選單開快速模式：「繼續」一次過顯示到下一個決定（證物／反對／提問），對話照樣完整記錄，可向上捲回睇。</p></div>'+
  '<div class="help-sec"><h3>三步上手</h3><ol><li><b>聽證供</b>：每個人有固定身份色，頂欄名牌、對話標籤、案情簡介同問答回顧用同一隻色；證人圖像只會隨冷靜度／疲勞輕微郁眉角、眼瞼同嘴角，唔加汗珠、呵欠等符號，唔會用文字標示表情，專家模式幅度更細——微表情唔係測謊機，判斷可信度要睇證供同證據。</li><li><b>作裁定</b>：所有選擇都在金色決定區，編號按鈕一按即定，亦可用鍵盤數字鍵 1–9。</li><li><b>查疑點後裁決</b>：控方須證明至排除合理疑點。</li></ol></div>'+
  '<div class="help-sec"><h3>傳召與提問</h3><ul><li>按真實法庭次序：答辯 → 控方證人 → 中段陳詞 → 辯方證人（被告最後，可作供或緘默）→ 結案陳詞（控方先、辯方回應）→ 裁決 → 求情量刑。</li><li>同方證人由你揀傳召次序。每位證人經主問、盤問、覆問，再到法官提問；答案尾有「追問」按鈕。</li><li>律師用引導、複合、施壓等手法時，你可介入要求澄清重問、警告律師，或不介入。控方黃敏儀性格進取，手法較頻密；辯方劉家俊溫和細緻，手法較少但針對帳目程序；專家難度雙方頻率上升，控方仍較多。</li><li>證人疲勞：只計法官提問／追問／重召提問，律師主問盤問唔計。同一證人每次出庭首兩條答案完整、唔會疲勞；第三條起答案變簡短、細節可能未有交代，冷靜度下降。已答兩條之後，決定區、頂欄冷靜度掣同重召名單先會顯示疲勞警告，唔會問一條就疲勞。休庭安撫／休息可回復疲勞。法庭管理選項要有觸發理由先解鎖：訓示雙方律師要有律師手法、反對爭拗或秩序問題發生過，安排證人支援要證人冷靜度偏低或已答兩條法官提問；無理由時會鎖定並講明未有需要，唔可以隨時用。每案最多用 2 次，掣面會寫明觸發理由同後果預覽，只影響管理同屬性，唔會鎖死正確裁定。</li><li>自然段落可重召任何已作供證人（包括對方證人，例如重召店長對質銀碼；名單按未解矛盾多少排序並列明理由）、批准休庭由警方索取全新證據——休庭係唯一取得後巷閉路電視片段（被告離開後實際路線）嘅機會，唔休庭就永遠冇呢段片段；已拒絕證物不能靠休庭取回內容。中段陳詞要睇表面證據仲成唔成立：控方指向扣起現金嘅關鍵一環（還款紀錄、後巷停留片段）被拒絕或未取得，只剩獨自在場同提袋離開，接納無須答辯申請可以係正確裁定，唔扣分；關鍵一環已呈堂就應聽完整個辯方案情。</li></ul></div>'+
- '<div class="help-sec"><h3>證物與反對</h3><ul><li>證物按控辯編號：控方證物 P-1、P-2……，辯方證物 D-1、D-2……，呈堂、檢視、筆記與判決書都以編號標示。律師先講明呈交原因，你未看內容只靠原因與名稱裁定；裁定前只顯示證物封面（編號／名稱），接納後撳檢視／查看先顯示簡單遊戲風證物圖片同內容，圖片可點「放大查看」放大，放大後按住拖動查看細節；拒絕就永遠唔顯示圖片，亦唔可以放大。警方調查員交代證物保存鏈後，警方小結、法官筆記同證物頁會顯示保存鏈圖。有限度接納只顯示遮蔽版摘要圖。拒絕須選理由，理由是否對應會影響評分與上訴風險。呈交申請只講證物性質同爭議，具體金額要接納檢視先顯示，拒絕咗唔會知金額。</li><li>有爭議證物可全份接納或拒絕接納；部分證物另有有限度接納（遮蔽無關部分，只呈與爭議有關的摘要，並限制用途與份量）。偏見大於證明價值的部分應遮蔽或拒絕，有關部分不必一併排除。</li><li>每條律師問題之前，律師會先交代邊個在場、幾時發生等事實背景，唔會講提問流程；證物呈交之前會講明呈交原因；反對會聽埋提問一方回應，先俾你裁決。唔會突然跳去問一件未交代嘅事。</li><li>傳聞要分清：「某人有沒有講過」是證人親耳所聞的事實；「所講是否屬實」不能靠轉述證明。答案可交代經過，但不能用來證明轉述內容屬實。</li><li>反對成立，問題剔除，證人無需回答，法庭不會知道猜測答案。入門、標準裁定後有解釋；專家不設教學解釋，裁定後直接繼續聆訊。</li><li>還款紀錄由律師呈堂、唔係警方證人提交：兩筆還款分開幾日、合共接近但不等於短少，單一紀錄唔可以定案，要結合存款短少、後巷路線、還款來源同店長可信度先夠判斷；辯方可呈堂來源紀錄解釋，法庭判斷解釋合唔合理。法官筆記「證物關係」有真節點網絡圖（可放大／縮小／平移，點節點跳去證物頁）同矛盾／印證連線清單：兩件證物都檢視先出現連線，紅色矛盾張力、綠色互相印證、啡色虛線證明範圍限制。</li><li>入門難度有原則提示與線索提示：查到重要線索時，審訊記錄會直接寫出「線索提示」，講明要留意邊一點；標準、專家沒有。專家多兩項矛盾細節（保險箱故障確認、送貨員手錶誤差）、評級門檻更高、錯誤扣分更重（失分另扣四分一，粗疏玩法唔可以靠乘數托高評級），頂欄亦不顯示難度。結果頁會列明查清關鍵疑點幾多、邊啲矛盾未查清、失分主因同升評級路徑；中段正確判無罪豁免參與封頂、全面仔細保底。</li></ul></div>'+
+ '<div class="help-sec"><h3>證物與反對</h3><ul><li>證物按控辯編號：控方證物 P-1、P-2……，辯方證物 D-1、D-2……，呈堂、檢視、筆記與判決書都以編號標示。律師先提出申請講明原因，對方反對，呈交一方回應，聽完雙方你先裁定；你未看內容，只靠申請、反對、回應與名稱裁定；裁定前只顯示證物封面（編號／名稱），接納後撳檢視／查看先顯示簡單遊戲風證物圖片同內容，圖片可點「放大查看」放大，放大後按住拖動查看細節；拒絕就永遠唔顯示圖片，亦唔可以放大。警方調查員交代證物保存鏈後，警方小結、法官筆記同證物頁會顯示保存鏈圖。有限度接納只顯示遮蔽版摘要圖。拒絕須選理由，理由是否對應會影響評分與上訴風險。呈交申請只講證物性質同爭議，具體金額要接納檢視先顯示，拒絕咗唔會知金額。</li><li>有爭議證物可全份接納或拒絕接納；部分證物另有有限度接納（遮蔽無關部分，只呈與爭議有關的摘要，並限制用途與份量）。偏見大於證明價值的部分應遮蔽或拒絕，有關部分不必一併排除。</li><li>每條律師問題之前，律師會先交代邊個在場、幾時發生等事實背景，唔會講提問流程；證物呈交按次序：律師先提出申請講明原因，對方反對，呈交一方回應，聽完雙方先俾你裁定接唔接納；問題反對同樣聽埋提問一方回應，先俾你裁決。唔會突然跳去問一件未交代嘅事。</li><li>傳聞要分清：「某人有沒有講過」是證人親耳所聞的事實；「所講是否屬實」不能靠轉述證明。答案可交代經過，但不能用來證明轉述內容屬實。</li><li>反對成立，問題剔除，證人無需回答，法庭不會知道猜測答案。入門、標準裁定後有解釋；專家不設教學解釋，裁定後直接繼續聆訊。</li><li>還款紀錄由律師呈堂、唔係警方證人提交：兩筆還款分開幾日、合共接近但不等於短少，單一紀錄唔可以定案，要結合存款短少、後巷路線、還款來源同店長可信度先夠判斷；辯方可呈堂來源紀錄解釋，法庭判斷解釋合唔合理。法官筆記「證物關係」有真節點網絡圖（可放大／縮小／平移，點節點跳去證物頁）同矛盾／印證連線清單：兩件證物都檢視先出現連線，紅色矛盾張力、綠色互相印證、啡色虛線證明範圍限制。</li><li>入門難度有原則提示與線索提示：查到重要線索時，審訊記錄會直接寫出「線索提示」，講明要留意邊一點；標準、專家沒有。專家多兩項矛盾細節（保險箱故障確認、送貨員手錶誤差）、評級門檻更高、錯誤扣分更重（失分另扣四分一，粗疏玩法唔可以靠乘數托高評級），頂欄亦不顯示難度。結果頁會列明查清關鍵疑點幾多、邊啲矛盾未查清、失分主因同升評級路徑；中段正確判無罪豁免參與封頂、全面仔細保底。</li></ul></div>'+
  '<div class="help-sec"><h3>裁決、量刑與生涯</h3><ul><li>裁決前選信心（不計分），宣判前請你確認。判有罪才入求情量刑（感化報告 → 刑罰種類 → 賠償分期與預覽）；判無罪直接處理轉介。判詞寫法之後要逐項對照證據：判斷每項事實係咪已由呈堂證據證明，判錯影響判詞分數同上訴風險；對照結果會即時自動拼成判詞段落，確認前可微調編輯，但只可引用已呈堂證物編號，引用未呈堂證物／金額會封鎖確認，改到同對照或裁決矛盾會即時提示。感化報告完整度按查清程度增減，入面有感化主任建議刑罰，量刑確認前會同你嘅選擇並排對照輕重（建議只按已呈堂材料）；量刑前感化主任會出庭，你可問還款能力、家庭／工作同再犯風險，答案只用已呈堂材料。可信度喺法官筆記有全證人疊加圖同逐位走勢圖，點按節點睇每次升跌原因；證據網絡圖點按節點跳去證物頁，之後一按返回。</li><li>轉介店長帳目後，三個月後有簡單認罪庭：控罪嚴重性只按第一輪已查清證據計，未查清唔會憑空加重。</li><li>審訊節奏只影響法官屬性（威嚴度、人情度、審慎度、決斷度、懵懂度；公正／洞察併入審慎，耐心併入人情，權威即威嚴），不扣分。屬性變化完案後一次總結；主頁同屬性頁嘅 pie chart 每格按該屬性佔五項總和嘅比例繪製，結算後屬性改變，比例即刻跟住變，未結算變化唔會喺審訊中途提前顯示。</li><li>上訴有三個層次：已呈堂證據直接推翻裁決基礎先推翻原判；程序／證據處理有缺陷但未足以直接改判，發還重審最合比例（輕量版只交代結果，唔實際重演重審）；理由不足維持原判。揀錯層次影響法官屬性同上訴處理分數。完案後有最關鍵證據對照、判詞段落、重玩對照（可自選任意兩已完成局並排比較，預設同真相上一局 vs 最新一局）同法官日誌（封面用你自定嘅法官圖像，可截圖、複製、下載文字或 PNG 圖片）；宣判後裁決會寫入生死冊頁面；上一宗裁定會成為生涯先例，律師會引用具體證物裁定調整陳詞重點，反對頻率亦微調最多 ±1 項（唔會失衡），但唔預設本案結果。難度建議按最近兩局查清率同評級：查得清建議升一級、查清率低建議降一級，唔自動改，可拒絕或唔再提示。生涯包括職級、公眾信任與晉升。</li></ul></div>');
 }
 /* ===== 人物關係與證人簡介（合拼一版）：以被告為中心，
@@ -3420,7 +3513,7 @@ function personRelationshipHTML(){
    "性格沉穩進取，強度"+(S?lawyerStrength("pros"):"中等")+"。手法以時間線與獨自在場為主，進取性格令手法／反對較頻密"+(S&&S.difficulty==="expert"?"，專家難度下更明顯":"")+"。"),
   plainCard("defLawyer","劉家俊","辯方律師 · 代表陳志明提問同陳詞",
    "性格溫和細緻，強度"+(S?lawyerStrength("def"):"中等")+"。手法以程序紀錄與合理疑點為主，溫和性格令手法較少但針對帳目與程序"+(S&&S.difficulty==="expert"?"；專家難度下頻率上升":"")+"。"),
-  plainCard("judge","法官（你）","主審法官 · 裁定證物、反對同最終裁決","")])+
+  plainCard("judge",judgeName()?esc(judgeName())+" 法官":"法官（你）","主審法官 · 裁定證物、反對同最終裁決","")])+
  '</div></section>'}
 function briefHTML(){
  return '<div class="brief-doc"><h2 class="serif">深夜便利店的收銀機 <span class="charge" title="盜竊系列">盜竊罪</span></h2>'+
@@ -3430,7 +3523,7 @@ function briefHTML(){
  (S&&S.precedent?'<p class="hint">'+esc(precedentSummary())+'</p>':'')+
  personRelationshipHTML()+
  '<h3>爭議問題</h3><ul class="brief-issues"><li>控罪差額 5,500 元（應存 12,800 元減控方指實存 7,300 元）是否成立？實際存入多少？</li><li>店長最初報稱 16,000 元如何計算？為何與控罪差額不同？</li><li>店長有否指示被告夜間存款？「照舊處理」是甚麼意思？</li><li>保險箱故障是否屬實，移走現金是否合理？</li><li>存款金額與封條狀態，證明了甚麼？</li><li>案發後還款紀錄如呈堂，金額、時間與來源要點結合存款短少、後巷路線同店長可信度判斷？單一財務紀錄可否定案？</li></ul>'+
- '<p class="hint">證物會在問答中逐件呈交（控方 P- 編號、辯方 D- 編號）：律師講明原因，你未看內容先裁定全份接納、有限度接納或拒絕；裁定前只顯示證物封面，接納後撳檢視先顯示證物圖片同內容，拒絕就永遠唔顯示。傳召原因與冷靜度在頂欄證人列，點按即彈出詳情。</p></div>';
+ '<p class="hint">證物會在問答中逐件呈交（控方 P- 編號、辯方 D- 編號）：律師先提出申請講明原因，對方反對，呈交一方回應，聽完雙方你先裁定全份接納、有限度接納或拒絕；你未看內容，裁定前只顯示證物封面，接納後撳檢視先顯示證物圖片同內容，拒絕就永遠唔顯示。傳召原因與冷靜度在頂欄證人列，點按即彈出詳情。</p></div>';
 }
 function showBrief(){openSheet(sheetHead("案情文件")+briefHTML())}
 function showWitnessInfo(focus,witId){
@@ -3500,7 +3593,7 @@ function renderHome(){
   (meta.lastReview.clues&&meta.lastReview.clues.length?'<p class="hint" style="margin:6px 0 0">線索 '+meta.lastReview.clues.length+' 條，可在開庭後於法官筆記對照今局。</p>':"")+'</div>':"";
  document.getElementById("app").innerHTML='<div class="wrap">'+
  '<div class="home-head"><div class="home-title"><span class="court">臨海市法院</span><h1>生死冊 - 模擬法官</h1></div>'+
- '<div class="home-tools"><button type="button" class="avatar-btn" onclick="showAvatarPicker()" aria-label="自定法官圖像">'+judgeAvatarSVG()+'<span>法官圖像</span></button>'+
+ '<div class="home-tools"><button type="button" class="avatar-btn" onclick="showAvatarPicker()" aria-label="自定法官名稱同圖像" title="自定法官名稱同圖像">'+judgeAvatarSVG()+'<span>'+esc(judgeName()||"法官圖像")+'</span></button>'+
  '<button class="pie-btn" onclick="showAttrs()" aria-label="查看法官屬性" title="法官屬性比例：'+attrShares().map(function(r){return r.name+' '+r.share+'%'}).join('、')+'">'+pieSVG()+'</button>'+
  '<button class="menu-btn" onclick="toggleMenu()" aria-label="選單" aria-expanded="'+ui.menu+'">…</button></div>'+menu+'</div>'+
  confirmBox()+resume+
@@ -3517,7 +3610,7 @@ function renderHome(){
  '<div class="home-actions"><button class="btn brass" onclick="askStart()">開庭審理</button>'+
  '<button class="btn" onclick="newGame(ui.diff,true)">三分鐘試玩（新玩家 · 不計分）</button>'+
  ((meta.history&&meta.history.length)?'<button class="btn" onclick="showCompare()">重玩對照（已保存 '+meta.history.length+' 局）</button>':"")+'</div>'+review+'</div>'+
- '<p class="career-line">'+meta.rank+' · 公眾信任 '+meta.trust+'／100 · 已審結 '+meta.casesDone+' 宗'+(meta.bestGrade?' · 最佳評級 '+meta.bestGrade:'')+' · 點按標題旁圖示查看法官屬性</p>'+
+ '<p class="career-line">'+(judgeName()?esc(judgeName())+" 法官 · ":"")+meta.rank+' · 公眾信任 '+meta.trust+'／100 · 已審結 '+meta.casesDone+' 宗'+(meta.bestGrade?' · 最佳評級 '+meta.bestGrade:'')+' · 點按標題旁圖示查看法官屬性</p>'+
  '</div>';
 }
 function resumeGame(){var sv=loadSave();if(sv){S=sv;ui.lastLogLen=S.log.length;render(true)}}
@@ -3571,7 +3664,7 @@ function peopleRowHTML(){
  function pill(id,label){var c=personColor(id);
   return '<span class="person-pill" style="border-color:'+c+';background:color-mix(in srgb,'+c+' 11%,var(--panel2))"><span class="dot" style="background:'+c+'"></span>'+label+'</span>'}
  return '<div class="people-row" aria-label="法庭人物">'+
-  '<span class="person-pill" style="border-color:'+personColor("judge")+';background:color-mix(in srgb,'+personColor("judge")+' 11%,var(--panel2))">'+judgeAvatarHTML(20)+'法官</span>'+
+  '<span class="person-pill" title="主審'+esc(judgeTitle())+'" style="border-color:'+personColor("judge")+';background:color-mix(in srgb,'+personColor("judge")+' 11%,var(--panel2))">'+judgeAvatarHTML(20)+'<span class="judge-name">'+esc(judgeName()||"法官")+'</span></span>'+
   pill("defendant","被告 陳志明")+
   pill("prosLawyer","控方 黃敏儀")+
   pill("defLawyer","辯方 劉家俊")+
@@ -3616,7 +3709,8 @@ function logHTML(){
     var follow=(e.followWit&&S.pending&&S.pending.type==="judgeQ")?'<button class="follow-btn" onclick="showFollow(\''+e.followWit+'\','+e.followIdx+')">追問</button>':"";
     h+=qaCardHTML("qa-a"+ac,last+dl,e.wit||personIdFromWho(e.aby),'<span class="tag">'+esc(e.aby)+' 回答</span><p>'+esc(e.a)+'</p>'+follow,e.mood)}
    return h}
-  if(e.kind==="object")return qaCardHTML("qa-object",last+dl,String(e.text).indexOf("辯方反對")===0?"defLawyer":"prosLawyer",'<span class="tag">反對</span><p>'+esc(e.text)+'</p>');
+  if(e.kind==="object"){var _def=String(e.text).indexOf("辯方反對")===0;
+   return qaCardHTML("qa-object",last+dl,_def?"defLawyer":"prosLawyer",'<span class="tag">'+lawyerName(_def?"def":"pros")+' · 反對</span><p>'+esc(e.text)+'</p>')}
   if(e.kind==="ruling")return qaCardHTML("qa-ruling",last+dl,"judge",'<span class="tag">法官裁定</span><p>'+esc(e.text)+'</p>');
   if(e.kind==="feedback"){if(S.difficulty==="expert")return "";return '<div class="qa-card qa-feedback"'+last+dl+'><span class="tag">裁定解釋</span><p>'+esc(e.text)+'</p></div>'}
   if(e.kind==="summary")return '<div class="qa-card qa-summary"'+last+dl+'><span class="tag">小結 · '+esc(e.title)+'</span><p>'+esc(e.text)+'</p>'+(e.title.indexOf("鄭文浩")>=0?chainOfCustodyHTML():"")+'</div>';
@@ -3654,7 +3748,7 @@ function decisionHTML(){
  if(p.type==="exhibit"){
   var ex=EXHIBITS[p.id];
   var head="證物呈交裁定："+"「"+exName(p.id)+"」";
-  var sub=(EXHIBIT_CTX[p.id]?EXHIBIT_CTX[p.id]+"<br>":"")+lawyerName(ex.side)+"："+ex.tender+(ex.objection?"<br>"+ex.objection:"")+(EXHIBIT_REPLY[p.id]?"<br>"+lawyerName(ex.side)+"回應反對："+EXHIBIT_REPLY[p.id]:"")+"<br>你尚未看見證物內容，只靠事實背景、呈交原因與證物名稱裁定。";
+  var sub=ex.contested?"上面對話已按次序聽完："+lawyerName(ex.side)+"提出申請、對方反對、呈交一方回應。而家先裁定接唔接納。你尚未看見證物內容，只靠申請、反對、回應與證物名稱裁定。":"上面對話已聽完"+lawyerName(ex.side)+"嘅呈交申請。你尚未看見證物內容，只靠呈交原因與證物名稱裁定。";
   var coach=(hintsOn()&&ex.hint)?'<div class="coach"><b>入門提示</b>　'+ex.hint+'</div>':"";
   if(!ex.contested)return exhibitCoverHTML(p.id)+coach+dz(head,sub+"<br>此證物無爭議，雙方不反對呈堂。",
    dzBtn("actExhibit('admit')","接納呈堂","接納後撳檢視先顯示內容同圖片，然後繼續問答。"));
@@ -3918,19 +4012,30 @@ function verdictBookHTML(){
  if(!S||!S.verdict)return "";
  var guilty=S.verdict==="guilty";
  return '<section class="verdict-book" aria-label="裁決已寫入生死冊"><h3 class="serif">生死冊 · 裁決記錄</h3>'+
- '<p class="ink-line">案件一《深夜便利店的收銀機》 · 被告陳志明 · 盜竊罪</p>'+
+ '<p class="ink-line">案件一《深夜便利店的收銀機》<br><span class="nowrap">被告陳志明</span> · <span class="nowrap">盜竊罪</span></p>'+
  '<p class="ink-line verdict-ink '+(guilty?"guilty":"not")+'">'+(guilty?"罪名成立":"罪名不成立")+'</p>'+
  '<p class="ink-line">'+(S.verdictViaMid?"中段申請接納，被告無須答辯，裁決已寫入生死冊。":"宣判完成，裁決已寫入生死冊。")+'</p>'+
- '<div class="book-sign">'+judgeAvatarHTML(48)+'<span>主審法官<br><small>'+esc(judgeAvatarDesc())+'</small></span></div></section>'}
+ '<div class="book-sign">'+judgeAvatarHTML(48)+'<span>主審法官'+(judgeName()?'<br><span class="sign-name">'+esc(judgeName())+'</span>':"")+'</span></div></section>'}
 /* 法官日誌封面：玩家自定法官圖像做封面主圖 */
 function journalCoverHTML(r){
  return '<div class="journal-cover">'+judgeAvatarHTML(132)+
  '<div><p style="margin:0;letter-spacing:.28em;font-weight:900;color:#e5c374">臨海市法院</p>'+
  '<h3 class="serif">《生死冊 - 模擬法官》法官日誌</h3>'+
  '<p>案件一《深夜便利店的收銀機》 · 盜竊罪</p>'+
- '<p>主審法官圖像：'+esc(judgeAvatarDesc())+'</p>'+
+ (judgeName()?'<p class="cover-judge">主審法官：'+esc(judgeName())+'</p>':'<p class="cover-judge">主審法官</p>')+
  '<span class="cover-verdict">'+(S.verdict==="guilty"?"罪名成立":"罪名不成立")+' · 評級 '+r.grade+'（'+r.overall+' 分）</span>'+
  '<p>裁決已寫入生死冊 · 可截圖保存</p></div></div>'}
+/* 日誌畫面排版：標籤／內容逐行對齊，長段落（判詞、筆記）全闊；
+   複製／下載文字同 PNG 仍用 journalText 原文，內容一致。 */
+function journalBodyHTML(){
+ var lines=(S._journalText||"").split("\n").slice(1);
+ return '<dl class="journal-rows">'+lines.map(function(line){
+  var i=line.indexOf("：");
+  if(i>0&&i<=8){
+   var label=line.slice(0,i),val=line.slice(i+1);
+   var wide=val.length>46||label.indexOf("判詞")>=0||label.indexOf("筆記")>=0;
+   return '<div class="j-row'+(wide?" j-wide":"")+'"><dt>'+esc(label)+'</dt><dd>'+esc(val)+'</dd></div>'}
+  return '<div class="j-row j-wide"><dd>'+esc(line)+'</dd></div>'}).join("")+'</dl>'}
 /* 法官日誌：每案完結一頁摘要，可截圖、複製文字或下載。 */
 function journalText(r){
  var confMap={very:"好肯定",fair:"幾肯定",unsure:"有啲猶豫",guess:"近乎估"};
@@ -3939,7 +4044,7 @@ function journalText(r){
   return a[1]+" "+(d>0?"+":"")+d}).join("、");
  var lines=[
   "《生死冊 - 模擬法官》法官日誌 · 臨海市法院",
-  "法官圖像："+judgeAvatarDesc(),
+  "主審法官："+(judgeName()||"（未命名）"),
   "案件一《深夜便利店的收銀機》盜竊罪 · "+DIFFS[S.difficulty].name+"難度 · "+new Date().toISOString().slice(0,10),
   "裁決："+(S.verdict==="guilty"?"罪名成立":"罪名不成立")+(S.verdictViaMid?"（中段申請即時判無罪）":"")+" · 評級 "+r.grade+"（"+r.overall+" 分） · 裁決已寫入生死冊",
   "結果："+r.outcome.title,
@@ -4010,7 +4115,7 @@ function downloadJournalPNG(){
   ctx.fillStyle="#e5c374";ctx.font='900 42px "Noto Serif TC","Songti TC",serif';
   ctx.fillText("主審法官",pad+250,pad+150);
   ctx.fillStyle="#f0e6cf";ctx.font='400 32px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
-  ctx.fillText(judgeAvatarDesc(),pad+250,pad+202);
+  ctx.fillText(judgeName()||"臨海市法院",pad+250,pad+202);
   ctx.fillText("案件一《深夜便利店的收銀機》",pad+250,pad+252);
   ctx.fillStyle="#e5c374";ctx.font='900 38px "Noto Serif TC","Songti TC",serif';
   ctx.fillText((S.verdict==="guilty"?"罪名成立":"罪名不成立")+" · 裁決已寫入生死冊",pad+250,pad+306);
@@ -4241,14 +4346,14 @@ function endScreenHTML(){
   else if(nextGrade)nextText='距離 '+nextGrade+' 門檻 '+DIFFS[S.difficulty].thresholds[nextGrade]+' 分差 '+(DIFFS[S.difficulty].thresholds[nextGrade]-r.overall)+' 分；睇上面失分主因逐項補返，'+(keyCluesDone()<need70&&!r.midExempt?'同埋查清關鍵疑點至少 '+need70+'／'+maxKeyClues()+' 先唔會被封頂。':'查清程度已唔係封頂因素。');
   else nextText='已係最高評級。';
   var appealGroundCount=appealGroundsAll().length;
-  var appealWhy='<li><b>上訴風險成因</b>：風險'+appealRiskLabel()+'，律師提出具體上訴理由 '+appealGroundCount+' 項'+(appealGroundCount?'（逐項理由已喺上訴聆訊列明，源於證物／反對／中段等裁定缺陷）':'，無程序或證據處理缺陷被提出')+'。'+(S.difficulty==="expert"?'SS 另須上訴風險低（風險值低於 15），本局'+(S.appeal<15?'符合':'唔符合，封頂 S')+'。':'')+'</li>';
+  var appealWhy='<li><b>點解有上訴聆訊</b>：律師提出具體上訴理由 '+appealGroundCount+' 項'+(appealGroundCount?'（逐項理由已喺上訴聆訊列明，源於證物／反對／中段等裁定缺陷）':'，無程序或證據處理缺陷被提出')+'。上訴已經裁定（見上面「上訴處理」），唔再有待決事項，呢度只交代點解會有呢次聆訊。'+(S.difficulty==="expert"?'SS 另須原判程序缺陷少（缺陷值低於 15），本局'+(S.appeal<15?'符合':'唔符合，封頂 S')+'。':'')+'</li>';
   return '<div class="panel"><div style="text-align:center;padding:8px 0"><span class="stamp '+(S.verdict==="guilty"?"guilty":"not")+'">'+(S.verdict==="guilty"?"罪名成立":"罪名不成立")+'</span>'+(S.appealChoice==="allow"?'<p><b>上訴許可批出：原判已被推翻</b>（以下評分按原判裁決計算）</p>':S.appealChoice==="remand"?'<p><b>發還重審：原判不即時生效，案件發還重新審理</b>（以下評分按原判裁決計算）</p>':"")+'</div>'+
   '<h2 class="serif" style="text-align:center" id="judgment-top">'+r.outcome.title+'</h2>'+
   '<nav class="toc" aria-label="判決書目錄"><a href="#sec-truth">真相</a><a href="#sec-score">評分</a><a href="#sec-attrs">法官屬性</a><a href="#sec-exhibits">證物裁定</a><a href="#sec-key">關鍵證據</a><a href="#sec-para">判詞段落</a><a href="#sec-compare">重玩對照</a><a href="#sec-journal">法官日誌</a><a href="#sec-career">生涯</a></nav>'+
   verdictBookHTML()+
   '<div class="truth" id="sec-truth"><h3 class="serif">真相</h3><p style="margin:0">'+r.outcome.text+'</p></div>'+
-  '<div id="sec-score" style="display:flex;gap:22px;align-items:center;flex-wrap:wrap">'+judgeAvatarHTML(72)+'<div class="grade">'+r.grade+'</div><div><b>總分 '+r.overall+'</b>（'+DIFFS[S.difficulty].name+'難度'+(S.difficulty!=="normal"?"，得分乘數已計":"")+'）<br><span class="hint">上訴風險 '+appealRiskLabel()+' · 信心對照：'+confText+'</span>'+
-  (r.caps.length?'<br><span class="hint">'+r.caps.join("；")+'</span>':"")+'<br><span class="hint">'+esc(appealText)+'</span><br><span class="hint">'+esc(referralText)+'</span></div></div>'+
+  '<div class="result-head" id="sec-score">'+judgeAvatarHTML(72)+'<div class="grade">'+r.grade+'</div><div><b>總分 '+r.overall+'</b>（'+DIFFS[S.difficulty].name+'難度'+(S.difficulty!=="normal"?"，得分乘數已計":"")+'）<span class="hint rh-line">信心對照：'+confText+'</span>'+
+  (r.caps.length?'<span class="hint rh-line">'+r.caps.join("；")+'</span>':"")+'<span class="hint rh-line">'+esc(appealText)+'</span><span class="hint rh-line">'+esc(referralText)+'</span></div></div>'+
   '<h3 class="sec-title serif">評分（列點解釋）</h3><ul class="score-list">'+
   '<li><b>裁決正確性</b> <span class="pts">'+r.verdictScore+' / 35 分</span>：'+(r.correct?'裁決與真相相符（真相'+(S.truth==="guilty"?'有罪':'無罪')+'，判'+(S.verdict==="guilty"?'有罪':'無罪')+'）。':'裁決與真相不符（真相'+(S.truth==="guilty"?'有罪':'無罪')+'，判'+(S.verdict==="guilty"?'有罪':'無罪')+'），呢項係最大失分位。')+'</li>'+
   '<li><b>判詞寫法與理由對照</b> <span class="pts">'+r.wordingScore+' / 10 分</span>：判詞寫法 '+(r.wordingScore-(S.reasoningScore==null?2:S.reasoningScore))+' / 6 分；理由逐項對照 '+(S.reasoningScore==null?2:S.reasoningScore)+' / 4 分'+(S.reasoningCorrect==null?'（未做對照）':'（'+S.reasoningCorrect+'／'+((S.reasoningItems||[]).length)+' 項正確）')+'。</li>'+
@@ -4269,8 +4374,8 @@ function endScreenHTML(){
   (S.judgmentPara?'<h3 class="sec-title serif" id="sec-para">判詞段落（'+(S.judgmentEdited?"自動生成後經你微調":"自動生成")+'）</h3><div class="judgment-para"><p style="margin:0">'+esc(S.judgmentPara)+'</p></div><p class="hint">按你的判詞理由對照拼成，只引用已呈堂／已檢視證物編號；微調版已通過未呈堂引用檢查。</p>':"")+
   '<h3 class="sec-title serif" id="sec-compare">重玩對照</h3>'+compareHTML()+
   '<h3 class="sec-title serif" id="sec-journal">法官日誌</h3>'+
-  '<div class="journal-card">'+journalCoverHTML(r)+'<pre>'+esc(S._journalText)+'</pre></div>'+
-  '<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" style="flex:1" onclick="copyJournal()">複製日誌文字</button><button class="btn" style="flex:1" onclick="downloadJournal()">下載日誌文字</button><button class="btn brass" style="flex:1" onclick="downloadJournalPNG()">下載日誌 PNG 圖片</button></div>'+
+  '<div class="journal-card">'+journalCoverHTML(r)+journalBodyHTML()+'</div>'+
+  '<div class="journal-actions"><button class="btn" onclick="copyJournal()">複製日誌文字</button><button class="btn" onclick="downloadJournal()">下載日誌文字</button><button class="btn brass" onclick="downloadJournalPNG()">下載日誌 PNG 圖片</button></div>'+
   '<p class="hint" id="journal-msg" role="status"></p>'+
   '<h3 class="sec-title serif" id="sec-career">生涯</h3><p>'+meta.rank+' · 公眾信任 '+meta.trust+'／100（本局 '+(S.trustDelta>0?"+":"")+S.trustDelta+'）· 已審結 '+meta.casesDone+' 宗 · 最佳評級 '+(meta.bestGrade||"—")+'</p>'+
   '<p class="hint">新聞：'+(r.correct?"臨海市法院裁決獲公眾肯定，法官查清疑點、判詞嚴謹。":"臨海市法院裁決引起爭議，公眾關注證據是否查清。")+(S.referral?"店長帳目已轉介跟進。":"")+'</p>'+
@@ -4286,6 +4391,9 @@ function scrollUnderHeader(el){
  window.scrollTo(0,Math.max(0,el.getBoundingClientRect().top+window.scrollY-off));
 }
 function renderTrial(scroll){
+ if(S.pending&&(S.pending.type==="exhibit"||S.pending.type==="rejectReason")&&S.ex[S.pending.id]&&S.ex[S.pending.id].status==="pending"){
+  var _before=S.log.length;logExhibitContext(S.pending.id);
+  if(S.log.length>_before){ui.lastLogLen=_before;saveGame()}}
  var main;
  if(S.tab==="notes")main='<div class="full-col">'+notesHTML()+'</div>';
  else if(S.tab==="qa")main='<div class="full-col">'+qaReviewHTML()+'</div>';
@@ -4318,7 +4426,7 @@ function renderTutorial(){
  var fb=S.tutFeedback?'<div class="coach"><b>教學回饋</b>　'+esc(S.tutFeedback)+'</div>':"";
  var choices=step.choices.map(function(c,i){return dzBtn("actTutorial("+i+")",c.label,"")}).join("");
  document.getElementById("app").innerHTML='<div class="wrap"><div class="home-head"><div class="home-title"><span class="court">三分鐘試玩 · 不計分</span><h1>生死冊 - 模擬法官</h1></div>'+
- '<div class="home-tools"><button type="button" class="avatar-btn" onclick="showAvatarPicker()" aria-label="自定法官圖像">'+judgeAvatarSVG()+'<span>法官圖像</span></button>'+
+ '<div class="home-tools"><button type="button" class="avatar-btn" onclick="showAvatarPicker()" aria-label="自定法官名稱同圖像" title="自定法官名稱同圖像">'+judgeAvatarSVG()+'<span>'+esc(judgeName()||"法官圖像")+'</span></button>'+
  '<button class="menu-btn" style="width:auto;padding:0 14px;font-size:.95rem" onclick="leaveTutorial()">離開試玩</button></div></div>'+
  '<div class="panel"><h2 class="serif">'+step.title+'</h2>'+body+
  (step.cover?exhibitCoverHTML(step.cover):"")+
