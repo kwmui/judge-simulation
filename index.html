@@ -678,7 +678,7 @@ function moodFilter(mood,expert){
 function judgeAvatarSVG(av){
  var a=normalizeAvatar(av||judgeAvatar());
  return hybridArtHTML("assets/portraits/judge-"+(a.gender?"f":"m")+
-  "-h"+a.hair+"-g"+a.glasses+"-r"+a.robe+".webp?v=20261225e",
+  "-h"+a.hair+"-g"+a.glasses+"-r"+a.robe+".webp?v=20261225f",
   "","none",{bg:AVATAR_BGS[a.bg],eager:true})}
 function judgeAvatarHTML(size){
  return '<span class="judge-avatar" style="width:'+size+'px;height:'+size+'px" role="img" aria-label="你的法官圖像：'+esc(judgeAvatarDesc())+'">'+judgeAvatarSVG()+'</span>'}
@@ -687,7 +687,7 @@ function showAvatarPicker(){
  /* 開自定頁先預載 36 張組合圖，之後逐項切換即時顯示，唔閃白 */
  if(!window.__avatarPreloaded){window.__avatarPreloaded=true;
   ["m","f"].forEach(function(g){for(var h=0;h<3;h++)for(var gl=0;gl<3;gl++)for(var r=0;r<2;r++){
-   var im=new Image();im.src="assets/portraits/judge-"+g+"-h"+h+"-g"+gl+"-r"+r+".webp?v=20261225e"}})}
+   var im=new Image();im.src="assets/portraits/judge-"+g+"-h"+h+"-g"+gl+"-r"+r+".webp?v=20261225f"}})}
  function optBtn(key,i,label,swatch){
   var on=a[key]===i;
   return '<button type="button" class="'+(on?"on":"")+'" aria-pressed="'+on+
