@@ -346,10 +346,12 @@ h1,h2,h3,.serif{font-family:"Noto Serif TC","Songti TC",serif;line-height:1.3}
 
 .person-portrait{display:inline-grid;place-items:center;border-radius:12px;overflow:hidden;background:#22304a;border:2.5px solid #17120e;flex:none;vertical-align:middle}
 .person-portrait svg{display:block;width:100%;height:100%}
-.qa-card.has-portrait{display:grid;grid-template-columns:54px minmax(0,1fr);column-gap:12px;align-items:start}
-.qa-card.has-portrait .person-portrait{width:54px;height:54px;border-radius:14px}
+.qa-card.has-portrait{display:grid;grid-template-columns:54px minmax(0,1fr);column-gap:14px;align-items:start}
+/* 人像必須跟足欄寬：inline style 固定 54px 會蓋過手機版 44px 設定，逼入文字欄造成重疊 */
+.qa-card.has-portrait .person-portrait,.qa-card.has-portrait .judge-avatar{width:100%!important;height:auto!important;aspect-ratio:1/1;border-radius:14px}
 .qa-card .qa-body{min-width:0}
-@media (max-width:640px){.qa-card.has-portrait{grid-template-columns:44px minmax(0,1fr);column-gap:9px}.qa-card.has-portrait .person-portrait{width:44px;height:44px;border-radius:12px}}
+.qa-card .tag{max-width:100%}
+@media (max-width:640px){.qa-card.has-portrait{grid-template-columns:46px minmax(0,1fr);column-gap:12px}.qa-card.has-portrait .person-portrait,.qa-card.has-portrait .judge-avatar{border-radius:12px}}
 .brief-person .person-portrait{width:64px;height:64px;margin-bottom:8px}
 .brief-wit{display:flex;gap:12px;align-items:flex-start}
 .brief-wit .person-portrait{width:56px;height:56px}
