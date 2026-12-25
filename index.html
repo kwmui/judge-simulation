@@ -612,43 +612,36 @@ function codedExhibitTitle(title){title=String(title||"");
  return title}
 
 /* ===== 生死冊 - 模擬法官：法官圖像（本機儲存，唔使上傳相） =====
-   流程（2026-12-25 Ka 定）：一開始男女法官圖二揀一，之後簡單自定
-   髮型／眼鏡／鬍鬚／法袍顏色／背景顏色。唔再有現成款式名。
-   背景顏色係純色底，人物底圖已去背，揀嘅顏色就係人物後面嘅背景。 */
+   組合圖版（2026-12-25 Ka 定）：預先生成晒所有組合嘅完整圖，
+   玩家揀邊個組合就顯示邊張，唔用程式疊加眼鏡、唔用程式改法袍色
+   （之前疊加同改色整爛頭髮同法袍，全部拎走）。
+   組合：男／女 × 髮型 3 × 眼鏡 3（無／圓框／方框）× 法袍 2（深藍／酒紅）
+   = 每邊 18 張完整圖（assets/portraits/judge-{m|f}-h{0-2}-g{0-2}-r{0-1}.webp，
+   已去背）。背景係純色、唔鮮艷、對比明顯，人物後面就係揀嘅顏色。 */
 var AVATAR_GENDERS=["男法官","女法官"];
-var AVATAR_HAIRS=["短髮","長髮","髮髻","光頭","灰白短髮"];
-var AVATAR_HAIR_OPTS=[[{v:0,n:"短髮"},{v:4,n:"灰白短髮"},{v:3,n:"光頭"}],
- [{v:1,n:"長髮"},{v:2,n:"髮髻"}]];
+var AVATAR_HAIRS=[["短髮","側分","微捲"],["長髮","髮髻","短髮"]];
 var AVATAR_GLASSES=["無眼鏡","圓框眼鏡","方框眼鏡"];
-var AVATAR_BEARDS=["無鬍鬚","鬍子","全鬚"];
-var AVATAR_ROBES=["#22304a","#5b2a6e","#14532d","#7f1d1d","#334155"];
-var AVATAR_ROBE_NAMES=["深藍","紫色","墨綠","酒紅","石板灰"];
+var AVATAR_ROBES=["深藍法袍","酒紅法袍"];
+var AVATAR_ROBE_COLORS=["#173a6e","#6e1423"];
 var AVATAR_BGS=["#1e2a44","#3b2a52","#173d2c","#4a1f24","#3d2c1e","#14161a","#2f3a46","#e6ddc8"];
 var AVATAR_BG_NAMES=["深藍","紫色","墨綠","酒紅","深啡","墨黑","石板灰","米白"];
 function normalizeAvatar(a){
  a=a||{};
  function cl(v,n,d){v=parseInt(v,10);return isNaN(v)?d:Math.max(0,Math.min(n-1,v))}
- var gender=(a.gender===0||a.gender===1)?a.gender:((a.hair===1||a.hair===2)?1:0);
- var hair=cl(a.hair,5,gender?1:0);
- if(!AVATAR_HAIR_OPTS[gender].some(function(o){return o.v===hair}))hair=gender?1:0;
- var out={gender:gender,hair:hair,glasses:cl(a.glasses,3,0),
-  beard:gender?0:cl(a.beard,3,0),robe:cl(a.robe,5,0),bg:cl(a.bg,8,0)};
- /* 所有髮型都可自由揀眼鏡／鬍鬚（包括髮髻、灰白短髮、光頭）：
-    底圖已改為無眼鏡、無鬍鬚版本，配件一律程式疊加，唔再鎖死選項。 */
- return out}
+ var gender=(a.gender===0||a.gender===1)?a.gender:0;
+ return {gender:gender,hair:cl(a.hair,3,0),glasses:cl(a.glasses,3,0),
+  robe:cl(a.robe,2,0),bg:cl(a.bg,8,0)}}
 function judgeAvatar(){
  return normalizeAvatar((typeof meta!=="undefined"&&meta&&meta.judgeAvatar)||{})}
 function judgeAvatarDesc(){var a=judgeAvatar();
- var parts=[AVATAR_GENDERS[a.gender],AVATAR_HAIRS[a.hair],AVATAR_GLASSES[a.glasses]];
- if(!a.gender)parts.push(AVATAR_BEARDS[a.beard]);
- parts.push(AVATAR_ROBE_NAMES[a.robe]+"法袍",AVATAR_BG_NAMES[a.bg]+"背景");
- return parts.join(" · ")}
+ return AVATAR_GENDERS[a.gender]+" · "+AVATAR_HAIRS[a.gender][a.hair]+" · "+
+  AVATAR_GLASSES[a.glasses]+" · "+AVATAR_ROBES[a.robe]+" · "+AVATAR_BG_NAMES[a.bg]+"背景"}
 /* ===== 人物圖像：兩樣合拼（2026-12-25） =====
    底圖：生成圖片（assets/portraits/*.webp），每人獨立原創造型，服裝跟職業
    （法官真法袍連白領帶、收銀員制服連掃描器、店長、警員制服、律師西裝、
    技術員、送貨員、前職員、早班員工、感化主任、書記員、社工），頭大而清晰。
    疊加：程式繪製 SVG —— 證人微表情（眉／眼瞼／嘴角 + 色調，專家幅度收細，
-   唔加汗珠等符號，唔當測謊機）、法官眼鏡／鬍鬚配件、法袍顏色、背景相框色、身份色框。
+   唔加汗珠等符號，唔當測謊機）、法官背景顏色、身份色框。
    face 座標係每張底圖量度嘅眼部位置（百分比），疊加先對得準。 */
 function hybridArtHTML(src,overlay,filter,opt){
  opt=opt||{};
@@ -680,74 +673,49 @@ function moodFilter(mood,expert){
  if(mood==="uneasy")return expert?"saturate(.94)":"saturate(.87) brightness(1.01)";
  if(mood==="tired")return expert?"saturate(.85) brightness(.98)":"saturate(.68) brightness(.96) contrast(.98)";
  return ""}
-/* 法官底圖：0 男短髮 1 女長髮 2 女髮髻 3 男灰白短髮 4 男光頭；
-   全部底圖無眼鏡、無鬍鬚，配件程式疊加；face=[眼中心x,眼y,眼距]，
-   髮髻／灰髮／光頭眼位按底圖膚色同眼部位置重新量度校準。 */
-var JUDGE_FACES=[[51,32,14],[48,35,12],[52,40,14],[44,31,12],[53,27,14]];
-function judgeBaseIndex(a){
- if(a.hair===3)return 4;
- if(a.hair===4)return 3;
- if(a.hair===2)return 2;
- return a.gender?1:0}
-function judgeOverlay(a,base){
- var face=JUDGE_FACES[base],x=face[0],y=face[1],h=face[2]/2,mouthY=y+13,s="";
- /* 法袍顏色唔用疊加混色（舊版混色冇生效，只剩人物框變色）：
-    改用預先真變色嘅底圖 judge-{base}-r{robe}.webp，法袍本身轉色，
-    人物框唔再跟法袍色。見 judgeAvatarSVG。 */
- /* 眼鏡配件：所有髮型都可揀無／圓框／方框，線條夠粗、預覽即時睇到變化 */
- if(a.glasses){
-  var gw=h*0.88,ink2='fill="rgba(255,255,255,.05)" stroke="#17100b" stroke-width="2.05" stroke-linecap="round" stroke-linejoin="round"';
-  if(a.glasses===1)s+='<g '+ink2+'><circle cx="'+(x-h)+'" cy="'+y+'" r="'+gw+'"/><circle cx="'+(x+h)+'" cy="'+y+'" r="'+gw+'"/><path d="M'+(x-h+gw)+' '+(y-.6)+' Q'+x+' '+(y-1.8)+' '+(x+h-gw)+' '+(y-.6)+'" fill="none"/><path d="M'+(x-h-gw)+' '+(y-.8)+' L'+(x-h-gw-3.2)+' '+(y-2)+' M'+(x+h+gw)+' '+(y-.8)+' L'+(x+h+gw+3.2)+' '+(y-2)+'" fill="none"/></g>';
-  else s+='<g '+ink2+'><rect x="'+(x-h-gw)+'" y="'+(y-gw*.72)+'" width="'+(gw*2)+'" height="'+(gw*1.44)+'" rx="1.4"/><rect x="'+(x+h-gw)+'" y="'+(y-gw*.72)+'" width="'+(gw*2)+'" height="'+(gw*1.44)+'" rx="1.4"/><path d="M'+(x-h+gw)+' '+(y-1.2)+' L'+(x+h-gw)+' '+(y-1.2)+'" fill="none"/><path d="M'+(x-h-gw)+' '+(y-1.4)+' L'+(x-h-gw-3.2)+' '+(y-2.4)+' M'+(x+h+gw)+' '+(y-1.4)+' L'+(x+h+gw+3.2)+' '+(y-2.4)+'" fill="none"/></g>'}
- /* 鬍鬚配件：所有男髮型都可揀無／鬍子／全鬚 */
- if(a.beard){
-  var col=a.hair===4?"#c9ccd4":"#241a12";
-  if(a.beard===1)s+='<path d="M'+(x-6)+' '+(mouthY-2.4)+' Q'+x+' '+(mouthY-4.4)+' '+(x+6)+' '+(mouthY-2.4)+' Q'+(x+3)+' '+(mouthY+0.6)+' '+x+' '+(mouthY-0.6)+' Q'+(x-3)+' '+(mouthY+0.6)+' '+(x-6)+' '+(mouthY-2.4)+'Z" fill="'+col+'" opacity=".94"/>';
-  else s+='<path d="M'+(x-10.5)+' '+(y+4)+' Q'+(x-9)+' '+(mouthY+8)+' '+x+' '+(mouthY+9.5)+' Q'+(x+9)+' '+(mouthY+8)+' '+(x+10.5)+' '+(y+4)+' Q'+(x+6)+' '+(mouthY+1)+' '+x+' '+(mouthY+2.4)+' Q'+(x-6)+' '+(mouthY+1)+' '+(x-10.5)+' '+(y+4)+'Z" fill="'+col+'" opacity=".94"/>'}
- return s}
+/* 法官組合圖：按玩家揀嘅男女／髮型／眼鏡／法袍，顯示對應嗰張完整預設圖；
+   圖已去背，背景用玩家揀嘅純色；人物本身唔做任何疊加或改色。 */
 function judgeAvatarSVG(av){
- var a=normalizeAvatar(av||judgeAvatar()),base=judgeBaseIndex(a);
- return hybridArtHTML("assets/portraits/judge-"+base+(a.robe?"-r"+a.robe:"")+".webp?v=20261225c",
-  overlaySVG(judgeOverlay(a,base)),"",{bg:AVATAR_BGS[a.bg],eager:true})}
+ var a=normalizeAvatar(av||judgeAvatar());
+ return hybridArtHTML("assets/portraits/judge-"+(a.gender?"f":"m")+
+  "-h"+a.hair+"-g"+a.glasses+"-r"+a.robe+".webp?v=20261225e",
+  "","none",{bg:AVATAR_BGS[a.bg],eager:true})}
 function judgeAvatarHTML(size){
  return '<span class="judge-avatar" style="width:'+size+'px;height:'+size+'px" role="img" aria-label="你的法官圖像：'+esc(judgeAvatarDesc())+'">'+judgeAvatarSVG()+'</span>'}
 function showAvatarPicker(){
  var a=judgeAvatar();
- function optBtn(key,val,label,disabled,swatch){
-  var on=a[key]===val;
-  return '<button type="button" class="'+(on?"on":"")+'" aria-pressed="'+on+'"'+(disabled?" disabled":"")+
-   ' onclick="setAvatarOpt(\''+key+'\','+val+')">'+
-   (swatch?'<span class="swatch" style="background:'+swatch+'"></span>':"")+label+'</button>'}
- function optRow(title,btns){return '<div class="avatar-opt"><b>'+title+'</b><div class="opts">'+btns+'</div></div>'}
- var hairBtns=AVATAR_HAIR_OPTS[a.gender].map(function(o){return optBtn("hair",o.v,o.n)}).join("");
- var glassesBtns=AVATAR_GLASSES.map(function(n,i){
-  return optBtn("glasses",i,n)}).join("");
- var beardBtns=a.gender?"":AVATAR_BEARDS.map(function(n,i){
-  return optBtn("beard",i,n)}).join("");
- var robeBtns=AVATAR_ROBE_NAMES.map(function(n,i){return optBtn("robe",i,n,false,AVATAR_ROBES[i])}).join("");
- var bgBtns=AVATAR_BG_NAMES.map(function(n,i){return optBtn("bg",i,n,false,AVATAR_BGS[i])}).join("");
+ /* 開自定頁先預載 36 張組合圖，之後逐項切換即時顯示，唔閃白 */
+ if(!window.__avatarPreloaded){window.__avatarPreloaded=true;
+  ["m","f"].forEach(function(g){for(var h=0;h<3;h++)for(var gl=0;gl<3;gl++)for(var r=0;r<2;r++){
+   var im=new Image();im.src="assets/portraits/judge-"+g+"-h"+h+"-g"+gl+"-r"+r+".webp?v=20261225e"}})}
+ function optBtn(key,i,label,swatch){
+  var on=a[key]===i;
+  return '<button type="button" class="'+(on?"on":"")+'" aria-pressed="'+on+
+   '" onclick="setAvatarOpt(\''+key+'\','+i+')">'+
+   (swatch?'<span class="swatch" style="background:'+swatch+'"></span>':'')+label+'</button>'}
+ function optRow(title,key,labels,swatches){
+  return '<div class="avatar-opt"><b>'+title+'</b><div class="opts">'+
+   labels.map(function(n,i){return optBtn(key,i,n,swatches&&swatches[i])}).join("")+'</div></div>'}
  var genderBtns=[0,1].map(function(g){
-  var v=a.gender===g?a:{gender:g,hair:g?1:0,glasses:a.glasses,beard:0,robe:a.robe,bg:a.bg};
+  var av={gender:g,hair:a.hair,glasses:a.glasses,robe:a.robe,bg:a.bg};
   return '<button type="button" class="'+(a.gender===g?"on":"")+'" aria-pressed="'+(a.gender===g)+
-   '" onclick="setAvatarGender('+g+')">'+judgeAvatarSVG(v)+AVATAR_GENDERS[g]+'</button>'}).join("");
+   '" onclick="setAvatarOpt(\'gender\','+g+')">'+judgeAvatarSVG(av)+AVATAR_GENDERS[g]+'</button>'}).join("");
  openSheet(sheetHead("自定法官圖像")+
  '<div class="avatar-preview">'+judgeAvatarHTML(72)+'<div><b class="serif" style="font-size:1.15rem">你的法官</b><p class="hint" style="margin:4px 0 0">'+esc(judgeAvatarDesc())+'<br>揀好即時儲存，首頁同審訊名牌都會顯示。</p></div></div>'+
  '<div class="avatar-options" id="avatarOptions">'+
  '<h3 class="sec-title serif">揀法官</h3><div class="gender-grid">'+genderBtns+'</div>'+
- '<h3 class="sec-title serif">簡單自定</h3>'+
- optRow("髮型",hairBtns)+optRow("眼鏡",glassesBtns)+
- (a.gender?"":optRow("鬍鬚",beardBtns))+
- optRow("法袍顏色",robeBtns)+optRow("背景顏色",bgBtns)+
+ optRow("髮型","hair",AVATAR_HAIRS[a.gender])+
+ optRow("眼鏡","glasses",AVATAR_GLASSES)+
+ optRow("法袍顏色","robe",AVATAR_ROBES,AVATAR_ROBE_COLORS)+
+ optRow("背景顏色","bg",AVATAR_BG_NAMES,AVATAR_BGS)+
  '<div class="home-actions"><button class="btn brass" onclick="closeSheet()">完成</button></div></div>')}
 function refreshAvatarPicker(){
  var sh=document.getElementById("avatarOptions"),st=sh?sh.scrollTop:0;
  render();showAvatarPicker();
  sh=document.getElementById("avatarOptions");if(sh)sh.scrollTop=st}
-function setAvatarGender(g){var a=judgeAvatar();
- if(a.gender===g)return;
- a.gender=g;a.hair=g?1:0;if(g)a.beard=0;
- meta.judgeAvatar=normalizeAvatar(a);saveMeta();refreshAvatarPicker()}
-function setAvatarOpt(key,val){var a=judgeAvatar();a[key]=val;
+function setAvatarOpt(key,i){var a=judgeAvatar();
+ if(a[key]===i)return;
+ a[key]=i;
  meta.judgeAvatar=normalizeAvatar(a);saveMeta();refreshAvatarPicker()}
 
 /* ===== 人物底圖：證人／被告／律師（生成圖片）+ 程式疊加微表情 =====
@@ -3008,7 +2976,7 @@ function showAttrs(){
 }
 function showHelp(){
  openSheet(sheetHead("玩法 · 生死冊 - 模擬法官")+
- '<div class="help-sec"><h3>《生死冊 - 模擬法官》</h3><p>你係臨海市法院法官，聽證供、裁定證物同反對、查清矛盾，再裁決。新玩家可先玩主頁「三分鐘試玩」。法官同人物係誇張動漫半身圖像：生成圖片做底圖（每人獨立原創造型，服裝跟職業——法官真法袍、收銀員制服、店長、警員制服、律師西裝等，頭大而清晰），程式繪製疊加證人微表情同法官配件；法官圖像可喺主頁點按頭像自定（先揀男／女法官，再簡單揀髮型、眼鏡、鬍鬚、法袍顏色同背景顏色），儲存喺本機，唔使上傳相。案情簡介同法官筆記有人物關係與證人簡介合拼一版，以被告為中心，一格睇晒關係、邊方傳召同傳召原因。開庭生死冊翻頁動畫約六秒、每次開新案自動播，案件元素（便利店、收銀機、保險箱、封條、閉路電視）會逐一出現，最後案件名寫入冊，可點「跳過動畫」即時開庭，亦可喺主頁「…」選單關閉或重播；生死冊法槌聲亦可喺同一選單開關。</p></div>'+
+ '<div class="help-sec"><h3>《生死冊 - 模擬法官》</h3><p>你係臨海市法院法官，聽證供、裁定證物同反對、查清矛盾，再裁決。新玩家可先玩主頁「三分鐘試玩」。法官同人物係誇張動漫半身圖像：生成圖片做底圖（每人獨立原創造型，服裝跟職業——法官真法袍、收銀員制服、店長、警員制服、律師西裝等，頭大而清晰），程式繪製疊加證人微表情；法官圖像可喺主頁點按頭像自定（揀男／女法官、髮型、眼鏡、法袍顏色同背景顏色），儲存喺本機，唔使上傳相。案情簡介同法官筆記有人物關係與證人簡介合拼一版，以被告為中心，一格睇晒關係、邊方傳召同傳召原因。開庭生死冊翻頁動畫約六秒、每次開新案自動播，案件元素（便利店、收銀機、保險箱、封條、閉路電視）會逐一出現，最後案件名寫入冊，可點「跳過動畫」即時開庭，亦可喺主頁「…」選單關閉或重播；生死冊法槌聲亦可喺同一選單開關。</p></div>'+
  '<div class="help-sec"><h3>三步上手</h3><ol><li><b>聽證供</b>：每個人有固定身份色，頂欄名牌、對話標籤、案情簡介同問答回顧用同一隻色；證人圖像只會隨冷靜度／疲勞輕微郁眉角、眼瞼同嘴角，唔加汗珠、呵欠等符號，唔會用文字標示表情，專家模式幅度更細——微表情唔係測謊機，判斷可信度要睇證供同證據。</li><li><b>作裁定</b>：所有選擇都在金色決定區，編號按鈕一按即定，亦可用鍵盤數字鍵 1–9。</li><li><b>查疑點後裁決</b>：控方須證明至排除合理疑點。</li></ol></div>'+
  '<div class="help-sec"><h3>傳召與提問</h3><ul><li>按真實法庭次序：答辯 → 控方證人 → 中段陳詞 → 辯方證人（被告最後，可作供或緘默）→ 結案陳詞（控方先、辯方回應）→ 裁決 → 求情量刑。</li><li>同方證人由你揀傳召次序。每位證人經主問、盤問、覆問，再到法官提問；答案尾有「追問」按鈕。</li><li>律師用引導、複合、施壓等手法時，你可介入要求澄清重問、警告律師，或不介入。控方黃敏儀性格進取，手法較頻密；辯方劉家俊溫和細緻，手法較少但針對帳目程序；專家難度雙方頻率上升，控方仍較多。</li><li>證人疲勞：只計法官提問／追問／重召提問，律師主問盤問唔計。同一證人每次出庭首兩條答案完整、唔會疲勞；第三條起答案變簡短、細節可能未有交代，冷靜度下降。已答兩條之後，決定區、頂欄冷靜度掣同重召名單先會顯示疲勞警告，唔會問一條就疲勞。休庭安撫／休息可回復疲勞。法庭管理選項要有觸發理由先解鎖：訓示雙方律師要有律師手法、反對爭拗或秩序問題發生過，安排證人支援要證人冷靜度偏低或已答兩條法官提問；無理由時會鎖定並講明未有需要，唔可以隨時用。每案最多用 2 次，掣面會寫明觸發理由同後果預覽，只影響管理同屬性，唔會鎖死正確裁定。</li><li>自然段落可重召任何已作供證人（包括對方證人，例如重召店長對質銀碼；名單按未解矛盾多少排序並列明理由）、批准休庭由警方索取全新證據；已拒絕證物不能靠休庭取回內容。</li></ul></div>'+
  '<div class="help-sec"><h3>證物與反對</h3><ul><li>證物按控辯編號：控方證物 P-1、P-2……，辯方證物 D-1、D-2……，呈堂、檢視、筆記與判決書都以編號標示。律師先講明呈交原因，你未看內容只靠原因與名稱裁定；裁定前只顯示證物封面（編號／名稱），接納後撳檢視／查看先顯示簡單遊戲風證物圖片同內容，圖片可點「放大查看」放大，放大後按住拖動查看細節；拒絕就永遠唔顯示圖片，亦唔可以放大。警方調查員交代證物保存鏈後，警方小結、法官筆記同證物頁會顯示保存鏈圖。有限度接納只顯示遮蔽版摘要圖。拒絕須選理由，理由是否對應會影響評分與上訴風險。</li><li>有爭議證物可全份接納或拒絕接納；部分證物另有有限度接納（遮蔽無關部分，只呈與爭議有關的摘要，並限制用途與份量）。偏見大於證明價值的部分應遮蔽或拒絕，有關部分不必一併排除。</li><li>每條律師問題之前，律師會先交代邊個在場、幾時發生等事實背景，唔會講提問流程；證物呈交之前會講明呈交原因；反對會聽埋提問一方回應，先俾你裁決。唔會突然跳去問一件未交代嘅事。</li><li>傳聞要分清：「某人有沒有講過」是證人親耳所聞的事實；「所講是否屬實」不能靠轉述證明。答案可交代經過，但不能用來證明轉述內容屬實。</li><li>反對成立，問題剔除，證人無需回答，法庭不會知道猜測答案。入門、標準裁定後有解釋；專家不設教學解釋，裁定後直接繼續聆訊。</li><li>法官筆記「證物關係」有真節點網絡圖（可放大／縮小／平移，點節點跳去證物頁）同矛盾／印證連線清單：兩件證物都檢視先出現連線，紅色矛盾張力、綠色互相印證、啡色虛線證明範圍限制。</li><li>入門難度有原則提示與線索旗；標準、專家沒有。專家多兩項矛盾細節（保險箱故障確認、送貨員手錶誤差）、評級門檻更高，頂欄亦不顯示難度。</li></ul></div>'+
@@ -3653,7 +3621,7 @@ function downloadJournalPNG(){
    else{var a2=document.createElement("a");a2.href=cv.toDataURL("image/png");
     a2.download="生死冊-模擬法官-法官日誌-深夜便利店的收銀機.png";document.body.appendChild(a2);a2.click();
     document.body.removeChild(a2);msg("日誌 PNG 已下載。")}}
-  /* 眼鏡／鬍鬚係 SVG 疊加，PNG 都要畫返，唔可以只畫底圖 */
+  /* 法官圖像係乾淨原圖，PNG 直接畫底圖加背景色就係全部 */
   var coverSvg=document.querySelector(".journal-cover svg.overlay");
   if(coverSvg&&coverSvg.innerHTML){
    var clone=coverSvg.cloneNode(true);
