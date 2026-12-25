@@ -330,8 +330,12 @@ h1,h2,h3,.serif{font-family:"Noto Serif TC","Songti TC",serif;line-height:1.3}
 .avatar-opt .opts button.on{border-color:var(--brass);background:color-mix(in srgb,var(--brass) 16%,var(--panel2))}
 .avatar-opt .opts button:disabled{opacity:.35}
 .avatar-opt .swatch{display:inline-block;width:14px;height:14px;border-radius:50%;border:1.5px solid var(--line);vertical-align:-2px;margin-right:6px}
-.avatar-preview{position:sticky;top:48px;z-index:1;display:flex;gap:14px;align-items:center;border:1.5px solid var(--brass2);background:var(--panel2);border-radius:16px;padding:12px 14px;box-shadow:0 8px 20px rgba(0,0,0,.18)}
-.avatar-preview .judge-avatar{width:80px;height:80px}
+.avatar-preview{flex:none;display:flex;gap:12px;align-items:center;border:1.5px solid var(--brass2);background:var(--panel2);border-radius:16px;padding:10px 12px;box-shadow:0 8px 20px rgba(0,0,0,.18)}
+.avatar-preview .judge-avatar{width:72px;height:72px}
+.avatar-preview .pline{display:inline;margin:0}
+.sheet-in:has(>.avatar-preview){display:flex;flex-direction:column;max-height:calc(92dvh - 32px - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.sheet-in:has(>.avatar-preview) .sheet-head{flex:none}
+.avatar-options{overflow-y:auto;min-height:0;overscroll-behavior:contain;padding:2px 2px 10px;scrollbar-gutter:stable}
 
 .person-portrait{display:inline-grid;place-items:center;border-radius:12px;overflow:hidden;background:#22304a;border:2.5px solid #17120e;flex:none;vertical-align:middle}
 .person-portrait svg{display:block;width:100%;height:100%}
@@ -648,8 +652,9 @@ function judgeAvatarDesc(){var a=judgeAvatar();
    face 座標係每張底圖量度嘅眼部位置（百分比），疊加先對得準。 */
 function hybridArtHTML(src,overlay,filter,opt){
  opt=opt||{};
+ var imgFilter=filter||(opt.bg?"drop-shadow(0 0 1.2px rgba(0,0,0,.6))":"");
  var inner='<img src="'+src+'" alt="" loading="'+(opt.eager?"eager":"lazy")+'" decoding="async"'+
-  (filter?' style="filter:'+filter+'"':'')+'>'+(overlay||"");
+  (imgFilter?' style="filter:'+imgFilter+'"':'')+'>'+(overlay||"");
  if(opt.bg)return '<span class="hybrid-art" style="background:'+opt.bg+'">'+inner+'</span>';
  return '<span class="hybrid-art">'+inner+'</span>'}
 function overlaySVG(inner){
@@ -678,7 +683,7 @@ function moodFilter(mood,expert){
 /* 法官底圖：0 男短髮 1 女長髮 2 女髮髻 3 男灰白短髮 4 男光頭；
    全部底圖無眼鏡、無鬍鬚，配件程式疊加；face=[眼中心x,眼y,眼距]，
    髮髻／灰髮／光頭眼位按底圖膚色同眼部位置重新量度校準。 */
-var JUDGE_FACES=[[44,32,11],[51,35,11],[56,37,10],[46,31,9],[56,27,12]];
+var JUDGE_FACES=[[51,32,14],[48,35,12],[52,40,14],[44,31,12],[53,27,14]];
 function judgeBaseIndex(a){
  if(a.hair===3)return 4;
  if(a.hair===4)return 3;
@@ -691,9 +696,9 @@ function judgeOverlay(a,base){
     人物框唔再跟法袍色。見 judgeAvatarSVG。 */
  /* 眼鏡配件：所有髮型都可揀無／圓框／方框，線條夠粗、預覽即時睇到變化 */
  if(a.glasses){
-  var gw=h*0.92,ink2='fill="rgba(255,255,255,.12)" stroke="#17100b" stroke-width="1.6"';
-  if(a.glasses===1)s+='<g '+ink2+'><circle cx="'+(x-h)+'" cy="'+y+'" r="'+gw+'"/><circle cx="'+(x+h)+'" cy="'+y+'" r="'+gw+'"/><path d="M'+(x-h+gw)+' '+(y-.6)+' Q'+x+' '+(y-1.8)+' '+(x+h-gw)+' '+(y-.6)+'" fill="none"/><path d="M'+(x-h-gw)+' '+(y-.8)+' L'+(x-h-gw-4.5)+' '+(y-2.2)+' M'+(x+h+gw)+' '+(y-.8)+' L'+(x+h+gw+4.5)+' '+(y-2.2)+'" fill="none"/></g>';
-  else s+='<g '+ink2+'><rect x="'+(x-h-gw)+'" y="'+(y-gw*.72)+'" width="'+(gw*2)+'" height="'+(gw*1.44)+'" rx="1.4"/><rect x="'+(x+h-gw)+'" y="'+(y-gw*.72)+'" width="'+(gw*2)+'" height="'+(gw*1.44)+'" rx="1.4"/><path d="M'+(x-h+gw)+' '+(y-1.2)+' L'+(x+h-gw)+' '+(y-1.2)+'" fill="none"/><path d="M'+(x-h-gw)+' '+(y-1.4)+' L'+(x-h-gw-4.5)+' '+(y-2.6)+' M'+(x+h+gw)+' '+(y-1.4)+' L'+(x+h+gw+4.5)+' '+(y-2.6)+'" fill="none"/></g>'}
+  var gw=h*0.88,ink2='fill="rgba(255,255,255,.05)" stroke="#17100b" stroke-width="2.05" stroke-linecap="round" stroke-linejoin="round"';
+  if(a.glasses===1)s+='<g '+ink2+'><circle cx="'+(x-h)+'" cy="'+y+'" r="'+gw+'"/><circle cx="'+(x+h)+'" cy="'+y+'" r="'+gw+'"/><path d="M'+(x-h+gw)+' '+(y-.6)+' Q'+x+' '+(y-1.8)+' '+(x+h-gw)+' '+(y-.6)+'" fill="none"/><path d="M'+(x-h-gw)+' '+(y-.8)+' L'+(x-h-gw-3.2)+' '+(y-2)+' M'+(x+h+gw)+' '+(y-.8)+' L'+(x+h+gw+3.2)+' '+(y-2)+'" fill="none"/></g>';
+  else s+='<g '+ink2+'><rect x="'+(x-h-gw)+'" y="'+(y-gw*.72)+'" width="'+(gw*2)+'" height="'+(gw*1.44)+'" rx="1.4"/><rect x="'+(x+h-gw)+'" y="'+(y-gw*.72)+'" width="'+(gw*2)+'" height="'+(gw*1.44)+'" rx="1.4"/><path d="M'+(x-h+gw)+' '+(y-1.2)+' L'+(x+h-gw)+' '+(y-1.2)+'" fill="none"/><path d="M'+(x-h-gw)+' '+(y-1.4)+' L'+(x-h-gw-3.2)+' '+(y-2.4)+' M'+(x+h+gw)+' '+(y-1.4)+' L'+(x+h+gw+3.2)+' '+(y-2.4)+'" fill="none"/></g>'}
  /* 鬍鬚配件：所有男髮型都可揀無／鬍子／全鬚 */
  if(a.beard){
   var col=a.hair===4?"#c9ccd4":"#241a12";
@@ -702,7 +707,7 @@ function judgeOverlay(a,base){
  return s}
 function judgeAvatarSVG(av){
  var a=normalizeAvatar(av||judgeAvatar()),base=judgeBaseIndex(a);
- return hybridArtHTML("assets/portraits/judge-"+base+(a.robe?"-r"+a.robe:"")+".webp",
+ return hybridArtHTML("assets/portraits/judge-"+base+(a.robe?"-r"+a.robe:"")+".webp?v=20261225c",
   overlaySVG(judgeOverlay(a,base)),"",{bg:AVATAR_BGS[a.bg],eager:true})}
 function judgeAvatarHTML(size){
  return '<span class="judge-avatar" style="width:'+size+'px;height:'+size+'px" role="img" aria-label="你的法官圖像：'+esc(judgeAvatarDesc())+'">'+judgeAvatarSVG()+'</span>'}
@@ -722,22 +727,24 @@ function showAvatarPicker(){
  var robeBtns=AVATAR_ROBE_NAMES.map(function(n,i){return optBtn("robe",i,n,false,AVATAR_ROBES[i])}).join("");
  var bgBtns=AVATAR_BG_NAMES.map(function(n,i){return optBtn("bg",i,n,false,AVATAR_BGS[i])}).join("");
  var genderBtns=[0,1].map(function(g){
-  var v={gender:g,hair:g?1:0,glasses:0,beard:0,robe:a.robe,bg:a.bg};
+  var v=a.gender===g?a:{gender:g,hair:g?1:0,glasses:a.glasses,beard:0,robe:a.robe,bg:a.bg};
   return '<button type="button" class="'+(a.gender===g?"on":"")+'" aria-pressed="'+(a.gender===g)+
    '" onclick="setAvatarGender('+g+')">'+judgeAvatarSVG(v)+AVATAR_GENDERS[g]+'</button>'}).join("");
  openSheet(sheetHead("自定法官圖像")+
- '<div class="avatar-preview">'+judgeAvatarHTML(80)+'<div><b class="serif" style="font-size:1.15rem">你的法官</b><p class="hint" style="margin:4px 0 0">'+esc(judgeAvatarDesc())+'<br>揀好即時儲存，首頁同審訊名牌都會顯示。</p></div></div>'+
+ '<div class="avatar-preview">'+judgeAvatarHTML(72)+'<div><b class="serif" style="font-size:1.15rem">你的法官</b><p class="hint" style="margin:4px 0 0">'+esc(judgeAvatarDesc())+'<br>揀好即時儲存，首頁同審訊名牌都會顯示。</p></div></div>'+
+ '<div class="avatar-options" id="avatarOptions">'+
  '<h3 class="sec-title serif">揀法官</h3><div class="gender-grid">'+genderBtns+'</div>'+
  '<h3 class="sec-title serif">簡單自定</h3>'+
  optRow("髮型",hairBtns)+optRow("眼鏡",glassesBtns)+
  (a.gender?"":optRow("鬍鬚",beardBtns))+
  optRow("法袍顏色",robeBtns)+optRow("背景顏色",bgBtns)+
- '<div class="home-actions"><button class="btn brass" onclick="closeSheet()">完成</button></div>')}
+ '<div class="home-actions"><button class="btn brass" onclick="closeSheet()">完成</button></div></div>')}
 function refreshAvatarPicker(){
- var sh=document.querySelector(".sheet"),st=sh?sh.scrollTop:0;
+ var sh=document.getElementById("avatarOptions"),st=sh?sh.scrollTop:0;
  render();showAvatarPicker();
- sh=document.querySelector(".sheet");if(sh)sh.scrollTop=st}
+ sh=document.getElementById("avatarOptions");if(sh)sh.scrollTop=st}
 function setAvatarGender(g){var a=judgeAvatar();
+ if(a.gender===g)return;
  a.gender=g;a.hair=g?1:0;if(g)a.beard=0;
  meta.judgeAvatar=normalizeAvatar(a);saveMeta();refreshAvatarPicker()}
 function setAvatarOpt(key,val){var a=judgeAvatar();a[key]=val;
@@ -3640,10 +3647,27 @@ function downloadJournalPNG(){
    a.download="生死冊-模擬法官-法官日誌-深夜便利店的收銀機.png";document.body.appendChild(a);a.click();
    document.body.removeChild(a);setTimeout(function(){URL.revokeObjectURL(a.href)},1000);
    msg("日誌 PNG 已下載。")}
-  if(cv.toBlob)cv.toBlob(save,"image/png");
-  else{var a2=document.createElement("a");a2.href=cv.toDataURL("image/png");
-   a2.download="生死冊-模擬法官-法官日誌-深夜便利店的收銀機.png";document.body.appendChild(a2);a2.click();
-   document.body.removeChild(a2);msg("日誌 PNG 已下載。")}
+  function finish(){
+   ctx.strokeStyle="#c49a45";ctx.lineWidth=6;ctx.beginPath();ctx.arc(cx,cy,104,0,Math.PI*2);ctx.stroke();
+   if(cv.toBlob)cv.toBlob(save,"image/png");
+   else{var a2=document.createElement("a");a2.href=cv.toDataURL("image/png");
+    a2.download="生死冊-模擬法官-法官日誌-深夜便利店的收銀機.png";document.body.appendChild(a2);a2.click();
+    document.body.removeChild(a2);msg("日誌 PNG 已下載。")}}
+  /* 眼鏡／鬍鬚係 SVG 疊加，PNG 都要畫返，唔可以只畫底圖 */
+  var coverSvg=document.querySelector(".journal-cover svg.overlay");
+  if(coverSvg&&coverSvg.innerHTML){
+   var clone=coverSvg.cloneNode(true);
+   clone.setAttribute("xmlns","http://www.w3.org/2000/svg");
+   clone.setAttribute("width","208");clone.setAttribute("height","208");
+   var svgUrl=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(clone)],{type:"image/svg+xml;charset=utf-8"}));
+   var overlayImg=new Image();
+   overlayImg.onload=function(){
+    ctx.save();ctx.beginPath();ctx.arc(cx,cy,104,0,Math.PI*2);ctx.clip();
+    ctx.drawImage(overlayImg,cx-104,cy-104,208,208);ctx.restore();
+    URL.revokeObjectURL(svgUrl);finish()};
+   overlayImg.onerror=function(){URL.revokeObjectURL(svgUrl);finish()};
+   overlayImg.src=svgUrl;
+  }else finish();
  }catch(e){msg("PNG 下載失敗，請截圖保存日誌頁。")}}
 
 function endScreenHTML(){
