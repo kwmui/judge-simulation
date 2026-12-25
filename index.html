@@ -29,8 +29,8 @@ h1,h2,h3,.serif{font-family:"Noto Serif TC","Songti TC",serif;line-height:1.3}
 .hint{color:var(--muted);font-size:.94rem}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:0 10px 28px rgba(29,37,49,.08)}
 .home-head{position:relative;display:flex;align-items:center;gap:10px;margin:6px 0 14px}
-.home-head h1{margin:0;font-size:clamp(1.9rem,6vw,2.7rem);font-weight:900;letter-spacing:.05em}
-.home-head .court{display:block;font-size:.78rem;letter-spacing:.34em;color:var(--brass);font-weight:700}
+.home-head h1{margin:0;font-size:clamp(26px,4.6vw,43px);font-weight:900;letter-spacing:.03em;white-space:nowrap}
+.home-head .court{display:block;font-size:.78rem;letter-spacing:.34em;color:var(--brass);font-weight:700;white-space:nowrap}
 .pie-btn{flex:none;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--brass2);background:var(--panel2);display:grid;place-items:center;padding:6px}
 .pie-btn svg{width:100%;height:100%}
 .menu-btn{margin-left:auto;flex:none;width:46px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font-size:1.3rem;font-weight:900;line-height:1}
@@ -247,33 +247,40 @@ h1,h2,h3,.serif{font-family:"Noto Serif TC","Songti TC",serif;line-height:1.3}
 .toc a{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:999px;padding:5px 13px;text-decoration:none;font-weight:800;font-size:.88rem}
 
 .home-head{flex-wrap:nowrap;justify-content:space-between}
-.home-title{min-width:0}
+.home-title{flex:1 1 auto;min-width:0}
 .home-tools{flex:none;display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
 .home-tools .menu-btn{margin-left:0}
 @media (max-width:640px){
- .home-head{gap:8px}
- .home-head h1{font-size:clamp(1.42rem,6.4vw,1.8rem);letter-spacing:.02em;line-height:1.18}
- .home-head .court{letter-spacing:.2em;font-size:.72rem}
- .home-tools{gap:6px}
- .avatar-btn{padding:3px 6px;font-size:.68rem}
- .avatar-btn svg{width:34px;height:34px}
- .pie-btn{width:42px;height:42px;padding:5px}
- .menu-btn{width:42px;height:42px}
+ .wrap{padding-left:12px;padding-right:12px}
+ .home-head{gap:6px}
+ /* 標題永遠一行：字級跟螢幕闊度縮，唔俾法官圖像/pie/選單逼到斷行 */
+ .home-head h1{font-size:clamp(17px,5.4vw,24px);letter-spacing:0;line-height:1.2;white-space:nowrap}
+ .home-head .court{letter-spacing:.18em;font-size:11px}
+ .home-tools{gap:5px}
+ .avatar-btn{padding:2px 4px;font-size:10px;border-radius:11px}
+ .avatar-btn svg{width:30px;height:30px}
+ .pie-btn{width:38px;height:38px;padding:4px}
+ .menu-btn{width:38px;height:38px;border-radius:11px}
 }
 /* 人物關係圖：以被告為中心分組，手機直向堆疊唔橫捲 */
 .rel-diagram{border:1.5px solid var(--brass2);background:var(--panel2);border-radius:16px;padding:16px;margin:14px 0}
 .rel-diagram h3{margin:0 0 4px;border:0!important}
-.rel-center{display:flex;gap:12px;align-items:center;justify-content:center;text-align:left;border:2.5px solid var(--person-color,var(--brass));border-radius:16px;padding:12px 16px;margin:12px auto 0;max-width:430px;background:color-mix(in srgb,var(--person-color,var(--brass)) 9%,var(--panel2))}
-.rel-center .person-portrait{width:64px;height:64px}
+.rel-center{display:flex;gap:12px;align-items:flex-start;flex-wrap:nowrap;justify-content:center;text-align:left;border:2.5px solid var(--person-color,var(--brass));border-radius:16px;padding:12px 16px;margin:12px auto 0;max-width:430px;background:color-mix(in srgb,var(--person-color,var(--brass)) 9%,var(--panel2))}
+.rel-center .person-portrait{width:80px;height:80px;flex:none}
+.rel-center>div{min-width:0}
 .rel-center b{font-family:"Noto Serif TC",serif;font-size:1.12rem}
 .rel-center small{display:block;color:var(--muted);line-height:1.5}
 .rel-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
 .rel-group{position:relative;border:1.5px solid var(--line);border-radius:14px;padding:12px;background:var(--panel)}
 .rel-group::before{content:"";position:absolute;left:50%;top:-14px;width:2px;height:14px;background:var(--brass2)}
 .rel-group h4{margin:0 0 9px;font-family:"Noto Serif TC",serif;color:var(--brass);text-align:center}
-.rel-person{display:grid;grid-template-columns:46px minmax(0,1fr);gap:10px;align-items:center;padding:8px 0;border-top:1px dashed var(--line)}
+.rel-person{display:grid;grid-template-columns:72px minmax(0,1fr);gap:11px;align-items:start;padding:10px 0;border-top:1px dashed var(--line)}
 .rel-person:first-of-type{border-top:0}
-.rel-person .person-portrait,.rel-person .judge-avatar{width:46px;height:46px}
+.rel-person .person-portrait,.rel-person .judge-avatar{width:72px;height:72px}
+.rel-summon{display:block;margin-top:5px;color:var(--muted);font-size:.88rem;line-height:1.55}
+.rel-summon b{display:inline;color:var(--brass)}
+.rel-person .side-tag,.rel-center .side-tag{display:inline-block;border-radius:999px;padding:0 8px;margin-left:6px;font-size:.72rem;font-weight:900;color:#fff;background:var(--brass);vertical-align:middle;white-space:nowrap}
+.side-tag.pros{background:#1d5fa8}.side-tag.def{background:#0f766e}
 .rel-person b{display:block;line-height:1.35}
 .rel-person span{display:block;color:var(--muted);font-size:.9rem;line-height:1.5}
 @media (max-width:640px){.rel-groups{grid-template-columns:1fr}.rel-center{justify-content:flex-start}}
@@ -300,7 +307,7 @@ h1,h2,h3,.serif{font-family:"Noto Serif TC","Songti TC",serif;line-height:1.3}
 .mit-ruling .mit-btns button.on-reject{border-color:var(--red);background:color-mix(in srgb,var(--red) 12%,var(--panel2));color:var(--red)}
 .avatar-btn{flex:none;display:flex;flex-direction:column;align-items:center;gap:1px;border:1.5px solid var(--brass2);background:var(--panel2);color:var(--ink);border-radius:14px;padding:4px 8px;font-size:.72rem;font-weight:900;line-height:1.2}
 .avatar-btn svg{width:40px;height:40px}
-.judge-avatar{display:inline-grid;place-items:center;border-radius:50%;overflow:hidden;background:#e9dfc8;vertical-align:middle;flex:none}
+.judge-avatar{display:inline-grid;place-items:center;border-radius:12px;overflow:hidden;background:#7c3aed;border:2.5px solid #17120e;vertical-align:middle;flex:none}
 .judge-avatar svg{display:block;width:100%;height:100%}
 .avatar-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
 @media (max-width:640px){.avatar-grid{grid-template-columns:repeat(2,1fr)}}
@@ -315,7 +322,7 @@ h1,h2,h3,.serif{font-family:"Noto Serif TC","Songti TC",serif;line-height:1.3}
 .avatar-preview{display:flex;gap:16px;align-items:center;border:1.5px solid var(--brass2);background:var(--panel2);border-radius:16px;padding:14px}
 .avatar-preview .judge-avatar{width:96px;height:96px}
 
-.person-portrait{display:inline-grid;place-items:center;border-radius:16px;overflow:hidden;background:#e9dfc8;flex:none;vertical-align:middle}
+.person-portrait{display:inline-grid;place-items:center;border-radius:12px;overflow:hidden;background:#7c3aed;border:2.5px solid #17120e;flex:none;vertical-align:middle}
 .person-portrait svg{display:block;width:100%;height:100%}
 .qa-card.has-portrait{display:grid;grid-template-columns:54px minmax(0,1fr);column-gap:12px;align-items:start}
 .qa-card.has-portrait .person-portrait{width:54px;height:54px;border-radius:14px}
@@ -596,77 +603,112 @@ function judgeAvatarDesc(){var a=judgeAvatar();
    全部原創人物造型，唔抄任何現成角色、服裝或替身。
    微表情只輕微郁眉角、眼瞼、視線同嘴角；唔加汗珠、呵欠、紅暈等符號，
    專家模式幅度再收細，唔會變成測謊機。所有人物中性外貌，唔以樣貌暗示好壞。 */
-var JOJO_INK="#17120e";
+var JOJO_INK="#14100c";
+/* 鮮艷純色底 + 網點 + 放射速度線 + 黑色漫畫格邊，好似參考圖逐格主角海報 */
 function jojoBg(bg){
- var rays="",i,a1,a2;
- for(i=0;i<12;i+=2){a1=i*Math.PI/6;a2=a1+Math.PI/6;
-  rays+='<path d="M60 58 L'+(60+95*Math.cos(a1)).toFixed(1)+' '+(58+95*Math.sin(a1)).toFixed(1)+' L'+(60+95*Math.cos(a2)).toFixed(1)+' '+(58+95*Math.sin(a2)).toFixed(1)+'Z" fill="#fff" opacity=".16"/>'}
- return '<rect width="120" height="120" fill="'+bg+'"/>'+rays+
- '<path d="M0 120 L120 62 L120 120Z" fill="#000" opacity=".10"/>'}
+ var dots="",x,y,row=0;
+ for(y=6;y<120;y+=11,row++)for(x=(row%2?11:5);x<120;x+=11)
+  dots+='<circle cx="'+x+'" cy="'+y+'" r="1.7" fill="#fff" opacity=".20"/>';
+ var rays="",i,a;
+ for(i=0;i<16;i++){a=i*Math.PI/8;
+  rays+='<path d="M60 52 L'+(60+92*Math.cos(a)).toFixed(1)+' '+(52+92*Math.sin(a)).toFixed(1)+'" stroke="#000" stroke-width="'+(i%2?2:4)+'" opacity=".16"/>'}
+ return '<rect width="120" height="120" fill="'+bg+'"/>'+dots+rays+
+ '<circle cx="60" cy="50" r="43" fill="#fff" opacity=".20"/>'+
+ '<circle cx="60" cy="50" r="43" fill="none" stroke="#000" stroke-width="2.5" opacity=".28"/>'+
+ '<path d="M0 120 L120 84 L120 120Z" fill="#000" opacity=".20"/>'+
+ '<rect width="5" height="120" fill="#0d0d0d"/><rect x="115" width="5" height="120" fill="#0d0d0d"/>'}
 function jojoFaceSVG(mood,expert){
  mood=mood||"normal";
  var k=expert?0.45:1;
- var gaze=mood==="uneasy"?1.2*k:0;
- var lid=mood==="tired"?2.2*k:mood==="tense"?0.8*k:0;
- var browIn=mood==="tense"?1.6*k:mood==="uneasy"?-1*k:0;
- var mouthDip=mood==="tense"?1.2*k:mood==="tired"?0.8*k:mood==="uneasy"?0.5*k:-1;
+ var gaze=mood==="uneasy"?1.4*k:0;
+ var lid=mood==="tired"?2.4*k:mood==="tense"?0.9*k:0;
+ var browIn=mood==="tense"?1.8*k:mood==="uneasy"?-1.1*k:0;
+ var mouthDip=mood==="tense"?1.3*k:mood==="tired"?0.9*k:mood==="uneasy"?0.6*k:-0.6;
  function eye(side){
-  var x0=side<0?37:67,x1=side<0?54:84,cx=side<0?46:74;
-  var topY=51+lid,botY=59-lid*0.35;
-  return '<path d="M'+x0+' '+(55+lid*0.4)+' L'+(side<0?x1:x0)+' '+topY+' L'+(side<0?x1-1:x0+1)+' '+botY+' L'+(x0+3)+' '+(botY+1)+'Z" fill="#fff" stroke="'+JOJO_INK+'" stroke-width="2.4" stroke-linejoin="round"/>'+
-  '<path d="M'+(cx-3.4+gaze)+' '+(52+lid*0.5)+' L'+(cx+3.4+gaze)+' '+(52+lid*0.5)+' L'+(cx+2.2+gaze)+' '+(58.5-lid*0.3)+' L'+(cx-2.2+gaze)+' '+(58.5-lid*0.3)+'Z" fill="#26324a"/>'+
-  '<circle cx="'+(cx-1+gaze)+'" cy="'+(54+lid*0.4)+'" r="1.25" fill="#fff"/>'+
-  '<path d="M'+(x0-1)+' '+(54+lid*0.4)+' L'+(side<0?x1+1:x0-1)+' '+(50+lid)+'" stroke="'+JOJO_INK+'" stroke-width="4.2" stroke-linecap="round"/>'}
- var browL='M35 '+(45-browIn*0.3)+' L55 '+(43+browIn)+' L55 '+(47+browIn)+' L36 49Z';
- var browR='M85 '+(45-browIn*0.3)+' L65 '+(43+browIn)+' L65 '+(47+browIn)+' L84 49Z';
- var mouth='M51 '+(76+mouthDip*0.3)+' L60 '+(77+mouthDip)+' L69 '+(76+mouthDip*0.3);
- return '<path d="'+browL+'" fill="'+JOJO_INK+'"/><path d="'+browR+'" fill="'+JOJO_INK+'"/>'+
+  var x0=side<0?36:84,x1=side<0?55:65,cx=side<0?46:74;
+  var topY=50+lid,botY=58-lid*0.3;
+  return '<path d="M'+x0+' '+(55+lid*0.4)+' L'+x1+' '+topY+' L'+(side<0?x1-2:x1+2)+' '+botY+' L'+(x0+(side<0?5:-5))+' '+(botY+1)+'Z" fill="#fff" stroke="'+JOJO_INK+'" stroke-width="2.6" stroke-linejoin="round"/>'+
+  '<path d="M'+(cx-3.6+gaze)+' '+(51+lid*0.5)+' L'+(cx+3.6+gaze)+' '+(51+lid*0.5)+' L'+(cx+2.4+gaze)+' '+(58-lid*0.3)+' L'+(cx-2.4+gaze)+' '+(58-lid*0.3)+'Z" fill="#123a4a"/>'+
+  '<circle cx="'+(cx-1.1+gaze)+'" cy="'+(53+lid*0.4)+'" r="1.4" fill="#fff"/>'+
+  /* 粗眼線拉出眼尾，銳利眼神 */
+  '<path d="M'+(x0+(side<0?-3:3))+' '+(57+lid*0.4)+' L'+x1+' '+(48.5+lid)+'" stroke="'+JOJO_INK+'" stroke-width="5" stroke-linecap="round"/>'+
+  '<path d="M'+(x0+(side<0?2:-2))+' 61 L'+(cx+(side<0?6:-6))+' 59.5" stroke="#000" stroke-width="1.8" opacity=".35" stroke-linecap="round"/>'}
+ var browL='M33 '+(44-browIn*0.3)+' L56 '+(40.5+browIn)+' L56 '+(45.5+browIn)+' L34 49Z';
+ var browR='M87 '+(44-browIn*0.3)+' L64 '+(40.5+browIn)+' L64 '+(45.5+browIn)+' L86 49Z';
+ return /* 眉骨陰影：成排斜線壓落眼窩 */
+ '<path d="M34 40 L86 40 L82 52 L64 47 L56 47 L38 52Z" fill="#000" opacity=".16"/>'+
+ '<path d="'+browL+'" fill="'+JOJO_INK+'"/><path d="'+browR+'" fill="'+JOJO_INK+'"/>'+
  eye(-1)+eye(1)+
- '<path d="M61 58 L57 68 L63 69" fill="none" stroke="#8a5638" stroke-width="2.6" stroke-linejoin="round"/>'+
- '<path d="M63 69 L66 71" stroke="#000" stroke-width="2" opacity=".22" stroke-linecap="round"/>'+
- '<path d="'+mouth+'" fill="none" stroke="#7c3527" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'}
+ /* 高顴骨 + 下頜排線陰影 */
+ '<path d="M38 60 L47 76 M42 58 L50 72 M82 60 L73 76 M78 58 L70 72" stroke="#000" stroke-width="2" opacity=".22" stroke-linecap="round"/>'+
+ '<path d="M62 56 L56 68 L64 70" fill="none" stroke="#7c4a2d" stroke-width="3" stroke-linejoin="round"/>'+
+ '<path d="M64 70 L68 72" stroke="#000" stroke-width="2.2" opacity=".3" stroke-linecap="round"/>'+
+ /* 嘴唇有形狀，唔係一條線 */
+ '<path d="M49 '+(77+mouthDip*0.3)+' Q54 '+(73+mouthDip*0.3)+' 60 '+(76+mouthDip)+' Q66 '+(73+mouthDip*0.3)+' 71 '+(77+mouthDip*0.3)+' Q66 '+(83+mouthDip*0.4)+' 60 '+(83+mouthDip*0.4)+' Q54 '+(83+mouthDip*0.4)+' 49 '+(77+mouthDip*0.3)+'Z" fill="#b8544a" stroke="'+JOJO_INK+'" stroke-width="2.4" stroke-linejoin="round"/>'+
+ '<path d="M50 '+(77.5+mouthDip*0.3)+' Q60 '+(79.5+mouthDip)+' 70 '+(77.5+mouthDip*0.3)+'" fill="none" stroke="'+JOJO_INK+'" stroke-width="2.2" stroke-linecap="round"/>'}
 function jojoHairSVG(style,col){
- var ink=' stroke="'+JOJO_INK+'" stroke-width="3.2" stroke-linejoin="round"';
- var fringe='<path d="M31 48 L29 24 L39 34 L42 14 L53 29 L60 9 L68 28 L79 13 L82 33 L91 23 L89 48 L79 34 L70 45 L60 31 L49 45 L40 34Z" fill="'+col+'"'+ink+'/>'+
-  '<path d="M39 27 L48 18 M66 20 L76 27" stroke="#fff" stroke-width="3" opacity=".28" stroke-linecap="round"/>'+
-  '<path d="M35 40 L42 33 M85 40 L78 33" stroke="#000" stroke-width="2.4" opacity=".35" stroke-linecap="round"/>';
- if(style==="long")return '<path d="M24 112 L27 40 L36 18 L60 10 L84 18 L93 40 L96 112 L80 100 L83 52 L74 64 L76 34 L60 27 L44 34 L46 64 L37 52 L40 100Z" fill="'+col+'"'+ink+'/>'+fringe;
- if(style==="bun")return '<path d="M45 15 L52 2 L60 10 L69 1 L75 15 L66 22 L53 22Z" fill="'+col+'"'+ink+'/>'+fringe;
- if(style==="messy")return '<path d="M29 52 L27 27 L38 36 L39 11 L51 27 L57 4 L66 25 L78 7 L81 30 L93 19 L90 52 L79 35 L69 47 L59 32 L48 47 L38 36Z" fill="'+col+'"'+ink+'/>'+
-  '<path d="M42 24 L50 15 M68 18 L76 25" stroke="#fff" stroke-width="3" opacity=".28" stroke-linecap="round"/>';
- if(style==="bald")return '<path d="M39 25 Q52 15 70 19" stroke="#fff" stroke-width="4" opacity=".4" fill="none" stroke-linecap="round"/>'+
-  '<path d="M33 38 L37 55 M87 38 L83 55" stroke="#000" stroke-width="2.4" opacity=".18" stroke-linecap="round"/>';
+ var ink=' stroke="'+JOJO_INK+'" stroke-width="3.6" stroke-linejoin="round"';
+ var shine='<path d="M40 24 L50 13 M68 15 L79 24" stroke="#fff" stroke-width="4" opacity=".38" stroke-linecap="round"/>'+
+  '<path d="M35 38 L44 29 M85 38 L76 29" stroke="#000" stroke-width="2.6" opacity=".4" stroke-linecap="round"/>';
+ /* 雕塑感尖髮：向外向上爆開，兩邊鬢角拉尖 */
+ var fringe='<path d="M31 46 L24 26 L35 32 L32 8 L47 24 L53 0 L63 22 L76 2 L80 26 L93 12 L90 46 L81 34 L72 44 L63 31 L53 44 L43 33 L35 44Z" fill="'+col+'"'+ink+'/>'+
+  '<path d="M31 46 L36 62 L40 45Z M89 46 L84 62 L80 45Z" fill="'+col+'"'+ink+'/>'+shine;
+ if(style==="long")return '<path d="M20 120 L24 42 L33 14 L60 4 L87 14 L96 42 L100 120 L85 104 L88 56 L77 74 L79 32 L60 24 L41 32 L43 74 L32 56 L35 104Z" fill="'+col+'"'+ink+'/>'+
+  '<path d="M28 96 Q34 70 30 48 M92 96 Q86 70 90 48" fill="none" stroke="#fff" stroke-width="3.4" opacity=".3" stroke-linecap="round"/>'+fringe;
+ if(style==="bun")return '<path d="M44 14 L50 -2 L60 8 L71 -3 L77 14 L66 22 L54 22Z" fill="'+col+'"'+ink+'/>'+
+  '<circle cx="60" cy="9" r="4" fill="#ffd400" stroke="'+JOJO_INK+'" stroke-width="2.4"/>'+fringe;
+ if(style==="messy")return '<path d="M28 48 L20 26 L34 33 L30 6 L46 23 L52 0 L62 21 L76 1 L81 25 L96 10 L92 48 L81 35 L71 45 L61 32 L50 45 L40 35Z" fill="'+col+'"'+ink+'/>'+
+  '<path d="M28 48 L34 63 L39 46Z M92 48 L86 63 L81 46Z" fill="'+col+'"'+ink+'/>'+shine;
+ if(style==="bald")return '<path d="M38 24 Q52 12 72 17" stroke="#fff" stroke-width="5" opacity=".5" fill="none" stroke-linecap="round"/>'+
+  '<path d="M32 36 L36 58 M88 36 L84 58" stroke="#000" stroke-width="2.6" opacity=".2" stroke-linecap="round"/>';
  return fringe}
-function jojoTorsoSVG(outfit,skin){
- return '<path d="M1 120 L9 94 Q15 76 38 69 L60 82 L82 69 Q105 76 111 94 L119 120Z" fill="'+outfit+'" stroke="'+JOJO_INK+'" stroke-width="3.6" stroke-linejoin="round"/>'+
- '<path d="M82 69 Q105 76 111 94 L119 120 L88 120 Q92 92 82 69Z" fill="#000" opacity=".24"/>'+
- '<path d="M14 98 Q30 86 47 92 M106 98 Q90 86 73 92" fill="none" stroke="#000" stroke-width="2.6" opacity=".32" stroke-linecap="round"/>'+
- '<path d="M49 60 L49 78 Q60 87 71 78 L71 60 Q60 69 49 60Z" fill="'+skin+'" stroke="'+JOJO_INK+'" stroke-width="3" stroke-linejoin="round"/>'+
- '<path d="M49 66 Q60 74 71 66 L71 78 Q60 87 49 78Z" fill="#000" opacity=".20"/>'+
- '<path d="M38 70 Q47 76 52 82 M82 70 Q73 76 68 82" fill="none" stroke="#000" stroke-width="2.4" opacity=".28" stroke-linecap="round"/>'}
-function jojoHeadSVG(skin,hairSvg,mood,expert,beard,glasses){
- return '<path d="M32 48 L24 54 L29 68 L35 64Z" fill="'+skin+'" stroke="'+JOJO_INK+'" stroke-width="2.8" stroke-linejoin="round"/>'+
- '<path d="M88 48 L96 54 L91 68 L85 64Z" fill="'+skin+'" stroke="'+JOJO_INK+'" stroke-width="2.8" stroke-linejoin="round"/>'+
- '<path d="M34 33 L37 61 L47 80 L60 89 L73 80 L83 61 L86 33 Q84 15 60 14 Q36 15 34 33Z" fill="'+skin+'" stroke="'+JOJO_INK+'" stroke-width="3.6" stroke-linejoin="round"/>'+
- '<path d="M73 36 L83 61 L73 80 L66 61 L68 40Z" fill="#000" opacity=".13"/>'+
- '<path d="M40 64 L47 79 M80 64 L73 79" stroke="#000" stroke-width="2.2" opacity=".20" stroke-linecap="round"/>'+
- hairSvg+jojoFaceSVG(mood,expert)+(beard||"")+(glasses||"")}
+function jojoTorsoSVG(outfit,skin,accent){
+ accent=accent||"#ffd400";
+ var ink=' stroke="'+JOJO_INK+'" stroke-width="4" stroke-linejoin="round"';
+ return /* 粗頸 + 斜方肌 */
+ '<path d="M44 54 L76 54 L82 82 L38 82Z" fill="'+skin+'"'+ink+'/>'+
+ '<path d="M44 66 Q60 76 76 66 L79 82 L41 82Z" fill="#000" opacity=".24"/>'+
+ /* 扭身寬肩：左肩高、右肩低，成個上身斜住 */
+ '<path d="M-6 122 L3 94 Q9 70 38 62 L62 74 L88 58 Q112 64 119 90 L127 122Z" fill="'+outfit+'"'+ink+'/>'+
+ '<path d="M88 58 Q112 64 119 90 L127 122 L90 122 Q96 86 88 58Z" fill="#000" opacity=".26"/>'+
+ '<path d="M3 94 Q9 70 38 62 L46 84 L26 122 L-6 122Z" fill="#fff" opacity=".13"/>'+
+ /* 胸肌同手臂肌肉線 */
+ '<path d="M16 92 Q32 80 50 86 M104 88 Q90 78 74 82 M22 108 Q38 100 52 104" fill="none" stroke="#000" stroke-width="3" opacity=".34" stroke-linecap="round"/>'+
+ /* 時裝斜帶 + 金鏈 + 胸針 */
+ '<path d="M14 122 L76 64 L90 70 L38 122Z" fill="'+accent+'" stroke="'+JOJO_INK+'" stroke-width="3" stroke-linejoin="round" opacity=".92"/>'+
+ '<path d="M38 70 Q60 92 84 66" fill="none" stroke="#ffd400" stroke-width="3.4" stroke-dasharray="5 4"/>'+
+ '<circle cx="88" cy="88" r="7" fill="'+accent+'" stroke="'+JOJO_INK+'" stroke-width="3"/>'+
+ '<path d="M88 83 L90 88 L95 88 L91 91 L92.5 96 L88 93 L83.5 96 L85 91 L81 88 L86 88Z" fill="#fff" opacity=".9"/>'}
+function jojoHeadSVG(skin,hairSvg,mood,expert,beard,glasses,tilt){
+ var ink=' stroke="'+JOJO_INK+'" stroke-width="3.8" stroke-linejoin="round"';
+ return '<g transform="translate(60 40) scale(0.82) rotate('+(tilt||-4)+') translate(-60 -48)">'+
+ '<path d="M35 44 L23 50 L28 68 L36 62Z" fill="'+skin+'"'+ink+'/>'+
+ '<path d="M85 44 L97 50 L92 68 L84 62Z" fill="'+skin+'"'+ink+'/>'+
+ /* 長形尖下巴、闊額高顴骨 */
+ '<path d="M35 28 Q60 16 85 28 L83 54 L73 77 L60 91 L47 77 L37 54Z" fill="'+skin+'"'+ink+'/>'+
+ '<path d="M73 34 L83 54 L73 77 L65 58 L67 38Z" fill="#000" opacity=".15"/>'+
+ '<path d="M40 58 L48 78 L60 88 L52 66Z" fill="#fff" opacity=".14"/>'+
+ hairSvg+jojoFaceSVG(mood,expert)+(beard||"")+(glasses||"")+'</g>'}
 function jojoPoseSVG(pose,outfit,skin,accent){
- var ink=' stroke="'+JOJO_INK+'" stroke-width="3.2" stroke-linejoin="round"';
- if(pose==="point")return '<path d="M88 88 L112 72 L118 84 L98 104 L84 100Z" fill="'+outfit+'"'+ink+'/>'+
-  '<path d="M104 70 L118 58 L120 66 L110 76 L116 78 L108 86 L98 80Z" fill="'+skin+'"'+ink+'/>'+
-  '<path d="M108 74 L114 68" stroke="'+JOJO_INK+'" stroke-width="2.2" stroke-linecap="round"/>';
- if(pose==="fist")return '<path d="M8 120 L14 96 L34 90 L40 108 L30 120Z" fill="'+outfit+'"'+ink+'/>'+
-  '<path d="M18 92 L34 86 L42 96 L36 110 L20 108 L13 100Z" fill="'+skin+'"'+ink+'/>'+
-  '<path d="M21 94 L22 104 M29 91 L30 103 M36 94 L35 104" stroke="'+JOJO_INK+'" stroke-width="2.2" stroke-linecap="round"/>';
- if(pose==="gavel")return '<path d="M86 92 L106 78 L114 90 L96 108 L82 102Z" fill="'+outfit+'"'+ink+'/>'+
-  '<path d="M98 82 L114 62" stroke="#6b4423" stroke-width="6" stroke-linecap="round"/>'+
-  '<path d="M104 52 L124 66 L117 77 L97 63Z" fill="#8a5a2b"'+ink+'/>'+
-  '<path d="M108 56 L120 65 M102 62 L114 71" stroke="#d9b96a" stroke-width="3" stroke-linecap="round"/>'+
-  '<path d="M94 78 L106 72 L110 84 L98 92 L90 86Z" fill="'+skin+'"'+ink+'/>';
- return '<path d="M88 94 L108 84 L116 96 L98 112 L84 104Z" fill="'+outfit+'"'+ink+'/>'+
-  '<path d="M98 82 L104 66 L108 80 L114 68 L115 84 L120 76 L118 94 L104 100 L94 92Z" fill="'+skin+'"'+ink+'/>'+
-  '<path d="M104 84 L104 94 M111 84 L110 94" stroke="'+JOJO_INK+'" stroke-width="2" stroke-linecap="round"/>'}
+ var ink=' stroke="'+JOJO_INK+'" stroke-width="3.8" stroke-linejoin="round"';
+ /* 前景大手：透視放大，戲劇化姿勢嘅主角 */
+ if(pose==="point")return '<path d="M82 104 L114 72 L126 88 L102 122 L84 118Z" fill="'+outfit+'"'+ink+'/>'+
+  '<path d="M92 82 L104 50 L111 54 L106 70 L120 60 L124 70 L110 86 L96 92Z" fill="'+skin+'"'+ink+'/>'+
+  '<path d="M100 74 L110 68 M98 84 L108 80" stroke="'+JOJO_INK+'" stroke-width="2.6" stroke-linecap="round"/>'+
+  '<circle cx="107" cy="52" r="4.5" fill="'+(accent||"#ffd400")+'" stroke="'+JOJO_INK+'" stroke-width="2.6"/>';
+ if(pose==="fist")return '<path d="M-4 122 L6 92 L36 84 L44 108 L34 122Z" fill="'+outfit+'"'+ink+'/>'+
+  '<path d="M8 96 L20 78 L42 76 L52 90 L46 110 L22 114 L8 108Z" fill="'+skin+'"'+ink+'/>'+
+  '<path d="M18 82 L19 98 M30 79 L31 97 M41 81 L40 97" stroke="'+JOJO_INK+'" stroke-width="2.8" stroke-linecap="round"/>'+
+  '<path d="M12 104 Q28 98 46 102" fill="none" stroke="#000" stroke-width="2.4" opacity=".3"/>';
+ if(pose==="gavel")return '<path d="M82 104 L110 76 L122 90 L100 120 L84 116Z" fill="'+outfit+'"'+ink+'/>'+
+  '<path d="M94 88 L116 52" stroke="#5d3a17" stroke-width="8" stroke-linecap="round"/>'+
+  '<path d="M98 34 L126 52 L116 68 L88 50Z" fill="#8a5a2b"'+ink+'/>'+
+  '<path d="M104 40 L120 51 M96 48 L112 59" stroke="#ffd400" stroke-width="4" stroke-linecap="round"/>'+
+  '<path d="M88 84 L104 74 L112 88 L98 100 L86 94Z" fill="'+skin+'"'+ink+'/>';
+ /* palm：張開大手掌推向鏡頭 */
+ return '<path d="M84 110 L108 88 L122 102 L106 124 L86 120Z" fill="'+outfit+'"'+ink+'/>'+
+ '<path d="M92 96 L92 66 L99 66 L101 84 L106 58 L113 60 L112 82 L119 64 L125 68 L118 92 L106 104 L94 104Z" fill="'+skin+'"'+ink+'/>'+
+ '<path d="M98 92 Q106 86 114 90 M100 100 Q107 96 112 98" fill="none" stroke="'+JOJO_INK+'" stroke-width="2.4" stroke-linecap="round"/>'}
 function robeDetailSVG(style,robe){
  var gold="#d9b96a",ink=' stroke="'+JOJO_INK+'" stroke-width="3" stroke-linejoin="round"';
  if(style===1)return '<path d="M4 120 L12 84 L34 76 L28 120Z" fill="'+robe+'"'+ink+'/>'+
@@ -696,10 +738,10 @@ function judgeAvatarSVG(av){
  var glasses="";
  if(a.glasses===1)glasses='<g fill="none" stroke="'+JOJO_INK+'" stroke-width="3.6"><circle cx="46" cy="55" r="13"/><circle cx="74" cy="55" r="13"/><path d="M59 53 L61 53 M33 50 L27 46 M87 50 L93 46"/></g>';
  else if(a.glasses===2)glasses='<g fill="none" stroke="'+JOJO_INK+'" stroke-width="3.6"><path d="M32 44 L59 44 L57 66 L34 66Z"/><path d="M61 44 L88 44 L86 66 L63 66Z"/><path d="M59 52 L61 52"/></g>';
- return '<svg viewBox="0 0 120 120" aria-hidden="true">'+jojoBg("#e9dfc8")+
- jojoTorsoSVG(robe,skin)+robeDetailSVG(a.robeStyle,robe)+
- jojoHeadSVG(skin,jojoHairSVG(hairStyle,hairCol),"normal",false,beard,glasses)+
- jojoPoseSVG("gavel",robe,skin)+'</svg>'}
+ return '<svg viewBox="0 0 120 120" aria-hidden="true">'+jojoBg("#7c3aed")+
+ jojoTorsoSVG(robe,skin,"#ffd400")+robeDetailSVG(a.robeStyle,robe)+
+ jojoHeadSVG(skin,jojoHairSVG(hairStyle,hairCol),"normal",false,beard,glasses,-5)+
+ jojoPoseSVG("gavel",robe,skin,"#ffd400")+'</svg>'}
 function judgeAvatarHTML(size){
  return '<span class="judge-avatar" style="width:'+size+'px;height:'+size+'px" role="img" aria-label="你的法官圖像：'+esc(judgeAvatarDesc())+'">'+judgeAvatarSVG()+'</span>'}
 function showAvatarPicker(){
@@ -723,20 +765,20 @@ function setAvatarOpt(key,val){var a=judgeAvatar();a[key]=val;meta.judgeAvatar=a
 
 /* ===== 人物誇張動漫半身圖像：證人／被告／律師 =====
    表情按冷靜度／疲勞變化：正常、不安、緊張、疲勞微表情。
-   所有人物用中性外貌同柔和顏色，唔會畫到邊個一睇似壞人。 */
+   鮮艷純色底、誇張肌肉寬肩、銳利五官、扭身前景大手、時裝斜帶金鏈；全部原創，唔以樣貌暗示好壞。 */
 var PERSON_ART={
- manager:{name:"馬國強",skin:1,hair:"short",hairCol:"#3a3a3a",beard:"moustache",outfit:"#334155",accent:"#a83a32",bg:"#f3e2d8",kind:"tie",pose:"fist"},
- morning:{name:"何佩儀",skin:0,hair:"long",hairCol:"#2b2118",outfit:"#e8b64c",accent:"#0f766e",bg:"#fdf0d0",kind:"apron",pose:"palm"},
- driver:{name:"梁家輝",skin:2,hair:"cap",hairCol:"#2b2118",outfit:"#5b6472",accent:"#e8c832",bg:"#e2e8f0",kind:"vest",pose:"point"},
- police:{name:"鄭文浩",skin:1,hair:"policeCap",hairCol:"#1c1c1c",outfit:"#22304a",accent:"#d9b96a",bg:"#dbe4f0",kind:"uniform",pose:"fist"},
- former:{name:"陳美玲",skin:0,hair:"bun",hairCol:"#4a2c1a",outfit:"#2e7d5b",accent:"#f7f5ee",bg:"#dff0e4",kind:"cardigan",pose:"palm"},
- technician:{name:"周偉倫",skin:1,hair:"short",hairCol:"#1c1c1c",glasses:"square",outfit:"#0f766e",accent:"#f7f5ee",bg:"#d8efec",kind:"polo",pose:"point"},
- defendant:{name:"陳志明",skin:1,hair:"messy",hairCol:"#2b2118",outfit:"#8a7ca8",accent:"#e9dfc8",bg:"#eee7f5",kind:"hoodie",pose:"palm"},
- prosLawyer:{name:"黃敏儀",skin:0,hair:"long",hairCol:"#1c1c1c",outfit:"#22304a",accent:"#f7f5ee",bg:"#dbe4f0",kind:"suit",pose:"point"},
- defLawyer:{name:"劉家俊",skin:1,hair:"short",hairCol:"#2b2118",glasses:"round",outfit:"#14532d",accent:"#d9b96a",bg:"#dff0e4",kind:"tie",pose:"point"},
- clerk:{name:"書記員",skin:2,hair:"bun",hairCol:"#1c1c1c",outfit:"#5b6472",accent:"#f7f5ee",bg:"#e8eaee",kind:"suit",pose:"palm"},
- probation:{name:"何姑娘",skin:0,hair:"bun",hairCol:"#3a2a1a",glasses:"round",outfit:"#6b3fa0",accent:"#f7f5ee",bg:"#efe7fa",kind:"cardigan",pose:"palm"},
- social:{name:"林社工",skin:1,hair:"long",hairCol:"#4a2c1a",outfit:"#7fb069",accent:"#f7f5ee",bg:"#e6f2df",kind:"cardigan",pose:"palm"}};
+ manager:{name:"馬國強",skin:1,hair:"short",hairCol:"#20242c",beard:"moustache",outfit:"#c2185b",accent:"#ffd400",bg:"#7b1fa2",kind:"tie",pose:"fist",tilt:-6},
+ morning:{name:"何佩儀",skin:0,hair:"long",hairCol:"#5e35b1",outfit:"#ffd400",accent:"#00897b",bg:"#00a651",kind:"apron",pose:"palm",tilt:5,earring:1},
+ driver:{name:"梁家輝",skin:2,hair:"cap",hairCol:"#2b2118",outfit:"#fb8c00",accent:"#ffea00",bg:"#00acc1",kind:"vest",pose:"point",tilt:-5},
+ police:{name:"鄭文浩",skin:1,hair:"policeCap",hairCol:"#1c1c1c",outfit:"#16265c",accent:"#ffd400",bg:"#2962ff",kind:"uniform",pose:"fist",tilt:4},
+ former:{name:"陳美玲",skin:0,hair:"bun",hairCol:"#311b5e",outfit:"#00a676",accent:"#ffffff",bg:"#ff4081",kind:"cardigan",pose:"palm",tilt:-5,earring:1},
+ technician:{name:"周偉倫",skin:1,hair:"short",hairCol:"#0d47a1",glasses:"square",outfit:"#6a1b9a",accent:"#ffd400",bg:"#00bfa5",kind:"polo",pose:"point",tilt:6},
+ defendant:{name:"陳志明",skin:1,hair:"messy",hairCol:"#1f2430",outfit:"#4527a0",accent:"#00e5ff",bg:"#fb8c00",kind:"hoodie",pose:"palm",tilt:-7},
+ prosLawyer:{name:"黃敏儀",skin:0,hair:"long",hairCol:"#14100c",outfit:"#1a237e",accent:"#ffd400",bg:"#c2185b",kind:"suit",pose:"point",tilt:5,earring:1},
+ defLawyer:{name:"劉家俊",skin:1,hair:"short",hairCol:"#4e2600",glasses:"round",outfit:"#33691e",accent:"#ffd400",bg:"#00a651",kind:"tie",pose:"point",tilt:-4},
+ clerk:{name:"書記員",skin:2,hair:"bun",hairCol:"#1c1c1c",outfit:"#37474f",accent:"#ffffff",bg:"#ffb300",kind:"suit",pose:"palm",tilt:4},
+ probation:{name:"何姑娘",skin:0,hair:"bun",hairCol:"#6a1b4d",glasses:"round",outfit:"#4a148c",accent:"#ffffff",bg:"#ec407a",kind:"cardigan",pose:"palm",tilt:-4,earring:1},
+ social:{name:"林社工",skin:1,hair:"long",hairCol:"#7b1f00",outfit:"#558b2f",accent:"#ffffff",bg:"#00acc1",kind:"cardigan",pose:"palm",tilt:5}};
 /* 人物身份色唯一來源：頂欄名牌、對話標籤、案情簡介、問答回顧共用，
    同一個人永遠同一隻色，唔再按「提問／回答」角色換色。 */
 var PERSON_COLORS={judge:"#6b3fa0",prosLawyer:"#1d5fa8",defLawyer:"#0f766e",
@@ -764,8 +806,8 @@ function personPortraitSVG(id,mood){
  var skin=AVATAR_SKINS[a.skin],hair=a.hairCol;
  var ink=' stroke="'+JOJO_INK+'" stroke-width="3.2" stroke-linejoin="round"';
  var hairSvg="";
- if(a.hair==="cap")hairSvg='<path d="M30 44 L36 18 L60 12 L84 18 L90 44 L76 32 L64 42 L52 30 L40 42Z" fill="#c96f2e"'+ink+'/><path d="M20 42 L100 42 L94 52 L26 52Z" fill="#a85a24"'+ink+'/>';
- else if(a.hair==="policeCap")hairSvg='<path d="M29 43 L34 15 L60 9 L86 15 L91 43 L77 31 L65 42 L53 29 L41 42Z" fill="#1b2942"'+ink+'/><path d="M19 41 L101 41 L95 52 L25 52Z" fill="#101c2e"'+ink+'/><circle cx="60" cy="26" r="8.5" fill="#d9b96a"'+ink+'/><path d="M60 20 L62.5 24.5 L67 24.5 L63.5 27.5 L64.8 32 L60 29.2 L55.2 32 L56.5 27.5 L53 24.5 L57.5 24.5Z" fill="#22304a"/>';
+ if(a.hair==="cap")hairSvg='<path d="M29 44 L34 14 L60 6 L86 14 L91 40 L76 27 L63 39 L50 25 L39 39Z" fill="#fb8c00"'+ink+'/><path d="M16 37 L104 37 L96 47 L24 47Z" fill="#14100c"'+ink+'/><path d="M42 20 L60 12 L78 20" fill="none" stroke="#fff" stroke-width="3.4" opacity=".5"/>';
+ else if(a.hair==="policeCap")hairSvg='<path d="M28 43 L33 12 L60 5 L87 12 L92 39 L77 26 L64 38 L51 24 L40 38Z" fill="#16265c"'+ink+'/><path d="M15 36 L105 36 L97 47 L23 47Z" fill="#0a1230"'+ink+'/><circle cx="60" cy="26" r="8.5" fill="#d9b96a"'+ink+'/><path d="M60 20 L62.5 24.5 L67 24.5 L63.5 27.5 L64.8 32 L60 29.2 L55.2 32 L56.5 27.5 L53 24.5 L57.5 24.5Z" fill="#22304a"/>';
  else hairSvg=jojoHairSVG(a.hair,hair);
  var outfit="";
  if(a.kind==="tie")outfit='<path d="M39 70 L60 94 L81 70 L68 64 L60 78 L52 64Z" fill="#f7f5ee"'+ink+'/><path d="M55 78 L65 78 L63 112 L60 119 L57 112Z" fill="'+a.accent+'"'+ink+'/>';
@@ -781,9 +823,10 @@ function personPortraitSVG(id,mood){
  var glasses="";
  if(a.glasses==="round")glasses='<g fill="none" stroke="'+JOJO_INK+'" stroke-width="3.6"><circle cx="46" cy="55" r="13"/><circle cx="74" cy="55" r="13"/><path d="M59 53 L61 53"/></g>';
  else if(a.glasses==="square")glasses='<g fill="none" stroke="'+JOJO_INK+'" stroke-width="3.6"><path d="M32 44 L59 44 L57 66 L34 66Z"/><path d="M61 44 L88 44 L86 66 L63 66Z"/><path d="M59 52 L61 52"/></g>';
+ var earring=a.earring?'<circle cx="30" cy="62" r="4.5" fill="none" stroke="#ffd400" stroke-width="3"/>':'';
  return '<svg viewBox="0 0 120 120" aria-hidden="true">'+jojoBg(a.bg)+
- jojoTorsoSVG(a.outfit,skin)+outfit+
- jojoHeadSVG(skin,hairSvg,mood,expert,beard,glasses)+
+ jojoTorsoSVG(a.outfit,skin,a.accent)+outfit+
+ jojoHeadSVG(skin,hairSvg,mood,expert,beard,glasses,a.tilt)+earring+
  jojoPoseSVG(a.pose||"palm",a.outfit,skin,a.accent)+'</svg>'}
 function personPortraitHTML(id,size,mood){
  if(id==="judge")return judgeAvatarHTML(size||54);
@@ -3001,54 +3044,58 @@ function showAttrs(){
 }
 function showHelp(){
  openSheet(sheetHead("玩法 · 生死冊 - 模擬法官")+
- '<div class="help-sec"><h3>《生死冊 - 模擬法官》</h3><p>你係臨海市法院法官，聽證供、裁定證物同反對、查清矛盾，再裁決。新玩家可先玩主頁「三分鐘試玩」。法官同人物係誇張動漫半身圖像（粗線條、銳利眼神、強陰影、戲劇化姿勢，全部原創造型）；法官圖像可喺主頁點按頭像自定（髮型、眼鏡、鬍鬚、膚色、法袍顏色同法袍款式：經典、寬袖、高領、鑲邊），儲存喺本機，唔使上傳相。案情簡介同法官筆記有人物關係圖，幫你認清邊個同邊個有咩關係。開庭生死冊翻頁動畫約六秒、只會第一次自動播，案件元素（便利店、收銀機、保險箱、封條、閉路電視）會逐一出現，最後案件名寫入冊，可點「跳過動畫」即時開庭，亦可喺主頁「…」選單關閉或重播；生死冊法槌聲亦可喺同一選單開關。</p></div>'+
+ '<div class="help-sec"><h3>《生死冊 - 模擬法官》</h3><p>你係臨海市法院法官，聽證供、裁定證物同反對、查清矛盾，再裁決。新玩家可先玩主頁「三分鐘試玩」。法官同人物係鮮艷純色底嘅誇張動漫半身圖像（粗線條、銳利五官、寬肩肌肉、扭身前景大手、時裝斜帶金鏈，全部原創造型）；法官圖像可喺主頁點按頭像自定（髮型、眼鏡、鬍鬚、膚色、法袍顏色同法袍款式：經典、寬袖、高領、鑲邊），儲存喺本機，唔使上傳相。案情簡介同法官筆記有人物關係與證人簡介合拼一版，以被告為中心，一格睇晒關係、邊方傳召同傳召原因。開庭生死冊翻頁動畫約六秒、只會第一次自動播，案件元素（便利店、收銀機、保險箱、封條、閉路電視）會逐一出現，最後案件名寫入冊，可點「跳過動畫」即時開庭，亦可喺主頁「…」選單關閉或重播；生死冊法槌聲亦可喺同一選單開關。</p></div>'+
  '<div class="help-sec"><h3>三步上手</h3><ol><li><b>聽證供</b>：每個人有固定身份色，頂欄名牌、對話標籤、案情簡介同問答回顧用同一隻色；證人圖像只會隨冷靜度／疲勞輕微郁眉角、眼瞼同嘴角，唔加汗珠、呵欠等符號，唔會用文字標示表情，專家模式幅度更細——微表情唔係測謊機，判斷可信度要睇證供同證據。</li><li><b>作裁定</b>：所有選擇都在金色決定區，編號按鈕一按即定，亦可用鍵盤數字鍵 1–9。</li><li><b>查疑點後裁決</b>：控方須證明至排除合理疑點。</li></ol></div>'+
  '<div class="help-sec"><h3>傳召與提問</h3><ul><li>按真實法庭次序：答辯 → 控方證人 → 中段陳詞 → 辯方證人（被告最後，可作供或緘默）→ 結案陳詞（控方先、辯方回應）→ 裁決 → 求情量刑。</li><li>同方證人由你揀傳召次序。每位證人經主問、盤問、覆問，再到法官提問；答案尾有「追問」按鈕。</li><li>律師用引導、複合、施壓等手法時，你可介入要求澄清重問、警告律師，或不介入。控方黃敏儀性格進取，手法較頻密；辯方劉家俊溫和細緻，手法較少但針對帳目程序；專家難度雙方頻率上升，控方仍較多。</li><li>證人疲勞：只計法官提問／追問／重召提問，律師主問盤問唔計。同一證人每次出庭首兩條答案完整、唔會疲勞；第三條起答案變簡短、細節可能未有交代，冷靜度下降。已答兩條之後，決定區、頂欄冷靜度掣同重召名單先會顯示疲勞警告，唔會問一條就疲勞。休庭安撫／休息可回復疲勞。法庭管理選項要有觸發理由先解鎖：訓示雙方律師要有律師手法、反對爭拗或秩序問題發生過，安排證人支援要證人冷靜度偏低或已答兩條法官提問；無理由時會鎖定並講明未有需要，唔可以隨時用。每案最多用 2 次，掣面會寫明觸發理由同後果預覽，只影響管理同屬性，唔會鎖死正確裁定。</li><li>自然段落可重召任何已作供證人（包括對方證人，例如重召店長對質銀碼；名單按未解矛盾多少排序並列明理由）、批准休庭由警方索取全新證據；已拒絕證物不能靠休庭取回內容。</li></ul></div>'+
  '<div class="help-sec"><h3>證物與反對</h3><ul><li>證物按控辯編號：控方證物 P-1、P-2……，辯方證物 D-1、D-2……，呈堂、檢視、筆記與判決書都以編號標示。律師先講明呈交原因，你未看內容只靠原因與名稱裁定；裁定前只顯示證物封面（編號／名稱），接納後撳檢視／查看先顯示簡單遊戲風證物圖片同內容，圖片可點「放大查看」放大，放大後按住拖動查看細節；拒絕就永遠唔顯示圖片，亦唔可以放大。警方調查員交代證物保存鏈後，警方小結、法官筆記同證物頁會顯示保存鏈圖。有限度接納只顯示遮蔽版摘要圖。拒絕須選理由，理由是否對應會影響評分與上訴風險。</li><li>有爭議證物可全份接納或拒絕接納；部分證物另有有限度接納（遮蔽無關部分，只呈與爭議有關的摘要，並限制用途與份量）。偏見大於證明價值的部分應遮蔽或拒絕，有關部分不必一併排除。</li><li>每條律師問題之前，律師會先交代邊個在場、幾時發生等事實背景，唔會講提問流程；證物呈交之前會講明呈交原因；反對會聽埋提問一方回應，先俾你裁決。唔會突然跳去問一件未交代嘅事。</li><li>傳聞要分清：「某人有沒有講過」是證人親耳所聞的事實；「所講是否屬實」不能靠轉述證明。答案可交代經過，但不能用來證明轉述內容屬實。</li><li>反對成立，問題剔除，證人無需回答，法庭不會知道猜測答案。入門、標準裁定後有解釋；專家不設教學解釋，裁定後直接繼續聆訊。</li><li>法官筆記「證物關係」有真節點網絡圖（可放大／縮小／平移，點節點跳去證物頁）同矛盾／印證連線清單：兩件證物都檢視先出現連線，紅色矛盾張力、綠色互相印證、啡色虛線證明範圍限制。</li><li>入門難度有原則提示與線索旗；標準、專家沒有。專家多兩項矛盾細節（保險箱故障確認、送貨員手錶誤差）、評級門檻更高，頂欄亦不顯示難度。</li></ul></div>'+
  '<div class="help-sec"><h3>裁決、量刑與生涯</h3><ul><li>裁決前選信心（不計分），宣判前請你確認。判有罪才入求情量刑（感化報告 → 刑罰種類 → 賠償分期與預覽）；判無罪直接處理轉介。判詞寫法之後要逐項對照證據：判斷每項事實係咪已由呈堂證據證明，判錯影響判詞分數同上訴風險；對照結果會即時自動拼成判詞段落，確認前可微調編輯，但只可引用已呈堂證物編號，引用未呈堂證物／金額會封鎖確認，改到同對照或裁決矛盾會即時提示。感化報告完整度按查清程度增減，入面有感化主任建議刑罰，量刑確認前會同你嘅選擇並排對照輕重（建議只按已呈堂材料）；量刑前感化主任會出庭，你可問還款能力、家庭／工作同再犯風險，答案只用已呈堂材料。可信度喺法官筆記有全證人疊加圖同逐位走勢圖，點按節點睇每次升跌原因；證據網絡圖點按節點跳去證物頁，之後一按返回。</li><li>轉介店長帳目後，三個月後有簡單認罪庭：控罪嚴重性只按第一輪已查清證據計，未查清唔會憑空加重。</li><li>審訊節奏只影響法官屬性（威嚴度、人情度、審慎度、決斷度、懵懂度；公正／洞察併入審慎，耐心併入人情，權威即威嚴），不扣分。屬性變化完案後一次總結。</li><li>上訴有三個層次：已呈堂證據直接推翻裁決基礎先推翻原判；程序／證據處理有缺陷但未足以直接改判，發還重審最合比例（輕量版只交代結果，唔實際重演重審）；理由不足維持原判。揀錯層次影響法官屬性同上訴處理分數。完案後有最關鍵證據對照、判詞段落、重玩對照（可自選任意兩已完成局並排比較，預設同真相上一局 vs 最新一局）同法官日誌（封面用你自定嘅法官圖像，可截圖、複製、下載文字或 PNG 圖片）；宣判後裁決會寫入生死冊頁面；上一宗裁定會成為生涯先例，律師會引用具體證物裁定調整陳詞重點，反對頻率亦微調最多 ±1 項（唔會失衡），但唔預設本案結果。難度建議按最近兩局查清率同評級：查得清建議升一級、查清率低建議降一級，唔自動改，可拒絕或唔再提示。生涯包括職級、公眾信任與晉升。</li></ul></div>');
 }
-/* ===== 人物關係圖：只列案情簡介已交代的身份關係，唔劇透未呈堂內容 ===== */
+/* ===== 人物關係與證人簡介（合拼一版）：以被告為中心，
+   每人一格同時交代關係、身份同傳召原因，唔再分開兩版重覆列人。
+   只列案情簡介已交代的身份關係，唔劇透未呈堂內容。 ===== */
 function personRelationshipHTML(){
- function person(id,name,rel){
-  return '<div class="rel-person">'+personPortraitHTML(id,46,"normal")+'<div><b style="color:'+personColor(id)+'">'+name+'</b><span>'+rel+'</span></div></div>'}
+ function witCard(id,relation){
+  var w=WITNESSES[id];
+  var sm=(id==="defendant"&&S&&S.silent)?"被告行使緘默權，不作供；辯方以其他證人與證物提出案情，緘默本身不應作不利推論。":w.summon;
+  return '<div class="rel-person">'+personPortraitHTML(id,56,"normal")+'<div>'+
+   '<b style="color:'+personColor(id)+'">'+w.name+'</b><span class="side-tag '+w.side+'">'+(w.side==="pros"?"控方證人":"辯方證人")+'</span>'+
+   '<span>'+relation+'</span>'+
+   '<span class="rel-summon"><b>傳召原因：</b>'+esc(sm)+'</span></div></div>'}
+ function plainCard(id,name,relation,extra){
+  var portrait=id==="judge"?judgeAvatarHTML(56):personPortraitHTML(id,56,"normal");
+  return '<div class="rel-person">'+portrait+'<div>'+
+   '<b style="color:'+personColor(id)+'">'+name+'</b><span>'+relation+'</span>'+
+   (extra?'<span class="rel-summon">'+extra+'</span>':"")+'</div></div>'}
  function group(title,items){
   return '<div class="rel-group"><h4>'+title+'</h4>'+items.join("")+'</div>'}
- return '<section class="rel-diagram" aria-label="人物關係圖"><h3 class="serif">人物關係圖</h3>'+
- '<p class="hint" style="margin:0">以被告陳志明為中心，先認清邊個同邊個有咩關係；關係只按案情簡介交代，邊個講真話要聽證供同睇證物先判斷。</p>'+
+ var silentNote=(S&&S.silent)?"被告行使緘默權，不作供；緘默本身不應作不利推論。":"被告可作供或保持緘默，開庭後由辯方表明；辯方證人之中被告最後。";
+ return '<section class="rel-diagram" aria-label="人物關係與證人簡介"><h3 class="serif">人物關係與證人簡介</h3>'+
+ '<p class="hint" style="margin:0">以被告陳志明為中心，一版睇晒邊個同邊個有咩關係、邊方傳召、點解傳召；邊個講真話要聽證供同睇證物先判斷。審訊次序：答辯 → 控方證人 → 中段陳詞 → 辯方證人（被告最後）→ 結案陳詞 → 裁決，同方證人由你揀次序。</p>'+
  '<div class="rel-center" style="--person-color:'+personColor("defendant")+'">'+personPortraitHTML("defendant",64,"normal")+
- '<div><b style="color:'+personColor("defendant")+'">陳志明</b><small>被告 · 夜班店員<br>承認開保險箱、提袋離開，否認盜竊</small></div></div>'+
+ '<div><b style="color:'+personColor("defendant")+'">陳志明</b><span class="side-tag def">被告</span><small>24 歲 · 夜班店員，任職兩年，無案底<br>承認開保險箱、提袋離開，否認盜竊<br>'+silentNote+'<br>傳召原因：'+esc(WITNESSES.defendant.summon)+'</small></div></div>'+
  '<div class="rel-groups">'+
- group("店內關係",[
-  person("manager","馬國強","陳志明的上司 · 店長、報案人，持有保險箱密碼"),
-  person("morning","何佩儀","早班同事 · 翌晨返工發現保險箱空置"),
-  person("former","陳美玲","前夜班店員 · 任職時曾按指示去夜間存款")])+
- group("目擊與調查",[
-  person("driver","梁家輝","送貨員 · 凌晨送貨時目擊陳志明提袋離開"),
-  person("police","鄭文浩","警方調查員 · 接報到場、檢取證物、拘捕落口供")])+
- group("專業證人",[
-  person("technician","周偉倫","銀行夜間存款服務技術員 · 解釋存款紀錄同封條")])+
+ group("控方證人",[
+  witCard("manager","陳志明的上司 · 店長、報案人，持有保險箱密碼"),
+  witCard("morning","早班同事 · 翌晨返工發現保險箱空置"),
+  witCard("driver","送貨員 · 凌晨送貨時目擊陳志明提袋離開"),
+  witCard("police","警方調查員 · 接報到場、檢取證物、拘捕落口供")])+
+ group("辯方證人",[
+  witCard("former","前夜班店員 · 任職時曾按指示去夜間存款"),
+  witCard("technician","銀行夜間存款服務技術員 · 解釋存款紀錄同封條")])+
  group("法庭",[
-  person("prosLawyer","黃敏儀","控方律師 · 代表控方提問同陳詞"),
-  person("defLawyer","劉家俊","辯方律師 · 代表陳志明提問同陳詞"),
-  '<div class="rel-person">'+judgeAvatarHTML(46)+'<div><b style="color:'+personColor("judge")+'">法官（你）</b><span>主審法官 · 裁定證物、反對同最終裁決</span></div></div>'])+
+  plainCard("prosLawyer","黃敏儀","控方律師 · 代表控方提問同陳詞",
+   "性格沉穩進取，強度"+(S?lawyerStrength("pros"):"中等")+"。手法以時間線與獨自在場為主，進取性格令手法／反對較頻密"+(S&&S.difficulty==="expert"?"，專家難度下更明顯":"")+"。"),
+  plainCard("defLawyer","劉家俊","辯方律師 · 代表陳志明提問同陳詞",
+   "性格溫和細緻，強度"+(S?lawyerStrength("def"):"中等")+"。手法以程序紀錄與合理疑點為主，溫和性格令手法較少但針對帳目與程序"+(S&&S.difficulty==="expert"?"；專家難度下頻率上升":"")+"。"),
+  plainCard("judge","法官（你）","主審法官 · 裁定證物、反對同最終裁決","")])+
  '</div></section>'}
 function briefHTML(){
- function wit(side){var ids=Object.keys(WITNESSES).filter(function(id){return WITNESSES[id].side===side});
-  return ids.map(function(id){var w=WITNESSES[id];
-  var sm=(id==='defendant'&&S&&S.silent)?'被告行使緘默權，不作供；辯方以其他證人與證物提出案情，緘默本身不應作不利推論。':w.summon;return '<div class="brief-wit">'+personPortraitHTML(id,56,"normal")+'<div class="bw-body">'+nameChipHTML(id,w.name)+' <span class="rel">'+w.rel+'</span><br><span class="rel">傳召原因：'+esc(sm)+'</span></div></div>'}).join("")}
  return '<div class="brief-doc"><h2 class="serif">深夜便利店的收銀機 <span class="charge" title="盜竊系列">盜竊罪</span></h2>'+
  '<span class="stars">★★</span> <span class="hint">臨海市法院 · 案件一（入門版）</span>'+
  '<h3>案情摘要</h3><p>凌晨時分，深夜便利店夜班店員陳志明獨自當值。閉路電視畫面中斷約五分鐘，保險箱被打開，被告提黑色袋從後門離開，數分鐘後返回。翌晨店長最初報稱失款 16,000 元，但控罪唔係 16,000 元。</p>'+'<div class="note"><b>金額先分清</b><ul class="point-list"><li><b>控罪差額 5,500 元：</b>控方指當晚應存 12,800 元、銀行夜間存款只入 7,300 元，差額 12,800 − 7,300 = 5,500 元，涉嫌由被告扣起。</li><li><b>店長最初報稱 16,000 元：</b>係店長翌晨未向銀行核實時報案的數字，計算待查清，唔等於控罪金額，亦唔等於已證明損失。</li><li><b>實際存入多少：</b>以呈堂銀行存款紀錄為準；若實存 12,800 元，短少就是 0 元，控方指的差額不成立。</li></ul></div>'+amountChartHTML()+'<p>被告承認開過保險箱、承認提袋離開，但否認盜竊：他稱保險箱鎖早有故障，店長指示他「照舊處理」，而故障時把現金拿去銀行夜間存款是店內既定做法。店長則稱「照舊」是指將存款袋放入保險箱。</p>'+
  '<p><b>爭議核心：</b>被告承認的部分事實，是否有合理原因？他有否如數存款，還是扣起控方指的 5,500 元差額？證物會驗證辯方說法哪一部分可信。</p>'+
- '<h3>訴訟雙方</h3><div class="brief-people">'+
- '<div class="brief-person">'+personPortraitHTML("defendant",64,"normal")+'<small>被告</small>'+nameChipHTML("defendant","陳志明")+'<span>24 歲，夜班店員，任職兩年，無案底。承認開保險箱與提袋離開，否認盜竊。被告可作供或保持緘默，開庭後由辯方表明。</span></div>'+
- '<div class="brief-person">'+personPortraitHTML("prosLawyer",64,"normal")+'<small>控方律師</small>'+nameChipHTML("prosLawyer","黃敏儀")+'<span>性格沉穩進取，強度'+(S?lawyerStrength("pros"):"中等")+'。手法以時間線與獨自在場為主，進取性格令手法／反對較頻密'+(S&&S.difficulty==='expert'?'，專家難度下更明顯':'')+'。</span></div>'+
- '<div class="brief-person">'+personPortraitHTML("defLawyer",64,"normal")+'<small>辯方律師</small>'+nameChipHTML("defLawyer","劉家俊")+'<span>性格溫和細緻，強度'+(S?lawyerStrength("def"):"中等")+'。手法以程序紀錄與合理疑點為主，溫和性格令手法較少但針對帳目與程序'+(S&&S.difficulty==='expert'?'；專家難度下頻率上升':'')+'。</span></div>'+
- '<div class="brief-person"><small>審訊次序</small><b>答辯 → 控方 → 中段陳詞 → 辯方 → 結案陳詞 → 裁決</b><span>同方證人由你揀次序，被告最後。判有罪才進入求情量刑。</span></div></div>'+
  (S&&S.precedent?'<p class="hint">'+esc(precedentSummary())+'</p>':'')+
  personRelationshipHTML()+
- '<h3>控方證人</h3>'+wit("pros")+
- '<h3>辯方證人</h3>'+wit("def")+
  '<h3>爭議問題</h3><ul class="brief-issues"><li>控罪差額 5,500 元（應存 12,800 元減控方指實存 7,300 元）是否成立？實際存入多少？</li><li>店長最初報稱 16,000 元如何計算？為何與控罪差額不同？</li><li>店長有否指示被告夜間存款？「照舊處理」是甚麼意思？</li><li>保險箱故障是否屬實，移走現金是否合理？</li><li>存款金額與封條狀態，證明了甚麼？</li></ul>'+
  '<p class="hint">證物會在問答中逐件呈交（控方 P- 編號、辯方 D- 編號）：律師講明原因，你未看內容先裁定全份接納、有限度接納或拒絕；裁定前只顯示證物封面，接納後撳檢視先顯示證物圖片同內容，拒絕就永遠唔顯示。傳召原因與冷靜度在頂欄證人列，點按即彈出詳情。</p></div>';
 }
@@ -3917,7 +3964,7 @@ function renderTutorial(){
  var body=step.body.split("\n").map(function(l){return '<p>'+esc(l)+'</p>'}).join("");
  var fb=S.tutFeedback?'<div class="coach"><b>教學回饋</b>　'+esc(S.tutFeedback)+'</div>':"";
  var choices=step.choices.map(function(c,i){return dzBtn("actTutorial("+i+")",c.label,"")}).join("");
- document.getElementById("app").innerHTML='<div class="wrap"><div class="home-head"><div class="home-title"><span class="court">三分鐘試玩 · 不計分</span><h1 style="font-size:1.7rem">生死冊 - 模擬法官</h1></div>'+
+ document.getElementById("app").innerHTML='<div class="wrap"><div class="home-head"><div class="home-title"><span class="court">三分鐘試玩 · 不計分</span><h1>生死冊 - 模擬法官</h1></div>'+
  '<div class="home-tools"><button type="button" class="avatar-btn" onclick="showAvatarPicker()" aria-label="自定法官圖像">'+judgeAvatarSVG()+'<span>法官圖像</span></button>'+
  '<button class="menu-btn" style="width:auto;padding:0 14px;font-size:.95rem" onclick="leaveTutorial()">離開試玩</button></div></div>'+
  '<div class="panel"><h2 class="serif">'+step.title+'</h2>'+body+
