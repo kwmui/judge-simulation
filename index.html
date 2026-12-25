@@ -2777,10 +2777,10 @@ function reasoningItems(){
  if(S.ex.repayment&&S.ex.repayment.status==="inspected"){
   if(S.ex.source&&S.ex.source.status==="inspected")
    add("repayment-chain",S.truth==="guilty"
-    ?"P-6 兩筆還款合共 5,200 元接近但不等於短少 5,500 元，D-5 已記錄來源只有 900 元、缺口 4,300 元；須結合 D-2 短少、獨自保管與後巷路線判斷，唔可以單靠還款定案"
-    :"P-6 兩筆還款合共 5,200 元，D-5 顯示案發前已有 5,600 元入帳覆蓋還款；結合 D-2 短少 0 元，還款唔證明扣起現金",true);
+    ?"P-6 兩筆還款合共 5,200 元接近但不等於控罪差額 5,500 元，D-5 已記錄來源只有 900 元、缺口 4,300 元；須結合存款紀錄、獨自保管與後巷路線判斷，唔可以單靠還款定案"
+    :"P-6 兩筆還款合共 5,200 元，D-5 顯示案發前已有 5,600 元入帳覆蓋還款；結合存款結果判斷，還款唔證明扣起現金",true);
   else
-   add("repayment-chain","P-6 兩筆還款合共 5,200 元接近但不等於短少 5,500 元，來源未有呈堂紀錄交代；須結合存款、保管與路線判斷，唔可以單靠還款定案",true);
+   add("repayment-chain","P-6 兩筆還款合共 5,200 元接近但不等於控罪差額 5,500 元，來源未有呈堂紀錄交代；須結合存款、保管與路線判斷，唔可以單靠還款定案",true);
   add("repayment-alone","P-6 還款合共接近短少，已單獨證明被告扣起存款現金",false)}
  if(admitted("messages"))add("instruction","店長當晚曾指示「照舊處理」並要求影封條照片",true);
  if(S.clueIds.indexOf("oldgap")>=0||S.clueIds.indexOf("oldgap2")>=0)
