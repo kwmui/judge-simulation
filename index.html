@@ -98,7 +98,11 @@ h1,h2,h3,.serif{font-family:"Noto Serif TC","Songti TC",serif;line-height:1.3}
 .dialogue{display:flex;flex-direction:column;gap:10px}
 .qa-card{border:2px solid var(--line);border-radius:14px;padding:12px 15px;background:var(--panel2);animation:rise .3s ease}
 .qa-card .tag{display:inline-block;border-radius:999px;padding:2px 11px;margin-bottom:7px;color:#fff;font-size:.79rem;font-weight:900}
-.qa-card p{margin:0}
+.qa-card p{margin:0;line-height:1.78}
+.pline{display:block}.pline+.pline{margin-top:.5em}
+.brief-doc p,.help-sec p,.note p,.wit-info-sec p{line-height:1.82;margin:.7em 0}
+.brief-doc li,.help-sec li,.point-list li{line-height:1.75}
+.dz-head small .pline+.pline,.dz-btn small .pline+.pline{margin-top:.35em}
 .qa-q{margin-right:7%}
 .qa-q.lawyer{border-color:var(--qa-lawyer);background:var(--qa-lawyer-bg)}.qa-q.lawyer .tag{background:var(--qa-lawyer)}
 .qa-q.deflawyer{border-color:var(--qa-def);background:var(--qa-def-bg)}.qa-q.deflawyer .tag{background:var(--qa-def)}
@@ -674,7 +678,7 @@ function moodFilter(mood,expert){
  return ""}
 /* 法官底圖：0 男短髮 1 女長髮 2 女髮髻方框 3 男灰髮全鬚圓框 4 男光頭全鬚；
    face=[眼中心x,眼y,眼距] */
-var JUDGE_FACES=[[41,31,14],[49,34,13],[42,37,14],[52,38,14],[41,32,14],[50,33,13],[42,39,14],[50,39,14]];
+var JUDGE_FACES=[[44,32,11],[51,35,11],[42,37,12],[52,38,12],[41,32,12],[50,33,11],[42,39,12],[50,39,12]];
 var JUDGE_BASE_GLASSES=[0,0,2,1,0,0,2,1];
 var JUDGE_BASE_BEARD=[0,0,0,2,2,0,0,0];
 function judgeBaseIndex(a){
@@ -693,8 +697,9 @@ function judgeOverlay(a,base){
   '<rect x="0" y="52" width="100" height="48" fill="url(#'+gid+')" opacity=".52" style="mix-blend-mode:color"/>'}
  /* 眼鏡配件（底圖本身冇嗰款先疊） */
  if(a.glasses&&JUDGE_BASE_GLASSES[base]!==a.glasses){
-  if(a.glasses===1)s+='<g fill="none" stroke="#17120e" stroke-width="2.1"><circle cx="'+(x-h)+'" cy="'+y+'" r="6.4"/><circle cx="'+(x+h)+'" cy="'+y+'" r="6.4"/><path d="M'+(x-h+6.4)+' '+y+' L'+(x+h-6.4)+' '+y+'"/></g>';
-  else s+='<g fill="none" stroke="#17120e" stroke-width="2.1"><rect x="'+(x-h-6.6)+'" y="'+(y-4.6)+'" width="13.2" height="9.6" rx="1.6"/><rect x="'+(x+h-6.6)+'" y="'+(y-4.6)+'" width="13.2" height="9.6" rx="1.6"/><path d="M'+(x-h+6.6)+' '+(y-1)+' L'+(x+h-6.6)+' '+(y-1)+'"/></g>'}
+  var gw=h*0.98,ink2='fill="rgba(255,255,255,.05)" stroke="#241a12" stroke-width=".85"';
+  if(a.glasses===1)s+='<g '+ink2+'><circle cx="'+(x-h)+'" cy="'+y+'" r="'+gw+'"/><circle cx="'+(x+h)+'" cy="'+y+'" r="'+gw+'"/><path d="M'+(x-h+gw)+' '+(y-.6)+' Q'+x+' '+(y-1.8)+' '+(x+h-gw)+' '+(y-.6)+'" fill="none"/><path d="M'+(x-h-gw)+' '+(y-.8)+' L'+(x-h-gw-4.5)+' '+(y-2.2)+' M'+(x+h+gw)+' '+(y-.8)+' L'+(x+h+gw+4.5)+' '+(y-2.2)+'" fill="none"/></g>';
+  else s+='<g '+ink2+'><rect x="'+(x-h-gw)+'" y="'+(y-gw*.72)+'" width="'+(gw*2)+'" height="'+(gw*1.44)+'" rx="1.4"/><rect x="'+(x+h-gw)+'" y="'+(y-gw*.72)+'" width="'+(gw*2)+'" height="'+(gw*1.44)+'" rx="1.4"/><path d="M'+(x-h+gw)+' '+(y-1.2)+' L'+(x+h-gw)+' '+(y-1.2)+'" fill="none"/><path d="M'+(x-h-gw)+' '+(y-1.4)+' L'+(x-h-gw-4.5)+' '+(y-2.6)+' M'+(x+h+gw)+' '+(y-1.4)+' L'+(x+h+gw+4.5)+' '+(y-2.6)+'" fill="none"/></g>'}
  /* 鬍鬚配件（底圖本身冇鬚先疊） */
  if(a.beard&&!JUDGE_BASE_BEARD[base]){
   var col=a.hair===4?"#c9ccd4":"#241a12";
@@ -723,7 +728,7 @@ function showAvatarPicker(){
  var robeBtns=AVATAR_ROBE_NAMES.map(function(n,i){return optBtn("robe",i,n,false,AVATAR_ROBES[i])}).join("");
  var bgBtns=AVATAR_BG_NAMES.map(function(n,i){return optBtn("bg",i,n,false,AVATAR_BGS[i])}).join("");
  var genderBtns=[0,1].map(function(g){
-  var v={gender:g,hair:g?1:0,glasses:a.glasses,beard:g?0:a.beard,robe:a.robe,bg:a.bg};
+  var v={gender:g,hair:g?1:0,glasses:0,beard:0,robe:a.robe,bg:a.bg};
   return '<button type="button" class="'+(a.gender===g?"on":"")+'" aria-pressed="'+(a.gender===g)+
    '" onclick="setAvatarGender('+g+')">'+judgeAvatarSVG(v)+AVATAR_GENDERS[g]+'</button>'}).join("");
  openSheet(sheetHead("自定法官圖像")+
@@ -3929,6 +3934,51 @@ document.addEventListener("keydown",function(e){
   if(c){e.preventDefault();c.click()}
  }else if(e.key==="Escape"){closeSheet();if(ui.menu){ui.menu=false;render()}}
 });
+
+/* ===== 文字分段分行（2026-12-25 Ka：對話／文字／案情唔好一段講晒）=====
+   長文自動逐句分行：每行約一至兩句，太長嘅一句再喺逗號位分行。
+   渲染後處理畫面上嘅文字區塊，唔改原文內容同邏輯。 */
+function splitLines(text){
+ var t=String(text||"").replace(/\s+/g," ").trim();
+ if(t.length<34)return null;
+ var sents=t.match(/[^。！？；…]+(?:[。！？；]|……)?/g)||[t];
+ var lines=[],cur="";
+ sents.forEach(function(sn){
+  sn=sn.trim();if(!sn)return;
+  if(sn.length>48){ /* 一句太長：喺逗號／頓號位分 */
+   if(cur){lines.push(cur);cur=""}
+   var parts=sn.match(/[^，、：]+[，、：]?/g)||[sn],c2="";
+   parts.forEach(function(p){
+    if(c2&&(c2.length+p.length>30)){lines.push(c2);c2=p}else c2+=p});
+   if(c2)lines.push(c2);return}
+  if(cur&&(cur.length+sn.length>32)){lines.push(cur);cur=sn}
+  else cur+=sn});
+ if(cur)lines.push(cur);
+ return lines.length>1?lines:null}
+function paragraphizeEl(el){
+ if(el.getAttribute("data-para"))return;
+ if(el.querySelector("button,a,input,select,textarea,svg,img,ul,ol,table"))return;
+ var nodes=Array.prototype.slice.call(el.childNodes),changed=false;
+ nodes.forEach(function(n){
+  if(n.nodeType!==3)return;
+  var lines=splitLines(n.textContent);
+  if(!lines)return;
+  var frag=document.createDocumentFragment();
+  lines.forEach(function(l){
+   var sp=document.createElement("span");sp.className="pline";sp.textContent=l;
+   frag.appendChild(sp)});
+  el.replaceChild(frag,n);changed=true});
+ if(changed)el.setAttribute("data-para","1")}
+function paragraphize(){
+ var sel=".qa-card p,.brief-doc p,.brief-doc li,.note p,.note li,.coach,.help-sec p,.help-sec li,"+
+  ".dz-head small,.dz-btn small,.judgment-para,.wit-info-sec p,.brief-person span,.brief-wit .rel,"+
+  ".case-card p,.clue-flag,.fatigue-warn,.point-list li,.rel-row small,.sheet p,.panel p,.hint";
+ document.querySelectorAll(sel).forEach(paragraphizeEl)}
+var __render0=render;
+render=function(scroll){__render0(scroll);paragraphize()};
+var __openSheet0=openSheet;
+openSheet=function(html){__openSheet0(html);paragraphize()};
+
 loadMeta();
 document.documentElement.classList.toggle("font-lg",!!meta.fontLarge);
 render();
