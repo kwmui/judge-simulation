@@ -564,6 +564,24 @@ var EXHIBITS={
   notProves:"證明唔到：被告當晚扣起任何現金；欠債本身不等於盜竊。",
   clue:{id:"debt",text:"被告信用卡欠債約四萬三千元，只涉動機推測，與當晚存款金額無直接關係。"},
   supports:"只涉及動機推測，份量有限，與當晚發生何事無直接關係。"},
+ /* 還款證據鏈（2026-12-25 Ka 定）：由控方律師呈堂，唔係警方證人提交；
+    兩筆還款分開幾日、合共接近但不等於短少，單一紀錄唔可以定案，
+    要結合存款短少、後巷路線、還款來源同店長可信度先夠判斷。 */
+ repayment:{side:"pros",code:"P-6",type:"還款紀錄",title:"案發後信用卡還款紀錄（新證據申請）",contested:true,correct:"limited",correctReason:"偏見大於證明價值",limitedOption:true,
+  limitedDesc:"遮蔽無關帳戶明細，只呈兩筆還款日期、金額與以往還款模式，辯方核實摘要後檢視；還款本身唔等於盜竊，須結合其他證據衡量。",
+  limitedRuling:"遮蔽與案無關的帳戶明細，只呈兩筆還款日期、金額與以往還款模式；辯方已核實摘要。還款紀錄只作證據鏈一環，唔可以單獨定案。",
+  fullDesc:"全份帳戶紀錄呈堂，包括與案無關的日常交易明細。",
+  limitedAppeal:"全份還款帳戶紀錄含大量與當晚存款無關的日常交易，偏見大於證明價值；合比例做法係遮蔽無關明細、只呈兩筆還款日期、金額與以往還款模式，並講明還款本身唔等於盜竊、須結合存款、路線與來源證據，法庭全份接納令被告私人帳戶紀錄不必要地呈堂",
+  tender:"控方律師申請呈堂案發後信用卡還款紀錄。紀錄顯示案發後第二日還款二千八百元、第五日再還二千四百元，合共五千二百元，與以往每月只還約一千元的模式不同。控方指還款時間與金額須與存款差額一併衡量；文件經披露程序向銀行取得，昨日才齊備，未能及早披露。",
+  objection:"辯方反對：遲交披露，辯方無時間核實；兩筆還款合共五千二百元，唔等於控罪差額五千五百元，紀錄亦無交代還款來源。呈堂只會令法庭以還款推論盜竊，偏見大於證明價值。若法庭接納，應遮蔽無關帳戶明細、有限度呈堂，並給辯方時間核實及交代來源。",
+  hint:"原則：還款唔等於盜竊，金額接近亦唔等於同一筆錢。先分清邊部分與爭議有關（日期、金額、以往模式）、邊部分只造成偏見（無關帳戶明細）；有關部分可否遮蔽後有限度呈堂，再結合存款、路線與來源判斷。",
+  explain:"有限度接納最合比例：只呈兩筆還款日期、金額與以往還款模式，遮蔽無關帳戶明細，辯方亦可核實並交代來源。還款合共五千二百元，接近但不等於短少五千五百元，本身唔證明現金來源，必須結合存款紀錄、後巷路線、還款來源與店長可信度先夠判斷；全份呈堂偏見過大，完全拒絕就連證據鏈一環都排除。",
+  detail:"全份帳戶紀錄顯示：案發前兩個月信用卡還款分別約九百五十元及一千零二十元；案發後第二日還款二千八百元，第五日還款二千四百元，兩筆合共五千二百元。其餘為大量日常交易明細，與當晚存款無關。紀錄無交代兩筆還款的資金來源。",
+  detailLimited:"有限度接納的摘要（無關帳戶明細已遮蔽，辯方已核實）：案發前兩個月信用卡還款分別約九百五十元及一千零二十元；案發後第二日還款二千八百元，第五日還款二千四百元，兩筆合共五千二百元。摘要無交代資金來源，還款本身唔證明現金來自存款袋。",
+  proves:"證明到：案發後第二日及第五日有兩筆還款，合共五千二百元，明顯高於以往每月約一千元的還款模式。",
+  notProves:"證明唔到：還款資金來自當晚存款——合共五千二百元不等於短少五千五百元，來源須另行查證，須結合存款、路線與來源證據判斷。",
+  clue:{id:"repayment",text:"案發後還款兩筆：第二日 2,800 元、第五日 2,400 元，合共 5,200 元，接近但不等於短少 5,500 元；以往每月只還約 1,000 元。還款來源未明，單靠此紀錄不能定案。"},
+  supports:"證據鏈一環：還款時間與金額值得追查來源，但本身不證明盜竊。"},
  alley:{side:"pros",code:"P-5",type:"閉路電視",title:"後巷閉路電視（休庭取得）",contested:false,adjournOnly:true,
   tender:"休庭期間警方從後巷商戶取得後巷閉路電視片段，雙方同意真確並同意呈堂。它能顯示被告離開後門後的路線。",
   detail:{i:"片段顯示被告 2:19 提袋出後門，直接步行往銀行夜間存款機方向，2:22 在存款機前停留入袋，之後直接返回，無中途停留、無與任何人接觸。",
@@ -607,12 +625,29 @@ var EXHIBITS={
   proves:"證明到：店長曾以短數為由扣減員工薪金。",
   notProves:"證明唔到：被告當晚有否如數存款。",
   clue:{id:"group",text:"店長曾以短數為由扣減員工薪金合計逾一萬八千元，屬另一問題，宜轉介跟進。"},
-  supports:"涉及店長操守，但不直接證明當晚存款發生何事。"}
+  supports:"涉及店長操守，但不直接證明當晚存款發生何事。"},
+ /* 還款來源（辯方律師呈堂）：俾辯方解釋來源，法庭判斷解釋合唔合理；
+    無罪真相來源案發前已入帳、金額覆蓋還款；有罪真相只有小額兼職收入，
+    其餘聲稱家人現金無紀錄，缺口要結合其他證據衡量，唔係單獨定案。 */
+ source:{side:"def",code:"D-5",type:"銀行紀錄",title:"還款來源入帳紀錄（新證據申請）",contested:true,correct:"admit",correctReason:"與本案爭議無關",
+  tender:"辯方律師申請呈堂被告銀行戶口入帳紀錄，以交代案發後兩筆信用卡還款的來源。紀錄列出案發前後的入帳日期與金額，辯方指法庭應先看來源、再衡量還款紀錄的份量。文件經披露程序向銀行取得。",
+  objection:"控方反對：入帳金額與還款金額並非逐筆相同，紀錄亦無證明每一元還款來自哪一筆入帳；遲交披露，控方無時間核實。呈堂只會令法庭以為來源已完全解釋。",
+  hint:"原則：來源紀錄與還款爭議直接相關；金額唔逐筆相同、解釋是否完整，通常是份量問題。先看它能否驗證還款來源，再決定接納後如何衡量缺口。",
+  explain:"來源紀錄直接回應還款紀錄引出的問題：入帳日期在案發前還是後、金額加埋覆唔覆蓋還款，都要法庭親自對照。金額唔逐筆相同影響份量，唔係排除理由；拒絕呈堂，法庭就無從判斷辯方解釋合唔合理。",
+  detail:{i:"銀行入帳紀錄：案發前第三日兼職薪金入帳二千六百元，案發前一日姊姊轉帳三千元、備註「幫手還卡數」，兩筆合共五千六百元，均在案發之前入帳。其後案發後第二日及第五日信用卡還款合共五千二百元，入帳總額覆蓋還款，尚餘四百元。紀錄無顯示案發後有現金存入。",
+          g:"銀行入帳紀錄：案發前第三日只有兼職薪金入帳九百元，案發前無家人轉帳紀錄。其後案發後第二日及第五日信用卡還款合共五千二百元；已記錄入帳只有九百元，與還款相差四千三百元。辯方聲稱其餘來自家人現金及積蓄，但紀錄無相關入帳可核實。"},
+  proves:{i:"證明到：案發前已有合共五千六百元入帳（兼職薪金二千六百元＋姊姊轉帳三千元），金額覆蓋其後五千二百元還款。",
+          g:"證明到：案發前已記錄入帳只有兼職薪金九百元，與其後五千二百元還款相差四千三百元，聲稱的家人現金來源無紀錄核實。"},
+  notProves:"證明唔到：每一元還款的確切來源——入帳與還款金額唔逐筆相同，須結合存款紀錄、後巷路線與被告解釋一併判斷，唔可以單靠來源紀錄定案。",
+  clue:{id:"repaymentsource",text:{i:"還款來源：案發前兼職薪金 2,600 元＋姊姊轉帳 3,000 元，合共 5,600 元，覆蓋其後還款 5,200 元，尚餘 400 元；來源在案發前已入帳。",g:"還款來源缺口：案發前已記錄入帳只有兼職薪金 900 元，與還款 5,200 元相差 4,300 元；聲稱家人現金及積蓄無紀錄核實。缺口本身唔單獨證明盜竊，須結合短少與路線判斷。"}},
+  supports:"直接驗證還款來源解釋是否合理；與還款紀錄、存款紀錄一併衡量。"}
 };
-var EXHIBIT_ORDER=["cctv","fingerprint","cardlog","creditcard","alley","maintenance","deposit","messages","groupmsg"];
+var EXHIBIT_ORDER=["cctv","fingerprint","cardlog","creditcard","repayment","alley","maintenance","deposit","messages","groupmsg","source"];
 /* 證物編號（已批准恢復，唔好取消）：控方 P-、辯方 D-，按證物冊次序預先編號，
    不受玩家傳召次序影響。所有呈堂／檢視／筆記／證物頁／判決書位置一律顯示編號。 */
 function exName(id){var ex=EXHIBITS[id];return ex.code+" · "+ex.title}
+function exProves(id){return T(EXHIBITS[id].proves)}
+function exNotProves(id){return T(EXHIBITS[id].notProves)}
 function codedExhibitTitle(title){title=String(title||"");
  if(/^[PD]-\d+ · /.test(title))return title;
  for(var id in EXHIBITS)if(EXHIBITS[id].title===title)return exName(id);
@@ -914,6 +949,43 @@ function exhibitArtSVG(id){
   '<rect x="162" y="104" width="300" height="104" rx="20" fill="#e8eaee"/>'+
   svgT(312,138,"保險箱鎖又壞，今晚照舊處理，",20)+svgT(312,168,"影低封條號碼俾我。",20)+
   svgT(162,232,"晚上 11:48",17,"#5d6673","start")+tail+'</svg>'}
+ if(id==="repayment"){
+  var prows="";
+  for(var j=0;j<3;j++){var yy=286+j*30;
+   prows+=limited?'<rect x="150" y="'+yy+'" width="340" height="20" rx="4" fill="#22304a"/>'
+    :'<rect x="150" y="'+yy+'" width="200" height="12" rx="6" fill="#c9c2ae"/><rect x="430" y="'+yy+'" width="60" height="12" rx="6" fill="#c9c2ae"/>'}
+  return head("#e8e2d2")+
+  '<rect x="90" y="24" width="460" height="352" rx="16" fill="#fffdf7" stroke="#cfc9b8" stroke-width="3"/>'+
+  svgT(320,66,"信用卡還款紀錄",27,"#22304a",null,900)+
+  svgT(320,98,"以往每月還款約 950–1,020 元",19,"#5d6673")+
+  '<rect x="130" y="116" width="380" height="62" rx="12" fill="#fdecea"/>'+
+  svgT(320,142,"案發後第 2 日　還款 2,800 元",23,"#a83a32",null,900)+
+  svgT(320,168,"案發後第 5 日　還款 2,400 元",23,"#a83a32",null,900)+
+  '<rect x="130" y="192" width="380" height="52" rx="12" fill="#22304a"/>'+
+  svgT(320,226,"兩筆合共 5,200 元",25,"#f0e6cf",null,900)+
+  svgT(320,268,"接近但不等於短少 5,500 元 · 來源未交代",19,"#7a5a21",null,900)+prows+
+  (limited?'<g transform="rotate(-8 470 352)"><rect x="356" y="330" width="228" height="42" rx="10" fill="none" stroke="#2e7d5b" stroke-width="4"/>'+svgT(470,359,"有限度接納",23,"#2e7d5b",null,900)+'</g>':"")+'</svg>'}
+ if(id==="source")return head("#dfe9e4")+
+  '<rect x="80" y="28" width="480" height="344" rx="16" fill="#fffdf7" stroke="#cfc9b8" stroke-width="3"/>'+
+  svgT(320,72,"還款來源入帳紀錄",27,"#22304a",null,900)+
+  (guilty?
+   '<rect x="120" y="96" width="400" height="58" rx="12" fill="#e2f3e7"/>'+
+   svgT(320,122,"案發前第 3 日　兼職薪金 900 元",22,"#14532d",null,900)+
+   svgT(320,146,"案發前無家人轉帳紀錄",19,"#5d6673")+
+   '<rect x="120" y="170" width="400" height="62" rx="12" fill="#fdecea"/>'+
+   svgT(320,198,"其後還款合共 5,200 元",24,"#a83a32",null,900)+
+   svgT(320,224,"已記錄入帳相差 4,300 元",21,"#a83a32",null,900)+
+   svgT(320,268,"聲稱家人現金及積蓄：無紀錄核實",20,"#7a5a21",null,900)+
+   svgT(320,304,"缺口須結合短少與路線判斷",19,"#5d6673")+
+   svgT(320,340,"單靠來源缺口唔可以定案",19,"#5d6673")
+  :'<rect x="120" y="96" width="400" height="84" rx="12" fill="#e2f3e7"/>'+
+   svgT(320,124,"案發前第 3 日　兼職薪金 2,600 元",22,"#14532d",null,900)+
+   svgT(320,154,"案發前第 1 日　姊姊轉帳 3,000 元",22,"#14532d",null,900)+
+   '<rect x="120" y="196" width="400" height="58" rx="12" fill="#22304a"/>'+
+   svgT(320,232,"案發前入帳合共 5,600 元",25,"#f0e6cf",null,900)+
+   svgT(320,288,"其後還款 5,200 元 · 尚餘 400 元",21,"#14532d",null,900)+
+   svgT(320,322,"來源在案發前已入帳",20,"#5d6673")+
+   svgT(320,350,"須結合存款紀錄一併判斷",19,"#5d6673"))+'</svg>';
  if(id==="groupmsg")return head("#e8e2d2")+
   '<rect x="120" y="24" width="400" height="352" rx="34" fill="#22304a"/><rect x="138" y="44" width="364" height="312" rx="24" fill="#f7f5ee"/>'+
   svgT(320,82,"員工群組",21,"#22304a",null,900)+
@@ -932,7 +1004,9 @@ var EXHIBIT_ART_LABEL={
  maintenance:"保險箱維修報告：鎖舌失靈、曾自動彈開，兩次書面報告，店長簽收",
  deposit:"銀行夜間存款紀錄：存款袋、封條狀態與實際存入金額",
  messages:"店長與陳志明的訊息紀錄：照舊處理及影封條號碼",
- groupmsg:"員工群組訊息：多名員工因短數被扣薪，合計逾一萬八千元"};
+ groupmsg:"員工群組訊息：多名員工因短數被扣薪，合計逾一萬八千元",
+ repayment:"信用卡還款紀錄：案發後第二日還款二千八百元、第五日還款二千四百元，合共五千二百元，接近但不等於短少五千五百元，來源未交代",
+ source:"還款來源入帳紀錄：案發前入帳日期與金額，與其後兩筆還款對照"};
 function exhibitArtHTML(id,force){
  if(!force&&(!S||!S.ex[id]||S.ex[id].status!=="inspected"))return "";
  var limited=S&&S.ex[id]&&S.ex[id].mode==="limited";
@@ -1026,6 +1100,12 @@ function amountChartHTML(){
  else html+=row("店長最初報稱",[[16000,"repeating-linear-gradient(45deg,#b9b09a 0 10px,#d9d3c3 10px 20px)"]],"16,000 元","報案數字，計算待查清；唔係控罪金額，唔等於已證明損失");
  if(depSeen)html+=row("銀行實存（D-2）",[[S.truth==="guilty"?7300:12800,"#2e7d5b"]],(S.truth==="guilty"?"7,300":"12,800")+" 元",
   S.truth==="guilty"?"短少 5,500 元，與控罪差額相同":"短少 0 元，控方指的差額不成立");
+ if(S&&S.ex.repayment&&S.ex.repayment.status==="inspected")
+  html+=row("案發後還款（P-6）",[[2800,"#b97a1c","第2日還款"],[2400,"#d9b96a","第5日還款"]],"5,200 元","第 2 日 2,800 + 第 5 日 2,400 = 5,200，接近但不等於短少 5,500（相差 300）；來源未明前唔可以當同一筆錢");
+ if(S&&S.ex.source&&S.ex.source.status==="inspected")
+  html+=S.truth==="guilty"
+   ?row("已記錄來源（D-5）",[[900,"#2e7d5b"]],"900 元","案發前兼職薪金 900，與還款 5,200 相差 4,300；聲稱家人現金無紀錄，缺口須結合其他證據判斷")
+   :row("案發前來源（D-5）",[[2600,"#2e7d5b","兼職薪金"],[3000,"#7fb069","姊姊轉帳"]],"5,600 元","兼職 2,600 + 姊姊轉帳 3,000 = 5,600，案發前已入帳，覆蓋還款 5,200，尚餘 400");
  return html+'</div>'}
 
 /* ===== 重召按未解矛盾排序 ===== */
@@ -1035,9 +1115,9 @@ function contraResolved(c){
   (c.id==="seal"&&S.ex.messages.status==="inspected")||
   (c.id==="route"&&S.clueIds.indexOf("emptyhands")>=0)}
 var RECALL_CONTRA={manager:["amount","instruction"],morning:["amount"],driver:["route"],
- former:["instruction"],police:["amount","seal","depositamt","route"],technician:["depositamt","seal"],defendant:["instruction","seal","depositamt","route"]};
+ former:["instruction"],police:["amount","seal","depositamt","route"],technician:["depositamt","seal"],defendant:["instruction","seal","depositamt","route","repayment"]};
 function recallSortInfo(id){
- var open=(RECALL_CONTRA[id]||[]).map(function(cid){
+ var open=(RECALL_CONTRA[id]||[]).filter(function(cid){return cid!=="repayment"||(S.ex.repayment&&S.ex.repayment.status==="inspected")}).map(function(cid){
   return CONTRADICTIONS.filter(function(c){return c.id===cid})[0]}).filter(function(c){return c&&!contraResolved(c)});
  var w=WITNESSES[id];
  var left=w.recallQs.filter(function(q,i){return !S.recallAsked[id+":"+i]&&!recallLocked(q)}).length;
@@ -1108,7 +1188,8 @@ var CONTRADICTIONS=[
  {id:"instruction",text:"「照舊處理」是指放入保險箱，還是夜間存款",resolvedBy:"msg"},
  {id:"seal",text:"封條編號與照片有否按程序交給店長",resolvedBy:"sealphoto"},
  {id:"route",text:"被告離開後門五分鐘的實際去向",resolvedBy:"alley"},
- {id:"depositamt",text:"實際存入金額與應存金額是否相同",resolvedBy:"deposit"}
+ {id:"depositamt",text:"實際存入金額與應存金額是否相同",resolvedBy:"deposit"},
+ {id:"repayment",text:"案發後兩筆還款合共 5,200 元，接近但不等於短少 5,500 元——還款來源係咩，要結合存款、路線與來源紀錄點判斷",resolvedBy:"repaymentsource"}
 ];
 /* 證據關係圖矛盾／印證連線：只在兩件證物都已檢視時顯示，
    說明只按已呈堂內容寫，唔引用未呈堂／已拒絕材料。 */
@@ -1120,7 +1201,11 @@ var EVIDENCE_LINKS=[
  {a:"messages",b:"deposit",type:"對照",cls:"conflict",text:{i:"店長指示有訊息為證，被告回覆封條編號甲三八一，D-2 亦顯示封條完整、如數存款——指示、程序與結果三者脗合。",g:"店長指示「照舊處理」屬實，但被告無回覆封條照片，D-2 封條編號並非甲三八一並短少 5,500 元——指示真、程序假，缺口正正在封條一環。"}},
  {a:"cardlog",b:"alley",type:"印證",cls:"support",text:{i:"拍卡時間（2:19 離開、2:24 返回）與後巷片段直接前往存款機、2:22 入袋脗合，時間線無空檔。",g:"拍卡時間與後巷片段脗合：2:19 離開後先在停車場停留約一分鐘開袋，2:23 才入袋，2:24 返回——停留時間與短少互相印證。"}},
  {a:"creditcard",b:"deposit",type:"限制",cls:"",text:{i:"信用卡欠債只涉動機推測；D-2 證明如數存款、短少 0 元——動機不能代替行為證明，欠債不等於盜竊。",g:"信用卡欠債只涉動機推測；是否扣起現金仍須看 D-2 短少 5,500 元與保管證據，欠債本身不證明盜竊。"}},
- {a:"groupmsg",b:"deposit",type:"分開處理",cls:"",text:"員工群組扣薪訊息涉及店長操守與帳目可信度；當晚存款有否短少只看 D-2。兩者是兩筆不同的事：扣薪不證明被告有否如數存款，存款結果亦不證明扣薪去向。"}
+ {a:"groupmsg",b:"deposit",type:"分開處理",cls:"",text:"員工群組扣薪訊息涉及店長操守與帳目可信度；當晚存款有否短少只看 D-2。兩者是兩筆不同的事：扣薪不證明被告有否如數存款，存款結果亦不證明扣薪去向。"},
+ {a:"repayment",b:"deposit",type:"須結合判斷",cls:"",text:{i:"兩筆還款合共 5,200 元，但 D-2 證明短少 0 元——無短少，就無「扣起現金再還款」嘅基礎；還款金額接近控方指差額，唔可以代替存款結果。",g:"兩筆還款合共 5,200 元，接近但不等於 D-2 短少 5,500 元（相差 300 元）——金額接近值得追查來源，但唔等於同一筆錢，須結合保管、路線與來源先成立。"}},
+ {a:"repayment",b:"source",type:"對照",cls:"conflict",text:{i:"還款合共 5,200 元；D-5 顯示案發前已有 5,600 元入帳（兼職 2,600＋姊姊轉帳 3,000），來源在案發前已存在並覆蓋還款——還款有合理解釋，唔指向存款袋。",g:"還款合共 5,200 元；D-5 顯示案發前已記錄入帳只有 900 元，相差 4,300 元，聲稱家人現金無紀錄——來源缺口與短少互相印證，但缺口本身唔單獨證明邊個開袋。"}},
+ {a:"repayment",b:"alley",type:"須結合判斷",cls:"",text:{i:"後巷片段顯示直接前往存款機、無停留；還款另有案發前來源——路線與還款都唔指向扣起現金。",g:"後巷片段顯示中途停留開袋，案發後還款模式又突然改變——路線、短少與還款三環互相印證，先至夠判斷；任何一環單獨都唔定案。"}},
+ {a:"source",b:"deposit",type:"對照",cls:"conflict",text:{i:"D-5 來源案發前已入帳，D-2 又證明如數存款、短少 0 元——還款來源與存款結果脗合，兩者都唔支持盜竊。",g:"D-5 來源缺口 4,300 元，D-2 短少 5,500 元——兩個數字接近但唔相同，唔可以當同一筆錢直接劃等號，須結合保管與路線推論。"}}
 ];
 /* 證人：主問（傳召方）→ 盤問（對方）→ 覆問（傳召方）→ 法官提問。
    反對有成立有不成立；律師手法需法官介入裁決。 */
@@ -1323,6 +1408,7 @@ var WITNESSES={
     ignoredA:"唔係……我冇……（證人受壓，支吾以對）"},
    {t:"qa",phase:"盤問",by:"pros",q:"你有沒有把封條照片傳給店長？",a:{i:"有，封條編號甲三八一，店長回覆「收到」。訊息紀錄有齊。",g:"（遲疑）我……嗰晚忙，唔記得影。朝早店長問，我唔知點答，先冇回覆。"},cred:{i:8,g:-10},credLabel:"封條照片交代"},
    {t:"qa",phase:"盤問",by:"pros",q:"就銀行點算結果，你有甚麼解釋？",a:{i:"銀行點算一萬二千八百，同我入袋金額相同，冇短少。",g:"我點算嗰陣係一萬二千八百入袋。銀行點到七千三百，差五千五百，唔關我事……可能我數錯，或者銀行數錯。"},cred:{i:6,g:-8},credLabel:"金額交代"},
+   {t:"qa",phase:"盤問",by:"pros",needsRepayment:true,q:"案發後第二日你還信用卡二千八百元、第五日再還二千四百元，合共五千二百元——錢從哪裡來？",a:{i:"姊姊案發前一日轉咗三千蚊俾我幫手還卡數，之前兼職糧二千六百蚊又入咗帳，合共五千六百。我分兩筆還五千二百，唔係一筆過，係因為姊姊叫我先還最低嗰期、之後先還埋餘額。銀行入帳紀錄有齊日期。",g:"（遲疑）姊姊俾現金我，仲有自己積蓄……我分兩次還，係唔想一次過還晒。邊日俾、俾幾多，我記唔清，冇紀錄。"},cred:{i:7,g:-9},credLabel:"還款來源交代"},
    {t:"object",phase:"盤問",by:"pros",needsCredit:true,q:"你女朋友知不知道你欠債？",ground:"辯方反對：問題與本案爭議無關，屬私人生活，只會令法庭產生偏見。",
     correct:"sustain",hint:"原則：私人生活與當晚存款無關；問題須與爭議有關。",
     explain:"問題屬私人生活，與當晚存款無關，較適合裁定反對成立；即使證人回答，亦不應影響裁決。",
@@ -1334,10 +1420,12 @@ var WITNESSES={
     follow:{q:"以往每次存款，你都會影封條照片嗎？",a:{i:"次次都影，店長要求。今次都一樣。",g:"以往會影。今次……我真係唔記得點解冇影。"},clue:{id:"sealhabit",text:"被告以往影封條照片的習慣，與今次做法對照。"},cred:{i:4,g:-6},credLabel:"封條習慣交代"}},
    {q:"返回店舖後，你做了甚麼？",a:"繼續當值到朝早交更，冇離開過。"},
    {q:"你為甚麼不即時通知店長已存款？",a:{i:"我影咗封條相俾佢，佢回覆收到，咁就係通知咗。",g:"我冇影相，又冇通知佢。朝早佢追問封條號碼，我驚佢誤會，唔知點答，先冇覆。"}},
+   {q:"兩筆還款點解分開還？合共五千二百元，同短少五千五百元相差三百元，你怎樣解釋？",needsRepayment:true,a:{i:"姊姊轉帳同兼職糧合共五千六百，案發前已入帳。我先還二千八百、隔幾日還二千四百，合共五千二百，留返四百蚊日常使費。相差三百唔係扣起嘅錢，係因為來源同還款本來就唔係同一筆數。",g:"我……分開還係怕一次過還會俾人留意。相差三百，我留起使咗。來源係姊姊現金同積蓄，冇紀錄俾法庭核實。"},clue:{id:"repayexplain",text:{i:"被告解釋還款分兩筆、合共 5,200 元，來源為案發前入帳 5,600 元，尚餘 400 元；與短少相差 300 元並非同一筆錢。",g:"被告承認分開還款係怕俾人留意，相差 300 元已使掉；來源聲稱家人現金及積蓄，無紀錄核實。解釋須結合短少與路線衡量。"}},cred:{i:6,g:-8},credLabel:"還款分筆與差額交代"},
    {q:"你平日鍾意食咩宵夜？",a:"（愕然）杯麵……",irrelevant:true}
   ],
   recallQs:[
    {q:"你欠債的情況，會不會令你想扣起現金？",needsCredit:true,a:{i:"我欠卡數，但我冇偷。我封袋嗰陣點算一萬二千八百，如數入咗袋。",g:"（低頭）我欠債……但我冇諗過偷錢。"}},
+   {q:"還款來源有沒有紀錄可以核實？入帳日期同金額逐項講一次。",needsExhibit:"repayment",a:{i:"有。案發前第三日兼職糧二千六百入帳，案發前一日姊姊轉帳三千、備註幫手還卡數，合共五千六百，全部案發前。之後先分兩筆還五千二百。辯方律師已申請呈堂入帳紀錄，法庭可以對照。",g:"入帳紀錄只有兼職糧九百。姊姊俾現金我，冇入帳、冇收據，日期同金額我講唔出。還款五千二百入面，其餘四千三百點嚟，我冇紀錄俾法庭核實。"},clue:{id:"repayrecall",text:{i:"重召核實還款來源：案發前入帳 2,600＋3,000＝5,600 元，覆蓋還款 5,200 元，日期金額可對照 D-5。",g:"重召核實還款來源：已記錄入帳只有 900 元，其餘 4,300 元無紀錄，日期金額講唔出。缺口須結合短少與路線判斷。"}},cred:{i:7,g:-9},credLabel:"重召還款來源核實"},
    {q:"你返回店舖後，閉路電視畫面是怎樣的？",a:"畫面已經回復，收銀機開住，我閂返；保險箱鎖壞，閂唔實。我繼續當值到清晨交更。"}
   ]}
 };
@@ -1404,7 +1492,8 @@ var QUESTION_CTX={
  "你有沒有把封條照片傳給店長？":"法官閣下，店內程序規定，封好存款袋後要影封條照片俾店長。",
  "就銀行點算結果，你有甚麼解釋？":"法官閣下，銀行夜間存款紀錄已呈堂，紀錄顯示實際存入金額同封條狀態。",
  "你女朋友知不知道你欠債？":"法官閣下，被告信用卡欠債約四萬三千元，最低還款曾逾期一次，摘要已呈堂。",
- "閉路電視插頭和存款程序，你有甚麼要澄清？":"法官閣下，被告案發凌晨獨自當值；閉路電視畫面曾中斷，佢亦曾處理存款袋封條。"};
+ "閉路電視插頭和存款程序，你有甚麼要澄清？":"法官閣下，被告案發凌晨獨自當值；閉路電視畫面曾中斷，佢亦曾處理存款袋封條。",
+ "案發後第二日你還信用卡二千八百元、第五日再還二千四百元，合共五千二百元——錢從哪裡來？":"法官閣下，案發後還款紀錄已呈堂，兩筆還款合共五千二百元、接近但不等於短少；控方問被告還款來源，俾佢親自解釋，法庭再結合來源紀錄判斷。"};
 /* 反對／手法問題之前，證人親自交代在場／時間嘅基礎問答 */
 QUESTION_CTX["店長最初報稱一萬六千元，是不是即是控罪差額就是一萬六千元？"]="法官閣下，何佩儀翌晨七點十五分到店，店長已喺收銀機旁，親口講過最初報稱一萬六千元並已經報警；控罪差額五千五百元係另一計算。";
 var QUESTION_PRE={
@@ -1443,11 +1532,15 @@ var EXHIBIT_CTX={
  maintenance:"法官閣下，呢份係公司維修紀錄，記載被告兩次書面報告保險箱鎖故障、店長簽收，雙方同意文件真確。我呈交係要證明故障早已存在，唔係事後編造。",
  deposit:"法官閣下，呢份係銀行夜間存款系統紀錄，技術員在席解釋。我呈交係要核對實際存入金額、封條狀態同入袋時間。",
  messages:"法官閣下，呢份係店長同被告案發當晚嘅訊息紀錄，由被告手機匯出，雙方同意訊息真確，只爭議「照舊處理」嘅意思同被告有冇照做。我呈交係要核對店長當晚有冇俾指示、被告有冇回覆封條編號。",
- groupmsg:"法官閣下，陳美玲係員工群組成員，截圖由佢提供，控方不爭議截圖來源，只反對同本案嘅相關性。我臨時申請呈堂，想證明店長帳目不可信。"};
+ groupmsg:"法官閣下，陳美玲係員工群組成員，截圖由佢提供，控方不爭議截圖來源，只反對同本案嘅相關性。我臨時申請呈堂，想證明店長帳目不可信。",
+ repayment:"法官閣下，控方證人作供告一段落，我而家以控方律師身分申請呈堂案發後信用卡還款紀錄。紀錄經披露程序向銀行取得，今日由控方呈交，唔係警方證人提交，警方亦唔會就還款內容作供。爭議係案發後還款時間、金額同以往模式，辯方未有時間核實來源，所以提出反對。控方講明：還款本身唔等於盜竊，法庭要結合存款、路線同來源先判斷。",
+ source:"法官閣下，辯方證人作供告一段落，我以辯方律師身分申請呈堂還款來源入帳紀錄。紀錄經披露程序向銀行取得，列出案發前後入帳日期同金額。辯方呈交係要俾法庭對照還款來源，判斷辯方解釋合唔合理；金額唔逐筆相同，法庭可自行衡量份量，辯方唔要求法庭單靠呢份紀錄定案。"};
 var EXHIBIT_REPLY={
  creditcard:"法官閣下，欠款總額同逾期紀錄同動機有關；無關消費明細可以遮蔽，只呈摘要，辯方亦可休庭核實。請法庭考慮有限度接納，唔好全份排除。",
  messages:"法官閣下，訊息係店長當晚親自發出、時間明確，同「有冇指示存款」直接有關。字眼含糊係份量問題，應接納後由法庭衡量。",
- groupmsg:"法官閣下，截圖係陳美玲提供嘅員工群組訊息，佢係群組成員之一。內容顯示店長多年以短數為由扣薪、去向未交代，辯方想證明店長帳目不可信、可能誇大報案金額。"};
+ groupmsg:"法官閣下，截圖係陳美玲提供嘅員工群組訊息，佢係群組成員之一。內容顯示店長多年以短數為由扣薪、去向未交代，辯方想證明店長帳目不可信、可能誇大報案金額。",
+ repayment:"法官閣下，兩筆還款日期、金額同以往模式，同案發後財務變化直接有關；無關帳戶明細可以遮蔽，只呈摘要，辯方亦可核實並交代來源。控方唔要求法庭單靠還款定案——還款合共唔等於短少，來源亦要查。請法庭有限度接納，俾證據鏈完整呈現，再結合存款、路線同來源判斷。",
+ source:"法官閣下，入帳紀錄係銀行系統紀錄，日期同金額客觀可核對。辯方唔聲稱逐筆金額相同，亦唔要求法庭當來源已完全解釋；只請法庭接納後親自對照案發前入帳同其後還款，衡量解釋有幾合理、缺口有幾大。拒絕呈堂，法庭就無從判斷來源。"};
 /* 法官提問／追問／重召／求情：每條按鈕講明點解問 */
 var QUESTION_WHY={
  "為甚麼把上星期的舊差額，一併算入當晚失款？":"查報稱 16,000 元點計、舊差額同控罪差額 5,500 元有咩分別",
@@ -1503,7 +1596,9 @@ var QUESTION_WHY={
  "你與陳志明落口供時，有沒有提過報稱金額？":"重召查口供內容",
  "被告的家庭狀況如何？":"求情：了解家庭負擔",
  "被告的工作紀錄如何？":"求情：了解工作紀錄",
- "被告有沒有還款計劃？":"求情：了解賠償安排"};
+ "被告有沒有還款計劃？":"求情：了解賠償安排",
+ "兩筆還款點解分開還？合共五千二百元，同短少五千五百元相差三百元，你怎樣解釋？":"查還款分筆原因同 300 元差額，唔好將接近金額當同一筆錢",
+ "還款來源有沒有紀錄可以核實？入帳日期同金額逐項講一次。":"重召逐項核實還款來源日期金額"};
 
 var meta=null,S=null,ui={menu:false,diff:"easy",confirm:null,noteFilter:"all",credSel:null,cmpA:null,cmpB:null,evZoom:1,evPanX:0,evPanY:0,lastLogLen:null,exhibitZoom:1,exhibitZoomId:null,opening:false};
 function defaultMeta(){return {attrs:{dignity:50,compassion:50,prudence:50,decisiveness:50,naivety:50},casesDone:0,bestGrade:null,tutorialDone:false,fontLarge:false,sound:true,difficulty:"easy",trust:50,rank:"裁判官",lastReview:null,lastResult:null,precedent:null,history:[],diffSuggestOff:false,diffSuggestDismissedAt:-1,judgeAvatar:null,openingAnim:true,openingSeen:false}}
@@ -1521,6 +1616,7 @@ function loadSave(){try{var s=JSON.parse(localStorage.getItem(SAVE_KEY)||"null")
  if(!s.tacticCount)s.tacticCount={pros:0,def:0};if(!s.orderIssues)s.orderIssues=[];if(!s.recallFatigue)s.recallFatigue={};if(s.recallFatigueBreak===undefined)s.recallFatigueBreak=null;if(!s.reasoningSelected)s.reasoningSelected={};if(s.fatigueMissed==null)s.fatigueMissed=0;
  if(s.precedent===undefined)s.precedent=null;if(!s.probationAsked)s.probationAsked={};if(!s.mgmtUsed)s.mgmtUsed={};if(s.focusExhibit===undefined)s.focusExhibit=null;if(s.judgmentPara===undefined)s.judgmentPara=null;
  if(!s.mitigationRulings)s.mitigationRulings={};
+ EXHIBIT_ORDER.forEach(function(id){if(!s.ex[id])s.ex[id]={status:"pending",rejectReason:null}});
  if(!s.composure)s.composure={};if(!s.cred)s.cred={};
  Object.keys(WITNESSES).forEach(function(id){if(s.composure[id]==null)s.composure[id]=WITNESSES[id].composure;if(s.cred[id]==null)s.cred[id]=50});
  if(s.judgmentDraft===undefined)s.judgmentDraft=null;if(s.judgmentEdited===undefined)s.judgmentEdited=false;
@@ -1718,7 +1814,10 @@ var CRED_WHY={
  "金額交代":"金額對照：被告交代入袋金額，與銀行點算結果對照（應存 12,800 元）。",
  "封條編號交代":"程序對照：能否說出封條編號甲三八一，與程序是否完整直接相關。",
  "封條習慣交代":"習慣對照：以往影封條照片的習慣，與今次做法對照。",
- "受壓下證供受影響":"受壓影響：律師手法未被介入，證人受壓下未能完整回答，證供質素受影響。"
+ "受壓下證供受影響":"受壓影響：律師手法未被介入，證人受壓下未能完整回答，證供質素受影響。",
+ "還款來源交代":"來源對照：還款合共 5,200 元接近但不等於短少 5,500 元，來源解釋有冇案發前入帳紀錄支持，係判斷證據鏈一環。",
+ "還款分筆與差額交代":"差額對照：分兩筆還款同相差 300 元嘅解釋，須結合來源紀錄衡量，唔可以將接近金額當同一筆錢。",
+ "重召還款來源核實":"來源核實：重召逐項對照入帳日期金額，來源覆唔覆蓋還款 5,200 元，直接影響解釋可信度。"
 };
 function credWhy(label){return CRED_WHY[label]||"根據當庭回答與已呈堂證據衡量："+label+"。"}
 /* 證人疲勞：同一證人第三條法官提問／追問／重召提問起，答案變簡短，
@@ -1871,7 +1970,8 @@ function actMgmt(id){
 /* ---- 判詞段落自動生成：按理由對照結果拼成判詞，
    只引用已呈堂／已檢視證物編號，唔洩露被拒證物內容 ---- */
 var REASONING_EXHIBIT={deposit:"deposit",alley:"alley",instruction:"messages",fault:"maintenance",
- presence:"cctv",leave:"cardlog",debt:"creditcard",group:"groupmsg",finger:"fingerprint",bag:"cardlog"};
+ presence:"cctv",leave:"cardlog",debt:"creditcard",group:"groupmsg",finger:"fingerprint",bag:"cardlog",
+ repayment:"repayment"};
 function reasoningExhibitId(item){
  for(var k in REASONING_EXHIBIT)if(item.id.indexOf(k)===0)return REASONING_EXHIBIT[k];
  return null}
@@ -1907,6 +2007,10 @@ function judgmentEditIssues(text){
   issues.block.push("引用了未呈堂的信用卡欠債金額，判詞唔可以引用未呈堂財務");
  if(S.ex.groupmsg.status!=="inspected"&&/18,?000|一萬八千/.test(text))
   issues.block.push("引用了未呈堂的扣薪總額，判詞唔可以引用未呈堂材料");
+ if(!(S.ex.repayment&&S.ex.repayment.status==="inspected")&&/(^|\D)5,200 元|(^|\D)2,800 元|(^|\D)2,400 元|兩筆還款|還款合共/.test(text))
+  issues.block.push("引用了未呈堂還款紀錄的金額，判詞唔可以引用未呈堂財務");
+ if(!(S.ex.source&&S.ex.source.status==="inspected")&&/(^|\D)5,600 元|姊姊轉帳|來源缺口|已記錄來源/.test(text))
+  issues.block.push("引用了未呈堂還款來源紀錄，判詞唔可以引用未呈堂材料");
  /* 控罪差額 5,500 元開庭宣讀控罪時已知，判詞可引用「控方指差額
     5,500 元未能證明」；未呈堂唔可以引用嘅係實存 7,300 元／短少結果 */
  if(S.ex.deposit.status!=="inspected"&&/7,?300|短少\s*0|短少\s*5,?500|扣起\s*5,?500/.test(text))
@@ -2187,13 +2291,15 @@ function newGame(diff,tutorial){
   S.queue=[
    {type:"speech",stage:"答辯",who:"書記員",role:"宣讀控罪",side:"clerk",text:"被告陳志明，你被控於案發凌晨，在深夜便利店內盜竊店舖現金差額五千五百元。控方指當晚應存一萬二千八百元、銀行夜間存款只入七千三百元，差額五千五百元。你認罪還是不認罪？"},
    {type:"speech",stage:"答辯",who:"被告 陳志明",role:"答辯",side:"defendant",text:"不認罪。"},
-   {type:"speech",stage:"控方開案陳詞",who:"控方律師 黃敏儀",role:"控方開案陳詞",side:"pros",text:"法官閣下，控方案情簡單：被告獨自當值，閉路電視中斷，保險箱被打開，被告提袋從後門離開，翌晨存款袋不在店內。先講清金額：店長最初報稱失款一萬六千元，但控罪唔係一萬六千元——控方指當晚應存一萬二千八百元、銀行只入七千三百元，差額五千五百元，被告涉嫌扣起該差額。被告承認開過保險箱、承認提袋離開——爭議在他有否按指示如數存款，還是扣起差額。報稱一萬六千元如何計算、與控罪差額有何分別，控方會請店長逐項交代。"+precedentLine("pros")},
+   {type:"speech",stage:"控方開案陳詞",who:"控方律師 黃敏儀",role:"控方開案陳詞",side:"pros",text:"法官閣下，控方案情簡單：被告獨自當值，閉路電視中斷，保險箱被打開，被告提袋從後門離開，翌晨存款袋不在店內。先講清金額：店長最初報稱失款一萬六千元，但控罪唔係一萬六千元——控方指當晚應存一萬二千八百元、銀行只入七千三百元，差額五千五百元，被告涉嫌扣起該差額。被告承認開過保險箱、承認提袋離開——爭議在他有否按指示如數存款，還是扣起差額。報稱一萬六千元如何計算、與控罪差額有何分別，控方會請店長逐項交代。控方亦會就案發後還款紀錄申請呈堂，由法庭裁定接納範圍；還款本身唔等於盜竊，控方會請法庭結合存款、路線同還款來源一併判斷，唔會靠單一紀錄定案。"+precedentLine("pros")},
    {type:"pick",stage:"控方證人",side:"pros"},
    {type:"newEvidence",stage:"控方證人",id:"creditcard"},
+   {type:"newEvidence",stage:"控方證人",id:"repayment"},
    {type:"break",stage:"控方案情完結",side:"pros"},
    {type:"mid",stage:"中段陳詞"},
-   {type:"speech",stage:"辯方開案陳詞",who:"辯方律師 劉家俊",role:"辯方開案陳詞",side:"def",text:"法官閣下，被告承認部分事實：他開過保險箱、提袋離開——他先開保險箱準備放入存款袋，發現鎖舌故障閂不實；店長指示他「照舊處理」，而故障時夜間存款是店內既定做法。辯方否認他扣起控方指的五千五百元差額：實際存入多少，要以呈堂銀行紀錄為準；店長最初報稱一萬六千元，更唔等於實際損失。辯方證人與存款紀錄會證明他按指示存款。"+precedentLine("def")+(silent?"被告行使緘默權，不作供；緘默本身不應作不利推論。":"被告選擇作供，親自交代。")},
+   {type:"speech",stage:"辯方開案陳詞",who:"辯方律師 劉家俊",role:"辯方開案陳詞",side:"def",text:"法官閣下，被告承認部分事實：他開過保險箱、提袋離開——他先開保險箱準備放入存款袋，發現鎖舌故障閂不實；店長指示他「照舊處理」，而故障時夜間存款是店內既定做法。辯方否認他扣起控方指的五千五百元差額：實際存入多少，要以呈堂銀行紀錄為準；店長最初報稱一萬六千元，更唔等於實際損失。辯方證人與存款紀錄會證明他按指示存款。如還款紀錄呈堂，辯方會交代還款來源，請法庭分清還款、來源同當晚存款係三件事，唔好以金額接近就當同一筆錢。"+precedentLine("def")+(silent?"被告行使緘默權，不作供；緘默本身不應作不利推論。":"被告選擇作供，親自交代。")},
    {type:"pick",stage:"辯方證人",side:"def"},
+   {type:"newEvidence",stage:"辯方證人",id:"source"},
    {type:"break",stage:"辯方案情完結",side:"def"},
    {type:"closing",stage:"結案陳詞"}
   ];
@@ -2211,10 +2317,15 @@ function startBeat(){
   if(b.stage==="辯方開案陳詞")S.log.push({kind:"system",text:"中段陳詞已裁定，審訊繼續。辯方作開案陳詞，講明辯方案情，之後先傳召辯方證人。"});
   logSpeech(b.who,b.role,b.text,b.side);S.court+=3;S.pending={type:"continue",label:"繼續聆訊"}}
  else if(b.type==="pick"){S.pending={type:"pick",side:b.side}}
- else if(b.type==="newEvidence"){S.log.push({kind:"system",text:"控方臨時提出新證據申請。先由律師講明呈交原因，法官未看內容、只靠原因與證物名稱裁定是否接納；接納後才檢視內容。"});S.pending={type:"exhibit",id:b.id}}
+ else if(b.type==="newEvidence"){
+  if(b.id==="source"&&!(S.ex.repayment&&S.ex.repayment.status==="inspected")){startBeat();return}
+  var exSide=EXHIBITS[b.id].side;
+  S.log.push({kind:"system",text:(exSide==="pros"?"控方":"辯方")+"律師提出新證據申請。先由律師講明呈交原因，法官未看內容、只靠原因與證物名稱裁定是否接納；接納後才檢視內容。證物由律師呈交，唔係警方證人提交。"});
+  S.pending={type:"exhibit",id:b.id}}
  else if(b.type==="break"){S.pending={type:"break",side:b.side}}
- else if(b.type==="mid"){S.log.push({kind:"system",text:"控方證人已全部作供完畢，辯方證人尚未開始。辯方提出中段無須答辯申請，控方回應，聽完雙方先裁定。"});var alleySeen=S.ex.alley.status==="inspected";logSpeech("辯方律師 劉家俊","中段陳詞 · 無須答辯申請","法官閣下，控方證據即使全部接納，也只證明被告獨自在場、開過保險箱、提袋離開"+(alleySeen?(S.truth==="guilty"?"；後巷片段顯示中途停留，但仍未證明袋內金額或被告扣起現金":"；後巷片段更顯示被告直接前往存款機、無中途停留"):"")+"，未能證明他扣起現金或有盜竊意圖。本案無須答辯，應即時判被告無罪。","def");
-  logSpeech("控方律師 黃敏儀","中段陳詞 · 回應","法官閣下，閉路電視中斷、獨自在場、提袋離開"+(alleySeen&&S.truth==="guilty"?"，後巷片段更顯示被告中途停留並開啟存款袋":"")+"，已構成表面證據，足以要求被告答辯。存款說法是否可信，應聽完整個辯方案情才裁定。","pros");
+ else if(b.type==="mid"){S.log.push({kind:"system",text:"控方證人已全部作供完畢，辯方證人尚未開始。辯方提出中段無須答辯申請，控方回應，聽完雙方先裁定。"});var alleySeen=S.ex.alley.status==="inspected";var repaySeen=S.ex.repayment&&S.ex.repayment.status==="inspected";
+  logSpeech("辯方律師 劉家俊","中段陳詞 · 無須答辯申請","法官閣下，控方證據即使全部接納，也只證明被告獨自在場、開過保險箱、提袋離開"+(alleySeen?(S.truth==="guilty"?"；後巷片段顯示中途停留，但仍未證明袋內金額或被告扣起現金":"；後巷片段更顯示被告直接前往存款機、無中途停留"):"")+(repaySeen?"；還款紀錄兩筆合共五千二百元，唔等於短少五千五百元，來源亦未聽辯方交代，唔可以單靠還款推論盜竊":"")+"，未能證明他扣起現金或有盜竊意圖。本案無須答辯，應即時判被告無罪。","def");
+  logSpeech("控方律師 黃敏儀","中段陳詞 · 回應","法官閣下，閉路電視中斷、獨自在場、提袋離開"+(alleySeen&&S.truth==="guilty"?"，後巷片段更顯示被告中途停留並開啟存款袋":"")+(repaySeen?"，案發後還款模式亦突然改變、合共接近短少，來源有待辯方交代":"")+"，已構成表面證據，足以要求被告答辯。控方唔要求法庭單靠任何一環定案；存款說法同還款來源是否可信，應聽完整個辯方案情、結合全部證據才裁定。","pros");
   S.court+=5;S.pending={type:"mid"}}
  else if(b.type==="closing"){S.pending={type:"closing",part:0}}
 }
@@ -2239,7 +2350,7 @@ function actPick(witId){
  S.pending={type:"continue",label:"開始聆聽證供"};saveGame();render("latest");
 }
 function witnessSteps(w){
- var steps=w.steps.filter(function(st){return (!st.expertOnly||S.difficulty==="expert")&&(!st.silentOnly||S.silent)&&(!st.needsCredit||S.ex.creditcard.status==="inspected")});
+ var steps=w.steps.filter(function(st){return (!st.expertOnly||S.difficulty==="expert")&&(!st.silentOnly||S.silent)&&(!st.needsCredit||S.ex.creditcard.status==="inspected")&&(!st.needsRepayment||(S.ex.repayment&&S.ex.repayment.status==="inspected"))});
  var shift=S.precedentObjShift||0;
  if(shift>0&&w===WITNESSES.morning){
   var at=steps.findIndex(function(st){return st.t==="tactic"});
@@ -2317,6 +2428,12 @@ function actClosing(){
   if(S.ex.groupmsg.status==="inspected")prosText+="員工群組扣薪訊息即使呈堂，亦不證明被告當晚有否如數存款，請法庭不要以店長操守代替存款證據。";
   if(admitted("creditcard")&&S.ex.creditcard.mode==="limited")prosText+="信用卡欠債摘要只作動機參考，份量有限，控方不要求法庭以欠債推論盜竊。";
   if(admitted("creditcard")&&S.ex.creditcard.mode==="full")prosText+="信用卡欠債只涉動機，控方不要求法庭以消費明細推論盜竊。";
+  if(S.ex.repayment&&S.ex.repayment.status==="inspected"){
+   prosText+="還款紀錄顯示案發後第二日還二千八百元、第五日還二千四百元，合共五千二百元，接近但不等於短少五千五百元——控方唔要求法庭單靠還款定案。";
+   if(S.ex.source&&S.ex.source.status==="inspected")prosText+=S.truth==="guilty"
+    ?"來源紀錄顯示案發前已記錄入帳只有九百元，與還款相差四千三百元，聲稱家人現金無紀錄。請法庭將還款、來源缺口、存款短少、被告獨自保管同後巷路線一併衡量；店長報稱誇大只影響報稱數，唔解釋到短少同來源缺口。"
+    :"來源紀錄顯示案發前已有五千六百元入帳，控方承認還款來源有紀錄支持，唔要求法庭以還款推論盜竊；請法庭按存款結果同其他已呈堂證據衡量。";
+   else prosText+="還款來源未有呈堂紀錄交代，請法庭結合存款短少、保管同路線衡量，唔好將接近金額直接當同一筆錢。";}
   prosText+="請法庭按已呈堂證據裁定，控方已排除合理疑點。";
   logSpeech("控方律師 黃敏儀","結案陳詞（控方先行）",prosText,"pros");
   S.court+=4;S.pending={type:"closing",part:1};saveGame();render("latest");
@@ -2331,6 +2448,12 @@ function actClosing(){
   else if(alley)defText+="後巷片段只顯示停留與開袋，不顯示袋內金額或現金去向。";
   if(admitted("messages"))defText+=S.truth==="innocent"?"店長指示有訊息為證，被告亦回覆封條照片，店長回覆「收到」。":"店長指示「照舊處理」有訊息為證；無回覆封條照片是程序疏忽，不等於盜竊。";
   if(admitted("creditcard")&&S.ex.creditcard.mode==="full")defText+="信用卡消費明細與當晚存款無關，欠債不等於偷竊，請法庭不要以偏見代替證明。";
+  if(S.ex.repayment&&S.ex.repayment.status==="inspected"){
+   defText+="還款兩筆合共五千二百元，唔等於短少五千五百元，還款本身唔證明來源。";
+   if(S.ex.source&&S.ex.source.status==="inspected")defText+=S.truth==="innocent"
+    ?"來源紀錄證明案發前已有兼職薪金二千六百元同姊姊轉帳三千元入帳，合共五千六百元，覆蓋還款；結合存款短少零元同直接前往存款機嘅路線，還款唔指向存款袋。"
+    :"來源紀錄只記錄兼職薪金九百元，辯方承認其餘來源無紀錄核實；但來源缺口本身唔證明邊個開袋，金額亦唔逐筆相同。請法庭唔好將接近金額當同一筆錢，仍須控方證明差額由被告取走。";
+   else defText+="來源未有呈堂紀錄，請法庭唔好以還款金額接近就推論來源，舉證責任始終在控方。";}
   if(S.silent)defText+="被告保持緘默，緘默本身不應作不利推論；舉證責任始終在控方。";
   defText+="被告承認的部分全部有合理原因；控方要證明的，是他扣起現金——證據是否足以排除合理疑點，請法庭明察。";
   logSpeech("辯方律師 劉家俊","結案陳詞（辯方回應）",defText,"def");
@@ -2349,15 +2472,15 @@ function actExhibit(choice){
   logExhibitContext(id);
   st.status="admitted";st.mode=choice==="limited"?"limited":"full";
   if(choice==="limited"){S.court+=15;
-   S.log.push({kind:"ruling",text:"法官裁定：有限度接納 "+"「"+exName(id)+"」——遮蔽與案無關的消費明細，只呈欠款總額與逾期紀錄，只作動機參考、份量有限；辯方已休庭核實摘要。現檢視摘要內容。"});
-  }else S.log.push({kind:"ruling",text:"法官裁定：接納呈堂證物 "+"「"+exName(id)+"」"+(ex.limitedOption?"（全份呈堂，包括無關消費明細）":"")+"。現檢視其內容。"});
+   S.log.push({kind:"ruling",text:"法官裁定：有限度接納 "+"「"+exName(id)+"」——"+(ex.limitedRuling||"遮蔽與案無關的消費明細，只呈欠款總額與逾期紀錄，只作動機參考、份量有限；辯方已休庭核實摘要。")+"現檢視摘要內容。"});
+  }else S.log.push({kind:"ruling",text:"法官裁定：接納呈堂證物 "+"「"+exName(id)+"」"+(ex.limitedOption?"（全份呈堂，包括無關明細）":"")+"。現檢視其內容。"});
   if(ex.contested){noteOrderIssue("「"+exName(id)+"」呈交出現爭議，雙方就可否呈堂爭拗");S.exTotal++;var right=ex.correct===choice;
    if(right){S.exRight++;addAttr("prudence",2);addAttr("dignity",1)}else{addAttr("naivety",2);addAttr("decisiveness",-1);S.appeal+=10;
     addAppealGround(ex.side==="pros"?"def":"pros",
      "證物裁定不當：法庭"+(choice==="limited"?"有限度接納":"全份接納")+"「"+exName(id)+"」呈堂；"+
      (ex.correct==="reject"?"該證物只證明店長曾以短數為由扣減員工薪金，與當晚應存 12,800 元、銀行實存及控罪差額 5,500 元無直接關係，呈堂令審訊變成對店長品格的審判，偏見大於證明價值，應拒絕呈堂並另行轉介扣薪問題；若判詞受扣薪印象影響，裁決基礎受污染"
-      :ex.correct==="limited"?"全份月結單含大量與當晚存款無關的消費明細，偏見大於證明價值；合比例做法係遮蔽無關明細、只呈欠款總額與逾期紀錄作有限動機參考，法庭全份接納令被告私人消費紀錄不必要地呈堂"
-      :"該證物與爭議的關係及偏見未衡量清楚：它"+ex.proves+"但"+ex.notProves+"判詞須交代如何衡量其份量"),
+      :ex.correct==="limited"?(ex.limitedAppeal||"全份月結單含大量與當晚存款無關的消費明細，偏見大於證明價值；合比例做法係遮蔽無關明細、只呈欠款總額與逾期紀錄作有限動機參考，法庭全份接納令被告私人消費紀錄不必要地呈堂")
+       :"該證物與爭議的關係及偏見未衡量清楚：它"+exProves(id)+"但"+exNotProves(id)+"判詞須交代如何衡量其份量"),
      ex.correct==="reject"?2:3)}
    decide((choice==="limited"?"有限度接納證物 ":"接納證物 ")+"「"+exName(id)+"」",right?6:8);
    pushFeedback(ex.explain+(right?"":" 本次裁定不正確："+(ex.correctReason||"與爭議的關係未衡量清楚")+"。"))}
@@ -2376,7 +2499,7 @@ function actRejectReason(reason){
  else if(partial){S.exRight+=0.5;addAttr("dignity",1);addAttr("prudence",1);S.appeal+=3}
  else{addAttr("naivety",3);addAttr("decisiveness",-1);S.appeal+=18;
   addAppealGround(ex.side,
-   "錯誤拒絕接納「"+exName(id)+"」：呈交一方指它與爭議直接相關——"+ex.proves+"同時"+ex.notProves+
+   "錯誤拒絕接納「"+exName(id)+"」：呈交一方指它與爭議直接相關——"+exProves(id)+"同時"+exNotProves(id)+
    "法庭以「"+reason+"」為由拒絕，未交代為何該理由足以排除整件證物，令法庭未能考慮關鍵材料，判詞理由對照亦缺此一環；若該證物能驗證指示、金額或封條其中一項，拒絕足以影響裁決基礎",3)}
  decide("拒絕證物 "+"「"+exName(id)+"」（理由："+reason+"）",right?(reasonRight?5:7):(partial?6:14));
  pushFeedback(ex.explain+(partial?" 你完全拒絕，避開了偏見，但未用有限度接納保留有限的動機證據，屬次佳。":(right&&!reasonRight?" 你拒絕的方向正確，但理由未完全對應，判詞理由會影響上訴風險。":"")));
@@ -2392,7 +2515,7 @@ function inspectExhibit(id){
  if(S.ex[id].status!=="admitted")return;
  S.ex[id].status="inspected";
  S.log.forEach(function(e){delete e.focus});
- S.log.push({kind:"exhibit",exId:id,title:exName(id)+(S.ex[id].mode==="limited"?"（有限度接納）":""),text:exDetailText(id),proves:ex.proves,notProves:ex.notProves,focus:true});
+ S.log.push({kind:"exhibit",exId:id,title:exName(id)+(S.ex[id].mode==="limited"?"（有限度接納）":""),text:exDetailText(id),proves:exProves(id),notProves:exNotProves(id),focus:true});
  if(ex.clue)addClue(ex.clue);
  S.court+=3;gavel();
 }
@@ -2468,6 +2591,7 @@ function judgeQCost(wit){var n=(S.judgeQCount&&S.judgeQCount[wit])||0;return n>=
 function actJudgeQ(idx){
  var wit=S.beat.id,w=WITNESSES[wit],item=w.judgeQs[idx];
  if(S.judgeAsked[wit+":"+idx])return;
+ if(item.needsRepayment&&!(S.ex.repayment&&S.ex.repayment.status==="inspected"))return;
  var cost=judgeQCost(wit);
  S.judgeQCount[wit]=((S.judgeQCount[wit])||0)+1;
  var fatigued=cost>0;
@@ -2650,6 +2774,14 @@ function reasoningItems(){
   add("deposit-full","D-2 證明被告如數存款、並無短少",false)}
  if(admitted("alley")&&S.truth==="innocent")add("alley-direct","後巷片段顯示被告直接前往存款機、無中途停留",true);
  if(admitted("alley")&&S.truth==="guilty")add("alley-stop","後巷片段顯示被告中途停留並開啟存款袋",true);
+ if(S.ex.repayment&&S.ex.repayment.status==="inspected"){
+  if(S.ex.source&&S.ex.source.status==="inspected")
+   add("repayment-chain",S.truth==="guilty"
+    ?"P-6 兩筆還款合共 5,200 元接近但不等於短少 5,500 元，D-5 已記錄來源只有 900 元、缺口 4,300 元；須結合 D-2 短少、獨自保管與後巷路線判斷，唔可以單靠還款定案"
+    :"P-6 兩筆還款合共 5,200 元，D-5 顯示案發前已有 5,600 元入帳覆蓋還款；結合 D-2 短少 0 元，還款唔證明扣起現金",true);
+  else
+   add("repayment-chain","P-6 兩筆還款合共 5,200 元接近但不等於短少 5,500 元，來源未有呈堂紀錄交代；須結合存款、保管與路線判斷，唔可以單靠還款定案",true);
+  add("repayment-alone","P-6 還款合共接近短少，已單獨證明被告扣起存款現金",false)}
  if(admitted("messages"))add("instruction","店長當晚曾指示「照舊處理」並要求影封條照片",true);
  if(S.clueIds.indexOf("oldgap")>=0||S.clueIds.indexOf("oldgap2")>=0)
   add("oldgap","店長最初報稱 16,000 元含與被告無關的舊差額 3,200 元，當晚應存 12,800 元；報稱數唔係控罪差額 5,500 元",true);
@@ -2661,7 +2793,7 @@ function reasoningItems(){
  if(admitted("groupmsg"))add("group","店長扣減員工薪金，證明被告當晚如數存款",false);
  if(admitted("fingerprint"))add("finger","密碼盤指紋證明被告盜竊現金",false);
  if(admitted("cardlog"))add("bag","拍卡紀錄證明袋內現金的去向",false);
- return items.slice(0,7)}
+ return items.slice(0,8)}
 function toggleReasoning(i){
  if(!S.reasoningSelected)S.reasoningSelected={};
  S.reasoningSelected[i]=!S.reasoningSelected[i];
@@ -2787,6 +2919,8 @@ function appealGroundsAll(){
    "封條編號甲三八一完整無損，證明存款袋封好後無人開啟"];
   if(S.ex.messages.status==="inspected")parts.push("D-3 訊息證明店長指示「照舊處理」並要求影封條照片，被告已回覆編號、店長回覆「收到」，程序完整");
   if(S.ex.alley.status==="inspected")parts.push("P-5 後巷片段顯示被告直接前往存款機、無中途停留，與如數存款脗合");
+  if(S.ex.repayment&&S.ex.repayment.status==="inspected"&&S.ex.source&&S.ex.source.status==="inspected")
+   parts.push("P-6 還款合共 5,200 元，D-5 證明案發前已有 5,600 元入帳覆蓋還款，還款來源有合理解釋，唔可以將接近金額當扣起現金");
   if(S.clueIds.indexOf("oldgap")>=0||S.clueIds.indexOf("oldgap2")>=0)parts.push("店長最初報稱 16,000 元含與被告無關的舊差額 3,200 元，報稱數唔係損失金額");
   parts.push("判詞未交代邊個合理疑點已被排除，仍裁定盜竊成立，裁決基礎被呈堂證據直接推翻");
   var t=parts.join("；");
@@ -2797,6 +2931,8 @@ function appealGroundsAll(){
    "被告獨自保管存款袋並提袋離開，期間無其他人接觸"];
   if(S.ex.messages.status==="inspected")parts2.push("D-3 訊息證明店長指示「照舊處理」並要求影封條照片，但被告無回覆封條照片，程序缺口正正在封條一環");
   if(S.ex.alley.status==="inspected")parts2.push("P-5 後巷片段顯示被告先在電單車旁停留並開啟存款袋，之後才去存款機，與短少互相印證");
+  if(S.ex.repayment&&S.ex.repayment.status==="inspected"&&S.ex.source&&S.ex.source.status==="inspected")
+   parts2.push("P-6 案發後兩筆還款合共 5,200 元接近短少，D-5 已記錄來源只有 900 元、缺口 4,300 元且聲稱家人現金無紀錄；還款、來源缺口、短少與路線互相印證，判詞未交代點解仍有合理疑點");
   if(S.clueIds.indexOf("oldgap")>=0||S.clueIds.indexOf("oldgap2")>=0)parts2.push("店長報稱 16,000 元含舊差額 3,200 元只影響報稱數可信度，唔解釋到當晚短少 5,500 元");
   parts2.push("判詞未交代合理疑點何在，疑點唔係來自呈堂證據，裁決基礎站不住");
   var t2=parts2.join("；");
@@ -2889,10 +3025,10 @@ function computeResult(){
  else if(participation<0.5&&GRADE_ORDER.indexOf(grade)>GRADE_ORDER.indexOf("A")){grade="A";caps.push("參與程度一般，評級封頂 A")}
  if(grade==="SS"&&(S.appeal>=15||S.difficulty!=="expert")){grade="S";caps.push("SS 須專家難度且上訴風險低，本局封頂 S")}
  var outcome;
- if(verdictGuilty&&truthGuilty)outcome={title:"裁決正確：被告確有盜竊",text:"真相：店長指示夜間存款屬實，保險箱故障亦屬實——但被告預先帶了店內一條未登記領用的後備封條，在停車場自己電單車旁開啟存款袋，扣起 5,500 元放入電單車儲物箱，再用後備封條重新封袋。當晚應存 12,800 元，他只存入 7,300 元（12,800 − 7,300 = 5,500），所以封條編號並非登記的甲三八一。店長最初報稱的 16,000 元另含 3,200 元舊差額，唔係控罪金額，與盜竊損失分開，不計入賠償。辯方說法一半真、一半假，你查清了哪一半是假。"};
- else if(!verdictGuilty&&!truthGuilty)outcome={title:"真無罪：被告確實清白",text:"真相：被告按店長指示如數存入 12,800 元，封條完整，當晚短少 0 元，控方指實存 7,300 元、差額 5,500 元不成立。店長最初報稱的 16,000 元 = 已存的 12,800 元 + 與被告無關的舊差額 3,200 元；店長誇大報案金額，又阻止同事向銀行核實。被告承認的事實全部有合理原因。"};
- else if(!verdictGuilty&&truthGuilty)outcome={title:"證據不足判無罪，但真相有罪",text:"真相：當晚應存 12,800 元，被告在停車場自己電單車旁開啟存款袋，扣起 5,500 元放入電單車儲物箱，再用預先帶備的後備封條重新封袋，只存入 7,300 元；報稱 16,000 元另含 3,200 元舊差額。但法庭按呈堂證據裁定，疑點未被排除，被告獲判無罪——這是證據不足的無罪，不是清白的證明。被拒絕或未查清的證據，可能正是關鍵。"};
- else outcome={title:"誤判：清白者被定罪",text:"真相：被告按指示如數存入 12,800 元，封條完整，當晚短少 0 元；報稱 16,000 元另含 3,200 元舊差額，店長誇大金額。法庭卻裁定罪名成立——承認開保險箱、提袋離開不等於盜竊，存款紀錄與指示訊息本可還他清白。"};
+ if(verdictGuilty&&truthGuilty)outcome={title:"裁決正確：被告確有盜竊",text:"真相：店長指示夜間存款屬實，保險箱故障亦屬實——但被告預先帶了店內一條未登記領用的後備封條，在停車場自己電單車旁開啟存款袋，扣起 5,500 元放入電單車儲物箱，再用後備封條重新封袋。當晚應存 12,800 元，他只存入 7,300 元（12,800 − 7,300 = 5,500），所以封條編號並非登記的甲三八一。店長最初報稱的 16,000 元另含 3,200 元舊差額，唔係控罪金額，與盜竊損失分開，不計入賠償。扣起的錢其後分兩筆還信用卡：第 2 日還 2,800 元、第 5 日還 2,400 元，合共 5,200 元，餘下 300 元使掉；所以還款接近但不等於短少，來源亦無案發前入帳支持。辯方說法一半真、一半假，你查清了哪一半是假。"};
+ else if(!verdictGuilty&&!truthGuilty)outcome={title:"真無罪：被告確實清白",text:"真相：被告按店長指示如數存入 12,800 元，封條完整，當晚短少 0 元，控方指實存 7,300 元、差額 5,500 元不成立。店長最初報稱的 16,000 元 = 已存的 12,800 元 + 與被告無關的舊差額 3,200 元；店長誇大報案金額，又阻止同事向銀行核實。案發後兩筆還款合共 5,200 元，來源係案發前已入帳的兼職薪金 2,600 元同姊姊轉帳 3,000 元，合共 5,600 元，唔係存款現金。被告承認的事實全部有合理原因。"};
+ else if(!verdictGuilty&&truthGuilty)outcome={title:"證據不足判無罪，但真相有罪",text:"真相：當晚應存 12,800 元，被告在停車場自己電單車旁開啟存款袋，扣起 5,500 元放入電單車儲物箱，再用預先帶備的後備封條重新封袋，只存入 7,300 元；報稱 16,000 元另含 3,200 元舊差額；扣起的錢其後分兩筆還信用卡合共 5,200 元，餘下 300 元使掉，來源無案發前入帳支持。但法庭按呈堂證據裁定，疑點未被排除，被告獲判無罪——這是證據不足的無罪，不是清白的證明。被拒絕或未查清的證據，可能正是關鍵。"};
+ else outcome={title:"誤判：清白者被定罪",text:"真相：被告按指示如數存入 12,800 元，封條完整，當晚短少 0 元；報稱 16,000 元另含 3,200 元舊差額，店長誇大金額。法庭卻裁定罪名成立——承認開保險箱、提袋離開不等於盜竊，存款紀錄、指示訊息與案發前還款來源紀錄本可還他清白——還款 5,200 元來自案發前入帳 5,600 元，唔係存款現金。"};
  var biggest=S.decisions.slice().sort(function(a,b){return b.impact-a.impact})[0];
  /* 法庭時間只影響屬性，唔扣分：合理範圍 140–360 分鐘（全查清＋重召＋休庭約 330 分鐘） */
  var timeEffect=[];
@@ -3014,7 +3150,7 @@ function showHelp(){
  '<div class="help-sec"><h3>《生死冊 - 模擬法官》</h3><p>你係臨海市法院法官，聽證供、裁定證物同反對、查清矛盾，再裁決。新玩家可先玩主頁「三分鐘試玩」。法官同人物係誇張動漫半身圖像：生成圖片做底圖（每人獨立原創造型，服裝跟職業——法官真法袍、收銀員制服、店長、警員制服、律師西裝等，頭大而清晰），程式繪製疊加證人微表情；法官圖像可喺主頁點按頭像自定（揀男／女法官、髮型、眼鏡、法袍顏色同背景顏色），儲存喺本機，唔使上傳相。案情簡介同法官筆記有人物關係與證人簡介合拼一版，以被告為中心，一格睇晒關係、邊方傳召同傳召原因。開庭生死冊翻頁動畫約六秒、每次開新案自動播，案件元素（便利店、收銀機、保險箱、封條、閉路電視）會逐一出現，最後案件名寫入冊，可點「跳過動畫」即時開庭，亦可喺主頁「…」選單關閉或重播；生死冊法槌聲亦可喺同一選單開關。</p></div>'+
  '<div class="help-sec"><h3>三步上手</h3><ol><li><b>聽證供</b>：每個人有固定身份色，頂欄名牌、對話標籤、案情簡介同問答回顧用同一隻色；證人圖像只會隨冷靜度／疲勞輕微郁眉角、眼瞼同嘴角，唔加汗珠、呵欠等符號，唔會用文字標示表情，專家模式幅度更細——微表情唔係測謊機，判斷可信度要睇證供同證據。</li><li><b>作裁定</b>：所有選擇都在金色決定區，編號按鈕一按即定，亦可用鍵盤數字鍵 1–9。</li><li><b>查疑點後裁決</b>：控方須證明至排除合理疑點。</li></ol></div>'+
  '<div class="help-sec"><h3>傳召與提問</h3><ul><li>按真實法庭次序：答辯 → 控方證人 → 中段陳詞 → 辯方證人（被告最後，可作供或緘默）→ 結案陳詞（控方先、辯方回應）→ 裁決 → 求情量刑。</li><li>同方證人由你揀傳召次序。每位證人經主問、盤問、覆問，再到法官提問；答案尾有「追問」按鈕。</li><li>律師用引導、複合、施壓等手法時，你可介入要求澄清重問、警告律師，或不介入。控方黃敏儀性格進取，手法較頻密；辯方劉家俊溫和細緻，手法較少但針對帳目程序；專家難度雙方頻率上升，控方仍較多。</li><li>證人疲勞：只計法官提問／追問／重召提問，律師主問盤問唔計。同一證人每次出庭首兩條答案完整、唔會疲勞；第三條起答案變簡短、細節可能未有交代，冷靜度下降。已答兩條之後，決定區、頂欄冷靜度掣同重召名單先會顯示疲勞警告，唔會問一條就疲勞。休庭安撫／休息可回復疲勞。法庭管理選項要有觸發理由先解鎖：訓示雙方律師要有律師手法、反對爭拗或秩序問題發生過，安排證人支援要證人冷靜度偏低或已答兩條法官提問；無理由時會鎖定並講明未有需要，唔可以隨時用。每案最多用 2 次，掣面會寫明觸發理由同後果預覽，只影響管理同屬性，唔會鎖死正確裁定。</li><li>自然段落可重召任何已作供證人（包括對方證人，例如重召店長對質銀碼；名單按未解矛盾多少排序並列明理由）、批准休庭由警方索取全新證據；已拒絕證物不能靠休庭取回內容。</li></ul></div>'+
- '<div class="help-sec"><h3>證物與反對</h3><ul><li>證物按控辯編號：控方證物 P-1、P-2……，辯方證物 D-1、D-2……，呈堂、檢視、筆記與判決書都以編號標示。律師先講明呈交原因，你未看內容只靠原因與名稱裁定；裁定前只顯示證物封面（編號／名稱），接納後撳檢視／查看先顯示簡單遊戲風證物圖片同內容，圖片可點「放大查看」放大，放大後按住拖動查看細節；拒絕就永遠唔顯示圖片，亦唔可以放大。警方調查員交代證物保存鏈後，警方小結、法官筆記同證物頁會顯示保存鏈圖。有限度接納只顯示遮蔽版摘要圖。拒絕須選理由，理由是否對應會影響評分與上訴風險。</li><li>有爭議證物可全份接納或拒絕接納；部分證物另有有限度接納（遮蔽無關部分，只呈與爭議有關的摘要，並限制用途與份量）。偏見大於證明價值的部分應遮蔽或拒絕，有關部分不必一併排除。</li><li>每條律師問題之前，律師會先交代邊個在場、幾時發生等事實背景，唔會講提問流程；證物呈交之前會講明呈交原因；反對會聽埋提問一方回應，先俾你裁決。唔會突然跳去問一件未交代嘅事。</li><li>傳聞要分清：「某人有沒有講過」是證人親耳所聞的事實；「所講是否屬實」不能靠轉述證明。答案可交代經過，但不能用來證明轉述內容屬實。</li><li>反對成立，問題剔除，證人無需回答，法庭不會知道猜測答案。入門、標準裁定後有解釋；專家不設教學解釋，裁定後直接繼續聆訊。</li><li>法官筆記「證物關係」有真節點網絡圖（可放大／縮小／平移，點節點跳去證物頁）同矛盾／印證連線清單：兩件證物都檢視先出現連線，紅色矛盾張力、綠色互相印證、啡色虛線證明範圍限制。</li><li>入門難度有原則提示與線索旗；標準、專家沒有。專家多兩項矛盾細節（保險箱故障確認、送貨員手錶誤差）、評級門檻更高，頂欄亦不顯示難度。</li></ul></div>'+
+ '<div class="help-sec"><h3>證物與反對</h3><ul><li>證物按控辯編號：控方證物 P-1、P-2……，辯方證物 D-1、D-2……，呈堂、檢視、筆記與判決書都以編號標示。律師先講明呈交原因，你未看內容只靠原因與名稱裁定；裁定前只顯示證物封面（編號／名稱），接納後撳檢視／查看先顯示簡單遊戲風證物圖片同內容，圖片可點「放大查看」放大，放大後按住拖動查看細節；拒絕就永遠唔顯示圖片，亦唔可以放大。警方調查員交代證物保存鏈後，警方小結、法官筆記同證物頁會顯示保存鏈圖。有限度接納只顯示遮蔽版摘要圖。拒絕須選理由，理由是否對應會影響評分與上訴風險。</li><li>有爭議證物可全份接納或拒絕接納；部分證物另有有限度接納（遮蔽無關部分，只呈與爭議有關的摘要，並限制用途與份量）。偏見大於證明價值的部分應遮蔽或拒絕，有關部分不必一併排除。</li><li>每條律師問題之前，律師會先交代邊個在場、幾時發生等事實背景，唔會講提問流程；證物呈交之前會講明呈交原因；反對會聽埋提問一方回應，先俾你裁決。唔會突然跳去問一件未交代嘅事。</li><li>傳聞要分清：「某人有沒有講過」是證人親耳所聞的事實；「所講是否屬實」不能靠轉述證明。答案可交代經過，但不能用來證明轉述內容屬實。</li><li>反對成立，問題剔除，證人無需回答，法庭不會知道猜測答案。入門、標準裁定後有解釋；專家不設教學解釋，裁定後直接繼續聆訊。</li><li>還款紀錄由律師呈堂、唔係警方證人提交：兩筆還款分開幾日、合共接近但不等於短少，單一紀錄唔可以定案，要結合存款短少、後巷路線、還款來源同店長可信度先夠判斷；辯方可呈堂來源紀錄解釋，法庭判斷解釋合唔合理。法官筆記「證物關係」有真節點網絡圖（可放大／縮小／平移，點節點跳去證物頁）同矛盾／印證連線清單：兩件證物都檢視先出現連線，紅色矛盾張力、綠色互相印證、啡色虛線證明範圍限制。</li><li>入門難度有原則提示與線索旗；標準、專家沒有。專家多兩項矛盾細節（保險箱故障確認、送貨員手錶誤差）、評級門檻更高，頂欄亦不顯示難度。</li></ul></div>'+
  '<div class="help-sec"><h3>裁決、量刑與生涯</h3><ul><li>裁決前選信心（不計分），宣判前請你確認。判有罪才入求情量刑（感化報告 → 刑罰種類 → 賠償分期與預覽）；判無罪直接處理轉介。判詞寫法之後要逐項對照證據：判斷每項事實係咪已由呈堂證據證明，判錯影響判詞分數同上訴風險；對照結果會即時自動拼成判詞段落，確認前可微調編輯，但只可引用已呈堂證物編號，引用未呈堂證物／金額會封鎖確認，改到同對照或裁決矛盾會即時提示。感化報告完整度按查清程度增減，入面有感化主任建議刑罰，量刑確認前會同你嘅選擇並排對照輕重（建議只按已呈堂材料）；量刑前感化主任會出庭，你可問還款能力、家庭／工作同再犯風險，答案只用已呈堂材料。可信度喺法官筆記有全證人疊加圖同逐位走勢圖，點按節點睇每次升跌原因；證據網絡圖點按節點跳去證物頁，之後一按返回。</li><li>轉介店長帳目後，三個月後有簡單認罪庭：控罪嚴重性只按第一輪已查清證據計，未查清唔會憑空加重。</li><li>審訊節奏只影響法官屬性（威嚴度、人情度、審慎度、決斷度、懵懂度；公正／洞察併入審慎，耐心併入人情，權威即威嚴），不扣分。屬性變化完案後一次總結；主頁同屬性頁嘅 pie chart 每格按該屬性佔五項總和嘅比例繪製，結算後屬性改變，比例即刻跟住變，未結算變化唔會喺審訊中途提前顯示。</li><li>上訴有三個層次：已呈堂證據直接推翻裁決基礎先推翻原判；程序／證據處理有缺陷但未足以直接改判，發還重審最合比例（輕量版只交代結果，唔實際重演重審）；理由不足維持原判。揀錯層次影響法官屬性同上訴處理分數。完案後有最關鍵證據對照、判詞段落、重玩對照（可自選任意兩已完成局並排比較，預設同真相上一局 vs 最新一局）同法官日誌（封面用你自定嘅法官圖像，可截圖、複製、下載文字或 PNG 圖片）；宣判後裁決會寫入生死冊頁面；上一宗裁定會成為生涯先例，律師會引用具體證物裁定調整陳詞重點，反對頻率亦微調最多 ±1 項（唔會失衡），但唔預設本案結果。難度建議按最近兩局查清率同評級：查得清建議升一級、查清率低建議降一級，唔自動改，可拒絕或唔再提示。生涯包括職級、公眾信任與晉升。</li></ul></div>');
 }
 /* ===== 人物關係與證人簡介（合拼一版）：以被告為中心，
@@ -3063,7 +3199,7 @@ function briefHTML(){
  '<p><b>爭議核心：</b>被告承認的部分事實，是否有合理原因？他有否如數存款，還是扣起控方指的 5,500 元差額？證物會驗證辯方說法哪一部分可信。</p>'+
  (S&&S.precedent?'<p class="hint">'+esc(precedentSummary())+'</p>':'')+
  personRelationshipHTML()+
- '<h3>爭議問題</h3><ul class="brief-issues"><li>控罪差額 5,500 元（應存 12,800 元減控方指實存 7,300 元）是否成立？實際存入多少？</li><li>店長最初報稱 16,000 元如何計算？為何與控罪差額不同？</li><li>店長有否指示被告夜間存款？「照舊處理」是甚麼意思？</li><li>保險箱故障是否屬實，移走現金是否合理？</li><li>存款金額與封條狀態，證明了甚麼？</li></ul>'+
+ '<h3>爭議問題</h3><ul class="brief-issues"><li>控罪差額 5,500 元（應存 12,800 元減控方指實存 7,300 元）是否成立？實際存入多少？</li><li>店長最初報稱 16,000 元如何計算？為何與控罪差額不同？</li><li>店長有否指示被告夜間存款？「照舊處理」是甚麼意思？</li><li>保險箱故障是否屬實，移走現金是否合理？</li><li>存款金額與封條狀態，證明了甚麼？</li><li>案發後還款紀錄如呈堂，金額、時間與來源要點結合存款短少、後巷路線同店長可信度判斷？單一財務紀錄可否定案？</li></ul>'+
  '<p class="hint">證物會在問答中逐件呈交（控方 P- 編號、辯方 D- 編號）：律師講明原因，你未看內容先裁定全份接納、有限度接納或拒絕；裁定前只顯示證物封面，接納後撳檢視先顯示證物圖片同內容，拒絕就永遠唔顯示。傳召原因與冷靜度在頂欄證人列，點按即彈出詳情。</p></div>';
 }
 function showBrief(){openSheet(sheetHead("案情文件")+briefHTML())}
@@ -3289,8 +3425,8 @@ function decisionHTML(){
   if(!ex.contested)return exhibitCoverHTML(p.id)+coach+dz(head,sub+"<br>此證物無爭議，雙方不反對呈堂。",
    dzBtn("actExhibit('admit')","接納呈堂","接納後撳檢視先顯示內容同圖片，然後繼續問答。"));
   return exhibitCoverHTML(p.id)+coach+dz(head,sub,
-   dzBtn("actExhibit('admit')",ex.limitedOption?"接納呈堂（全份）":"接納呈堂",ex.limitedOption?"全份內容呈堂，包括與案無關的消費明細。":"接納後即時檢視內容，然後繼續問答。")+
-   (ex.limitedOption?dzBtn("actExhibit('limited')","有限度接納","遮蔽無關消費明細，只呈欠款總額與逾期紀錄，只作動機參考、份量有限；辯方休庭核實摘要後檢視。"):"")+
+   dzBtn("actExhibit('admit')",ex.limitedOption?"接納呈堂（全份）":"接納呈堂",ex.limitedOption?(ex.fullDesc||"全份內容呈堂，包括與案無關的消費明細。"):"接納後即時檢視內容，然後繼續問答。")+
+   (ex.limitedOption?dzBtn("actExhibit('limited')","有限度接納",ex.limitedDesc||"遮蔽無關消費明細，只呈欠款總額與逾期紀錄，只作動機參考、份量有限；辯方休庭核實摘要後檢視。"):"")+
    dzBtn("actExhibit('reject')","拒絕接納","內容不會呈堂，列入「已拒絕呈堂證物」，不計未查看。拒絕理由會影響評分。"));
  }
  if(p.type==="rejectReason"){
@@ -3332,6 +3468,8 @@ function decisionHTML(){
   var wit=S.beat.id,w2=WITNESSES[wit];
   var btns=w2.judgeQs.map(function(item,i){
    var done=S.judgeAsked[wit+":"+i];
+   if(item.needsRepayment&&!(S.ex.repayment&&S.ex.repayment.status==="inspected"))
+    return '<button class="dz-btn" disabled>還款紀錄未呈堂檢視<small>唔可以引用未呈堂還款金額提問；呈堂後先有理由問還款分筆同差額。</small></button>';
    return '<button class="dz-btn'+(done?" done":"")+'" '+(done?"disabled":"")+' onclick="actJudgeQ('+i+')">'+esc(item.q)+(QUESTION_WHY[item.q]?'<small>點解問：'+esc(QUESTION_WHY[item.q])+'</small>':"")+'</button>'}).join("");
   var comfort=(S.composure[wit]<30||judgeQCost(wit))?dzBtn("actAdjournComfort()","休庭安撫／讓證人休息","休息後冷靜度回升、疲勞回復，答案恢復完整。"):"";
   var costNote=judgeQCost(wit)?"證人已開始疲勞：再問答案會變簡短、細節可能未有交代，冷靜度 -4；可先休庭休息回復。":"首兩條法官提問屬正常查證，答案完整、無額外影響；第三條起證人疲勞，答案變簡短、細節可能未有交代，冷靜度 -4。";
@@ -3422,12 +3560,14 @@ function notesHTML(){
   var amt='<div class="note"><b>金額對照</b><ul class="point-list"><li>控罪差額（控方指稱）：應存 12,800 元 − 指實存 7,300 元 = 5,500 元。</li><li>店長最初報稱 16,000 元：報案數字，計算待查清，唔係控罪金額。</li><li>實際實存：以呈堂銀行紀錄 D-2 為準。</li></ul></div>';
   if(S.clueIds.indexOf("oldgap")>=0||S.clueIds.indexOf("oldgap2")>=0)
    amt='<div class="note"><b>金額對照</b><ul class="point-list"><li>控罪差額（控方指稱）：應存 12,800 元 − 指實存 7,300 元 = 5,500 元。</li><li>店長最初報稱 16,000 元 = 當晚應存 12,800 元 + 上星期舊差額 3,200 元，係報大咗。</li><li>舊差額 3,200 元與被告無關，不計入當晚損失；報稱數唔等於已證明損失。</li></ul></div>';
+  if(S.ex.repayment&&S.ex.repayment.status==="inspected")
+   amt+='<div class="note"><b>還款證據鏈（P-6 已呈堂）</b><ul class="point-list"><li>第 2 日還款 2,800 元＋第 5 日還款 2,400 元＝5,200 元，接近但不等於短少 5,500 元，相差 300 元。</li><li>'+(S.ex.source&&S.ex.source.status==="inspected"?(S.truth==="guilty"?"D-5 已記錄來源只有 900 元，缺口 4,300 元；須結合短少、保管與路線判斷，唔可以單靠缺口定案。":"D-5 案發前來源合共 5,600 元，覆蓋還款 5,200 元；結合短少結果判斷。"):"來源未有呈堂紀錄交代，唔可以將接近金額當同一筆錢。")+'</li></ul></div>';
   if(S.ex.deposit.status==="inspected")
    amt+='<div class="note"><b>當晚實際短少（D-2 已呈堂）</b><p>'+(S.truth==="guilty"?"應存 12,800 元 − 實存 7,300 元 = 短少 5,500 元，與控罪差額相同；報稱 16,000 元另含舊差額 3,200 元，另計。":"應存 12,800 元 − 實存 12,800 元 = 短少 0 元，控方指的 5,500 元差額不成立；報稱 16,000 元另含舊差額 3,200 元。")+'</p></div>';
   html+='<h3 class="sec-title serif">金額對照</h3>'+amt+amountChartHTML()+chainOfCustodyHTML();
  }
  if(f==="all"||f==="contra"){
-  html+='<h3 class="sec-title serif">未解矛盾</h3>'+CONTRADICTIONS.map(function(c){
+  html+='<h3 class="sec-title serif">未解矛盾</h3>'+CONTRADICTIONS.filter(function(c){return c.id!=="repayment"||(S.ex.repayment&&S.ex.repayment.status==="inspected")}).map(function(c){
    var resolved=contraResolved(c);
    return '<div class="note"><b>'+(resolved?"已查清":"未解矛盾")+'</b><p>'+c.text+(resolved?"":"——可透過提問、重召或檢視證物查清。")+'</p></div>'}).join("");
  }
@@ -3442,7 +3582,7 @@ function notesHTML(){
  }
  if(f==="all"||f==="exhibit"){
   var rel=EXHIBIT_ORDER.filter(function(id){return S.ex[id].status==="inspected"}).map(function(id){var ex=EXHIBITS[id];
-   return '<div class="rel-row"><span><button type="button" class="rel-node" onclick="gotoExhibit(\''+id+'\')" aria-label="跳去證物頁睇'+exName(id)+'">'+exName(id)+' ›</button><small>'+(ex.side==="pros"?"控方呈交":"辯方呈交")+(S.ex[id].mode==="limited"?" · 有限度接納":"")+'</small></span><span class="arrow">→</span><span>'+(S.difficulty==='expert'?'已呈堂，含義由法庭自行衡量':ex.supports+'<small>'+ex.proves+' '+ex.notProves+'</small>')+'</span></div>'}).join("");
+   return '<div class="rel-row"><span><button type="button" class="rel-node" onclick="gotoExhibit(\''+id+'\')" aria-label="跳去證物頁睇'+exName(id)+'">'+exName(id)+' ›</button><small>'+(ex.side==="pros"?"控方呈交":"辯方呈交")+(S.ex[id].mode==="limited"?" · 有限度接納":"")+'</small></span><span class="arrow">→</span><span>'+(S.difficulty==='expert'?'已呈堂，含義由法庭自行衡量':ex.supports+'<small>'+exProves(id)+' '+exNotProves(id)+'</small>')+'</span></div>'}).join("");
   var links=EVIDENCE_LINKS.filter(function(l){return S.ex[l.a].status==="inspected"&&S.ex[l.b].status==="inspected"})
    .map(function(l){return '<div class="rel-row '+l.cls+'"><span><button type="button" class="rel-node" onclick="gotoExhibit(\''+l.a+'\')" aria-label="跳去證物頁睇'+exName(l.a)+'">'+exName(l.a)+' ›</button><br><span class="link-type '+l.cls+'">'+l.type+'</span></span><span class="arrow">⇄</span><span><button type="button" class="rel-node" onclick="gotoExhibit(\''+l.b+'\')" aria-label="跳去證物頁睇'+exName(l.b)+'">'+exName(l.b)+' ›</button>'+(S.difficulty==='expert'?'':'<small>'+esc(T(l.text))+'</small>')+'</span></div>'}).join("");
   html+='<h3 class="sec-title serif">證據關係網絡圖（可縮放）</h3>'+evidenceNetworkHTML()+
@@ -3463,7 +3603,7 @@ function exhibitsHTML(){
  function card(id){var ex=EXHIBITS[id],st=S.ex[id].status;
   if(st==="pending")return '<div class="ev-card"><div class="type">尚未呈交</div><h3 class="serif">'+(ex.side==="pros"?"控方":"辯方")+'尚未呈交的證物</h3><p>證物會在問答中逐件呈交，呈交前不顯示標題。</p></div>';
   return '<div class="ev-card'+(S.focusExhibit===id?" focus":"")+'" id="ev-'+id+'"><div class="type">'+ex.type+' · '+(ex.side==="pros"?"控方":"辯方")+'呈交</div><h3 class="serif">'+exName(id)+'</h3>'+
-  (st==="inspected"?exhibitArtHTML(id)+'<p>'+esc(exDetailText(id))+'</p>'+(S.difficulty==='expert'?'':'<p><b>'+ex.proves+'</b><br>'+ex.notProves+'</p>')+'<span class="seen">已檢視'+(S.ex[id].mode==="limited"?"（有限度接納，無關明細已遮蔽）":"")+'</span>'
+  (st==="inspected"?exhibitArtHTML(id)+'<p>'+esc(exDetailText(id))+'</p>'+(S.difficulty==='expert'?'':'<p><b>'+exProves(id)+'</b><br>'+exNotProves(id)+'</p>')+'<span class="seen">已檢視'+(S.ex[id].mode==="limited"?"（有限度接納，無關明細已遮蔽）":"")+'</span>'
    :st==="admitted"?exhibitCoverHTML(id,"已接納 · 未檢視，撳查看先顯示證物圖片")+'<p>已接納，等待檢視。</p><button type="button" class="btn brass" onclick="actInspectFromTab(\''+id+'\')">查看證物圖片同內容</button>'
    :exhibitCoverHTML(id,"已拒絕接納 · 圖片同內容永遠唔顯示")+'<p>拒絕理由：'+esc(S.ex[id].rejectReason||"")+'。內容未呈堂，正確與否判決後揭曉。</p>')+'</div>'}
  return '<h2 class="sec-title serif">呈堂證物</h2>'+chainOfCustodyHTML()+
@@ -3485,8 +3625,10 @@ function keyEvidenceRows(){
   {id:"messages",rank:"關鍵",why:S.truth==="guilty"?"店長指示屬實，但被告無回覆封條照片——指示真、程序假。":"店長指示「照舊處理」並要求影封條照片，被告回覆編號、店長回覆收到。"},
   {id:"maintenance",rank:"關鍵",why:"保險箱鎖早有故障、被告兩次書面報告——移走現金存款有合理原因。"},
   {id:"cctv",rank:"輔助",why:"只證明獨自在場與畫面中斷（機會），不證明扣起現金。"},
-  {id:"cardlog",rank:"輔助",why:"只證明 2:19 離開、2:24 返回，不證明袋內金額或去向。"}];
- return defs.map(function(d){var st=S.ex[d.id].status;
+  {id:"cardlog",rank:"輔助",why:"只證明 2:19 離開、2:24 返回，不證明袋內金額或去向。"},
+  {id:"repayment",rank:"證據鏈一環",why:"案發後第 2 日還 2,800 元、第 5 日還 2,400 元，合共 5,200 元，接近但不等於短少 5,500 元——單獨唔定案，要追查來源並結合短少與路線。"},
+  {id:"source",rank:"證據鏈一環",why:S.truth==="guilty"?"案發前已記錄入帳只有 900 元，與還款相差 4,300 元，聲稱家人現金無紀錄——來源缺口與短少、路線互相印證。":"案發前兼職薪金 2,600 元＋姊姊轉帳 3,000 元，合共 5,600 元覆蓋還款 5,200 元——還款有合理解釋。"}];
+ return defs.map(function(d){var st=S.ex[d.id]?S.ex[d.id].status:"pending";
   var seen=st==="inspected";
   var status=seen?'<span class="seen-k">已檢視</span>':st==="rejected"?'<span class="missed">已拒絕呈堂（未看內容）</span>':'<span class="missed">未檢視</span>';
   return '<div class="key-ev"><b>'+d.rank+' · '+exName(d.id)+'</b>　'+status+'<p style="margin:4px 0 0">'+d.why+'</p></div>'}).join("")}
