@@ -5695,17 +5695,33 @@ function c2Start(diff){
   ex:{},parts:{},attrDelta:{},flags:{},tab:"trial",current:null,verdict:null,sentence:null,appeal:null};
  C2_EX_ORDER.forEach(function(id){C2.ex[id]="pending"});
  c2Save();render();window.scrollTo(0,0)}
-function c2Resume(){var s=c2Load();if(s){C2=s;render();window.scrollTo(0,0)}}
+function c2Resume(){var s=c2Load();if(s){C2=s;if(C2.stage==="trial"&&!(C2.log||[]).length)c2RevealNext();render();window.scrollTo(0,0)}}
 function c2Leave(){c2Save();C2=null;render();window.scrollTo(0,0)}
-function c2Begin(){C2.stage="trial";C2.phase="pros";C2.queue=c2IntroBeats();c2Save();render();window.scrollTo(0,0)}
+function c2Begin(){C2.stage="trial";C2.phase="pros";C2.queue=c2IntroBeats();c2RevealNext();c2Save();render();window.scrollTo(0,0)}
 function c2Pending(){var b=C2.queue[0];return b&&["dec","ex","pick"].indexOf(b.s)>=0?b:null}
-function c2Advance(){
- var b=C2.queue.shift();if(!b)return;
+function c2ApplyBeat(b){
  if(b.s==="speech")c2Speech(b.who,b.role,b.text,b.cls);
  else if(b.s==="qa")c2QA(b.qby,b.q,b.aby,b.a,b.cls);
  else if(b.s==="sys")c2Sys(b.text);
  else if(b.s==="news")c2Log("qa-card qa-summary","輿論（唔係證據）","<b>"+esc(b.title)+"</b><br>"+esc(b.text),true);
- else if(b.s==="loghtml")c2Log(b.cls,b.tag,b.text,true);
+ else if(b.s==="loghtml")c2Log(b.cls,b.tag,b.text,true)}
+function c2RevealNext(){
+ /* 顯示下一段敘事（唔係決定）：開庭、傳召、裁定之後即刻出，
+    避免「未有紀錄」加一個唔知會出乜嘅繼續掣。決定 beat 唔郁。 */
+ c2StepMarks();
+ if(!C2||C2.stage!=="trial")return;
+ var b=C2.queue[0];
+ if(b&&["dec","ex","pick"].indexOf(b.s)<0){C2.queue.shift();c2ApplyBeat(b);c2StepMarks()}}
+function c2Advance(){
+ var b=C2.queue.shift();if(!b){c2Recover();return}
+ c2ApplyBeat(b);
+ c2Save();render()}
+function c2Recover(){
+ /* 隊列空咗嘅死局兜底（舊存檔／異常狀態）：按進度補返下一步，唔好得返空白 */
+ if(!C2)return;
+ if(C2.appeal){c2Finish();return}
+ if(C2.verdict&&!C2.queue.length){C2.queue=c2AppealBeats();c2RevealNext()}
+ else if(!C2.queue.length&&!(C2.log||[]).length){C2.queue=c2IntroBeats();C2.phase="pros";c2RevealNext()}
  c2Save();render()}
 function c2AfterWitness(id){
  C2.current=null;
@@ -5732,7 +5748,7 @@ function c2Pick(id){
  C2.queue=c2WitBeats(id).concat([c2JudgeQ(id)]).concat(C2.queue);
  /* judgeQ 之後接 afterWitness：用標記 beat */
  C2.queue.splice(c2WitBeats(id).length+1,0,{s:"afterwit",id:id});
- c2Save();render()}
+ c2RevealNext();c2Save();render()}
 function c2Choose(i){
  var b=C2.queue[0];if(!b||b.s!=="dec")return;
  var o=b.opts[i];if(!o)return;
@@ -5756,7 +5772,7 @@ function c2Choose(i){
   }else if(p[0]==="sentence"){C2.sentence=p[1]}
   else if(p[0]==="appeal"){C2.appeal=p[1];C2.queue.push({s:"resultmark"})}
  }
- c2Save();render()}
+ c2RevealNext();c2Save();render()}
 function c2ExChoose(mode){
  var b=C2.queue[0];if(!b||b.s!=="ex")return;
  var ex=c2Exhibit(b.id);C2.queue.shift();
@@ -5780,7 +5796,7 @@ function c2ExChoose(mode){
   c2Fb("裁定正確。"+(ex.correct==="reject"?"偏見大過證明價值嘅材料，拒絕先至公平。":
    ex.correct==="limited"?"有限度接納，分清用途，唔好擴大。":"事實基礎證據，接納後結合其他證據判斷。"))}
  else c2Fb("諗清楚："+ex.notProves+"裁定證物要分清證明到乜、證明唔到乜。");
- c2Save();render()}
+ c2RevealNext();c2Save();render()}
 function c2Total(){var t=0;for(var k in C2_PARTS)t+=Math.min(C2.parts[k]||0,C2_PARTS[k][1]);return t}
 function c2Grade(overall){
  var d=DIFFS[C2.diff],cap=GRADE_ORDER.indexOf(d.cap),g="D";
@@ -5938,6 +5954,7 @@ function c2ResultHTML(){
   +'<button class="btn" onclick="C2=null;render()">返回主頁</button></div></div>'}
 function renderC2(){
  c2StepMarks();if(!C2)return;
+ if(C2.stage==="trial"&&!(C2.log||[]).length&&C2.queue.length){c2RevealNext();c2Save()}
  var app=document.getElementById("app");
  if(C2.stage==="brief"){
   app.innerHTML='<div class="wrap"><div class="panel">'+c2BriefHTML()
@@ -5946,31 +5963,33 @@ function renderC2(){
   return}
  if(C2.stage==="result"){app.innerHTML='<div class="wrap">'+c2ResultHTML()+'</div>';return}
  var pend=c2Pending();
- var zone=c2HintHTML(pend);
+ var hint=c2HintHTML(pend),zone=hint;
  if(pend&&pend.s==="pick"){
   var ids=pend.side==="pros"?C2.pool:["accountant"];
-  zone='<div class="decision-zone"><p class="dz-head">'+(pend.side==="pros"?"傳召控方證人（次序由你揀）":"傳召辯方證人")
+  zone=hint+'<div class="decision-zone"><p class="dz-head">'+(pend.side==="pros"?"傳召控方證人（次序由你揀）":"傳召辯方證人")
    +'<small>每位證人有唔同作用；被告林小晴最後作供。</small></p><div class="dz-choices">'
    +ids.map(function(id){var w=C2_WIT[id];
      return '<button class="dz-btn" onclick="c2Pick(\''+id+'\')">'+w.name+' · '+w.rel+'<small>傳召原因：'+w.why+'</small></button>'}).join("")
    +'</div></div>';
  }else if(pend&&pend.s==="ex"){
   var ex=c2Exhibit(pend.id);
-  zone='<div class="decision-zone"><p class="dz-head">裁定證物 '+ex.code+'《'+esc(ex.title)+'》'
+  zone=hint+'<div class="decision-zone"><p class="dz-head">裁定證物 '+ex.code+'《'+esc(ex.title)+'》'
    +'<small>你未睇內容。呈交原因：'+ex.why+'。接納後先顯示內容；拒絕永遠唔顯示。</small></p><div class="dz-choices">'
    +'<button class="dz-btn" onclick="c2ExChoose(\'full\')">全份接納<small>內容全部呈堂，份量由法庭衡量</small></button>'
    +'<button class="dz-btn" onclick="c2ExChoose(\'limited\')">有限度接納<small>只按指定目的考慮，唔擴大用途</small></button>'
    +'<button class="dz-btn" onclick="c2ExChoose(\'reject\')">拒絕接納<small>內容唔顯示，判案唔可以考慮</small></button>'
    +'</div></div>';
  }else if(pend&&pend.s==="dec"){
-  zone='<div class="decision-zone"><p class="dz-head">'+esc(pend.head)
+  zone=hint+'<div class="decision-zone"><p class="dz-head">'+esc(pend.head)
    +(pend.sub?'<small>'+esc(pend.sub)+'</small>':'')+'</p><div class="dz-choices">'
    +pend.opts.map(function(o,i){
      return '<button class="dz-btn" onclick="c2Choose('+i+')">'+esc(o.label)
       +(o.sub?'<small>'+esc(o.sub)+'</small>':'')+'</button>'}).join("")
    +'</div></div>';
  }else if(C2.queue.length){
-  zone='<div class="continue-row"><button class="btn brass" onclick="c2Advance()">繼續</button></div>';
+  zone='<div class="continue-row"><button class="btn brass" onclick="c2Advance()">繼續聆訊</button></div>';
+ }else{
+  zone='<div class="continue-row"><button class="btn brass" onclick="c2Recover()">繼續聆訊</button></div>';
  }
  var tabs=[["trial","審訊"],["qa","證人問答"],["notes","法官筆記"],["exhibits","證物"]].map(function(t){
   return '<button class="'+(C2.tab===t[0]?"on":"")+'" onclick="C2.tab=\''+t[0]+'\';c2Save();render()">'+t[1]+'</button>'}).join("");
