@@ -1704,7 +1704,7 @@ var EVIDENCE_LINKS=[
 /* 證人：主問（傳召方）→ 盤問（對方）→ 覆問（傳召方）→ 法官提問。
    反對有成立有不成立；律師手法需法官介入裁決。 */
 var WITNESSES={
- manager:{name:"馬國強",rel:"店長 · 報案人",side:"pros",color:"#a83a32",composure:78,
+ manager:{name:"馬國強",rel:"店長 · 報案人",side:"pros",color:"#a83a32",composure:78,cred:45,
   summon:"他是報案人，負責點算失款、持有保險箱密碼，翌晨與早班店員何佩儀在店內處理現場，能交代最初報稱 16,000 元如何計算、與控罪差額 5,500 元有何分別。",
   recallReason:"對質銀碼：報稱 16,000 元點計、應存 12,800 元同舊差額 3,200 元點分、存款袋由邊個點算封好。",
   steps:[
@@ -1801,7 +1801,7 @@ var WITNESSES={
    {q:"你以往見過被告拎存款袋去銀行嗎？",a:"見過兩三次啦，都係拎住個黑袋向銀行嗰邊行。",clue:{id:"seenbefore",text:"被告以往多次提袋去銀行交俾職員，行為模式一致。"},key:true},
    {q:"你送貨期間，有沒有其他人進出後門？",a:"我喺度嗰陣冇呀，得阿明一個咋。之後嘅事我唔知喇。"}
   ]},
- police:{name:"鄭文浩",rel:"警方調查員 · 接報到場及檢取證物",side:"pros",color:"#334155",composure:86,
+ police:{name:"鄭文浩",rel:"警方調查員 · 接報到場及檢取證物",side:"pros",color:"#334155",composure:86,cred:85,
   summon:"他是接報到場的警方調查員，負責封鎖現場、檢取閉路電視與指紋證據、落案前向銀行取得完整存款紀錄、拘捕陳志明落口供，並交代知悉封條線索仍落案嘅具體證據理由同證物保存鏈。",
   recallReason:"調查步驟與證物保存鏈可再查清：有冇查其他人、封條登記點核對、金額點核實。",
   steps:[
@@ -4217,7 +4217,7 @@ function briefHTML(){
  (S&&S.precedent?'<p class="hint">'+esc(precedentSummary())+'</p>':'')+
  personRelationshipHTML()+
  '<h3>爭議問題</h3><ul class="brief-issues"><li>已核實短少 5,500 元（應存 12,800 元減銀行實存 7,300 元）：差額係店長封袋之前已經唔見，定係被告拎袋去銀行途中取走？</li><li>店長最初報稱 16,000 元如何計算？為何與控罪差額不同？</li><li>店長有否指示被告拎存款袋去銀行交俾職員？「照舊處理」是甚麼意思？</li><li>保險箱故障是否屬實，拎已封存款袋去銀行是否合理？</li><li>封條狀態證明存款袋封好之後有冇俾人開過？</li><li>案發後還款紀錄如呈堂，金額、時間與來源要點結合保管證據、後巷路線同店長可信度判斷？單一財務紀錄可否定案？</li></ul>'+
- '<p class="hint">證物會在問答中逐件呈交（控方 P- 編號、辯方 D- 編號）：律師先提出申請講明原因，新證據申請另交代來源；對方先講反對理由，呈交一方回應，聽完雙方你先裁定全份接納、有限度接納或拒絕；你未看內容，裁定前只顯示證物封面（編號／名稱／來源），接納後撳檢視先顯示證物圖片同內容，拒絕就永遠唔顯示。傳召原因與冷靜度在頂欄證人列，點按即彈出詳情。</p></div>';
+ '<p class="hint">證物會在問答中逐件呈交（控方 P- 編號、辯方 D- 編號）：律師先提出申請講明原因，新證據申請另交代來源；對方先講反對理由，呈交一方回應，聽完雙方你先裁定全份接納、有限度接納或拒絕；你未看內容，裁定前只顯示證物封面（編號／名稱／來源），接納後撳檢視先顯示證物圖片同內容，拒絕就永遠唔顯示。傳召原因與冷靜度在頂欄證人列，點按即彈出詳情（連可信度同每次升跌理由）。</p></div>';
 }
 function showBrief(){openSheet(sheetHead("案情文件")+briefHTML())}
 function showWitnessInfo(focus,witId){
@@ -4227,7 +4227,7 @@ function showWitnessInfo(focus,witId){
  var summon='<div class="wit-info-sec"><h3>傳召原因</h3><p>'+esc(w.summon)+'</p></div>';
  var composure='<div class="wit-info-sec"><h3>冷靜度 '+c+'／100</h3><span class="bar'+(c<30?" low":"")+'"><i style="width:'+c+'%"></i></span><p class="hint">'+(c<30?"冷靜度偏低，證供可能受影響。可在法官提問階段選擇休庭安撫，或繼續聆訊。":"冷靜度太低會影響證供；跌至 30 以下時，可在法官提問階段選擇休庭安撫。")+'</p></div>';
  var credSec="";
- if(S&&S.called[id]){
+ if(S&&S.called[id]&&S.cred&&S.cred[id]!=null){
   var entries=(S.credLog||[]).filter(function(e){return e.wit===id});
   credSec='<div class="wit-info-sec"><h3>可信度 '+S.cred[id]+'／100</h3><span class="bar" style="display:block;width:100%"><i style="width:'+S.cred[id]+'%;background:'+w.color+'"></i></span>'+
   (entries.length?entries.map(function(e){return '<details class="note"><summary><b style="display:inline">'+esc(e.stage)+' · '+(e.delta>0?"+":"")+e.delta+' → '+e.value+'：'+esc(e.label)+'</b>（點開睇理由）</summary><p>'+esc(e.why||credWhy(e.label))+'</p></details>'}).join("")
@@ -4378,7 +4378,7 @@ function currentPersonHTML(){
   var shortRel={manager:"店長",morning:"早班店員",driver:"送貨員",police:"警方調查員",former:"前店員",technician:"銀行職員",defendant:"被告 · 夜班店員"}[S.currentWitness]||w.rel;
   return '<span class="dot" style="background:'+personColor(S.currentWitness)+'"></span><span class="cur-name" style="color:'+personColor(S.currentWitness)+'">'+w.name+'</span><span class="cur-rel">'+shortRel+'</span>'+(lab?'<span class="cur-stage">· '+lab+'</span>':"")+
   '<button type="button" class="wit-chip" onclick="showWitnessInfo(\'summon\')" aria-label="查看'+w.name+'的傳召原因">傳召原因</button>'+
-  '<button type="button" class="wit-chip'+(c<30?" low":"")+'" onclick="showWitnessInfo(\'composure\')" aria-label="查看'+w.name+'的冷靜度 '+c+(fq>=2?"，證人已答兩條法官提問，再問第三條起疲勞":"")+'">冷靜度'+cDot+c+fIcon+'</button>';
+  '<button type="button" class="wit-chip'+(c<30?" low":"")+'" onclick="showWitnessInfo(\'composure\')" aria-label="查看'+w.name+'的冷靜度 '+c+'、可信度 '+((S.cred&&S.cred[S.currentWitness]!=null)?S.cred[S.currentWitness]:50)+(fq>=2?"，證人已答兩條法官提問，再問第三條起疲勞":"")+'">冷靜度'+cDot+c+fIcon+'</button>';
  }
  if(p&&["exhibit","rejectReason","exhibitInspect","exhibitViewed","exhibitDone"].indexOf(p.type)>=0){
   var ex=EXHIBITS[p.id];
@@ -4671,13 +4671,26 @@ function notesHTML(){
    return '<div class="note"><b>'+(resolved?"已查清":"未解矛盾")+'</b><p>'+esc(contraText(c))+(resolved?"":"——可透過提問、重召或檢視證物查清。")+'</p></div>'}).join("");
  }
  if(f==="all"||f==="cred"){
-  html+='<h3 class="sec-title serif">全證人可信度疊加圖</h3>'+credOverlayHTML()+
-  '<h3 class="sec-title serif">證人可信度時間線（逐位）</h3>';
-  html+=Object.keys(WITNESSES).filter(function(id){return S.called[id]}).map(function(id){var w=WITNESSES[id];
-   return '<div class="attr-row"><b><span class="dot" style="background:'+w.color+'"></span>'+w.name+'</b><div class="bar" style="display:block"><i style="width:'+S.cred[id]+'%;background:'+w.color+'"></i></div><span>'+S.cred[id]+'</span></div>'+credChartHTML(id)}).join("")||'<p class="hint">尚未傳召證人。</p>';
-  html+=S.credLog.length?S.credLog.map(function(e){var w=WITNESSES[e.wit];
-   return '<details class="note"><summary><b style="display:inline">'+w.name+' · '+esc(e.stage)+' · '+(e.delta>0?"+":"")+e.delta+' → '+e.value+'：'+esc(e.label)+'</b>（點開睇矛盾／印證理由）</summary><p>'+esc(e.why||credWhy(e.label))+'</p></details>'}).join("")
-   :'<p class="hint">可信度變化會按時序記錄在這裡。</p>';
+  var credRows=Object.keys(WITNESSES).filter(function(id){return S.called[id]}).map(function(id){
+     var w=WITNESSES[id],c=S.composure[id]!=null?S.composure[id]:w.composure;
+     var cr=S.cred&&S.cred[id]!=null?S.cred[id]:50;
+     var fq=((S.judgeQCount&&S.judgeQCount[id])||0)+((S.recallFatigue&&S.recallFatigue[id])||0);
+     var logs=(S.credLog||[]).filter(function(x){return x.wit===id});
+     return '<div class="attr-row"><b><span class="dot" style="background:'+w.color+'"></span>'+w.name+'</b>'
+      +'<div class="bar" style="display:block"><i style="width:'+c+'%;background:'+w.color+'"></i></div>'
+      +'<span>冷靜 '+c+'</span></div>'
+      +'<div class="attr-row"><b style="color:var(--muted)">可信度</b>'
+      +'<div class="bar" style="display:block"><i style="width:'+cr+'%;background:#c08a2d"></i></div>'
+      +'<span>'+cr+'</span></div>'
+      +'<p class="hint" style="margin:0 0 4px">已答法官提問／重召提問 '+fq+' 條；首兩條答案完整，第三條起疲勞、答案簡短，休庭休息回復冷靜度（可信度唔會因休息改變）。</p>'
+      +credChartHTML(id)
+      +(logs.length?'<ul class="point-list" style="margin:0 0 10px">'+logs.map(function(x){
+        return '<li>可信度 '+(x.delta>0?"+":"")+x.delta+'（現 '+x.value+'）：'+esc(x.label)+'</li>'}).join("")+'</ul>'
+       :'<p class="hint" style="margin:0 0 10px">可信度未有變化；每次升跌都會連去具體矛盾或印證。</p>')}).join("");
+  html+='<h3 class="sec-title serif">證人冷靜度／可信度</h3>'
+   +'<p class="hint">冷靜度隨盤問、異議裁定同重召對質升跌，休庭可回復；可信度由開庭基準 50 起，按證供與呈堂證據對照升跌，每次變化連理由列明。</p>'
+   +credOverlayHTML()
+   +(credRows||'<p class="hint">尚未傳召證人。</p>');
  }
  if(f==="all"||f==="exhibit"){
   var rel=EXHIBIT_ORDER.filter(function(id){return S.ex[id].status==="inspected"}).map(function(id){var ex=EXHIBITS[id];
@@ -5376,18 +5389,21 @@ window.addEventListener("resize",function(){
    - 爭議只有一個：林小晴知唔知慈善故事係假。故事係假，兩種真相都成立。
    - 粉絲陳太捐50,000元；舊投訴係兩年前護膚品誇大功效，退款和解，未定罪。 */
 var C2=null,C2_KEY="judge3.case2.v1";
-var C2_PARTS={verdict:["裁決是否正確",40],exhibits:["證物與反對裁定",20],
+/* 計分拆分（總分仍 100）：裁決正確 32＋裁決理由 8；
+   證物裁定 11＋律師異議裁定 5（每處 1）＋拒絕／有限度理由 4（兩處關鍵證物各 2）；
+   求情逐項 4＋衡量 1＋量刑 6＋賠償 4（判無罪善後 15 不變）。 */
+var C2_PARTS={verdict:["裁決與裁決理由",40],exhibits:["證物、異議與裁定理由",20],
  procedure:["程序與查證（輿論、追問、重召）",15],sentence:["量刑／善後安排",15],
  appeal:["上訴裁定",10]};
 var C2_WIT={
- fan:{name:"陳太",rel:"粉絲代表 · 捐款人",short:"粉絲 · 捐款人",side:"pros",pid:"c2fan",color:"#b7791f",composure:58,why:"捐出50,000元積蓄，講述直播點樣令佢相信同捐款"},
- platform:{name:"周小姐",rel:"直播平台職員",short:"平台職員",side:"pros",pid:"c2platform",color:"#2563eb",composure:76,why:"證明捐款總額、平台抽成、慈善申報表由邊個簽署"},
- mother:{name:"梁太",rel:"相中小朋友阿朗的媽媽",short:"阿朗媽媽",side:"pros",pid:"c2mother",color:"#2e7d5b",composure:62,why:"證明相片來源、冇授權今次籌款、冇收過錢"},
+ fan:{name:"陳太",rel:"粉絲代表 · 捐款人",short:"粉絲 · 捐款人",side:"pros",pid:"c2fan",color:"#b7791f",composure:58,cred:65,why:"捐出50,000元積蓄，講述直播點樣令佢相信同捐款"},
+ platform:{name:"周小姐",rel:"直播平台職員",short:"平台職員",side:"pros",pid:"c2platform",color:"#2563eb",composure:76,cred:75,why:"證明捐款總額、平台抽成、慈善申報表由邊個簽署"},
+ mother:{name:"梁太",rel:"相中小朋友阿朗的媽媽",short:"阿朗媽媽",side:"pros",pid:"c2mother",color:"#2e7d5b",composure:62,cred:80,why:"證明相片來源、冇授權今次籌款、冇收過錢"},
  manager:{name:"何偉強",rel:"經理人 · 晴空傳媒負責人（另案被控）",short:"經理人",side:"pros",pid:"c2manager",color:"#a83a32",composure:70,why:"控方傳召佢指證林小晴知情；佢嘅動機同可信度要小心衡量"},
  police:{name:"陳督察",rel:"警方調查員",short:"警方調查員",side:"pros",pid:"c2police",color:"#334155",composure:82,why:"交代調查經過、相片來源、訊息紀錄同資金追蹤"},
- media:{name:"阿Ken",rel:"自媒體版主",short:"自媒體版主",side:"pros",pid:"c2media",color:"#c2410c",composure:66,why:"控方想用佢證明公眾受騙同輿論反應；輿論係咪證據，由你裁定"},
- accountant:{name:"吳先生",rel:"晴空傳媒會計",short:"公司會計",side:"def",pid:"c2accountant",color:"#0f766e",composure:68,why:"交代公司帳目由邊個指示入帳、款項點樣轉出"},
- defendant2:{name:"林小晴",rel:"被告 · 網紅「小晴」",short:"被告 · 網紅",side:"def",pid:"c2defendant",color:"#7c2d6e",composure:60,why:"被告最後作供，親自交代佢知唔知慈善故事係假"}};
+ media:{name:"阿Ken",rel:"自媒體版主",short:"自媒體版主",side:"pros",pid:"c2media",color:"#c2410c",composure:66,cred:40,why:"控方想用佢證明公眾受騙同輿論反應；輿論係咪證據，由你裁定"},
+ accountant:{name:"吳先生",rel:"晴空傳媒會計",short:"公司會計",side:"def",pid:"c2accountant",color:"#0f766e",composure:68,cred:70,why:"交代公司帳目由邊個指示入帳、款項點樣轉出"},
+ defendant2:{name:"林小晴",rel:"被告 · 網紅「小晴」",short:"被告 · 網紅",side:"def",pid:"c2defendant",color:"#7c2d6e",composure:60,cred:55,why:"被告最後作供，親自交代佢知唔知慈善故事係假"}};
 function c2Pid(id){return C2_WIT[id]?C2_WIT[id].pid:id}
 function c2Normalize(){
  if(!C2)return;
@@ -5395,16 +5411,32 @@ function c2Normalize(){
  C2.ex=C2.ex||{};C2.parts=C2.parts||{};C2.attrDelta=C2.attrDelta||{};C2.flags=C2.flags||{};
  C2.tab=C2.tab||"trial";C2.composure=C2.composure||{};C2.judgeQByWit=C2.judgeQByWit||{};
  C2.called=C2.called||{};C2.recalled=C2.recalled||{};C2.mitigationRulings=C2.mitigationRulings||{};
+ C2.cred=C2.cred||{};C2.credLog=C2.credLog||[];
  if(C2.note==null)C2.note="";
  Object.keys(C2_WIT).forEach(function(id){
   var pid=C2_WIT[id].pid;
-  if(C2.composure[pid]==null)C2.composure[pid]=C2_WIT[id].composure});
+  if(C2.composure[pid]==null)C2.composure[pid]=C2_WIT[id].composure;
+  if(C2.cred[pid]==null)C2.cred[pid]=C2_WIT[id].cred||50});
  C2_EX_ORDER.forEach(function(id){if(!C2.ex[id])C2.ex[id]="pending"})}
-function c2FatigueCount(id){return (C2.judgeQByWit&&C2.judgeQByWit[c2Pid(id)])||0}
+function c2FatigueCount(id){return (C2&&C2.judgeQByWit&&C2.judgeQByWit[c2Pid(id)])||0}
 function c2Composure(id){var pid=c2Pid(id);
- return C2.composure&&C2.composure[pid]!=null?C2.composure[pid]:(C2_WIT[id]?C2_WIT[id].composure:72)}
+ return C2&&C2.composure&&C2.composure[pid]!=null?C2.composure[pid]:(C2_WIT[id]?C2_WIT[id].composure:72)}
+function c2Cred(id){var pid=c2Pid(id);
+ return C2&&C2.cred&&C2.cred[pid]!=null?C2.cred[pid]:(C2_WIT[id]?C2_WIT[id].cred||50:50)}
+/* 冷靜度隨對質動態變化＋可信度：盤問／異議裁定／重召對質即時升跌，
+   每次變化連理由記入 credLog，筆記同證人資料可睇返點解升跌。
+   冷靜度係情緒狀態（休庭可回復），可信度係證供衡量（休庭唔回復）。 */
+function c2Bump(id,compDelta,credDelta,label){
+ if(!C2||!id||!C2_WIT[id])return;
+ C2.composure=C2.composure||{};C2.cred=C2.cred||{};C2.credLog=C2.credLog||[];
+ var pid=c2Pid(id);
+ if(compDelta)C2.composure[pid]=Math.max(0,Math.min(100,c2Composure(id)+compDelta));
+ if(credDelta){C2.cred[pid]=Math.max(5,Math.min(95,c2Cred(id)+credDelta));
+  C2.credLog.push({wit:id,delta:credDelta,label:label||"",value:C2.cred[pid]})}}
 function c2BumpJudgeQ(id){
  /* 同案件一：首兩條法官提問／重召答案完整，第三條起疲勞、冷靜度下降 */
+ if(!C2)return false;
+ C2.judgeQByWit=C2.judgeQByWit||{};C2.composure=C2.composure||{};
  var pid=c2Pid(id),n=c2FatigueCount(id);
  C2.judgeQByWit[pid]=n+1;
  if(n>=2){C2.composure[pid]=Math.max(0,c2Composure(id)-4);C2.fatigueMissed=(C2.fatigueMissed||0)+1;return true}
@@ -5416,7 +5448,7 @@ function c2Save(){try{if(C2&&C2.stage!=="result"&&C2.stage!=="brief")localStorag
 function c2Load(){try{return JSON.parse(localStorage.getItem(C2_KEY)||"null")}catch(e){return null}}
 function c2Clear(){try{localStorage.removeItem(C2_KEY)}catch(e){}}
 function c2G(){return C2&&C2.truth==="guilty"}
-function c2Pick(g,i){return c2G()?g:i}
+function c2TruthPick(g,i){return c2G()?g:i}
 function c2Log(cls,tag,text,html,extra){
  var e={cls:cls,tag:tag,text:text,html:!!html};
  if(extra)for(var k in extra)e[k]=extra[k];
@@ -5463,6 +5495,10 @@ function c2HintHTML(pend){
   else if(h.indexOf("休庭")>=0)t="原則：休庭俾證人休息、回復冷靜同疲勞，唔會取得已拒絕證物內容，亦唔改變證據本身。";
   else if(h.indexOf("信心")>=0)t="原則：信心選擇唔計分，結果頁會同真相對照；證據查得幾清，就揀幾肯定。";
   else if(h.indexOf("判詞")>=0)t="原則：判詞只可以引用已呈堂證據同已查清事實，唔好寫未呈堂材料或者輿論。";
+  else if(h.indexOf("異議")>=0)t="原則：異議裁定睇問題本身——要求猜測、傳聞、複合問題、未定罪舊事通常成立；盤問證人動機同可信度通常不成立，俾證人回答，法庭再衡量份量。";
+  else if(h.indexOf("裁決理由")>=0)t="原則：理由要逐項對照已呈堂證據，講明邊幾樣互相印證；靠單一有動機證人、輿論、品格或者「冇可能唔知」嘅推論，理由都企唔穩。";
+  else if(h.indexOf("證物裁定理由")>=0)t="原則：理由要對應證物性質——偏見大過證明價值、只證明品格／影響唔證明知情、與爭議無關，分清楚先揀。";
+  else if(h.indexOf("宣判確認")>=0)t="原則：宣判前對照求情逐項裁定、刑罰同賠償安排係咪一致；唔一致可以返回重新考慮，確認後先正式宣判計分。";
  }
  return t?'<div class="coach"><b>入門提示</b>　'+t+'</div>':""}
 function c2Score(part,got){if(!part)return;var mx=C2_PARTS[part][1];C2.parts[part]=Math.min(mx,(C2.parts[part]||0)+got)}
@@ -5470,21 +5506,21 @@ function c2Attr(d){if(!d)return;for(var k in d)C2.attrDelta[k]=(C2.attrDelta[k]|
 function c2Exhibit(id){
  var g=c2G();
  var EX={
- p1:{code:"P-1",title:"直播片段、逐字稿及原稿",side:"pros",source:"直播平台保存紀錄",weight:1,correct:"full",
+ p1:{code:"P-1",title:"直播片段、逐字稿及原稿",side:"pros",source:"直播平台保存紀錄",weight:0.5,correct:"full",
   why:"證明林小晴當晚親口講過啲乜、原稿邊個寫、有冇批註",
   objection:"辯方：片段只證明佢講過，唔證明佢知係假，唔好俾控方當知情證據用。",
   reply:"控方：同意要結合其他證據，但講過啲乜係事實基礎，應該接納。",
   content:"逐字稿重點：林小晴含淚講「阿樂得7歲，手術費仲差80萬，籌得嘅錢全數用喺阿樂手術同康復」；直播兩小時，捐款不斷上升，佢冇叫停。原稿由晴空傳媒職員撰寫，"+(g?"稿邊有林小晴手寫批註：「喊位加長，提多兩次手術費」。":"稿邊只有何偉強簽名，冇林小晴批註。"),
   proves:"證明佢親口作出慈善承諾"+(g?"，而且親自改過稿、加強煽情位。":"；原稿唔係佢寫，冇佢批註。"),
   notProves:"單靠片段，唔證明佢知故事係假。"},
- p2:{code:"P-2",title:"平台捐款及抽成紀錄",side:"pros",source:"直播平台結算系統",weight:1,correct:"full",
+ p2:{code:"P-2",title:"平台捐款及抽成紀錄",side:"pros",source:"直播平台結算系統",weight:0.5,correct:"full",
   why:"證明捐款總額、抽成同入公司戶口嘅金額",
   objection:"辯方：金額冇爭議，但紀錄唔顯示林小晴知情。",
   reply:"控方：金額係本案基礎事實，先要確立。",
   content:"捐款人3,800人，總額2,400,000元；平台抽成10%即240,000元；3月17日2,160,000元轉入晴空傳媒公司戶口。",
   proves:"證明公眾真金白銀捐出2,400,000元，2,160,000元入咗公司戶口。",
   notProves:"唔證明邊個攞咗啲錢，亦唔證明林小晴知情。"},
- p3:{code:"D-1",title:"公司戶口入帳及轉帳紀錄",side:"def",source:"晴空傳媒帳目及銀行紀錄",weight:3,correct:"full",
+ p3:{code:"D-1",title:"公司戶口入帳及轉帳紀錄",side:"def",source:"晴空傳媒帳目及銀行紀錄",weight:2,correct:"full",
   why:"辯方呈交，證明捐款入公司戶口之後點樣轉出、邊個攞大份",
   objection:"控方：紀錄同時顯示林小晴收過錢，辯方唔可以只揀有利部分。",
   reply:"辯方：全份呈堂，法庭自己睇齊所有轉帳，正係我哋意思。",
@@ -5492,7 +5528,7 @@ function c2Exhibit(id){
    :"3月17日入帳2,160,000元。3月18至20日轉出：何偉強私人戶口1,830,000元；林小晴戶口30,000元，備註「出場費」；公司戶口留300,000元。三筆合共2,160,000元。",
   proves:g?"證明林小晴分到400,000元「分紅」，唔係固定出場費。":"證明大份錢去咗何偉強度，林小晴只收到30,000元出場費。",
   notProves:"單靠轉帳，唔證明佢收款時知唔知錢嘅來源係假慈善，要結合訊息同合約睇。"},
- p4:{code:"P-3",title:"何偉強與林小晴的訊息紀錄",side:"pros",source:"警方依法取得的手機紀錄",weight:4,correct:"full",
+ p4:{code:"P-3",title:"何偉強與林小晴的訊息紀錄",side:"pros",source:"警方依法取得的手機紀錄",weight:2.5,correct:"full",
   why:"證明直播前兩人點樣溝通、林小晴知唔知相片同故事有問題",
   objection:"辯方：訊息要睇全段，唔可以斷章取義。",
   reply:"控方：全段呈堂，連直播前後一齊睇。",
@@ -5500,28 +5536,28 @@ function c2Exhibit(id){
    :"3月12日林小晴：「阿樂啲資料係咪核實過？我唔想呃粉絲。」何偉強傳來醫院證明相片：「公司核實咗，證明喺度，你照稿講就得，捐款公司會交去醫院。」林小晴：「好，咁我放心。記住要全數俾阿樂。」",
   proves:g?"證明佢直播前已知相片有問題，仲問自己分幾多。":"證明佢直播前主動問過真假，係何偉強俾假證明呃埋佢。",
   notProves:g?"訊息冇明講「呃錢」二字，要結合分紅同改稿一齊判斷。":"訊息唔排除佢之後知情，要結合收款金額一齊判斷。"},
- p5:{code:"P-4",title:"「阿樂」相片來源比對",side:"pros",source:"警方逆向搜尋及梁太提供原相",weight:1,correct:"full",
+ p5:{code:"P-4",title:"「阿樂」相片來源比對",side:"pros",source:"警方逆向搜尋及梁太提供原相",weight:0.5,correct:"full",
   why:"證明直播用嘅相片係三年前舊相，唔係而家等手術嘅小朋友",
   objection:"辯方：相片係假，辯方唔爭議；爭議係邊個知。",
   reply:"控方：先確立故事係假，先至討論邊個知。",
   content:"直播相片與三年前真慈善活動相片完全相同：相中人係阿朗，當時7歲，而家10歲，已康復。梁太冇授權今次籌款，冇收過任何錢。",
   proves:"證明慈善故事係假，公眾被誤導捐款。",
   notProves:"唔證明林小晴知相片係舊相。"},
- p6:{code:"P-5",title:"慈善直播申報表及醫院證明",side:"pros",source:"直播平台審批檔案",weight:1,correct:"full",
+ p6:{code:"P-5",title:"慈善直播申報表及醫院證明",side:"pros",source:"直播平台審批檔案",weight:0.5,correct:"full",
   why:"證明邊個向平台申報、邊個簽署、醫院證明真假",
   objection:"辯方：申報表唔係林小晴簽，控方唔好暗示佢經手。",
   reply:"控方：邊個簽，正係要法庭睇清楚。",
   content:"申報表由何偉強簽署提交，附醫院證明；警方核實醫院證明係偽造，醫院冇阿樂呢個病人。申報表冇林小晴簽名。",
   proves:"證明造假文件由何偉強經手簽署，平台按申報批准直播。",
   notProves:"唔證明林小晴有冇睇過申報表、知唔知證明係假。"},
- p7:{code:"P-6",title:"陳太捐款收據",side:"pros",source:"平台捐款收據",weight:1,correct:"full",
+ p7:{code:"P-6",title:"陳太捐款收據",side:"pros",source:"平台捐款收據",weight:0.5,correct:"full",
   why:"證明陳太真係捐咗50,000元，唔係口講",
   objection:"辯方：捐款屬實冇爭議，但陳太嘅感受唔證明被告知情。",
   reply:"控方：損失要具體證明，唔係齋講數字。",
   content:"3月14日晚9時12分，陳太經平台捐款50,000元，收據註明「阿樂手術費」。陳太月入靠退休金，50,000元係佢積蓄一部分。",
   proves:"證明有真實捐款人受損失。",
   notProves:"唔證明林小晴知故事係假。"},
- p8:{code:"P-7",title:"兩年前護膚品投訴紀錄",side:"pros",source:"消費者投訴紀錄",weight:4,correct:"reject",partial:["limited"],
+ p8:{code:"P-7",title:"兩年前護膚品投訴紀錄",side:"pros",source:"消費者投訴紀錄",weight:2,correct:"reject",partial:["limited"],
   why:"控方指林小晴兩年前賣護膚品誇大功效被投訴，證明佢慣性誤導粉絲",
   objection:"辯方強烈反對：投訴未定罪、已退款和解，同今次慈善知情無關；接納只會令法庭先入為主，偏見大過證明價值。",
   reply:"控方：唔係證明佢今次有罪，係證明佢明知粉絲信佢、講嘢要負責任。",
@@ -5529,7 +5565,7 @@ function c2Exhibit(id){
   limitedContent:"（有限度接納，細節已遮蔽）只顯示：兩年前曾有護膚品誇大功效投訴，之後退款和解，冇檢控，冇定罪。",
   proves:"只證明佢曾被投訴誇大功效，之後退款和解。",
   notProves:"唔證明佢今次知慈善故事係假；未定罪投訴唔可以當案底用。"},
- d1:{code:"D-2",title:"林小晴出場費合約",side:"def",source:"晴空傳媒合約檔案",weight:1,correct:"full",
+ d1:{code:"D-2",title:"林小晴出場費合約",side:"def",source:"晴空傳媒合約檔案",weight:0.5,correct:"full",
   why:"辯方呈交，證明林小晴報酬點樣約定",
   objection:"控方：合約條款要睇全份，唔可以只睇金額。",
   reply:"辯方：全份呈堂。",
@@ -5537,7 +5573,7 @@ function c2Exhibit(id){
    :"3月10日簽署：固定出場費30,000元，「不涉及捐款分成，捐款由公司全數轉交受助人」。直播前已簽，金額同後來入帳30,000元吻合。",
   proves:g?"證明除30,000元出場費外，仲有另行協議嘅分成安排。":"證明佢報酬係直播前定死嘅固定出場費，同捐款金額無關。",
   notProves:g?"合約冇寫分成係嚟自捐款，要結合400,000元備註同訊息睇。":"合約唔排除佢私下另有協議，要結合帳目睇有冇其他收款。"},
- d2:{code:"D-3",title:"林小晴義工服務紀錄",side:"def",source:"社區義工團紀錄",weight:3,correct:"limited",partial:["reject"],
+ d2:{code:"D-3",title:"林小晴義工服務紀錄",side:"def",source:"社區義工團紀錄",weight:1.5,correct:"limited",partial:["reject"],
   why:"辯方呈交，證明林小晴三年來探訪獨居長者，品格良好",
   objection:"控方：做好事唔證明今次唔知情；如果接納，唔可以當知情問題嘅證據。",
   reply:"辯方：品格同量刑有關，請法庭有限度考慮。",
@@ -5545,6 +5581,30 @@ function c2Exhibit(id){
   limitedContent:"（有限度接納）只按品格／量刑目的考慮：三年來每月探訪獨居長者，有義工團紀錄；唔用嚟證明今次知唔知情。",
   proves:"證明佢長期做義工，品格方面有紀錄。",
   notProves:"唔證明佢今次知唔知慈善故事係假；品格好唔等於冇做過，品格差亦唔等於有做過。"}};
+ /* 拒絕／有限度裁定理由（同案件一：裁定要講理由，理由對應證物性質先計分）：
+    每件 [最佳理由, 可接受理由]；揀錯理由判詞基礎受影響，上訴會提。 */
+ var REASONS={
+  p1:{reject:["片段只證明講過乜、唔證明知情，證明範圍太窄","與知情爭議關係間接"],
+      limited:["只證明親口承諾同原稿批註，唔證明知情","煽情片段偏見需遮蔽"]},
+  p2:{reject:["金額冇爭議，唔使呈堂","紀錄唔顯示邊個知情"],
+      limited:["只證明總額同入帳金額，唔證明知情同分配","抽成細節與爭議無關需遮蔽"]},
+  p3:{reject:["轉帳紀錄唔直接證明收款時知情","帳目細節偏見大於證明價值"],
+      limited:["只證明收款金額同備註，知情要結合訊息同合約","無關轉帳細節需遮蔽"]},
+  p4:{reject:["訊息可能斷章取義，未睇全段唔公平","私人訊息偏見大於證明價值"],
+      limited:["只證明直播前溝通內容，唔單獨定案，要結合帳目","無關私人對話需遮蔽"]},
+  p5:{reject:["相片係假冇爭議，唔使呈堂","只證明故事假、唔證明邊個知"],
+      limited:["只證明相片來源同故事屬假，唔證明邊個知情","小朋友相片細節需遮蔽保護私隱"]},
+  p6:{reject:["申報表唔係被告簽，與被告無關","偽造證明偏見大於證明價值"],
+      limited:["只證明邊個簽署申報同證明真假，唔證明被告睇過","申報細節與知情無關需遮蔽"]},
+  p7:{reject:["捐款屬實冇爭議，感受唔證明知情","個人損失細節偏見大於證明價值"],
+      limited:["只證明真實損失，唔證明被告知情","個人財務細節需遮蔽"]},
+  p8:{reject:["未定罪舊投訴偏見大於證明價值","與今次知情爭議無關"],
+      limited:["只顯示曾有投訴、退款和解、冇定罪，細節遮蔽","只作背景參考，唔證明今次知情"]},
+  d1:{reject:["合約只證明報酬約定、唔證明知情","合約細節與爭議無關"],
+      limited:["只證明報酬約定，唔排除私下另有協議","無關合約條款需遮蔽"]},
+  d2:{reject:["只證明品格，唔證明今次知唔知情","品格證據偏見大於證明價值"],
+      limited:["只按品格／量刑目的考慮，唔證明知情","義工細節與知情無關需遮蔽"]}};
+ Object.keys(REASONS).forEach(function(k){if(EX[k])EX[k].reasons=REASONS[k]});
  var TYPES={p1:"直播紀錄",p2:"平台結算紀錄",p3:"銀行紀錄",p4:"訊息紀錄",p5:"相片比對",p6:"申報文件",p7:"捐款收據",p8:"投訴紀錄",d1:"合約",d2:"義工紀錄"};
  if(EX[id])EX[id].type=TYPES[id]||"文件";
  return EX[id]}
@@ -5556,16 +5616,50 @@ function c2Tender(id){var ex=c2Exhibit(id),law=ex.side==="pros"?"控方律師 �
   {s:"speech",who:opp,role:"反對理由",cls:"qa-object",text:ex.objection},
   {s:"speech",who:law,role:"回應反對",cls:ex.side==="pros"?"":"def-side",text:ex.reply},
   {s:"ex",id:id}]}
+/* 律師異議裁定（同案件一反對裁決）：問題→異議理由→對方回應→法官裁定。
+   成立：問題剔除，律師改問親身所知／逐項問題；不成立：證人須回答原問題。
+   裁定即時影響證人冷靜度同可信度，錯裁記入上訴理由。 */
+function c2Objection(o){
+ var w=C2_WIT[o.wit];
+ function opt(kind){
+  var right=o.correct===kind,fx=kind==="sustain"?o.fxSustain:o.fxOverrule;
+  return {label:kind==="sustain"?"異議成立：剔除問題，律師改問":"異議不成立：證人須回答問題",
+   sub:kind==="sustain"?"原問題唔列入考慮，律師要改問親身所知／逐項問題。":"答案列入考慮，法庭按證明範圍衡量份量。",
+   got:right?1:0,part:"exhibits",act:"objection:"+kind+":"+o.wit,
+   flag:kind==="overrule"?o.overruleFlag:null,
+   fx:fx?{wit:o.wit,comp:fx.comp,cred:fx.cred,label:fx.label}:null,
+   attr:right?{prudence:1,dignity:1}:{naivety:1,decisiveness:-1},
+   fb:o.explain+(right?"":" 本次裁定同原則相反，上訴可能提出。"),
+   answer:kind==="sustain"
+    ?{qby:o.qby+" · 改問",q:o.answerSustain.q,aby:w.name+" · "+w.rel,a:o.answerSustain.a}
+    :{qby:o.qby,q:o.q,aby:w.name+" · "+w.rel,a:o.answerOverrule.a,answerOnly:true}}}
+ return [{s:"objq",qby:o.qby,q:o.q,cls:o.qcls||"lawyer"},
+  {s:"speech",who:o.groundBy,role:"提出異議",cls:"qa-object",text:o.ground},
+  {s:"speech",who:o.replyBy,role:"回應異議",cls:o.replyCls||"",text:o.reply},
+  {s:"dec",head:"異議裁定："+w.name+"作供時",
+   sub:"上面已按次序聽完：律師問題、異議理由、對方回應。而家裁定異議成立定不成立。",
+   opts:[opt("sustain"),opt("overrule")]}]}
 function c2WitBeats(id){
  var g=c2G(),w=C2_WIT[id],B=[];
  B.push({s:"witcard",id:id});
- function qa(qby,q,aby,a,cls){B.push({s:"qa",qby:qby,q:q,aby:aby,a:a,cls:cls||"lawyer"})}
+ function qa(qby,q,aby,a,cls,fx){B.push({s:"qa",qby:qby,q:q,aby:aby,a:a,cls:cls||"lawyer",fx:fx||null})}
  function sp(who,role,text,cls){B.push({s:"speech",who:who,role:role,text:text,cls:cls||""})}
  var P="控方律師 黃敏儀",D="辯方律師 劉家俊";
  if(id==="fan"){
   qa(P+" · 主問","陳太，你點解會睇3月14日晚嘅直播，又捐咗幾多？","陳太 · 粉絲代表","我跟咗小晴三年，嗰晚佢喊住講阿樂等手術費，我諗起自己個孫，一時心軟，捐咗50,000元，係我退休積蓄一部分。");
   B=B.concat(c2Tender("p7"));
   qa(D+" · 盤問","陳太，直播入面，林小晴有冇親口同你保證啲錢一定去到阿樂度？","陳太 · 粉絲代表","佢講「全數用喺阿樂手術同康復」，我先信。至於佢知唔知係假，我唔知，我只知我啲錢唔見咗。","deflawyer");
+  B=B.concat(c2Objection({wit:"fan",qby:P+" · 覆問",
+   q:"陳太，林小晴喊住講嗰陣，係咪擺明演戲呃你感情？",
+   groundBy:D,ground:"反對：要求證人猜測被告內心同演技，超出陳太親身所知；佢只可以講自己聽到乜、點解捐款。",
+   replyBy:P,reply:"控方：陳太係捐款人，佢點感受直播氣氛，同受誤導有關。",replyCls:"",
+   correct:"sustain",
+   explain:"反對成立：感受可以講，猜測被告係咪演戲唔可以。改問親身所知，先係證據。",
+   answerSustain:{q:"陳太，你當晚聽到邊句說話，先決定捐款？",
+    a:"佢講「全數用喺阿樂手術同康復」，又喊住講手術費差80萬。我聽到呢啲，先捐咗50,000元。"},
+   answerOverrule:{a:"我覺得佢係演戲囉，喊得咁勁，邊有咁啱……但佢心入面諗乜，我真係唔知。"},
+   fxSustain:{comp:3,cred:2,label:"異議成立後改問親身所知，交代清楚"},
+   fxOverrule:{comp:-6,cred:-4,label:"被要求猜測被告內心，證供變成推測"}}));
   qa(P+" · 覆問","如果當晚有人話你知阿樂相片係舊相，你仲會唔會捐？","陳太 · 粉絲代表","梗係唔會。我捐係因為信個故事，唔係信間公司。");
  }
  if(id==="platform"){
@@ -5574,6 +5668,17 @@ function c2WitBeats(id){
   qa(P+" · 主問","慈善直播要申報受助人資料。邊個申報、邊個簽名？","周小姐 · 平台職員","申報表由何偉強簽署，附醫院證明。平台按申報批准。林小晴冇喺申報表簽名。");
   B=B.concat(c2Tender("p6"));
   qa(D+" · 盤問","平台有冇核實醫院證明真假？林小晴有冇參與申報？","周小姐 · 平台職員","平台只做形式審查，冇打去醫院核實，呢點平台有責任。申報過程我哋只同何偉強聯絡，冇接觸過林小晴。","deflawyer");
+  B=B.concat(c2Objection({wit:"platform",qby:P+" · 主問",
+   q:"周小姐，按平台紀錄，申報過程有冇接觸過林小晴本人？",
+   groundBy:D,ground:"反對：申報表邊個簽已經交代，問題重複，亦暗示被告冇參與申報就冇責任。",
+   replyBy:P,reply:"控方：邊個經手申報係爭議事實，證人按紀錄回答，責任由法庭判斷。",
+   correct:"overrule",
+   explain:"反對不成立：問題問紀錄事實，唔係法律結論。證人回答後法庭再衡量份量，唔等於被告冇責任。",
+   answerSustain:{q:"周小姐，平台申報嗰陣同邊個聯絡？",
+    a:"只同何偉強聯絡，申報表都係佢簽。"},
+   answerOverrule:{a:"冇。申報、補文件都係同何偉強聯絡，平台冇接觸過林小晴本人；但直播出面講嘅係佢，責任點分我唔可以講。"},
+   fxSustain:{comp:3,cred:0,label:""},
+   fxOverrule:{comp:-3,cred:4,label:"按平台紀錄回答，並分清責任由法庭判斷"}}));
   if(C2.diff==="expert")qa(P+" · 主問","申報目標係手術費差80萬元，最後籌到2,400,000元，超出三倍。平台點解冇停、冇上限？","周小姐 · 平台職員","申報表寫籌款目標80萬元，但系統冇設上限，捐款即時入帳；平台只做結算，冇機制中途截停。呢個係平台漏洞；平台冇停，唔等於主播冇責任出聲。");
   qa(P+" · 主問","直播片段同原稿，平台有冇保存？","周小姐 · 平台職員","有。片段、逐字稿同上載原稿都有保存，今日呈堂。");
   B=B.concat(c2Tender("p1"));
@@ -5591,6 +5696,18 @@ function c2WitBeats(id){
   qa(D+" · 盤問","何先生，你自己另案被控，今日指證林小晴，對你有咩好處？申報表邊個簽？醫院證明邊個整？","何偉強 · 經理人",
    g?"我認我有份，唔係推卸。申報表我簽，證明我叫人整；但小晴知情，訊息同分紅都證明到，唔係我一個人嘅事。"
     :"申報表我簽，證明我整，呢啲我認。但佢係主播，冇佢出面邊有人捐？責任唔應該我一個人孭。","deflawyer");
+  B=B.concat(c2Objection({wit:"manager",qby:D+" · 盤問",qcls:"deflawyer",
+   q:"何先生，你今日指證林小晴，係咪為咗自己另案判輕啲，先將責任推俾佢？",
+   groundBy:P,ground:"反對：問題攻擊證人動機，唔公平；何先生已經承認自己有份。",
+   replyBy:D,reply:"辯方：佢另案被控，指證被告對佢有利，動機同可信度正係盤問要查嘅。",replyCls:"def-side",
+   correct:"overrule",
+   explain:"反對不成立：盤問可以查證人動機同偏頗，法庭聽完再衡量可信度；同無關人身攻擊唔同。",
+   answerSustain:{q:"何先生，你今日作供，有冇人承諾過你任何好處？",
+    a:"冇人承諾過。我講嘅係事實，信唔信由法庭判斷。"},
+   answerOverrule:{a:g?"我承認我有份，唔係推卸。指證佢唔會令我判輕啲，訊息同分紅都喺度，唔係我口講。"
+    :"……我係想責任唔好我一個人孭。佢出面呼籲，冇佢冇人捐。至於判輕啲，我冇同任何人傾過。"},
+   fxSustain:{comp:3,cred:-2,label:"異議成立，指證動機未查清"},
+   fxOverrule:{comp:-6,cred:g?-3:-10,label:"動機盤問下交代指證原因，可信度受影響"}}));
   qa(P+" · 覆問","捐款2,160,000元入公司戶口之後，點樣分配？","何偉強 · 經理人",
    g?"我攞1,500,000元，小晴400,000元分紅，公司留260,000元。數目帳目有齊。"
     :"我攞1,830,000元，公司留300,000元，小晴30,000元出場費。佢嗰份少，唔代表佢唔知。");
@@ -5630,6 +5747,17 @@ function c2WitBeats(id){
   qa(P+" · 盤問","林小晴有冇問過你啲錢點分？","吳先生 · 公司會計",
    g?"有。3月19日佢傳訊息問我：「我嗰份分紅幾時入？」第二日400,000元就入咗佢戶口，備註「慈善直播分紅」。"
     :"冇。佢只喺3月10日問過出場費合約幾時簽，之後冇問過捐款去向。30,000元出場費係跟合約出，唔係分紅。");
+  B=B.concat(c2Objection({wit:"accountant",qby:P+" · 盤問",
+   q:"吳先生，你入帳寫「慈善項目收入」、按何偉強指示轉帳、覺得唔妥又冇出聲，係咪即係你同何偉強一齊呃捐款人？",
+   groundBy:D,ground:"反對：複合問題，一次過塞三件事加一個結論，證人冇辦法逐項回答。",
+   replyBy:P,reply:"控方：三件事都係帳目事實，證人可以逐項否認。",
+   correct:"sustain",
+   explain:"反對成立：複合問題令答案含糊，要拆開逐項問，法庭先分得清邊項屬實。",
+   answerSustain:{q:"吳先生，你覺得入帳用字唔妥嗰陣，點解冇出聲？",
+    a:"我驚冇咗份工。何偉強係老闆，佢叫寫乜我就寫乜，冇諗過捐款人。呢點我承認係我唔啱。"},
+   answerOverrule:{a:"我冇呃人……入帳係何偉強叫，轉帳係佢定，我冇出聲係我唔啱，但唔係我策劃。"},
+   fxSustain:{comp:3,cred:2,label:"拆開問題後逐項承認，交代清楚"},
+   fxOverrule:{comp:-7,cred:-4,label:"複合問題下答案含糊"}}));
   if(C2.diff==="expert")qa(P+" · 盤問","入帳寫「慈善項目收入」，同申報「全數轉交受助人」矛盾。邊個叫你咁寫？","吳先生 · 公司會計","何偉強。正常應該寫代收捐款，我寫嗰陣覺得唔妥，但冇出聲。林小晴冇叫我改過帳目用字。");
   qa(D+" · 覆問","公司留低嗰筆錢，係咩用途？","吳先生 · 公司會計",
    g?"260,000元留喺公司戶口，何偉強話係「行政費」，冇單據支持。警方已凍結公司戶口餘額。"
@@ -5647,11 +5775,34 @@ function c2WitBeats(id){
   qa(P+" · 盤問","直播話手術費差80萬，最後籌到2,400,000元，超出三倍。你點解冇叫停、冇問啲錢去邊？","林小晴 · 被告",
    g?"當晚捐款升得好快，我……我諗住公司會處理，冇出聲叫停。事後我都冇問何偉強啲錢去邊。"
     :"我當時以為多出嘅錢會做康復基金，稿都寫全數用喺阿樂身上。我問過何偉強，佢話公司會交去醫院，我信咗。呢點我疏忽，但我冇呃人。");
+  B=B.concat(c2Objection({wit:"defendant2",qby:P+" · 盤問",
+   q:"林小晴，你兩年前賣護膚品誇大功效被投訴，今次係咪故技重施呃粉絲？",
+   groundBy:D,ground:"反對：兩年前投訴未定罪、已退款和解，同今次知情無關；問題只係要法庭先入為主。",
+   replyBy:P,reply:"控方：問題顯示被告明知粉絲信佢、講嘢要負責任，同今次手法有關。",
+   correct:"sustain",overruleFlag:"oldQuestion",
+   explain:"反對成立：未定罪舊投訴唔證明今次知情，偏見大過證明價值；要問就問今次事實。",
+   answerSustain:{q:"林小晴，今次直播之前，你有冇親自核實阿樂資料？",
+    a:g?"我……冇親自打去醫院核實，稿係公司俾我，我照讀。"
+      :"我問過何偉強，佢傳醫院證明俾我；但我冇親自打去醫院，呢點我疏忽。"},
+   answerOverrule:{a:"嗰次係品牌誇大，已經退款，冇定罪。今次唔同，唔好將兩件事撈埋。"},
+   fxSustain:{comp:3,cred:g?-4:2,label:"改問今次核實經過"},
+   fxOverrule:{comp:-7,cred:-5,label:"未定罪舊投訴入庭，偏見影響衡量"}}));
   B=B.concat(c2Tender("d2"));
   qa(D+" · 覆問","你有咩想同捐款人講？","林小晴 · 被告",
    g?"我對唔住陳太同所有捐款人。無論法庭點判，我都唔應該收嗰400,000元。"
     :"我對唔住陳太，我冇核實清楚就出面呼籲，令大家損失。但我真係唔知故事係假，知嘅話我唔會做。","deflawyer");
  }
+ /* 對質升跌：盤問下承認／分清範圍，可信度同冷靜度即時變，理由記低 */
+ var FX=[
+  ["有冇親口同你保證",-4,3,"盤問下分清親耳聽到同知情推測"],
+  ["有冇授權任何人用阿朗相片",-4,5,"交代冇授權、冇收錢，範圍清楚"],
+  ["申報表邊個簽？醫院證明邊個整",-6,g?-4:-8,"盤問下承認申報同偽造證明由佢經手"],
+  ["除訊息同帳目，有冇其他證據直接證明",-2,4,"分清直接證據同推論"],
+  ["有冇親眼見過林小晴策劃造假",-5,-8,"承認報道只靠留言，冇親眼見知情"],
+  ["邊個指示你做",-2,3,"承認帳目指示全部嚟自何偉強"],
+  ["你收咗幾多錢？點解",-6,g?-8:6,"收款金額同理由交代，與帳目對照"] ];
+ B.forEach(function(b){if(b.s!=="qa")return;
+  FX.forEach(function(f){if(b.q.indexOf(f[0])>=0)b.fx={wit:id,comp:f[1],cred:f[2],label:f[3]}})});
  return B}
 function c2JudgeQ(id,asked){
  asked=asked||[];
@@ -5746,7 +5897,9 @@ function c2RecallBeats(id){var g=c2G(),w=C2_WIT[id];
      :"唔齊。造假文件、申報、收款大份都指向何偉強；林小晴嗰邊係固定出場費、問過真假、事後退錢。"],
    ["捐款人退款，邊個負責？","凍結款項"+c2Frozen()+"，平台有3,800名捐款人紀錄，等法庭指示就可以啟動退還。"]]};
  return [{s:"sys",text:"重召"+w.name+"（"+w.rel+"），就金額同知情問題對質。"}]
-  .concat((R[id]||[]).map(function(q){return {s:"qa",qby:"法官 · 重召提問",q:q[0],aby:w.name+" · "+w.rel,a:q[1],cls:"judge"}}))}
+  .concat((R[id]||[]).map(function(q,i){return {s:"qa",qby:"法官 · 重召提問",q:q[0],aby:w.name+" · "+w.rel,a:q[1],cls:"judge",
+   fx:i===0?{wit:id,comp:-5,cred:id==="manager"?(g?-2:-8):4,
+    label:id==="manager"?"重召對質金額同講法":"重召對質，交代與紀錄對照"}:null}}))}
 function c2ClosingBeats(){var g=c2G(),p1ok=C2.ex.p1==="full"||C2.ex.p1==="limited";return [
  {s:"speech",who:"控方律師 黃敏儀",role:"結案陳詞",cls:"",
   text:g?"法官閣下，訊息提舊相、"+(p1ok?"原稿批註加強煽情、":"")+"400,000元分紅、問會計幾時入帳——證據指向同一結論：林小晴知情，仲分咗錢。何偉強證供有動機，但唔使靠佢，文件已經講晒。請判罪名成立。"
@@ -5774,9 +5927,73 @@ function c2ClosingBeats(){var g=c2G(),p1ok=C2.ex.p1==="full"||C2.ex.p1==="limite
   sub:"爭議只有一個：佢直播時知唔知慈善故事係假。故事係假已經確立；要判有罪，控方證據要排除合理疑點證明佢知情。",
   opts:[
    {label:"罪名成立",sub:"證據證明佢知情參與呃捐款",act:"verdict:guilty",
-    got:g?40:0,part:"verdict",attr:g?{prudence:3,decisiveness:2}:{naivety:4,prudence:-3}},
+    got:g?32:0,part:"verdict",attr:g?{prudence:3,decisiveness:2}:{naivety:4,prudence:-3}},
    {label:"罪名不成立",sub:"知情證據不足，或者證據顯示佢都被經理人呃",act:"verdict:innocent",
-    got:g?0:40,part:"verdict",attr:g?{naivety:3,prudence:-2}:{prudence:3,decisiveness:2}}]}]}
+    got:g?0:32,part:"verdict",attr:g?{naivety:3,prudence:-2}:{prudence:3,decisiveness:2}}]}]}
+/* 裁決理由選擇計分（同案件一判詞寫法）：理由只可引用已呈堂證物，
+   互相印證嘅理由最穩；靠單一有動機證人、輿論、品格嘅理由企唔穩，
+   寫入判詞後上訴會逐項提出。 */
+function c2ReasoningBeat(){
+ var guilty=C2.verdict==="guilty";
+ var frag=guilty
+  ?[["p4","訊息顯示直播前溝通"],["p3","帳目顯示收款性質"],["d1","合約顯示分成安排"],["p1","原稿批註顯示親自改稿"]]
+  :[["p4","訊息顯示直播前問過真假"],["p3","帳目顯示收款去向"],["d1","合約顯示報酬約定"],["p6","申報表顯示造假文件經手人"]];
+ var admitted=frag.filter(function(f){return C2.ex[f[0]]==="full"||C2.ex[f[0]]==="limited"});
+ var bestScore=admitted.length>=3?8:admitted.length===2?6:admitted.length===1?4:3;
+ var bestText=admitted.length
+  ?"已呈堂證據互相印證："+admitted.map(function(f){return f[1]}).join("、")
+   +(guilty?"，指向知情參與，排除合理疑點":"，知情未排除合理疑點")
+  :(guilty?"按已作供證供整體衡量，知情推論排除合理疑點"
+          :"按已作供證供整體衡量，知情未排除合理疑點");
+ var opts=[
+  {label:bestText,got:bestScore,part:"verdict",act:"reasoning:best",
+   fb:"理由逐項對照已呈堂證據，判詞基礎穩固。",attr:{prudence:1}},
+  {label:guilty?"主要靠何偉強指證，佢講法同案情吻合"
+               :"主要靠林小晴自己否認，同佢義工品格紀錄",
+   got:4,part:"verdict",act:"reasoning:mid",
+   fb:guilty?"何偉強另案被控、有推卸動機，單靠佢指證唔夠，要文件印證。"
+            :"被告否認同品格都唔係知情證據，要對照文件同收款紀錄。"},
+  {label:guilty?"故事係假、被告係主播，佢冇可能唔知"
+               :"被告睇落唔似會呃粉絲，應該係俾人利用",
+   got:2,part:"verdict",act:"reasoning:weak",
+   fb:"呢個係推論跳躍／印象判斷，冇逐項對照證據，判詞理由薄弱。"},
+  {label:guilty?"輿論一面倒，舊投訴亦顯示佢慣性誤導粉絲"
+               :"無案底又做義工，所以一定唔知情；何偉強一個人孭晒就夠",
+   got:0,part:"verdict",act:"reasoning:flawed",flag:"reasoningFlawed",
+   fb:"輿論、未定罪舊投訴、品格都唔證明知情。用呢啲做裁決理由，上訴會推翻判詞基礎。",
+   attr:{naivety:2,prudence:-1}}];
+ return {s:"dec",head:"裁決理由：點解咁判？",
+  sub:"裁決已定，而家揀寫入判詞嘅主要理由。理由只可引用已呈堂證據；理由企唔穩，上訴會提出。",
+  opts:shuffle(opts)}}
+function c2MitigationAccepted(){
+ var r=C2.mitigationRulings||{};
+ return ["record","volunteer","public","compensation"].filter(function(k){return r[k]==="accept"}).length}
+function c2SentenceBeat(){
+ var acc=c2MitigationAccepted();
+ return {s:"dec",head:"量刑：判咩刑罰？",
+  sub:"詐騙涉款2,400,000元，利用病童故事，3,800人受害；求情逐項裁定採納 "+acc+"／4 項。"
+   +"揀完刑罰同賠償安排，宣判確認先正式宣判；確認前可返回修改。",
+  opts:["監禁12個月","監禁18個月","監禁6個月","監禁2年","社會服務令","罰款"].map(function(x){
+   return {label:x==="罰款"?"罰款了事":x,got:0,part:"sentence",act:"sentence:"+x}})}}
+function c2CompBeat(){
+ var g=c2G();
+ return {s:"dec",head:"賠償安排點處理？",
+  sub:g?"林小晴分到400,000元分紅未退回；凍結款項"+c2Frozen()+"；平台有3,800名捐款人紀錄。"
+        :"林小晴已退回30,000元出場費交警方；凍結款項"+c2Frozen()+"；平台有3,800名捐款人紀錄。",
+  opts:[
+   {label:g?"命令退回400,000元分紅入賠償基金，凍結款項按平台紀錄退還捐款人"
+           :"確認30,000元退回款項入賠償基金，凍結款項按平台紀錄退還捐款人",
+    got:0,part:"sentence",act:"comp:best"},
+   {label:"只處理凍結款項退還，唔命令被告退回所得",got:0,part:"sentence",act:"comp:mid"},
+   {label:"唔作賠償安排，捐款人自己追討",got:0,part:"sentence",act:"comp:none"}]}}
+function c2SentenceConfirmBeat(){
+ return {s:"dec",head:"宣判確認",
+  sub:"宣判前對照："+(c2MitigationText()||"求情未逐項裁定。")
+   +"刑罰："+(C2.pendingSentence||"未揀")+"。賠償安排："+(C2.compLabel||"未揀")
+   +"。確認後正式宣判並計分；唔一致可返回重新考慮量刑同賠償。",
+  opts:[
+   {label:"確認宣判",sub:"按上面刑罰同賠償安排正式宣判。",got:0,part:"sentence",act:"sentenceConfirm:yes",plain:true},
+   {label:"返回重新考慮量刑／賠償",sub:"未宣判、未計分，可重新揀刑罰同賠償安排。",got:0,part:"sentence",act:"sentenceConfirm:redo"}]}}
 function c2PostBeats(){var g=c2G();
  if(C2.verdict==="guilty")return [
   {s:"sys",text:"罪名成立。進入求情階段：辯方傳召人格證人，講述林小晴品格同背景。求情只影響量刑，唔影響定罪。"},
@@ -5792,52 +6009,28 @@ function c2PostBeats(){var g=c2G();
    "<li><b>輿論懲罰：</b>案發後被全網聲討，事業已毁。</li>"+
    "<li><b>加重因素（控方指出）：</b>涉款2,400,000元、利用病童故事、3,800名捐款人受害、陳太損失50,000元積蓄。</li></ul>"},
   {s:"dec",head:"求情逐項裁定（1／4）：無案底",sub:"逐項決定採納定不採納，量刑時會列明對照。求情只影響量刑，唔推翻定罪。",
-   opts:[{label:"採納：無案底，首次犯事",act:"mitigation:record:accept",attr:{compassion:1}},
-         {label:"不採納：無案底唔減輕本案嚴重性",act:"mitigation:record:reject"}]},
+   opts:[{label:"採納：無案底，首次犯事",got:1,part:"sentence",act:"mitigation:record:accept",attr:{compassion:1}},
+         {label:"不採納：無案底唔減輕本案嚴重性",got:0,part:"sentence",act:"mitigation:record:reject"}]},
   {s:"dec",head:"求情逐項裁定（2／4）：長期義工紀錄",sub:"三年探訪獨居長者，有義工團紀錄（D-3 只按品格／量刑目的考慮）。",
-   opts:[{label:"採納：長期義工，品格有紀錄",act:"mitigation:volunteer:accept",attr:{compassion:1}},
-         {label:"不採納：做好事唔抵銷呃捐款",act:"mitigation:volunteer:reject"}]},
+   opts:[{label:"採納：長期義工，品格有紀錄",got:1,part:"sentence",act:"mitigation:volunteer:accept",attr:{compassion:1}},
+         {label:"不採納：做好事唔抵銷呃捐款",got:0,part:"sentence",act:"mitigation:volunteer:reject"}]},
   {s:"dec",head:"求情逐項裁定（3／4）：輿論懲罰／事業已毁",sub:"案發後被全網聲討；輿論本身唔係證據，呢項只講個人後果。",
-   opts:[{label:"採納：已受輿論懲罰，事業已毁",act:"mitigation:public:accept",attr:{compassion:1}},
-         {label:"不採納：輿論後果唔係量刑因素",act:"mitigation:public:reject",attr:{prudence:1}}]},
+   opts:[{label:"採納：事業已毁屬個人後果（唔將輿論當證據）",got:1,part:"sentence",act:"mitigation:public:accept",attr:{compassion:1}},
+         {label:"不採納：輿論後果唔係量刑因素",got:0.5,part:"sentence",act:"mitigation:public:reject",attr:{prudence:1}}]},
   {s:"dec",head:"求情逐項裁定（4／4）：賠償意願",sub:g?"分到400,000元分紅未退回；願意退回先係賠償意願。":"已退回30,000元出場費交警方。",
    opts:[{label:g?"採納：願意退回400,000元分紅賠償捐款人":"採納：已退回30,000元出場費",
-          act:"mitigation:compensation:accept",attr:{compassion:1,prudence:1}},
-         {label:"不採納：賠償係應有之義，唔額外減刑",act:"mitigation:compensation:reject"}]},
+          got:1,part:"sentence",act:"mitigation:compensation:accept",attr:{compassion:1,prudence:1}},
+         {label:"不採納：賠償係應有之義，唔額外減刑",got:0.5,part:"sentence",act:"mitigation:compensation:reject"}]},
   {s:"dec",head:"求情因素點衡量？",sub:"求情影響量刑輕重，唔可以推翻定罪；加重因素亦要一併考慮。",
    opts:[
-    {label:"接納求情但有限度：無案底同義工紀錄減輕少少，涉款大同利用病童故事仍然嚴重",got:2,part:"sentence",attr:{compassion:1,prudence:1},
+    {label:"接納求情但有限度：無案底同義工紀錄減輕少少，涉款大同利用病童故事仍然嚴重",got:1,part:"sentence",attr:{compassion:1,prudence:1},
      fb:"平衡嘅衡量：求情有分量，但唔可以蓋過案情嚴重性。"},
     {label:"完全接納求情：佢本性善良，應該輕判了事",got:0,part:"sentence",attr:{naivety:2},
      fb:"品格好唔等於案情輕。2,400,000元同3,800名受害人，唔可以輕輕放過。"},
     {label:"完全唔理求情：呃捐款冇得求情",got:0,part:"sentence",attr:{compassion:-2},
      fb:"量刑要考慮個人背景，完全唔理求情，上訴會話量刑冇考慮求情因素。"}]},
-  {s:"dec",head:"量刑：判咩刑罰？",sub:"詐騙涉款2,400,000元，利用病童故事，3,800人受害；被告無案底，有義工紀錄。",
-   opts:[
-    {label:"監禁12個月",got:8,part:"sentence",act:"sentence:監禁12個月",attr:{decisiveness:1},
-     fb:"合比例：涉款大、手法卑劣，要監禁；無案底同求情令刑期唔去到最重。"},
-    {label:"監禁18個月",got:8,part:"sentence",act:"sentence:監禁18個月",attr:{decisiveness:1},
-     fb:"合比例範圍內，偏重但講得通：利用病童故事係加重因素。"},
-    {label:"監禁6個月",got:5,part:"sentence",act:"sentence:監禁6個月",
-     fb:"偏輕：2,400,000元詐騙只判6個月，難以反映嚴重性。"},
-    {label:"監禁2年",got:5,part:"sentence",act:"sentence:監禁2年",
-     fb:"偏重：無案底加求情因素，2年接近上限，上訴可能減刑。"},
-    {label:"社會服務令",got:2,part:"sentence",act:"sentence:社會服務令",
-     fb:"過輕：大額詐騙加利用病童故事，社會服務令唔足以反映嚴重性。"},
-    {label:"罰款了事",got:1,part:"sentence",act:"sentence:罰款",
-     fb:"過輕：罰款對呃捐款嘅人嚟講只係成本，冇阻嚇作用。"}]},
-  {s:"dec",head:"賠償安排點處理？",
-   sub:g?"林小晴分到400,000元分紅未退回；凍結款項"+c2Frozen()+"；平台有3,800名捐款人紀錄。"
-        :"林小晴已退回30,000元出場費交警方；凍結款項"+c2Frozen()+"；平台有3,800名捐款人紀錄。",
-   opts:[
-    {label:g?"命令退回400,000元分紅入賠償基金，凍結款項按平台紀錄退還捐款人"
-            :"確認30,000元退回款項入賠償基金，凍結款項按平台紀錄退還捐款人",
-     got:5,part:"sentence",attr:{prudence:1,compassion:1},
-     fb:"受害人攞返錢，先係最實際嘅公義。"},
-    {label:"只處理凍結款項退還，唔命令被告退回所得",got:3,part:"sentence",
-     fb:"捐款人攞返大部分，但被告所得冇處理，唔完整。"},
-    {label:"唔作賠償安排，捐款人自己追討",got:0,part:"sentence",attr:{compassion:-2},
-     fb:"3,800人逐個追討唔現實，法庭應該一併處理。"}]}];
+  c2SentenceBeat(),
+  c2CompBeat()];
  return [
   {s:"sys",text:"罪名不成立，林小晴當庭釋放。法庭要處理善後：經理人責任同捐款退還。"},
   {s:"dec",head:"善後安排點處理？",
@@ -5855,6 +6048,11 @@ function c2AppealBeats(){
  if(C2.flags.mediaFull){grounds.push("法庭全份接納輿論證供證明知情，標題同留言唔係證據");serious=true}
  if(C2.flags.oldFull){grounds.push("法庭全份接納兩年前未定罪投訴，偏見大過證明價值");serious=true}
  if(C2.flags.rejectedKey){grounds.push("法庭拒絕關鍵文件證據（訊息／帳目），裁決基礎唔完整");serious=true}
+ if(C2.flags.reasoningFlawed){grounds.push("判詞裁決理由以輿論／品格／未定罪舊投訴代替逐項證據對照，理由唔成立");serious=true}
+ if(C2.flags.oldQuestion){grounds.push("法庭容許盤問未定罪舊投訴（護膚品投訴），偏見入庭污染衡量");serious=true}
+ if((C2.objWrong||0)>=2){grounds.push("律師異議裁定錯誤 "+C2.objWrong+" 處（猜測／複合問題／動機盤問分際未分清），證供取捨受影響");serious=true}
+ else if((C2.objWrong||0)===1)grounds.push("一處律師異議裁定有爭議，但未足以推翻裁決基礎");
+ if(C2.flags.exReasonWrong)grounds.push("關鍵證物拒絕／有限度裁定理由唔對應證物性質，判詞基礎受質疑");
  var wrong=(C2.verdict==="guilty")!==c2G();
  if(wrong){grounds.push(C2.verdict==="guilty"
    ?"定罪證據不足：知情只靠推論，冇排除合理疑點"
@@ -5903,7 +6101,9 @@ function c2ApplyBeat(b){
  if(b.s==="witcard"){C2.current=b.id;C2.called[b.id]=true;
   c2Log("qa-card qa-system","證人身份牌","",false,{kind:"witcard",wit:b.id,whoId:c2Pid(b.id)})}
  else if(b.s==="speech")c2Speech(b.who,b.role,b.text,b.cls);
- else if(b.s==="qa")c2QA(b.qby,b.q,b.aby,b.a,b.cls);
+ else if(b.s==="qa"){c2QA(b.qby,b.q,b.aby,b.a,b.cls);
+  if(b.fx)c2Bump(b.fx.wit,b.fx.comp,b.fx.cred,b.fx.label)}
+ else if(b.s==="objq")c2Log("qa-card qa-q "+(b.cls||"lawyer"),b.qby,b.q,false,{kind:"qa-q",whoId:personIdFromWho(b.qby)});
  else if(b.s==="sys")c2Sys(b.text);
  else if(b.s==="news")c2Log("qa-card qa-summary","輿論（唔係證據）","<b>"+esc(b.title)+"</b><br>"+esc(b.text),true,{kind:"news",whoId:null});
  else if(b.s==="loghtml")c2Log(b.cls,b.tag,b.text,true,{kind:"loghtml",whoId:personIdFromWho(b.tag)})}
@@ -5959,13 +6159,17 @@ function c2Choose(i){
  if(o.judgeQ){C2.judgeQCount=(C2.judgeQCount||0)+1;if(C2.judgeQCount>8)got=0}
  c2Score(o.part,got);c2Attr(o.attr);
  if(o.flag)C2.flags[o.flag]=true;
- c2Log("qa-card qa-ruling","法官裁定",o.label,false,{kind:"ruling",whoId:"judge"});
+ if(!o.noLog)c2Log("qa-card qa-ruling","法官裁定",o.label,false,{kind:"ruling",whoId:"judge"});
  if(o.answer){
   var ans=o.answer;
   /* 疲勞：第三條起答案簡短（同案件一），休庭休息可回復 */
   var witId=o.act&&o.act.indexOf("judgeQ:")===0?o.act.split(":")[1]:null;
   if(witId&&c2BumpJudgeQ(witId))ans={qby:ans.qby,q:ans.q,aby:ans.aby,a:c2Shorten(ans.a)};
-  c2QA(ans.qby,ans.q,ans.aby,ans.a,"judge")}
+  if(witId)c2Bump(witId,-2,0);
+  if(ans.answerOnly)c2Log("qa-card qa-a"+(ans.aby.indexOf("林小晴")>=0?" defendant":""),
+   ans.aby,ans.a,false,{kind:"qa-a",whoId:personIdFromWho(ans.aby)});
+  else c2QA(ans.qby,ans.q,ans.aby,ans.a,"judge")}
+ if(o.fx)c2Bump(o.fx.wit,o.fx.comp,o.fx.cred,o.fx.label);
  if(o.fb)c2Fb(o.fb);
  if(o.act){
   var p=o.act.split(":");
@@ -5992,46 +6196,127 @@ function c2Choose(i){
    Object.keys(C2_WIT).forEach(function(id){var pp=c2Pid(id);
     C2.composure[pp]=Math.min(100,(C2.composure[pp]||C2_WIT[id].composure)+20);
     C2.judgeQByWit[pp]=0});
-   c2Sys("法庭批准休庭休息。復庭後證人冷靜度回升、疲勞回復；已拒絕證物內容唔會因休庭而取得。");
+   c2Sys("法庭批准休庭休息。復庭後證人冷靜度回升、疲勞回復（可信度按證供衡量，唔會因休息改變）；已拒絕證物內容唔會因休庭而取得。");
    C2.queue.unshift(c2RecallBreak());
-  }else if(p[0]==="confidence"){C2.confidence=p[1]}
+  }else if(p[0]==="objection"){
+   C2.objTotal=(C2.objTotal||0)+1;
+   if(got>=1)C2.objRight=(C2.objRight||0)+1;
+   else C2.objWrong=(C2.objWrong||0)+1;
+  }else if(p[0]==="exreason"){c2FinishExhibit(p[1],p[2],o.label,Number(p[3]));return}
+  else if(p[0]==="confidence"){C2.confidence=p[1]}
   else if(p[0]==="mitigation"){C2.mitigationRulings[p[1]]=p[2]}
   else if(p[0]==="verdict"){
    C2.verdict=p[1];gavel();
    c2Log("qa-card qa-ruling","裁決",p[1]==="guilty"?"罪名成立":"罪名不成立",false,{kind:"ruling",whoId:"judge"});
+   C2.queue=C2.queue.concat([c2ReasoningBeat()]);
+  }else if(p[0]==="reasoning"){
+   C2.verdictReason=o.label;C2.reasoningScore=got;
    C2.queue=C2.queue.concat(c2PostBeats());
-   C2.queue.push({s:"appealmark"});
-  }else if(p[0]==="sentence"){C2.sentence=p[1]}
+   if(C2.verdict!=="guilty")C2.queue.push({s:"appealmark"});
+  }else if(p[0]==="sentence"){C2.pendingSentence=p[1];C2.sentence=p[1]}
+  else if(p[0]==="comp"){
+   C2.pendingComp=p[1];C2.compLabel=o.label;
+   C2.queue.unshift(c2SentenceConfirmBeat());
+  }else if(p[0]==="sentenceConfirm"){
+   if(p[1]==="redo"){
+    C2.pendingSentence=null;C2.pendingComp=null;C2.compLabel=null;C2.sentence=null;
+    C2.queue=[c2SentenceBeat(),c2CompBeat()].concat(C2.queue);
+   }else{
+    var acc=c2MitigationAccepted();
+    var table=acc>=3
+     ?{"監禁12個月":6,"監禁18個月":4,"監禁6個月":3,"監禁2年":2,"社會服務令":1,"罰款":0}
+     :{"監禁18個月":6,"監禁12個月":4,"監禁2年":3,"監禁6個月":2,"社會服務令":1,"罰款":0};
+    var sScore=table[C2.pendingSentence]!=null?table[C2.pendingSentence]:0;
+    var cScore=C2.pendingComp==="best"?4:C2.pendingComp==="mid"?2:0;
+    c2Score("sentence",sScore+cScore);
+    C2.sentence=C2.pendingSentence;gavel();
+    if(C2.sentence&&C2.sentence.indexOf("監禁")===0)c2Attr({decisiveness:1});
+    if(C2.pendingComp==="best")c2Attr({prudence:1,compassion:1});
+    if(C2.pendingComp==="none")c2Attr({compassion:-2});
+    c2Sys("正式宣判：林小晴判處"+C2.sentence+"。"+(c2MitigationText()||"")
+     +"賠償安排："+(C2.compLabel||"未作安排")+"。");
+    c2Fb(sScore>=6?"量刑合比例：求情採納 "+acc+"／4 項，刑罰同求情裁定一致，涉款同手法嘅嚴重性亦有反映。"
+      :sScore>=3?"量刑偏離合比例範圍：求情採納 "+acc+"／4 項，刑罰同求情裁定／案情嚴重性未完全對應。"
+      :"量刑過輕或過重：大額詐騙加利用病童故事，刑罰要反映嚴重性，同時對照求情裁定。");
+    c2Fb(C2.pendingComp==="best"?"受害人攞返錢，先係最實際嘅公義。"
+      :C2.pendingComp==="mid"?"捐款人攞返大部分，但被告所得冇處理，唔完整。"
+      :"3,800人逐個追討唔現實，法庭應該一併處理。"
+       +((C2.mitigationRulings||{}).compensation==="accept"
+         ?"而且你啱啱採納咗賠償意願求情，宣判卻唔作賠償安排，前後不一致。":""));
+    C2.queue.push({s:"appealmark"});
+   }
+  }
   else if(p[0]==="appeal"){C2.appeal=p[1];C2.queue.push({s:"resultmark"})}
  }
  c2RevealNext();c2Save();render()}
-function c2ExChoose(mode){
- var b=C2.queue[0];if(!b||b.s!=="ex")return;
- var ex=c2Exhibit(b.id);C2.queue.shift();
- C2.ex[b.id]=mode;
- var got=mode===ex.correct?ex.weight:((ex.partial||[]).indexOf(mode)>=0?Math.ceil(ex.weight/2):0);
+function c2ExReasonBeat(id,mode){
+ var ex=c2Exhibit(id),pair=(ex.reasons&&ex.reasons[mode])||["偏見大於證明價值","與本案爭議無關"];
+ var pool=mode==="reject"
+  ?["來源未經核實，唔可信","遲交披露，對方無時間核實","證物內容太長，唔想逐頁睇","呈交一方講得唔夠清楚"]
+  :["只證明輿論反應，唔證明知情","來源未經核實，只可睇一半","遲交披露，只可有限度考慮","內容太長，遮一半先公平"];
+ var idx=C2_EX_ORDER.indexOf(id);
+ var distract=[pool[idx%pool.length],pool[(idx+2)%pool.length]];
+ var raw=[{label:pair[0],score:2},{label:pair[1],score:1},
+          {label:distract[0],score:0},{label:distract[1],score:0}];
+ /* 次序按證物輪換，唔好永遠第一個係最佳理由 */
+ var rot=(idx+(mode==="reject"?1:2))%4;
+ raw=raw.slice(rot).concat(raw.slice(0,rot));
+ var partial=(ex.partial||[]).indexOf(mode)>=0;
+ var cap=(mode===ex.correct||partial)?2:1;
+ return {s:"dec",head:"證物裁定理由："+ex.code+"《"+ex.title+"》"+(mode==="reject"?"拒絕接納":"有限度接納"),
+  sub:"裁定要講明理由，理由會寫入判詞基礎。揀最對應呢件證物性質嘅理由。",
+  opts:raw.map(function(r){
+   return {label:r.label,got:Math.min(r.score,cap),part:"exhibits",noLog:true,
+    act:"exreason:"+id+":"+mode+":"+r.score}})}}
+function c2FinishExhibit(id,mode,reasonLabel,reasonScore){
+ var ex=c2Exhibit(id);
+ C2.ex[id]=mode;C2.exPending=null;
+ var got=mode===ex.correct?ex.weight:((ex.partial||[]).indexOf(mode)>=0?ex.weight/2:0);
  c2Score("exhibits",got);
- if(b.id==="p8"&&mode==="full")C2.flags.oldFull=true;
- if((b.id==="p4"||b.id==="p3")&&mode==="reject")C2.flags.rejectedKey=true;
+ if(id==="p8"&&mode==="full")C2.flags.oldFull=true;
+ if((id==="p4"||id==="p3")&&mode==="reject")C2.flags.rejectedKey=true;
+ if(reasonLabel&&reasonScore===0&&(id==="p8"||id==="d2"))C2.flags.exReasonWrong=true;
  var label={full:"全份接納",limited:"有限度接納",reject:"拒絕接納"}[mode];
  C2._scroll="new";
- c2Log("qa-card qa-ruling","證物裁定",ex.code+"《"+ex.title+"》："+label,false,{kind:"ruling",whoId:"judge"});
+ c2Log("qa-card qa-ruling","證物裁定",ex.code+"《"+ex.title+"》："+label
+  +(reasonLabel?"，理由："+reasonLabel:""),false,{kind:"ruling",whoId:"judge"});
  if(mode!=="reject"){
   c2Log("qa-card qa-exhibit","呈堂證物 · "+ex.code+" · "+ex.title,
    (mode==="limited"&&ex.limitedContent?ex.limitedContent:ex.content)
    +(mode==="limited"?"<br><b>有限度接納：</b>只按裁定目的考慮，唔可以擴大用途。":""),true,
-   {kind:"exhibit",exId:b.id,whoId:null,
+   {kind:"exhibit",exId:id,whoId:null,
     proves:C2.diff==="expert"?"":"<b>證明到：</b>"+esc(ex.proves),
     notProves:C2.diff==="expert"?"":"<b>證明唔到：</b>"+esc(ex.notProves)});
  }else{
   c2Log("qa-card qa-exhibit","證物 "+ex.code+" · "+ex.title+"（已拒絕）",
-   "內容不予顯示，法庭判案時唔可以考慮呢件證物。",false,{kind:"exhibit",exId:b.id,whoId:null});
+   "內容不予顯示，法庭判案時唔可以考慮呢件證物。",false,{kind:"exhibit",exId:id,whoId:null});
  }
+ /* 證物呈堂同證供對照，可信度即時升跌（連理由記低） */
+ if(id==="p4"&&mode!=="reject"){
+  c2Bump("manager",-4,c2G()?-4:-10,"訊息紀錄呈堂，與何偉強講法對照");
+  c2Bump("defendant2",-4,c2G()?-8:8,"訊息紀錄呈堂，與林小晴講法對照")}
+ if(id==="p3"&&mode!=="reject"){c2Bump("accountant",0,5,"帳目紀錄與吳先生證供吻合");
+  c2Bump("manager",-3,-5,"帳目顯示捐款大份去向")}
+ if(id==="p8"&&mode==="full")c2Bump("defendant2",-6,-6,"未定罪舊投訴全份呈堂，偏見影響衡量");
+ if(id==="d2"&&mode==="limited")c2Bump("defendant2",3,4,"義工紀錄有限度接納，只按品格衡量");
  if(mode===ex.correct){c2Attr({prudence:1});
   c2Fb("裁定正確。"+(ex.correct==="reject"?"偏見大過證明價值嘅材料，拒絕先至公平。":
-   ex.correct==="limited"?"有限度接納，分清用途，唔好擴大。":"事實基礎證據，接納後結合其他證據判斷。"))}
- else c2Fb("諗清楚："+ex.notProves+"裁定證物要分清證明到乜、證明唔到乜。");
+   ex.correct==="limited"?"有限度接納，分清用途，唔好擴大。":"事實基礎證據，接納後結合其他證據判斷。")
+   +(reasonLabel?(reasonScore>=2?"理由對應證物性質，判詞基礎穩固。":
+     reasonScore===1?"理由可以接受，但未講到最關鍵嗰點。":
+     "但理由唔對應證物性質，判詞基礎會受質疑，上訴可能提出。"):""))}
+ else c2Fb("諗清楚："+ex.notProves+"裁定證物要分清證明到乜、證明唔到乜。"
+  +(reasonLabel&&reasonScore===0?"理由亦唔對應證物性質。":""));
  c2RevealNext();c2Save();render()}
+function c2ExChoose(mode){
+ var b=C2.queue[0];if(!b||b.s!=="ex")return;
+ C2.queue.shift();C2._scroll="new";
+ if(mode==="full"){c2FinishExhibit(b.id,mode,null,null);return}
+ /* 拒絕／有限度：先揀裁定理由，揀完先完成裁定同顯示（有限度）內容，
+    避免未講理由就洩露內容或計分。 */
+ C2.exPending={id:b.id,mode:mode};
+ C2.queue.unshift(c2ExReasonBeat(b.id,mode));
+ c2Save();render()}
 function c2Total(){var t=0;for(var k in C2_PARTS)t+=Math.min(C2.parts[k]||0,C2_PARTS[k][1]);return t}
 function c2Grade(overall){
  var d=DIFFS[C2.diff],cap=GRADE_ORDER.indexOf(d.cap),g="D";
@@ -6286,6 +6571,11 @@ function c2QaReviewHTML(){
    n++;
    var parts=String(e.tag).split(" · "),who=parts[0],role=parts.slice(1).join(" · ");
    pairs.push('<div class="note"><b>第 '+n+' 組'+(role?' · '+esc(role):"")+'</b><p><b style="display:inline;color:inherit">'+esc(who)+'：</b>'+esc(e.text)+'</p></div>')}
+  else if(e.kind==="qa-a"){
+   /* 異議不成立後嘅回答：問題同異議理由喺前面幾組，回答單獨成組唔好漏 */
+   n++;
+   var ac2=personColor(e.whoId||personIdFromWho(e.tag));
+   pairs.push('<div class="note"><b>第 '+n+' 組 · 回答（異議裁定後）</b><p><span class="dot" style="background:'+ac2+'"></span><b style="display:inline;color:'+ac2+'">'+esc(e.tag)+'：</b>'+esc(e.text)+'</p></div>')}
  }
  return '<h2 class="sec-title serif">證人問答回顧</h2><p class="hint">按時序編號，顏色標明提問者與回答者，同頂欄名牌、對話標籤同一隻色。</p>'+
  (pairs.length?pairs.join(""):'<p class="hint">尚未有問答紀錄。</p>')}
@@ -6309,7 +6599,7 @@ function c2ExhibitsHTML(){
   :'<p class="hint">全部證物已處理。</p>')}
 function c2NotesHTML(){
  var f=C2.noteFilter||"all";
- var filters=[["all","全部"],["people","人物關係"],["clue","線索"],["contra","未解矛盾"],["cred","冷靜度"],["exhibit","證物關係"]].map(function(x){
+ var filters=[["all","全部"],["people","人物關係"],["clue","線索"],["contra","未解矛盾"],["cred","冷靜度／可信度"],["exhibit","證物關係"]].map(function(x){
   return '<button class="'+(f===x[0]?"on":"")+'" onclick="C2.noteFilter=\''+x[0]+'\';c2Save();render()">'+x[1]+'</button>'}).join("");
  var ruled=C2_EX_ORDER.filter(function(id){return C2.ex[id]!=="pending"}).length;
  var pct=Math.round(ruled/C2_EX_ORDER.length*100);
@@ -6341,14 +6631,22 @@ function c2NotesHTML(){
    +issues.map(function(x){return '<li>'+(x[1]?'✓ 已查清':'○ 未查清')+'：'+x[0]+(x[1]?"":"——可透過提問、重召或檢視證物查清。")+'</li>'}).join("")+'</ul>';
  }
  if(f==="all"||f==="cred"){
-  html+='<h3 class="sec-title serif">證人冷靜度／疲勞</h3>'
-   +Object.keys(C2_WIT).filter(function(id){return C2.called[id]}).map(function(id){
-     var w=C2_WIT[id],c=c2Composure(id),fq=c2FatigueCount(id);
+  var c2CredRows=Object.keys(C2_WIT).filter(function(id){return C2.called[id]}).map(function(id){
+     var w=C2_WIT[id],c=c2Composure(id),cr=c2Cred(id),fq=c2FatigueCount(id);
+     var logs=(C2.credLog||[]).filter(function(x){return x.wit===id});
      return '<div class="attr-row"><b><span class="dot" style="background:'+w.color+'"></span>'+w.name+'</b>'
       +'<div class="bar" style="display:block"><i style="width:'+c+'%;background:'+w.color+'"></i></div>'
-      +'<span>'+c+'</span></div>'
-      +'<p class="hint" style="margin:0 0 8px">已答法官提問／重召提問 '+fq+' 條；首兩條答案完整，第三條起疲勞、答案簡短，休庭休息可回復。</p>'}).join("")
-   ||'<p class="hint">尚未傳召證人。</p>';
+      +'<span>冷靜 '+c+'</span></div>'
+      +'<div class="attr-row"><b style="color:var(--muted)">可信度</b>'
+      +'<div class="bar" style="display:block"><i style="width:'+cr+'%;background:#c08a2d"></i></div>'
+      +'<span>'+cr+'</span></div>'
+      +'<p class="hint" style="margin:0 0 4px">已答法官提問／重召提問 '+fq+' 條；首兩條答案完整，第三條起疲勞、答案簡短，休庭休息回復冷靜度（可信度唔會因休息改變）。</p>'
+      +(logs.length?'<ul class="point-list" style="margin:0 0 10px">'+logs.map(function(x){
+        return '<li>可信度 '+(x.delta>0?"+":"")+x.delta+'（現 '+x.value+'）：'+esc(x.label)+'</li>'}).join("")+'</ul>'
+       :'<p class="hint" style="margin:0 0 10px">可信度未有變化。</p>')}).join("");
+  html+='<h3 class="sec-title serif">證人冷靜度／可信度</h3>'
+   +'<p class="hint">冷靜度隨盤問、異議裁定同重召對質升跌，休庭可回復；可信度起始值按已知身份背景（例如另案被控、輿論來源），之後按證供與呈堂證據對照升跌，每次變化連理由列明。</p>'
+   +(c2CredRows||'<p class="hint">尚未傳召證人。</p>');
  }
  if(f==="all"||f==="exhibit"){
   var rel=C2_EX_ORDER.filter(function(id){return C2.ex[id]==="full"||C2.ex[id]==="limited"}).map(function(id){
@@ -6367,12 +6665,13 @@ function c2NotesHTML(){
   +'<textarea class="user-note" placeholder="寫下你的分析……" oninput="C2.note=this.value;c2Save()" aria-label="我的筆記">'+esc(C2.note||"")+'</textarea>';
  return html}
 function c2JudgmentPara(){
+ var reason=C2.verdictReason?"裁決理由："+C2.verdictReason+"。":"";
  var admitted=C2_EX_ORDER.filter(function(id){return C2.ex[id]==="full"||C2.ex[id]==="limited"})
   .map(function(id){return c2Exhibit(id).code}).join("、")||"已呈堂證據";
  if(C2.verdict==="guilty")
-  return "本庭按已呈堂證據（"+admitted+"）判斷：慈善故事屬虛假，捐款總額2,400,000元，3,800名捐款人受誤導；結合訊息、帳目、合約同被告收款金額，控方已排除合理疑點證明被告林小晴直播時知情並參與詐騙。輿論同未定罪舊投訴不作定罪依據。裁定罪名成立"
+  return "本庭按已呈堂證據（"+admitted+"）判斷：慈善故事屬虛假，捐款總額2,400,000元，3,800名捐款人受誤導；結合訊息、帳目、合約同被告收款金額，控方已排除合理疑點證明被告林小晴直播時知情並參與詐騙。輿論同未定罪舊投訴不作定罪依據。"+reason+"裁定罪名成立"
    +(C2.sentence?"，判處"+C2.sentence:"")+"，並按賠償安排處理捐款退還。";
- return "本庭按已呈堂證據（"+admitted+"）判斷：慈善故事屬虛假，捐款總額2,400,000元，惟控方證據未排除合理疑點證明被告林小晴直播時知情；造假文件、申報同大份收款指向經理人何偉強，被告收款同合約、訊息紀錄須一併衡量。輿論同未定罪舊投訴不作定罪依據。裁定罪名不成立，被告當庭釋放，凍結款項按平台紀錄退還捐款人。"}
+ return "本庭按已呈堂證據（"+admitted+"）判斷：慈善故事屬虛假，捐款總額2,400,000元，惟控方證據未排除合理疑點證明被告林小晴直播時知情；造假文件、申報同大份收款指向經理人何偉強，被告收款同合約、訊息紀錄須一併衡量。輿論同未定罪舊投訴不作定罪依據。"+reason+"裁定罪名不成立，被告當庭釋放，凍結款項按平台紀錄退還捐款人。"}
 function c2MitigationText(){
  var names={record:"無案底",volunteer:"長期義工紀錄",public:"輿論懲罰／事業已毁",compensation:"賠償意願"};
  var keys=Object.keys(names).filter(function(k){return C2.mitigationRulings&&C2.mitigationRulings[k]});
@@ -6393,7 +6692,9 @@ function c2JournalText(){
   "裁決："+(C2.verdict==="guilty"?"罪名成立":"罪名不成立")+" · 評級 "+r.grade+"（"+r.total+" 分）"+(r.easyPerfect?" · 入門滿分（原始 100／100）":"")+" · 裁決已寫入生死冊",
   "量刑："+(C2.sentence||"無量刑（判無罪，處理善後同退款）"),
   "信心："+(C2.confidence?confMap[C2.confidence]:"未作選擇")+" · 法官提問 "+(C2.judgeQCount||0)+" 條 · 重召 "+Object.keys(C2.recalled||{}).length+" 位證人"+(C2.adjourned?" · 曾休庭休息":""),
-  "證物：已裁定 "+C2_EX_ORDER.filter(function(id){return C2.ex[id]!=="pending"}).length+"／"+C2_EX_ORDER.length+" 件",
+  "證物：已裁定 "+C2_EX_ORDER.filter(function(id){return C2.ex[id]!=="pending"}).length+"／"+C2_EX_ORDER.length+" 件（拒絕／有限度逐件講明理由）",
+  "異議裁定：正確 "+(C2.objRight||0)+"／"+(C2.objTotal||0)+" 處",
+  "裁決理由："+(C2.verdictReason||"未作選擇"),
   "上訴："+appealLine,
   "法官屬性變化（本局）："+attrLine,
   "生涯："+meta.rank+" · 公眾信任 "+meta.trust+"／100 · 已審結 "+meta.casesDone+" 宗（每案只計一次）"];
@@ -6540,7 +6841,9 @@ function c2ResultHTML(){
      :C2.appeal==="remand"
      ?(C2.appealSerious?"發還重審，糾正程序／證據處理缺陷。":"發還重審，但理由唔成立，只會拖延正確判決。")
      :(C2.appealSerious?"拒絕上訴許可，但有實質錯誤，上訴庭好可能推翻原判。":"拒絕上訴許可，維持原判。"))+'</li>'
-  +(c2MitigationText()?'<li><b>求情逐項裁定</b>：'+esc(c2MitigationText())+'</li>':"")
+  +'<li><b>裁決理由</b>：'+esc(C2.verdictReason||"未作選擇")+'（理由分 '+(C2.reasoningScore||0)+'／8，裁決正確分另計）</li>'
+  +'<li><b>異議裁定</b>：正確 '+(C2.objRight||0)+'／'+(C2.objTotal||0)+' 處；證物拒絕／有限度裁定已逐件講明理由。</li>'
+  +(c2MitigationText()?'<li><b>求情逐項裁定</b>：'+esc(c2MitigationText())+'宣判前經確認，刑罰同賠償安排一致先正式宣判。</li>':"")
   +'<li><b>'+(C2.verdict==="guilty"?"量刑與賠償":"善後安排")+'</b>：'+(C2.sentence?esc(C2.sentence)+"。":"判無罪不入求情量刑，凍結款項按平台紀錄退還捐款人。")+'</li>'
   +'<li><b>本案最高分</b> <span class="pts">'+(r.isBest?r.total:(r.prev!=null?r.prev:r.total))+' 分</span>：每案只取最高分一次，重玩唔累積。'+(r.isBest?(r.prev==null?"本局係案件二第一個最高分紀錄，法官屬性、公眾信任同已審結宗數按本局計入。":"本局超越舊最高分 "+r.prev+" 分，成為案件二新最高分；屬性同信任按本局取代舊紀錄。"):"本局未超越案件二最高分，生涯數值維持最高分嗰局。")+'</li>'
   +'<li><b>補充紀錄</b>：法官提問 '+(C2.judgeQCount||0)+' 條 · 重召 '+Object.keys(C2.recalled||{}).length+' 位證人'
@@ -6584,6 +6887,10 @@ function c2StageLabel(){
   var h=pend.head||"";
   if(h.indexOf("法官提問")>=0)return "法官提問";
   if(h.indexOf("重召")>=0||h.indexOf("休庭")>=0)return "段落休息";
+  if(h.indexOf("異議")>=0)return "異議裁定";
+  if(h.indexOf("證物裁定理由")>=0)return "證物裁定";
+  if(h.indexOf("裁決理由")>=0)return "裁決理由";
+  if(h.indexOf("宣判確認")>=0)return "宣判確認";
   if(h.indexOf("輿論")>=0)return "輿論裁定";
   if(h.indexOf("信心")>=0||h.indexOf("肯定")>=0)return "裁決前";
   if(h.indexOf("裁決")>=0)return "裁決";
@@ -6672,7 +6979,7 @@ function c2MenuAction(a){
   '<div class="help-sec"><h3>《生死冊 - 模擬法官》</h3><p>你係臨海市法院法官，聽證供、裁定證物同輿論、查清知情疑點，再裁決。人物圖、身份色、頂欄名牌、決定區、分頁同結果頁同案件一同一套介面。開庭生死冊翻頁動畫約六秒、每次開新案自動播，案件元素（慈善直播、捐款總額、「阿樂」相片、申報表、輿論標題）會逐一出現，最後案件名寫入冊，可點「跳過動畫」即時開庭，亦可喺主頁「…」選單關閉；生死冊法槌聲亦可喺同一選單開關。重玩玩家可喺「…」選單開快速模式：「繼續」一次過顯示到下一個決定，對話照樣完整記錄，可向上捲回睇。</p></div>'+
   '<div class="help-sec"><h3>三步上手</h3><ol><li><b>聽證供</b>：每個人有固定身份色同人物圖，頂欄名牌、對話標籤、案情簡介同問答回顧用同一隻色；證人首次出庭有身份牌，頂欄證人列有「傳召原因」「冷靜度」兩粒掣。</li><li><b>作裁定</b>：所有選擇都在金色決定區，編號按鈕一按即定，亦可用鍵盤數字鍵 1–9。</li><li><b>查疑點後裁決</b>：故事係假已經確立；判有罪要證據排除合理疑點證明林小晴知情，輿論唔係證據。</li></ol></div>'+
   '<div class="help-sec"><h3>傳召、提問、疲勞、重召、休庭</h3><ul><li>控方證人次序由你揀，辯方會計之後被告最後作供。每位證人經主問、盤問、覆問，再到法官提問，可逐條追問。</li><li>證人疲勞只計法官提問／重召提問：首兩條答案完整，第三條起答案變簡短、冷靜度下降；決定區同頂欄冷靜度掣會顯示警告，休庭安撫／休息可回復。</li><li>結案陳詞之前係自然段落：可逐位重召核心證人對質（列明重召理由）、批准休庭休息，或直接結案陳詞。已拒絕證物唔可以靠休庭取回內容。</li></ul></div>'+
-  '<div class="help-sec"><h3>證物、求情、上訴、判詞日誌</h3><ul><li>證物逐件呈交：律師講明原因、對方回應，你未睇內容先裁定；裁定前只顯示封面，接納後先顯示證物圖片同內容，有限度接納遮蔽細節，拒絕永遠唔顯示。</li><li>判有罪先入求情：人格證人、雙方陳詞、求情逐項裁定，再量刑同賠償；判無罪處理善後同退款。</li><li>上訴分三層：推翻原判、發還重審、維持原判，按理由同已呈堂證據判斷。完案有判詞段落同法官日誌，可複製／下載文字或 PNG。</li></ul></div>')}}
+  '<div class="help-sec"><h3>證物、求情、上訴、判詞日誌</h3><ul><li>證物逐件呈交：律師講明原因、對方回應，你未睇內容先裁定；拒絕／有限度要再揀裁定理由。裁定前只顯示封面，接納後先顯示證物圖片同內容，有限度接納遮蔽細節，拒絕永遠唔顯示。律師提問期間亦會提出異議（猜測、複合問題、動機盤問等），由你裁定成立定不成立。</li><li>判有罪先入求情：人格證人、雙方陳詞、求情逐項裁定（逐項計分、影響合比例刑罰），再量刑、賠償同宣判確認；判無罪處理善後同退款。裁決後要揀裁決理由寫入判詞，理由只可引用已呈堂證據。</li><li>上訴分三層：推翻原判、發還重審、維持原判，按理由同已呈堂證據判斷。完案有判詞段落同法官日誌，可複製／下載文字或 PNG。</li></ul></div>')}}
 function c2DecisionHTML(){
  var pend=c2Pending(),hint=c2HintHTML(pend);
  if(pend&&pend.s==="pick"){
@@ -6748,6 +7055,7 @@ function renderC2(){
  }
  C2._seen=C2.log.length;C2._scroll=null}
 function c2ShowWit(focus,witId){
+ if(!C2)return;
  var id=witId||C2.current,w=C2_WIT[id];if(!w)return;
  var c=c2Composure(id),fq=c2FatigueCount(id);
  var summon='<div class="wit-info-sec"><h3>傳召原因</h3><p>'+esc(w.why)+'</p></div>';
@@ -6755,10 +7063,16 @@ function c2ShowWit(focus,witId){
   +(fq>=2?"證人已答兩條法官提問／重召提問，再問第三條起會疲勞、答案變簡短。可在法官提問階段休庭安撫／休息回復。"
     :c<30?"冷靜度偏低，證供可能受影響。可在法官提問階段選擇休庭安撫，或繼續聆訊。"
     :"冷靜度太低會影響證供；首兩條法官提問答案完整，第三條起疲勞。")+'</p></div>';
+ var cr=c2Cred(id),clogs=(C2.credLog||[]).filter(function(x){return x.wit===id});
+ var credSec='<div class="wit-info-sec"><h3>可信度 '+cr+'／100</h3>'
+  +'<span class="bar" style="display:block;width:100%"><i style="width:'+cr+'%;background:#c08a2d"></i></span>'
+  +(clogs.length?'<ul class="point-list">'+clogs.map(function(x){
+     return '<li>'+(x.delta>0?"+":"")+x.delta+'（現 '+x.value+'）：'+esc(x.label)+'</li>'}).join("")+'</ul>'
+    :'<p class="hint">可信度未有變化；盤問、異議裁定、重召對質同證物呈堂會令佢升跌。</p>')+'</div>';
  openSheet(sheetHead(w.name+" · "+w.rel)
   +'<div class="witness-id-card" style="--person-color:'+w.color+'">'+personPortraitHTML(w.pid,68)
   +'<div><span class="wit-id-name">'+esc(w.name)+'</span><span class="wit-id-rel">'+esc(w.rel)+'</span></div></div>'
-  +(focus==="composure"?composure+summon:summon+composure))}
+  +(focus==="composure"?composure+credSec+summon:summon+composure+credSec))}
 function c2ResumeCardHTML(){
  /* 繼續審訊卡同案件一同一版式、放主頁頂部；兩案都有存檔就兩張並列 */
  var save=c2Load();
