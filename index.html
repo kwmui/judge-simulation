@@ -2999,7 +2999,7 @@ function difficultySuggestion(){
   return {to:order[idx-1],dir:"down",clearance:Math.round(clearance*100),grades:last2.map(function(h){return h.grade}).join("、")};
  return null}
 function acceptDiffSuggest(){var sug=difficultySuggestion();if(!sug)return;
- meta.difficulty=sug.to;ui.diff=sug.to;meta.diffSuggestDismissedAt=(meta.history||[]).length;saveMeta();render()}
+ meta.diffSuggestDismissedAt=(meta.history||[]).length;saveMeta();setDiff(sug.to)}
 function dismissDiffSuggest(){meta.diffSuggestDismissedAt=(meta.history||[]).length;saveMeta();render()}
 function stopDiffSuggest(){meta.diffSuggestOff=true;saveMeta();render()}
 
@@ -4202,7 +4202,34 @@ function showWitnessInfo(focus,witId){
  openSheet(sheetHead(w.name+" · "+w.rel)+(focus==="composure"?composure+summon+credSec:summon+composure+credSec));
 }
 function toggleMenu(){ui.menu=!ui.menu;render()}
-function setDiff(k){ui.diff=k;meta.difficulty=k;saveMeta();render()}
+/* 難度唔可以中途改（2026-12-26 Ka 指出誤導）：有未完成審訊時揀另一難度，
+   唔靜靜改咗個選擇就算——即時彈提示講明：用新難度要開新局覆蓋舊進度，
+   繼續舊局就維持舊難度。未揀之前，難度選擇唔郁，唔會出現
+   「揀咗標準、繼續掣仲係入門」嘅誤導畫面。 */
+var pendingDiff=null;
+function diffMismatchHTML(caseLabel,newK,oldK){
+ return sheetHead("難度唔可以中途改")+
+ '<p>你揀咗<b>「'+DIFFS[newK].name+'」</b>難度，但'+caseLabel+'未完成審訊係用<b>「'+DIFFS[oldK].name+'」</b>難度開局，進行中嘅審訊唔可以中途轉難度。</p>'+
+ '<p>想用「'+DIFFS[newK].name+'」難度，就要開新局，舊進度會被覆蓋；繼續舊局，就會維持「'+DIFFS[oldK].name+'」難度，唔會因為你啱啱揀咗「'+DIFFS[newK].name+'」而改變。</p>'+
+ '<div class="home-actions">'+
+ '<button class="btn brass" onclick="diffMismatchNew()">開新局（'+caseLabel+' · '+DIFFS[newK].name+'難度，覆蓋舊進度）</button>'+
+ '<button class="btn" onclick="diffMismatchContinue()">繼續舊局（維持'+DIFFS[oldK].name+'難度）</button>'+
+ '<button class="btn" onclick="diffMismatchCancel()">取消，唔改難度</button></div>'}
+function diffMismatchNew(){var p=pendingDiff;pendingDiff=null;closeSheet();if(!p)return;
+ if(p.caseId===1){ui.diff=p.k;meta.difficulty=p.k;saveMeta();clearSave();newGame(p.k,false)}
+ else{meta.difficulty2=p.k;saveMeta();c2Clear();c2Start(p.k)}}
+function diffMismatchContinue(){var p=pendingDiff;pendingDiff=null;closeSheet();if(!p)return;
+ if(p.caseId===1){ui.diff=p.old;meta.difficulty=p.old;saveMeta();resumeGame()}
+ else{meta.difficulty2=p.old;saveMeta();c2Resume()}}
+function diffMismatchCancel(){var p=pendingDiff;pendingDiff=null;closeSheet();if(!p)return;
+ if(p.caseId===1){ui.diff=p.old;meta.difficulty=p.old}else{meta.difficulty2=p.old}
+ saveMeta();render()}
+function setDiff(k){
+ var save=loadSave();
+ if(save&&save.difficulty&&DIFFS[save.difficulty]&&save.difficulty!==k){
+  pendingDiff={caseId:1,k:k,old:save.difficulty};
+  openSheet(diffMismatchHTML("案件一",k,save.difficulty));return}
+ ui.diff=k;meta.difficulty=k;saveMeta();render()}
 function menuAction(a){
  if(a==="avatar"){ui.menu=false;render();showAvatarPicker()}
  else if(a==="help"){ui.menu=false;render();showHelp()}
@@ -4220,7 +4247,12 @@ function confirmBox(){
 }
 function doConfirm(){var c=ui.confirm;ui.confirm=null;if(c&&c.fn)c.fn()}
 function askStart(){
- if(loadSave()){ui.confirm={title:"已有未完成審訊",body:"開新案會覆蓋現有進度。確定重新開始？",yes:"確定覆蓋，開庭",fn:function(){clearSave();newGame(ui.diff,false)}};render();window.scrollTo(0,0);return}
+ var save=loadSave();
+ if(save){var old=DIFFS[save.difficulty]?DIFFS[save.difficulty].name:save.difficulty;
+  ui.confirm={title:"已有未完成審訊（案件一 · "+old+"難度）",
+   body:"開新局會用「"+DIFFS[ui.diff].name+"」難度重新開始，並覆蓋現有「"+old+"」難度進度；想繼續舊局就取消，再按「繼續審訊」，難度維持「"+old+"」。確定開新局？",
+   yes:"確定覆蓋，開新局（"+DIFFS[ui.diff].name+"難度）",
+   fn:function(){clearSave();newGame(ui.diff,false)}};render();window.scrollTo(0,0);return}
  newGame(ui.diff,false);
 }
 function askDiscard(){ui.confirm={title:"放棄未完成審訊？",body:"進度會被刪除，不能復原。",yes:"確定放棄",fn:function(){clearSave();render()}};render();window.scrollTo(0,0)}
@@ -4239,7 +4271,7 @@ function renderHome(){
  if(save){
   var stage=save.beat?save.beat.stage:(save.screen||"審訊");
   var wit=save.currentWitness&&WITNESSES[save.currentWitness]?WITNESSES[save.currentWitness].name:"—";
-  resume='<div class="resume-card"><h2 class="serif">有未完成的審訊</h2><p class="hint" style="margin:0 0 12px">案件一 · '+DIFFS[save.difficulty].name+'難度 · 階段：'+esc(stage)+' · 目前證人：'+wit+' · 已查清關鍵疑點 '+save.keyClues+' 個。進度已自動保存。</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn brass" style="flex:1" onclick="resumeGame()">繼續審訊</button><button class="btn" style="flex:1" onclick="askDiscard()">放棄，重新開始</button></div></div>';
+  resume='<div class="resume-card"><h2 class="serif">有未完成的審訊</h2><p class="hint" style="margin:0 0 12px">案件一 · '+DIFFS[save.difficulty].name+'難度 · 階段：'+esc(stage)+' · 目前證人：'+wit+' · 已查清關鍵疑點 '+save.keyClues+' 個。進度已自動保存。繼續審訊會維持「'+DIFFS[save.difficulty].name+'」難度，唔會跟下面揀嘅難度變。</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn brass" style="flex:1" onclick="resumeGame()">繼續審訊（案件一 · '+DIFFS[save.difficulty].name+'難度）</button><button class="btn" style="flex:1" onclick="askDiscard()">放棄，重新開始</button></div></div>';
  }
  var diffs=Object.keys(DIFFS).map(function(k){var d=DIFFS[k];
   var th=["SS","S","A","B","C"].filter(function(g){return GRADE_ORDER.indexOf(g)<=GRADE_ORDER.indexOf(d.cap)}).map(function(g){return g+" "+d.thresholds[g]+"分"}).join(" · ");
@@ -4272,7 +4304,9 @@ function renderHome(){
  '<span class="stars" aria-label="難度'+({easy:1,normal:2,expert:3}[ui.diff]||1)+'星">'+({easy:"★",normal:"★★",expert:"★★★"}[ui.diff]||"★")+'</span> <span class="hint">長度視乎重召、上訴等環節</span>'+
  '<p>當日現金收入應有 12,800 元，店長下午親手點算、全部放入一個存款袋封好放入保險箱；夜班店員承認開過保險箱、提袋去銀行交俾夜更職員簽收，卻否認盜竊。銀行只收到 7,300 元，短少 5,500 元屬實（警方落案前已取得完整銀行紀錄，封條情況一併知悉，仍按店長講法同被告獨自保管等具體證據起訴）。爭議只有一個：差額係封袋之前已經唔見，定係被告拎袋途中取走？店長最初報稱 16,000 元係另一數字，計算待查清。你只判被告有冇偷，真兇線索製造合理疑點。</p>'+
  '<div class="diff-row">'+diffs+'</div>'+
- '<div class="home-actions"><button class="btn brass" onclick="askStart()">開庭審理</button>'+
+ (save&&save.difficulty&&DIFFS[save.difficulty]&&save.difficulty!==ui.diff
+  ?'<div class="note"><b>注意：</b>你而家揀咗「'+DIFFS[ui.diff].name+'」難度，但案件一未完成審訊係「'+DIFFS[save.difficulty].name+'」難度。按上面「繼續審訊」會維持'+DIFFS[save.difficulty].name+'，唔會變'+DIFFS[ui.diff].name+'；想用'+DIFFS[ui.diff].name+'難度，要開新局，舊進度會被覆蓋。</div>':"")+
+ '<div class="home-actions"><button class="btn brass" onclick="askStart()">'+(save?'開新局（'+DIFFS[ui.diff].name+'難度，覆蓋'+(DIFFS[save.difficulty]?DIFFS[save.difficulty].name:"舊")+'存檔）':'開庭審理（'+DIFFS[ui.diff].name+'難度）')+'</button>'+
  '<button class="btn" onclick="newGame(ui.diff,true)">三分鐘試玩（新玩家 · 不計分）</button>'+
  ((meta.history&&meta.history.length)?'<button class="btn" onclick="showCompare()">重玩對照（已保存 '+meta.history.length+' 局）</button>':"")+'</div>'+review+'</div>'+case2CardHTML()+
  confidenceHomeHTML()+
@@ -5313,7 +5347,12 @@ function c2Fb(text){if(C2.diff!=="expert")c2Log("qa-card qa-feedback","原則提
 /* 案件二難度同案件一分開揀、分開記：入門有提示、標準無提示、
    專家無教學解釋加兩項矛盾細節，計分乘數／封頂同案件一一致。 */
 function c2DiffSel(){return (meta.difficulty2&&DIFFS[meta.difficulty2])?meta.difficulty2:(ui.diff||"easy")}
-function setDiff2(k){meta.difficulty2=k;saveMeta();render()}
+function setDiff2(k){
+ var save=c2Load();
+ if(save&&save.diff&&DIFFS[save.diff]&&save.diff!==k){
+  pendingDiff={caseId:2,k:k,old:save.diff};
+  openSheet(diffMismatchHTML("案件二",k,save.diff));return}
+ meta.difficulty2=k;saveMeta();render()}
 function c2Stars(diff){return {easy:"★",normal:"★★",expert:"★★★"}[diff]||"★"}
 function c2Frozen(){return c2G()?"約1,700,000元":"約1,900,000元"}
 function c2DiffRowHTML(){var cur=c2DiffSel();
@@ -6026,12 +6065,18 @@ function case2CardHTML(){
   +'<p>網紅林小晴直播為重病小朋友籌手術費，3,800名粉絲捐出2,400,000元；事後證實小朋友相片係三年前舊相，醫院證明係偽造。故事係假冇爭議，爭議只有一個：佢知唔知，定係俾經理人呃埋？新聞標題一面倒判佢有罪，但輿論唔係證據——你要分清標題同證據。</p>'
   +(best?'<p class="hint">案件二最高分 '+best.overall+' 分（評級 '+best.grade+(best.difficulty?' · '+DIFFS[best.difficulty].name+'難度':'')+'）</p>':'')
   +c2DiffRowHTML()
+  +(save&&save.diff&&DIFFS[save.diff]&&save.diff!==sel
+   ?'<div class="note"><b>注意：</b>你而家揀咗「'+DIFFS[sel].name+'」難度，但案件二未完成審訊係「'+DIFFS[save.diff].name+'」難度。按「繼續審訊」會維持'+DIFFS[save.diff].name+'，唔會變'+DIFFS[sel].name+'；想用'+DIFFS[sel].name+'難度，要開新局，舊進度會被覆蓋。</div>':"")
   +'<div class="home-actions">'
   +(save?'<button class="btn brass" onclick="c2Resume()">繼續審訊（案件二'+(save.diff&&DIFFS[save.diff]?' · '+DIFFS[save.diff].name+'難度':'')+'）</button>':'')
-  +'<button class="btn'+(save?'':' brass')+'" onclick="askStart2()">開庭審理</button></div></div>'}
+  +'<button class="btn'+(save?'':' brass')+'" onclick="askStart2()">'+(save?'開新局（'+DIFFS[sel].name+'難度，覆蓋'+(save.diff&&DIFFS[save.diff]?DIFFS[save.diff].name:"舊")+'存檔）':'開庭審理（'+DIFFS[sel].name+'難度）')+'</button></div></div>'}
 function askStart2(){
- if(c2Load()){ui.confirm={title:"已有未完成審訊（案件二）",body:"開新案會覆蓋案件二現有進度。確定重新開始？",
-  yes:"確定覆蓋，開庭",fn:function(){c2Clear();c2Start(c2DiffSel())}};render();window.scrollTo(0,0);return}
+ var save=c2Load();
+ if(save){var old=save.diff&&DIFFS[save.diff]?DIFFS[save.diff].name:"舊";
+  ui.confirm={title:"已有未完成審訊（案件二 · "+old+"難度）",
+   body:"開新局會用「"+DIFFS[c2DiffSel()].name+"」難度重新開始，並覆蓋案件二現有「"+old+"」難度進度；想繼續舊局就取消，再按「繼續審訊」，難度維持「"+old+"」。確定開新局？",
+   yes:"確定覆蓋，開新局（"+DIFFS[c2DiffSel()].name+"難度）",
+   fn:function(){c2Clear();c2Start(c2DiffSel())}};render();window.scrollTo(0,0);return}
  c2Start(c2DiffSel())}
 (function(){
  var st=document.createElement("style");
