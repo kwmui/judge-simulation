@@ -1146,11 +1146,24 @@ var PERSON_ART={
  defLawyer:{name:"劉家俊",face:[52,31,14]},
  clerk:{name:"書記員",face:[41,43,13]},
  probation:{name:"何姑娘",face:[50,45,14]},
- social:{name:"林社工",face:[55,44,14]}};
+ social:{name:"林社工",face:[55,44,14]},
+ /* 案件二人物：同案件一同一誇張動漫半身風格，每人獨立底圖 */
+ c2defendant:{name:"林小晴",face:[50,34,18]},
+ c2manager:{name:"何偉強",face:[50,34,18]},
+ c2fan:{name:"陳太",face:[50,34,18]},
+ c2platform:{name:"周小姐",face:[50,34,18]},
+ c2mother:{name:"梁太",face:[50,34,18]},
+ c2police:{name:"陳督察",face:[50,34,18]},
+ c2media:{name:"阿Ken",face:[50,34,18]},
+ c2accountant:{name:"吳先生",face:[50,34,18]},
+ c2volunteer:{name:"方姑娘",face:[50,34,18]}};
 /* 人物身份色唯一來源：頂欄名牌、對話標籤、案情簡介、問答回顧共用，
    同一個人永遠同一隻色，唔再按「提問／回答」角色換色。 */
 var PERSON_COLORS={judge:"#6b3fa0",prosLawyer:"#1d5fa8",defLawyer:"#0f766e",
- defendant:"#7c2d6e",clerk:"#5b6472",probation:"#6b3fa0",social:"#2e7d5b"};
+ defendant:"#7c2d6e",clerk:"#5b6472",probation:"#6b3fa0",social:"#2e7d5b",
+ c2defendant:"#7c2d6e",c2manager:"#a83a32",c2fan:"#b7791f",c2platform:"#2563eb",
+ c2mother:"#2e7d5b",c2police:"#334155",c2media:"#c2410c",c2accountant:"#0f766e",
+ c2volunteer:"#15803d"};
 function personColor(id){
  if(!id)return "#5b6472";
  if(WITNESSES[id])return WITNESSES[id].color;
@@ -1159,6 +1172,14 @@ function nameChipHTML(id,label){
  var c=personColor(id);
  return '<span class="name-chip" style="--person-color:'+c+'"><span class="dot" style="background:'+c+'"></span>'+esc(label)+'</span>'}
 function personMood(id){
+ /* 案件二：冷靜度／疲勞同案件一同一規則（首兩條完整，第三條起疲勞） */
+ if(typeof C2!=="undefined"&&C2&&id&&id.indexOf("c2")===0){
+  var cq=(C2.judgeQByWit&&C2.judgeQByWit[id])||0;
+  if(cq>=2)return "tired";
+  var cc=C2.composure&&C2.composure[id]!=null?C2.composure[id]:72;
+  if(cc<35)return "tense";
+  if(cc<55)return "uneasy";
+  return "normal"}
  if(!S||!WITNESSES[id])return "normal";
  var fq=(S.judgeQCount&&S.judgeQCount[id])||0;
  var rf=(S.recallFatigue&&S.recallFatigue[id])||0;
@@ -1171,7 +1192,7 @@ function personPortraitSVG(id,mood){
  if(id==="judge")return judgeAvatarSVG();
  var a=PERSON_ART[id];if(!a)return "";
  mood=mood||personMood(id);
- var expert=S&&S.difficulty==="expert";
+ var expert=(S&&S.difficulty==="expert")||(typeof C2!=="undefined"&&C2&&C2.diff==="expert");
  return hybridArtHTML("assets/portraits/"+id+".webp",
   overlaySVG(moodOverlay(a.face,mood,expert)+frameRect(personColor(id))),
   moodFilter(mood,expert))}
@@ -1184,6 +1205,16 @@ function personPortraitHTML(id,size,mood){
  return '<span class="person-portrait" style="width:'+(size||54)+'px;height:'+(size||54)+'px;box-shadow:0 0 0 2.5px '+personColor(id)+'" role="img" aria-label="'+esc(a.name)+'圖像'+moodLabel+'">'+personPortraitSVG(id,m)+'</span>'}
 function personIdFromWho(who){
  who=String(who||"");
+ /* 案件二人物先認，避免同案件一同名／近名撈亂 */
+ if(who.indexOf("林小晴")>=0)return "c2defendant";
+ if(who.indexOf("何偉強")>=0)return "c2manager";
+ if(who.indexOf("陳督察")>=0)return "c2police";
+ if(who.indexOf("陳太")>=0)return "c2fan";
+ if(who.indexOf("周小姐")>=0)return "c2platform";
+ if(who.indexOf("梁太")>=0)return "c2mother";
+ if(who.indexOf("阿Ken")>=0)return "c2media";
+ if(who.indexOf("吳先生")>=0)return "c2accountant";
+ if(who.indexOf("方姑娘")>=0)return "c2volunteer";
  if(who.indexOf("黃敏儀")>=0)return "prosLawyer";
  if(who.indexOf("劉家俊")>=0)return "defLawyer";
  if(who.indexOf("馬國強")>=0)return "manager";
@@ -5326,24 +5357,55 @@ var C2_PARTS={verdict:["裁決是否正確",40],exhibits:["證物與反對裁定
  procedure:["程序與查證（輿論、追問、重召）",15],sentence:["量刑／善後安排",15],
  appeal:["上訴裁定",10]};
 var C2_WIT={
- fan:{name:"陳太",rel:"粉絲代表 · 捐款人",side:"pros",why:"捐出50,000元積蓄，講述直播點樣令佢相信同捐款"},
- platform:{name:"周小姐",rel:"直播平台職員",side:"pros",why:"證明捐款總額、平台抽成、慈善申報表由邊個簽署"},
- mother:{name:"梁太",rel:"相中小朋友阿朗的媽媽",side:"pros",why:"證明相片來源、冇授權今次籌款、冇收過錢"},
- manager:{name:"何偉強",rel:"經理人 · 晴空傳媒負責人（另案被控）",side:"pros",why:"控方傳召佢指證林小晴知情；佢嘅動機同可信度要小心衡量"},
- police:{name:"陳督察",rel:"警方調查員",side:"pros",why:"交代調查經過、相片來源、訊息紀錄同資金追蹤"},
- media:{name:"阿Ken",rel:"自媒體版主",side:"pros",why:"控方想用佢證明公眾受騙同輿論反應；輿論係咪證據，由你裁定"},
- accountant:{name:"吳先生",rel:"晴空傳媒會計",side:"def",why:"交代公司帳目由邊個指示入帳、款項點樣轉出"},
- defendant2:{name:"林小晴",rel:"被告 · 網紅「小晴」",side:"def",why:"被告最後作供，親自交代佢知唔知慈善故事係假"}};
+ fan:{name:"陳太",rel:"粉絲代表 · 捐款人",short:"粉絲 · 捐款人",side:"pros",pid:"c2fan",color:"#b7791f",composure:58,why:"捐出50,000元積蓄，講述直播點樣令佢相信同捐款"},
+ platform:{name:"周小姐",rel:"直播平台職員",short:"平台職員",side:"pros",pid:"c2platform",color:"#2563eb",composure:76,why:"證明捐款總額、平台抽成、慈善申報表由邊個簽署"},
+ mother:{name:"梁太",rel:"相中小朋友阿朗的媽媽",short:"阿朗媽媽",side:"pros",pid:"c2mother",color:"#2e7d5b",composure:62,why:"證明相片來源、冇授權今次籌款、冇收過錢"},
+ manager:{name:"何偉強",rel:"經理人 · 晴空傳媒負責人（另案被控）",short:"經理人",side:"pros",pid:"c2manager",color:"#a83a32",composure:70,why:"控方傳召佢指證林小晴知情；佢嘅動機同可信度要小心衡量"},
+ police:{name:"陳督察",rel:"警方調查員",short:"警方調查員",side:"pros",pid:"c2police",color:"#334155",composure:82,why:"交代調查經過、相片來源、訊息紀錄同資金追蹤"},
+ media:{name:"阿Ken",rel:"自媒體版主",short:"自媒體版主",side:"pros",pid:"c2media",color:"#c2410c",composure:66,why:"控方想用佢證明公眾受騙同輿論反應；輿論係咪證據，由你裁定"},
+ accountant:{name:"吳先生",rel:"晴空傳媒會計",short:"公司會計",side:"def",pid:"c2accountant",color:"#0f766e",composure:68,why:"交代公司帳目由邊個指示入帳、款項點樣轉出"},
+ defendant2:{name:"林小晴",rel:"被告 · 網紅「小晴」",short:"被告 · 網紅",side:"def",pid:"c2defendant",color:"#7c2d6e",composure:60,why:"被告最後作供，親自交代佢知唔知慈善故事係假"}};
+function c2Pid(id){return C2_WIT[id]?C2_WIT[id].pid:id}
+function c2Normalize(){
+ if(!C2)return;
+ C2.log=C2.log||[];C2.queue=C2.queue||[];C2.pool=C2.pool||[];
+ C2.ex=C2.ex||{};C2.parts=C2.parts||{};C2.attrDelta=C2.attrDelta||{};C2.flags=C2.flags||{};
+ C2.tab=C2.tab||"trial";C2.composure=C2.composure||{};C2.judgeQByWit=C2.judgeQByWit||{};
+ C2.called=C2.called||{};C2.recalled=C2.recalled||{};C2.mitigationRulings=C2.mitigationRulings||{};
+ if(C2.note==null)C2.note="";
+ Object.keys(C2_WIT).forEach(function(id){
+  var pid=C2_WIT[id].pid;
+  if(C2.composure[pid]==null)C2.composure[pid]=C2_WIT[id].composure});
+ C2_EX_ORDER.forEach(function(id){if(!C2.ex[id])C2.ex[id]="pending"})}
+function c2FatigueCount(id){return (C2.judgeQByWit&&C2.judgeQByWit[c2Pid(id)])||0}
+function c2Composure(id){var pid=c2Pid(id);
+ return C2.composure&&C2.composure[pid]!=null?C2.composure[pid]:(C2_WIT[id]?C2_WIT[id].composure:72)}
+function c2BumpJudgeQ(id){
+ /* 同案件一：首兩條法官提問／重召答案完整，第三條起疲勞、冷靜度下降 */
+ var pid=c2Pid(id),n=c2FatigueCount(id);
+ C2.judgeQByWit[pid]=n+1;
+ if(n>=2){C2.composure[pid]=Math.max(0,c2Composure(id)-4);C2.fatigueMissed=(C2.fatigueMissed||0)+1;return true}
+ return false}
+function c2Shorten(a){var t=String(a||"");
+ var i=t.search(/[。！？]/);
+ return (i>0?t.slice(0,i+1):t)+"（證人疲勞，答案簡短，細節未有交代；休庭休息可回復。）"}
 function c2Save(){try{if(C2&&C2.stage!=="result")localStorage.setItem(C2_KEY,JSON.stringify(C2))}catch(e){}}
 function c2Load(){try{return JSON.parse(localStorage.getItem(C2_KEY)||"null")}catch(e){return null}}
 function c2Clear(){try{localStorage.removeItem(C2_KEY)}catch(e){}}
 function c2G(){return C2&&C2.truth==="guilty"}
 function c2Pick(g,i){return c2G()?g:i}
-function c2Log(cls,tag,text,html){C2.log.push({cls:cls,tag:tag,text:text,html:!!html})}
-function c2Speech(who,role,text,cls){c2Log("qa-card qa-speech "+(cls||""),who+" · "+role,text)}
-function c2QA(qby,q,aby,a,qcls){c2Log("qa-card qa-q "+(qcls||"lawyer"),qby,q);c2Log("qa-card qa-a"+(aby.indexOf("林小晴")>=0?" defendant":""),aby,a)}
-function c2Sys(text){c2Log("qa-card qa-system","法庭紀錄",text)}
-function c2Fb(text){if(C2.diff!=="expert")c2Log("qa-card qa-feedback","原則提示",text)}
+function c2Log(cls,tag,text,html,extra){
+ var e={cls:cls,tag:tag,text:text,html:!!html};
+ if(extra)for(var k in extra)e[k]=extra[k];
+ if(!e.whoId)e.whoId=personIdFromWho(tag);
+ C2.log.push(e)}
+function c2Speech(who,role,text,cls){
+ c2Log("qa-card qa-speech "+(cls||""),who+" · "+role,text,false,{kind:"speech",whoId:personIdFromWho(who)})}
+function c2QA(qby,q,aby,a,qcls){
+ c2Log("qa-card qa-q "+(qcls||"lawyer"),qby,q,false,{kind:"qa-q",whoId:personIdFromWho(qby)});
+ c2Log("qa-card qa-a"+(aby.indexOf("林小晴")>=0?" defendant":""),aby,a,false,{kind:"qa-a",whoId:personIdFromWho(aby)})}
+function c2Sys(text){c2Log("qa-card qa-system","法庭紀錄",text,false,{kind:"system",whoId:null})}
+function c2Fb(text){if(C2.diff!=="expert")c2Log("qa-card qa-feedback","原則提示",text,false,{kind:"feedback",whoId:null})}
 /* 案件二難度同案件一分開揀、分開記：入門有提示、標準無提示、
    專家無教學解釋加兩項矛盾細節，計分乘數／封頂同案件一一致。 */
 function c2DiffSel(){return (meta.difficulty2&&DIFFS[meta.difficulty2])?meta.difficulty2:(ui.diff||"easy")}
@@ -5375,6 +5437,9 @@ function c2HintHTML(pend){
   else if(h.indexOf("量刑")>=0)t="原則：量刑要合比例——涉款、手法、受害人數係加重因素；無案底同求情因素令刑期唔去到最重。";
   else if(h.indexOf("賠償")>=0||h.indexOf("善後")>=0)t="原則：受害人攞返錢係最實際嘅公義；凍結款項同平台紀錄齊全，法庭指示可以令退款成事。";
   else if(h.indexOf("上訴")>=0)t="原則：有實質錯誤先批准上訴許可；理由唔成立就維持原判，唔俾輿論推翻證據。";
+  else if(h.indexOf("休庭")>=0)t="原則：休庭俾證人休息、回復冷靜同疲勞，唔會取得已拒絕證物內容，亦唔改變證據本身。";
+  else if(h.indexOf("信心")>=0)t="原則：信心選擇唔計分，結果頁會同真相對照；證據查得幾清，就揀幾肯定。";
+  else if(h.indexOf("判詞")>=0)t="原則：判詞只可以引用已呈堂證據同已查清事實，唔好寫未呈堂材料或者輿論。";
  }
  return t?'<div class="coach"><b>入門提示</b>　'+t+'</div>':""}
 function c2Score(part,got){if(!part)return;var mx=C2_PARTS[part][1];C2.parts[part]=Math.min(mx,(C2.parts[part]||0)+got)}
@@ -5468,7 +5533,7 @@ function c2Tender(id){var ex=c2Exhibit(id),law=ex.side==="pros"?"控方律師 �
   {s:"ex",id:id}]}
 function c2WitBeats(id){
  var g=c2G(),w=C2_WIT[id],B=[];
- B.push({s:"sys",text:"傳召"+w.name+"（"+w.rel+"）。傳召原因："+w.why+"。"});
+ B.push({s:"witcard",id:id});
  function qa(qby,q,aby,a,cls){B.push({s:"qa",qby:qby,q:q,aby:aby,a:a,cls:cls||"lawyer"})}
  function sp(who,role,text,cls){B.push({s:"speech",who:who,role:role,text:text,cls:cls||""})}
  var P="控方律師 黃敏儀",D="辯方律師 劉家俊";
@@ -5563,7 +5628,8 @@ function c2WitBeats(id){
     :"我對唔住陳太，我冇核實清楚就出面呼籲，令大家損失。但我真係唔知故事係假，知嘅話我唔會做。","deflawyer");
  }
  return B}
-function c2JudgeQ(id){
+function c2JudgeQ(id,asked){
+ asked=asked||[];
  var g=c2G();
  var Q={
   fan:[["陳太，你捐款之前，有冇睇過其他報道懷疑過小晴？","冇。我信咗三年，嗰晚冇諗過要查。"],
@@ -5591,11 +5657,41 @@ function c2JudgeQ(id){
       :"我會親自打去醫院核實，唔會淨係信經理人一張相。"],
     ["你而家點睇陳太嘅損失？","佢信我先捐50,000元，我好愧疚。無論判成點，我都想啲錢退返俾捐款人。"]]};
  var qs=Q[id]||[];
+ var left=qs.map(function(q,i){return i}).filter(function(i){return asked.indexOf(i)<0});
+ var fat=c2FatigueCount(id)>=2,comp=c2Composure(id);
+ var opts=left.map(function(i){var q=qs[i];
+   return {label:"追問：「"+q[0]+"」",
+    sub:fat?"證人已疲勞：再問答案會變簡短，冷靜度 -4；可先休庭休息回復。":"首兩條法官提問答案完整；問完可以再追問另一條，或者唔問繼續。",
+    got:asked.length?0:1,part:"procedure",judgeQ:true,act:"judgeQ:"+id+":"+i+":"+asked.concat([i]).join(","),
+    answer:{qby:"法官 · 追問",q:q[0],aby:C2_WIT[id].name+" · "+C2_WIT[id].rel,a:q[1]}}});
+ if(fat||comp<30)opts.push({label:"休庭安撫／讓證人休息",
+  sub:"休息後冷靜度回升、疲勞回復，之後答案恢復完整。",
+  got:0,part:"procedure",act:"comfort:"+id+":"+asked.join(",")});
+ opts.push({label:asked.length?"問完，繼續聆訊":"唔追問，繼續聆訊",got:0,part:"procedure"});
  return {s:"dec",head:"法官提問："+C2_WIT[id].name+"作供完畢",
-  sub:"你可以追問一條，幫手查清；唔問亦唔扣分。",
-  opts:qs.map(function(q){return {label:"追問：「"+q[0]+"」",got:1,part:"procedure",judgeQ:true,
-    answer:{qby:"法官 · 追問",q:q[0],aby:C2_WIT[id].name+" · "+C2_WIT[id].rel,a:q[1]}}})
-   .concat([{label:"唔追問，繼續聆訊",got:0,part:"procedure"}])}}
+  sub:(fat?"⚠ "+C2_WIT[id].name+"已答兩條法官提問／重召提問，再問第三條起會疲勞：答案變簡短、細節可能未有交代，冷靜度 -4。可先休庭休息回復，或揀最關鍵嗰條先問。律師主問／盤問唔計入疲勞。"
+        :"你可以逐條追問，幫手查清；唔問亦唔扣分。首兩條答案完整，第三條起證人疲勞。"),
+  opts:opts}}
+function c2RecallReason(id){
+ return {manager:"對質銀碼同講法：分紅定出場費、訊息同今日講法邊樣先係真",
+  accountant:"對質帳目：收款備註寫乜、有冇第二筆捐款入被告戶口",
+  police:"對質證據齊唔齊：知情證據是否互相印證、退款點處理"}[id]||C2_WIT[id].why}
+function c2RecallBreak(){
+ var core=["manager","accountant","police"];
+ var opts=core.map(function(x){var w=C2_WIT[x],done=!!(C2.recalled&&C2.recalled[x]);
+   var fat=c2FatigueCount(x)>=2;
+   return {label:"重召"+w.name+"（"+w.rel+"）對質",wit:x,disabled:done,
+    sub:done?"已重召對質完畢，唔可以重複重召同一位證人。"
+      :"重召理由："+c2RecallReason(x)
+      +(fat?" ⚠ 已答兩條法官提問，再問會疲勞、答案簡短。":""),
+    got:done?0:3,part:"procedure",act:"recall:"+x}});
+ if(!C2.adjourned)opts.push({label:"批准休庭休息",
+  sub:"休庭俾證人休息，冷靜度回升、疲勞回復；唔會取得已拒絕證物內容。復庭後可再重召或繼續。",
+  got:0,part:"procedure",act:"adjourn"});
+ opts.push({label:"唔重召，直接結案陳詞",got:0,part:"procedure",act:"recall:none"});
+ return {s:"dec",head:"結案陳詞之前：重召證人／休庭／繼續",
+  sub:"自然段落：可逐位重召核心證人對質（問完返嚟再揀）、批准休庭休息，或直接結案陳詞。不重召不會即時扣分。",
+  opts:opts}}
 function c2IntroBeats(){return [
  {s:"news",title:"開審前報道：「呃捐款」網紅今日受審，粉絲：還我血汗錢",
   text:"輿論一面倒認定林小晴有份呃錢。記住：新聞標題同留言唔係證據，法庭只按呈堂證據判案。"},
@@ -5642,6 +5738,13 @@ function c2ClosingBeats(){var g=c2G(),p1ok=C2.ex.p1==="full"||C2.ex.p1==="limite
     fb:"正確。輿論可以證明影響，唔可以證明知情。"},
    {label:"加快裁決，順應公眾期望，免得社會不滿",got:0,part:"procedure",attr:{naivety:2,prudence:-2},
     fb:"法庭唔係民意調查。跟輿論判案，判錯就要上訴推翻。"}]},
+ {s:"dec",head:"裁決之前：你對裁決有多肯定？",
+  sub:"結案陳詞完畢。裁決前先選信心——不計分，結果頁會與真相對照。",
+  opts:[
+   {label:"好肯定",sub:"證據已查清，疑點已解。",act:"confidence:very"},
+   {label:"幾肯定",sub:"主要疑點已解，仍有小處未明。",act:"confidence:fair"},
+   {label:"有啲猶豫",sub:"仍有疑點未完全查清。",act:"confidence:unsure"},
+   {label:"近乎估",sub:"關鍵證據未查清，只能按現有材料判斷。",act:"confidence:guess"}]},
  {s:"dec",head:"裁決：林小晴詐騙罪，罪名成立定不成立？",
   sub:"爭議只有一個：佢直播時知唔知慈善故事係假。故事係假已經確立；要判有罪，控方證據要排除合理疑點證明佢知情。",
   opts:[
@@ -5654,11 +5757,28 @@ function c2PostBeats(){var g=c2G();
   {s:"sys",text:"罪名成立。進入求情階段：辯方傳召人格證人，講述林小晴品格同背景。求情只影響量刑，唔影響定罪。"},
   {s:"speech",who:"方姑娘",role:"人格證人 · 義工團負責人",cls:"def-side",
    text:"林小晴跟我哋義工團三年，每月探訪獨居長者，冇公開宣傳過。佢今次做錯，但佢唔係一個慣性呃人嘅人，請法庭俾機會佢改過。"},
+  {s:"speech",who:"辯方律師 劉家俊",role:"求情",cls:"def-side",
+   text:"法官閣下，辯方求情理由列點如下，懇請法庭給她更生機會：無案底，28歲第一次犯事；長期義工，三年探訪獨居長者，有紀錄；案發後被全網聲討，事業已毁。"},
+  {s:"speech",who:"控方律師 黃敏儀",role:"量刑陳詞",cls:"",
+   text:"法官閣下，控方量刑理由列點如下：涉款2,400,000元、利用病童故事、3,800名捐款人受害、陳太損失50,000元積蓄。求情可以考慮，但唔可以蓋過案情嚴重性。"},
   {s:"loghtml",cls:"qa-card qa-summary",tag:"求情要點（辯方提出）",
    text:"<ul class='point-list'><li><b>無案底：</b>28歲，第一次犯事。</li>"+
    "<li><b>長期義工：</b>三年探訪獨居長者，有紀錄（D-3）。</li>"+
    "<li><b>輿論懲罰：</b>案發後被全網聲討，事業已毁。</li>"+
    "<li><b>加重因素（控方指出）：</b>涉款2,400,000元、利用病童故事、3,800名捐款人受害、陳太損失50,000元積蓄。</li></ul>"},
+  {s:"dec",head:"求情逐項裁定（1／4）：無案底",sub:"逐項決定採納定不採納，量刑時會列明對照。求情只影響量刑，唔推翻定罪。",
+   opts:[{label:"採納：無案底，首次犯事",act:"mitigation:record:accept",attr:{compassion:1}},
+         {label:"不採納：無案底唔減輕本案嚴重性",act:"mitigation:record:reject"}]},
+  {s:"dec",head:"求情逐項裁定（2／4）：長期義工紀錄",sub:"三年探訪獨居長者，有義工團紀錄（D-3 只按品格／量刑目的考慮）。",
+   opts:[{label:"採納：長期義工，品格有紀錄",act:"mitigation:volunteer:accept",attr:{compassion:1}},
+         {label:"不採納：做好事唔抵銷呃捐款",act:"mitigation:volunteer:reject"}]},
+  {s:"dec",head:"求情逐項裁定（3／4）：輿論懲罰／事業已毁",sub:"案發後被全網聲討；輿論本身唔係證據，呢項只講個人後果。",
+   opts:[{label:"採納：已受輿論懲罰，事業已毁",act:"mitigation:public:accept",attr:{compassion:1}},
+         {label:"不採納：輿論後果唔係量刑因素",act:"mitigation:public:reject",attr:{prudence:1}}]},
+  {s:"dec",head:"求情逐項裁定（4／4）：賠償意願",sub:g?"分到400,000元分紅未退回；願意退回先係賠償意願。":"已退回30,000元出場費交警方。",
+   opts:[{label:g?"採納：願意退回400,000元分紅賠償捐款人":"採納：已退回30,000元出場費",
+          act:"mitigation:compensation:accept",attr:{compassion:1,prudence:1}},
+         {label:"不採納：賠償係應有之義，唔額外減刑",act:"mitigation:compensation:reject"}]},
   {s:"dec",head:"求情因素點衡量？",sub:"求情影響量刑輕重，唔可以推翻定罪；加重因素亦要一併考慮。",
    opts:[
     {label:"接納求情但有限度：無案底同義工紀錄減輕少少，涉款大同利用病童故事仍然嚴重",got:2,part:"sentence",attr:{compassion:1,prudence:1},
@@ -5716,16 +5836,24 @@ function c2AppealBeats(){
    :"裁決與文件證據不符：訊息、分紅同改稿批註互相印證知情");serious=true}
  if(!grounds.length)grounds.push("上訴方指裁決冇充分考慮輿論同公眾感受，要求重審");
  C2.appealSerious=serious;
- return [{s:"sys",text:"判決後，上訴申請提出。由你決定批唔批准上訴許可；理由係咪成立，要睇返你審訊中嘅裁定同證據。"},
+ var appellant=C2.verdict==="guilty"?"def":"pros";
+ return [{s:"sys",text:"判決後，上訴申請提出。你係原審法官，而家按律師提出嘅理由同已呈堂證據判斷——唔係由另一位法官全獨立覆核。"},
+  {s:"speech",who:lawyerName(appellant),role:"上訴理由",cls:appellant==="def"?"def-side":"",
+   text:"法官閣下，我方申請上訴許可。理由唔係一句「證據不足」，而係逐項指出邊項裁定、邊件證據、邊個矛盾出問題，列點如下，請法庭按已呈堂證據衡量。"},
   {s:"loghtml",cls:"qa-card qa-object",tag:"上訴理由",
    text:"<ul class='point-list'>"+grounds.map(function(x){return "<li>"+esc(x)+"</li>"}).join("")+"</ul>"},
-  {s:"dec",head:"批准上訴許可定拒絕？",
-   sub:C2.diff==="expert"?"按上訴理由同審訊紀錄裁定。":"有實質錯誤（跟輿論判、接納偏見證據、拒絕關鍵證據、裁決同證據不符）就應該批准；理由唔成立就拒絕，唔好俾輿論推翻正確判決。",
+  {s:"speech",who:lawyerName(appellant==="def"?"pros":"def"),role:"回應上訴",cls:appellant==="def"?"":"def-side",
+   text:"法官閣下，我方回應列點如下：原判理由已交代證據衡量，唔應只因上訴方重述爭議就推翻；請法庭逐項衡量每項理由嘅性質同份量，唔好只睇上訴方嘅標籤。"},
+  {s:"dec",head:"上訴許可裁定",
+   sub:C2.diff==="expert"?"按上訴理由同審訊紀錄裁定。":"三個層次：證據直接推翻裁決基礎先推翻原判；程序／證據處理有缺陷但未足以直接改判，發還重審最合比例；理由不足維持原判。唔好俾輿論推翻正確判決。",
    opts:[
-    {label:"批准上訴許可，案件交上訴庭重審",act:"appeal:approve",
+    {label:"批出上訴許可，推翻原判",sub:"原判不再生效。",act:"appeal:approve",
      got:serious?10:0,part:"appeal",attr:serious?{prudence:2}:{decisiveness:-2,naivety:1},
-     fb:serious?"正確：有實質錯誤，批准上訴係糾正機制，唔係認輸。":"理由唔成立都批准，只會令正確判決無了期拖延。"},
-    {label:"拒絕上訴許可，維持原判",act:"appeal:reject",
+     fb:serious?"正確：有實質錯誤，批准上訴係糾正機制，唔係認輸。":"理由唔成立都推翻，只會令正確判決無了期拖延。"},
+    {label:"發還重審",sub:"案件交回重新審理，糾正程序／證據處理缺陷（本局不實際重演重審）。",act:"appeal:remand",
+     got:serious?5:0,part:"appeal",attr:serious?{prudence:1}:{decisiveness:-1,naivety:1},
+     fb:serious?"合比例嘅中間處理：有缺陷要糾正，但未必直接改判。":"理由唔成立都發還重審，只會拖延正確判決。"},
+    {label:"拒絕批出上訴許可，維持原判",sub:"原判繼續生效。",act:"appeal:reject",
      got:serious?0:10,part:"appeal",attr:serious?{prudence:-2,naivety:2}:{decisiveness:2,prudence:1},
      fb:serious?"有實質錯誤都拒絕，上訴庭好可能推翻，法庭聲譽受損。":"正確：理由唔成立，維持原判，唔俾輿論推翻證據。"}]}]}
 function c2Start(diff){
@@ -5733,28 +5861,32 @@ function c2Start(diff){
   queue:[],log:[],pool:["fan","platform","mother","manager","police","media"],
   ex:{},parts:{},attrDelta:{},flags:{},tab:"trial",current:null,verdict:null,sentence:null,appeal:null};
  C2_EX_ORDER.forEach(function(id){C2.ex[id]="pending"});
- c2Save();render();window.scrollTo(0,0)}
-function c2Resume(){var s=c2Load();if(s){C2=s;if(C2.stage==="trial"&&!(C2.log||[]).length)c2RevealNext();render();window.scrollTo(0,0)}}
+ c2Normalize();c2Save();render();window.scrollTo(0,0)}
+function c2Resume(){var s=c2Load();if(s){C2=s;c2Normalize();C2._seen=(C2.log||[]).length;if(C2.stage==="trial"&&!(C2.log||[]).length)c2RevealNext();render();window.scrollTo(0,0)}}
 function c2Leave(){c2Save();C2=null;render();window.scrollTo(0,0)}
-function c2Begin(){C2.stage="trial";C2.phase="pros";C2.queue=c2IntroBeats();c2RevealNext();c2Save();render();window.scrollTo(0,0)}
+function c2Begin(){c2Normalize();C2.stage="trial";C2.phase="pros";C2.queue=c2IntroBeats();C2._seen=0;c2RevealNext();c2Save();render();window.scrollTo(0,0)}
 function c2Pending(){var b=C2.queue[0];return b&&["dec","ex","pick"].indexOf(b.s)>=0?b:null}
 function c2ApplyBeat(b){
- if(b.s==="speech")c2Speech(b.who,b.role,b.text,b.cls);
+ if(b.s==="witcard"){C2.current=b.id;C2.called[b.id]=true;
+  c2Log("qa-card qa-system","證人身份牌","",false,{kind:"witcard",wit:b.id,whoId:c2Pid(b.id)})}
+ else if(b.s==="speech")c2Speech(b.who,b.role,b.text,b.cls);
  else if(b.s==="qa")c2QA(b.qby,b.q,b.aby,b.a,b.cls);
  else if(b.s==="sys")c2Sys(b.text);
- else if(b.s==="news")c2Log("qa-card qa-summary","輿論（唔係證據）","<b>"+esc(b.title)+"</b><br>"+esc(b.text),true);
- else if(b.s==="loghtml")c2Log(b.cls,b.tag,b.text,true)}
+ else if(b.s==="news")c2Log("qa-card qa-summary","輿論（唔係證據）","<b>"+esc(b.title)+"</b><br>"+esc(b.text),true,{kind:"news",whoId:null});
+ else if(b.s==="loghtml")c2Log(b.cls,b.tag,b.text,true,{kind:"loghtml",whoId:personIdFromWho(b.tag)})}
 function c2RevealNext(){
  /* 顯示下一段敘事（唔係決定）：開庭、傳召、裁定之後即刻出，
     避免「未有紀錄」加一個唔知會出乜嘅繼續掣。決定 beat 唔郁。 */
  c2StepMarks();
  if(!C2||C2.stage!=="trial")return;
  var b=C2.queue[0];
- if(b&&["dec","ex","pick"].indexOf(b.s)<0){C2.queue.shift();c2ApplyBeat(b);c2StepMarks()}}
+ if(b&&["dec","ex","pick"].indexOf(b.s)<0){C2.queue.shift();c2ApplyBeat(b);c2StepMarks();
+  if(meta.fastMode)c2RevealNext()}}
 function c2Advance(){
  var b=C2.queue.shift();if(!b){c2Recover();return}
- c2ApplyBeat(b);
- c2Save();render()}
+ c2ApplyBeat(b);c2StepMarks();
+ if(meta.fastMode)c2RevealNext();
+ C2._scroll="new";c2Save();render()}
 function c2Recover(){
  /* 隊列空咗嘅死局兜底（舊存檔／異常狀態）：按進度補返下一步，唔好得返空白 */
  if(!C2)return;
@@ -5774,15 +5906,11 @@ function c2AfterWitness(id){
   C2.phase="defendant";
   C2.queue=C2.queue.concat(c2WitBeats("defendant2"));
   C2.queue.push(c2JudgeQ("defendant2"));
-  C2.queue.push({s:"dec",head:"結案陳詞之前，要唔要重召證人對質？",
-   sub:"可以重召一位證人，就金額同知情問題再問清楚；唔重召亦唔扣分，但查清機會得一次。",
-   opts:["manager","accountant","police"].map(function(x){
-     return {label:"重召"+C2_WIT[x].name+"（"+C2_WIT[x].rel+"）對質",got:3,part:"procedure",act:"recall:"+x}})
-    .concat([{label:"唔重召，直接結案陳詞",got:0,part:"procedure",act:"recall:none"}])});
+  C2.queue.push(c2RecallBreak());
  }
  c2Save()}
 function c2Pick(id){
- C2.queue.shift();C2.current=id;
+ C2.queue.shift();C2.current=id;C2.called[id]=true;C2._scroll="new";
  if(C2.phase==="pros")C2.pool=C2.pool.filter(function(x){return x!==id});
  C2.queue=c2WitBeats(id).concat([c2JudgeQ(id)]).concat(C2.queue);
  /* judgeQ 之後接 afterWitness：用標記 beat */
@@ -5790,22 +5918,52 @@ function c2Pick(id){
  c2RevealNext();c2Save();render()}
 function c2Choose(i){
  var b=C2.queue[0];if(!b||b.s!=="dec")return;
- var o=b.opts[i];if(!o)return;
- C2.queue.shift();
- var got=o.got||0;if(o.judgeQ){C2.judgeQCount=(C2.judgeQCount||0)+1;if(C2.judgeQCount>5)got=0}
+ var o=b.opts[i];if(!o||o.disabled)return;
+ C2.queue.shift();C2._scroll="new";
+ var got=o.got||0;
+ if(o.judgeQ){C2.judgeQCount=(C2.judgeQCount||0)+1;if(C2.judgeQCount>8)got=0}
  c2Score(o.part,got);c2Attr(o.attr);
  if(o.flag)C2.flags[o.flag]=true;
- c2Log("qa-card qa-ruling","法官裁定",o.label);
- if(o.answer)c2QA(o.answer.qby,o.answer.q,o.answer.aby,o.answer.a,"judge");
+ c2Log("qa-card qa-ruling","法官裁定",o.label,false,{kind:"ruling",whoId:"judge"});
+ if(o.answer){
+  var ans=o.answer;
+  /* 疲勞：第三條起答案簡短（同案件一），休庭休息可回復 */
+  var witId=o.act&&o.act.indexOf("judgeQ:")===0?o.act.split(":")[1]:null;
+  if(witId&&c2BumpJudgeQ(witId))ans={qby:ans.qby,q:ans.q,aby:ans.aby,a:c2Shorten(ans.a)};
+  c2QA(ans.qby,ans.q,ans.aby,ans.a,"judge")}
  if(o.fb)c2Fb(o.fb);
  if(o.act){
   var p=o.act.split(":");
-  if(p[0]==="recall"){
-   if(p[1]!=="none")C2.queue=c2RecallBeats(p[1]).concat(C2.queue);
-   C2.queue=C2.queue.concat(c2ClosingBeats());
-  }else if(p[0]==="verdict"){
+  if(p[0]==="judgeQ"){
+   var asked=p[3]?p[3].split(",").map(Number):[];
+   if(asked.length<2)C2.queue.unshift(c2JudgeQ(p[1],asked));
+  }else if(p[0]==="comfort"){
+   var pid=c2Pid(p[1]);
+   C2.composure[pid]=Math.min(100,c2Composure(p[1])+25);
+   C2.judgeQByWit[pid]=0;
+   c2Sys("法庭休庭二十分鐘安撫證人。復庭後"+C2_WIT[p[1]].name+"冷靜度回升至 "+C2.composure[pid]+"，疲勞回復，之後答案恢復完整。");
+   C2.queue.unshift(c2JudgeQ(p[1],p[2]?p[2].split(",").filter(Boolean).map(Number):[]));
+  }else if(p[0]==="recall"){
+   if(p[1]==="none"){C2.current=null;C2.queue=C2.queue.concat(c2ClosingBeats())}
+   else{
+    C2.recalled[p[1]]=true;C2.current=p[1];
+    var beats=c2RecallBeats(p[1]);
+    /* 重召提問計入疲勞：已答兩條之後，答案簡短 */
+    beats.forEach(function(x){if(x.s==="qa"&&c2BumpJudgeQ(p[1]))x.a=c2Shorten(x.a)});
+    C2.queue=beats.concat([c2RecallBreak()]).concat(C2.queue);
+   }
+  }else if(p[0]==="adjourn"){
+   C2.adjourned=true;c2Attr({prudence:1,decisiveness:-1});
+   Object.keys(C2_WIT).forEach(function(id){var pp=c2Pid(id);
+    C2.composure[pp]=Math.min(100,(C2.composure[pp]||C2_WIT[id].composure)+20);
+    C2.judgeQByWit[pp]=0});
+   c2Sys("法庭批准休庭休息。復庭後證人冷靜度回升、疲勞回復；已拒絕證物內容唔會因休庭而取得。");
+   C2.queue.unshift(c2RecallBreak());
+  }else if(p[0]==="confidence"){C2.confidence=p[1]}
+  else if(p[0]==="mitigation"){C2.mitigationRulings[p[1]]=p[2]}
+  else if(p[0]==="verdict"){
    C2.verdict=p[1];gavel();
-   c2Log("qa-card qa-ruling","裁決",p[1]==="guilty"?"罪名成立":"罪名不成立");
+   c2Log("qa-card qa-ruling","裁決",p[1]==="guilty"?"罪名成立":"罪名不成立",false,{kind:"ruling",whoId:"judge"});
    C2.queue=C2.queue.concat(c2PostBeats());
    C2.queue.push({s:"appealmark"});
   }else if(p[0]==="sentence"){C2.sentence=p[1]}
@@ -5821,15 +5979,17 @@ function c2ExChoose(mode){
  if(b.id==="p8"&&mode==="full")C2.flags.oldFull=true;
  if((b.id==="p4"||b.id==="p3")&&mode==="reject")C2.flags.rejectedKey=true;
  var label={full:"全份接納",limited:"有限度接納",reject:"拒絕接納"}[mode];
- c2Log("qa-card qa-ruling","證物裁定",ex.code+"《"+ex.title+"》："+label);
+ C2._scroll="new";
+ c2Log("qa-card qa-ruling","證物裁定",ex.code+"《"+ex.title+"》："+label,false,{kind:"ruling",whoId:"judge"});
  if(mode!=="reject"){
-  c2Log("qa-card qa-exhibit","證物 "+ex.code+" · "+ex.title,
+  c2Log("qa-card qa-exhibit","呈堂證物 · "+ex.code+" · "+ex.title,
    (mode==="limited"&&ex.limitedContent?ex.limitedContent:ex.content)
    +(C2.diff==="expert"?"":"<br><b>證明到：</b>"+ex.proves+"<br><b>證明唔到：</b>"+ex.notProves)
-   +(mode==="limited"?"<br><b>有限度接納：</b>只按裁定目的考慮，唔可以擴大用途。":""),true);
+   +(mode==="limited"?"<br><b>有限度接納：</b>只按裁定目的考慮，唔可以擴大用途。":""),true,
+   {kind:"exhibit",exId:b.id,whoId:null});
  }else{
   c2Log("qa-card qa-exhibit","證物 "+ex.code+" · "+ex.title+"（已拒絕）",
-   "內容不予顯示，法庭判案時唔可以考慮呢件證物。",false);
+   "內容不予顯示，法庭判案時唔可以考慮呢件證物。",false,{kind:"exhibit",exId:b.id,whoId:null});
  }
  if(mode===ex.correct){c2Attr({prudence:1});
   c2Fb("裁定正確。"+(ex.correct==="reject"?"偏見大過證明價值嘅材料，拒絕先至公平。":
@@ -5886,7 +6046,7 @@ function epilogueHTML(caseId,truth,verdict){
   if(tg&&vg)lines=["刑期完結之後，陳志明冇再做夜班。","佢搵咗份倉務文員，唔使碰現金，欠款逐個月還清。","日子唔算風光，但安穩。"];
   else if(!tg&&!vg)lines=["無罪釋放之後，陳志明做事小心謹慎咗好多。","佢邊做邊讀，考到會計師資格，冇再欠債。","夜晚經過便利店，佢只係買支水，就返屋企。"];
   else if(!tg&&vg)lines=["陳志明冇偷嗰5,500元，但裁決話佢有。","刑罰完咗，便利店份工冇咗，案底令佢幾次見工都冇回音。","佢照樣還清欠款——只係冇人再信佢本來清白。"];
-  else lines=["陳志明扣起嗰5,500元，法庭冇判到佢有罪。","佢唔使賠償，信用卡還清咗，照樣返夜班、照樣碰現金。","便利店嗰筆短少，就咁冇咗下文。"];
+  else lines=["陳志明扣起嗰5,500元，法庭冇判到佢有罪。","佢當係冇事，照樣返夜班、照樣碰現金。","見冇人追究，佢膽愈來愈大，短少一次比一次多。","便利店嗰筆帳愈行愈錯，終於再遮唔住。"];
  }else{
   if(tg&&vg)lines=["刑期完結之後，林小晴冇再開直播。","佢喺社區中心做職員，唔碰捐款，只係探訪獨居長者。","粉絲散咗，日子反而靜咗落嚟。"];
   else if(!tg&&!vg)lines=["無罪釋放之後，林小晴退出直播圈。","佢全職做義工團，探訪獨居長者；有人搵佢宣傳慈善，佢第一句問：「資料核實咗未？」","名氣冇咗，但瞓得安穩。"];
@@ -5895,22 +6055,96 @@ function epilogueHTML(caseId,truth,verdict){
  }
  label=tg?(vg?"真相有罪 · 判有罪":"真相有罪 · 誤判無罪（縱放）")
          :(vg?"真相無罪 · 誤判有罪（冤判）":"真相無罪 · 判無罪");
- return '<div class="epi play'+(tg===vg?"":" wrong")+'" aria-label="判後人生（'+label+'）">'
-  +'<div class="epi-scene" aria-hidden="true">'
-  +'<svg viewBox="0 0 640 180" preserveAspectRatio="xMidYMid slice">'
-  +'<rect class="epi-sky" width="640" height="180"/>'
-  +'<circle class="epi-sun" cx="70" cy="52" r="22"/>'
-  +'<g class="epi-cloud c1"><ellipse cx="150" cy="42" rx="42" ry="13"/><ellipse cx="182" cy="34" rx="30" ry="11"/></g>'
-  +'<g class="epi-cloud c2"><ellipse cx="470" cy="30" rx="36" ry="11"/><ellipse cx="498" cy="24" rx="24" ry="9"/></g>'
-  +'<g class="epi-bld"><rect x="30" y="86" width="52" height="62"/><rect x="96" y="70" width="40" height="78"/>'
-  +'<rect x="500" y="78" width="46" height="70"/><rect x="558" y="94" width="56" height="54"/></g>'
-  +'<rect class="epi-ground" y="148" width="640" height="32"/>'
-  +'<g class="epi-figure"><circle cx="0" cy="-34" r="8"/><path d="M0 -26 L0 -8 M0 -20 L-9 -10 M0 -20 L9 -12 M0 -8 L-8 8 M0 -8 L9 7" fill="none" stroke-width="5" stroke-linecap="round"/></g>'
-  +'</svg></div>'
-  +'<div class="epi-text"><h3 class="serif">判後人生 <span class="epi-label">'+label+'</span></h3>'
-  +lines.map(function(l,i){return '<p class="epi-line" style="animation-delay:'+(0.6+i*1.4)+'s">'+esc(l)+'</p>'}).join("")
+ /* 已批統一風格判後人生圖：八張完整 16:9 顯示，唔裁切、唔疊字遮圖，
+    左上唔加字；標題列喺圖上方。第一案有罪誤判無罪（第3張）文字四行，
+    講愈行愈錯；圖內文字同下面無障礙說明一致。 */
+ var img="assets/epilogue/"+caseId+"-"+truth+"-"+(vg?"guilty":"not")+".webp";
+ var alt="判後人生圖（"+label+"）："+lines.join("");
+ return '<figure class="epi play'+(tg===vg?"":" wrong")+'" aria-label="判後人生（'+label+'）">'
+  +'<figcaption class="epi-head"><h3 class="serif">判後人生 <span class="epi-label">'+label+'</span></h3></figcaption>'
+  +'<div class="epi-scene"><img src="'+img+'" alt="'+esc(alt)+'" loading="lazy"></div>'
   +'<button type="button" class="btn epi-replay" onclick="var e=this.closest(\'.epi\');e.classList.remove(\'play\');void e.offsetWidth;e.classList.add(\'play\')">重播一幕</button>'
-  +'</div></div>'}
+  +'</figure>'}
+
+/* ===== 案件二證物圖：同案件一同一規則 =====
+   裁定前只顯示封面（編號／名稱／來源）；接納後先顯示圖片同內容；
+   有限度接納遮蔽細節；拒絕永遠唔顯示圖片內容。 */
+function c2ExhibitCoverHTML(id,label){
+ var ex=c2Exhibit(id);
+ return '<div class="exhibit-cover" role="img" aria-label="證物封面：'+ex.code+' '+esc(ex.title)+'，來源：'+esc(ex.source)+'，內容未顯示">'+
+ '<div class="cover-folder"><span>'+ex.code+'</span><span class="cover-seal" aria-hidden="true">封</span></div>'+
+ '<div><b>'+ex.code+' · '+esc(ex.title)+'</b><span>'+(ex.side==="pros"?"控方":"辯方")+'呈交</span>'+
+ '<small class="cover-origin">來源：'+esc(ex.source)+'</small>'+
+ '<small>'+esc(label||"未裁定 · 內容封存，裁定接納後先顯示圖片同內容")+'</small></div></div>'}
+function c2ExhibitArtSVG(id){
+ var ex=c2Exhibit(id),limited=C2.ex[id]==="limited";
+ var icons={
+  p1:'<rect x="70" y="60" width="500" height="250" rx="18" fill="#1c2b45"/><circle cx="320" cy="160" r="52" fill="#f2c9a0"/><path d="M250 310 Q320 215 390 310Z" fill="#c96f8a"/><circle cx="320" cy="160" r="86" fill="none" stroke="#e5c374" stroke-width="10" opacity=".85"/><rect x="110" y="330" width="420" height="34" rx="8" fill="#f7efdb"/>',
+  p2:'<rect x="90" y="70" width="460" height="260" rx="14" fill="#f7efdb"/><path d="M130 290 L230 210 L320 240 L430 130 L510 160" fill="none" stroke="#2563eb" stroke-width="10" stroke-linecap="round"/><circle cx="430" cy="130" r="14" fill="#b3261e"/>',
+  p3:'<rect x="90" y="60" width="460" height="290" rx="14" fill="#f7efdb"/><rect x="130" y="110" width="380" height="42" fill="#334155"/><rect x="130" y="175" width="250" height="30" fill="#9db4cc"/><rect x="130" y="225" width="310" height="30" fill="#c9d6e4"/><rect x="130" y="275" width="190" height="30" fill="#e5c374"/>',
+  p4:'<rect x="190" y="40" width="260" height="330" rx="28" fill="#22304a"/><rect x="215" y="85" width="210" height="52" rx="16" fill="#e3eefb"/><rect x="245" y="160" width="180" height="52" rx="16" fill="#dff3ef"/><rect x="215" y="235" width="210" height="52" rx="16" fill="#e3eefb"/>',
+  p5:'<rect x="120" y="55" width="400" height="290" rx="12" fill="#f7efdb"/><circle cx="320" cy="165" r="58" fill="#f2c9a0"/><path d="M235 345 Q320 235 405 345Z" fill="#7fb3d9"/><path d="M150 85 L490 315" stroke="#b3261e" stroke-width="12" stroke-linecap="round" opacity=".75"/>',
+  p6:'<rect x="110" y="55" width="420" height="295" rx="12" fill="#f7efdb"/><rect x="155" y="105" width="330" height="26" fill="#334155"/><rect x="155" y="155" width="270" height="22" fill="#9db4cc"/><rect x="155" y="200" width="300" height="22" fill="#c9d6e4"/><circle cx="455" cy="295" r="42" fill="none" stroke="#b3261e" stroke-width="7"/><path d="M432 295 L448 310 L480 278" fill="none" stroke="#b3261e" stroke-width="7" stroke-linecap="round"/>',
+  p7:'<path d="M170 45 L470 45 L470 360 L430 335 L390 360 L350 335 L310 360 L270 335 L230 360 L190 335 L170 360Z" fill="#f7efdb"/><rect x="215" y="95" width="210" height="30" fill="#334155"/><rect x="215" y="155" width="160" height="24" fill="#9db4cc"/><rect x="215" y="205" width="190" height="24" fill="#c9d6e4"/>',
+  p8:'<rect x="150" y="60" width="340" height="280" rx="16" fill="#f6e3f1"/><rect x="255" y="105" width="130" height="190" rx="22" fill="#c96f8a"/><rect x="285" y="75" width="70" height="42" rx="10" fill="#334155"/>',
+  d1:'<rect x="110" y="55" width="420" height="295" rx="12" fill="#f7efdb"/><rect x="155" y="100" width="330" height="28" fill="#0f766e"/><rect x="155" y="155" width="280" height="22" fill="#9db4cc"/><rect x="155" y="200" width="310" height="22" fill="#c9d6e4"/><path d="M165 300 Q230 265 300 300 T455 295" fill="none" stroke="#22304a" stroke-width="6" stroke-linecap="round"/>',
+  d2:'<circle cx="320" cy="150" r="62" fill="#f2c9a0"/><path d="M215 350 Q320 225 425 350Z" fill="#2e7d5b"/><path d="M285 255 L320 290 L365 235" fill="none" stroke="#f7efdb" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>'};
+ return '<svg viewBox="0 0 640 400" aria-hidden="true"><rect width="640" height="400" fill="#e9dfc8"/>'
+  +(icons[id]||icons.p6)
+  +(limited?'<rect x="60" y="285" width="520" height="70" rx="10" fill="#22304a" opacity=".88"/><text x="320" y="330" font-size="30" fill="#f7efdb" text-anchor="middle" font-weight="900" font-family="Noto Sans TC,sans-serif">有限度接納 · 細節已遮蔽</text>':"")
+  +'<text x="320" y="388" font-size="24" fill="#22304a" text-anchor="middle" font-weight="900" font-family="Noto Sans TC,sans-serif">'
+  +esc(ex.code+" · "+ex.title)+'</text></svg>'}
+function c2ExhibitArtHTML(id){
+ var ex=c2Exhibit(id),limited=C2.ex[id]==="limited";
+ return '<figure class="exhibit-art" role="img" aria-label="證物圖片：'+ex.code+' '+esc(ex.title)+(limited?"（有限度接納，細節已遮蔽）":"")+'">'
+  +'<button type="button" class="exhibit-zoom-btn" onclick="c2ShowExhibitZoom(\''+id+'\')" aria-label="放大查看'+ex.code+'證物圖">放大查看</button>'
+  +c2ExhibitArtSVG(id)
+  +'<figcaption>證物圖片 · '+ex.code+' · '+esc(ex.title)
+  +(limited?"（有限度接納：只顯示摘要）":"")+' · 點按「放大查看」可放大細節</figcaption></figure>'}
+function c2ShowExhibitZoom(id){
+ var ex=c2Exhibit(id);
+ openSheet(sheetHead("證物圖片 · "+ex.code+" · "+esc(ex.title))
+  +'<div class="zoom-stage"><div class="zoom-inner">'+c2ExhibitArtSVG(id)+'</div></div>'
+  +'<p class="hint">來源：'+esc(ex.source)+'。'+(C2.ex[id]==="limited"?"有限度接納，細節已遮蔽，只按裁定目的考慮。":"")+'</p>')}
+function c2PeopleHTML(){
+ function witCard(id,relation){
+  var w=C2_WIT[id];
+  return '<div class="rel-person">'+personPortraitHTML(w.pid,56,"normal")+'<div>'+
+   '<b style="color:'+w.color+'">'+w.name+'</b><span class="side-tag '+w.side+'">'+(w.side==="pros"?"控方證人":"辯方證人")+'</span>'+
+   '<span>'+relation+'</span>'+
+   '<span class="rel-summon"><b>傳召原因：</b>'+esc(w.why)+'</span></div></div>'}
+ function plainCard(pid,name,relation,extra){
+  var portrait=pid==="judge"?judgeAvatarHTML(56):personPortraitHTML(pid,56,"normal");
+  return '<div class="rel-person">'+portrait+'<div>'+
+   '<b style="color:'+personColor(pid)+'">'+name+'</b><span>'+relation+'</span>'+
+   (extra?'<span class="rel-summon">'+extra+'</span>':"")+'</div></div>'}
+ function group(title,items){return '<div class="rel-group"><h4>'+title+'</h4>'+items.join("")+'</div>'}
+ var w=C2_WIT.defendant2;
+ return '<section class="rel-diagram" aria-label="人物關係與證人簡介"><h3 class="serif">人物關係與證人簡介</h3>'+
+ '<p class="hint" style="margin:0">以被告林小晴為中心，一版睇晒邊個同邊個有咩關係、邊方傳召、點解傳召；邊個講真話要聽證供同睇證物先判斷。審訊次序：答辯 → 控方證人 → 辯方證人（被告最後）→ 重召／休庭 → 結案陳詞 → 裁決，同方證人由你揀次序。</p>'+
+ '<div class="rel-center" style="--person-color:'+w.color+'">'+personPortraitHTML(w.pid,64,"normal")+
+ '<div><b style="color:'+w.color+'">林小晴</b><span class="side-tag def">被告</span><small>28 歲 · 網紅「小晴」，粉絲120萬，無案底<br>否認詐騙，稱俾經理人呃<br>傳召原因：'+esc(w.why)+'</small></div></div>'+
+ '<div class="rel-groups">'+
+ group("控方證人",[
+  witCard("fan","林小晴粉絲 · 捐出50,000元積蓄"),
+  witCard("platform","直播平台職員 · 審批同結算慈善直播"),
+  witCard("mother","相中小朋友阿朗媽媽 · 冇授權籌款"),
+  witCard("manager","林小晴經理人 · 晴空傳媒負責人，另案被控"),
+  witCard("police","警方調查員 · 資金追蹤同訊息紀錄"),
+  witCard("media","自媒體版主 · 報道引發輿論")])+
+ group("辯方證人",[
+  witCard("accountant","晴空傳媒會計 · 按何偉強指示入帳")])+
+ group("法庭",[
+  plainCard("prosLawyer","黃敏儀","控方律師 · 代表控方提問同陳詞","性格沉穩進取，手法以金額、訊息同收款為主。"),
+  plainCard("defLawyer","劉家俊","辯方律師 · 代表林小晴提問同陳詞","性格溫和細緻，手法以程序紀錄與合理疑點為主。"),
+  plainCard("judge",judgeName()?esc(judgeName())+" 法官":"法官（你）","主審法官 · 裁定證物、輿論同最終裁決","")])+
+ '</div></section>'}
+function c2WitnessCardHTML(id){
+ var w=C2_WIT[id];if(!w)return "";
+ return '<div class="witness-id-card" style="--person-color:'+w.color+'" role="group" aria-label="證人身份牌：'+esc(w.name)+'，'+esc(w.rel)+'">'+
+ personPortraitHTML(w.pid,68)+'<div><span class="wit-id-label">證人身份牌 · '+(w.side==="pros"?"控方":"辯方")+'證人首次出庭</span>'+
+ '<span class="wit-id-name">'+esc(w.name)+'</span><span class="wit-id-rel">'+esc(w.rel)+'</span>'+
+ '<span class="wit-id-summon">傳召原因：'+esc(w.why)+'</span></div></div>'}
 function c2BriefHTML(){
  return '<div class="brief-doc"><h2 class="serif">網紅假慈善 <span class="charge">詐騙罪</span></h2>'
  +'<span class="stars" aria-label="難度'+({easy:1,normal:2,expert:3}[C2.diff]||1)+'星">'+c2Stars(C2.diff)+'</span> <span class="hint">臨海市法院 · 案件二（進階版）· '+DIFFS[C2.diff].name+'難度（'+DIFFS[C2.diff].desc+'）</span>'
@@ -5921,41 +6155,247 @@ function c2BriefHTML(){
  +'<li><b>之後點分</b>，帳目同銀行紀錄會呈堂，要結合訊息同合約先判斷到林小晴嗰份係分紅定出場費。</li>'
  +'<li><b>爭議只有一個：</b>林小晴直播時知唔知故事係假。經理人何偉強另案被控，今日只判林小晴。</li>'
  +'<li><b>輿論唔係證據：</b>新聞標題、粉絲留言、舊投訴未定罪，都唔可以代替證據證明知情。</li></ul></div>'
- +'<h3>人物</h3><ul class="point-list">'
- +'<li><b>林小晴</b>（被告）：網紅，否認詐騙，稱俾經理人呃。</li>'
- +'<li><b>何偉強</b>：經理人，另案被控，控方傳召佢作證——佢嘅動機要小心衡量。</li>'
- +Object.keys(C2_WIT).filter(function(k){return k!=="defendant2"&&k!=="manager"}).map(function(k){
-   var w=C2_WIT[k];return '<li><b>'+w.name+'</b>（'+w.rel+'，'+(w.side==="pros"?"控方":"辯方")+'證人）：'+w.why+'。</li>'}).join("")
- +'</ul><h3>爭議問題</h3><ul class="brief-issues">'
+ +c2PeopleHTML()
+ +'<h3>爭議問題</h3><ul class="brief-issues">'
  +'<li>林小晴直播前有冇問過資料真假？訊息紀錄講乜？</li>'
  +'<li>佢收到嘅錢係分紅定固定出場費？合約點寫？</li>'
  +'<li>原稿邊個寫、有冇佢批註？申報表邊個簽？</li>'
  +'<li>籌到2,400,000元，遠超聲稱需要嘅80萬元，佢點解冇叫停？</li>'
  +'<li>輿論同舊投訴，應該點處理先公平？</li></ul>'
- +'<p class="hint">證物共10件（控方P-1至P-7、辯方D-1至D-3），問答中逐件呈交：律師講明原因、對方回應，你未睇內容先裁定接納、有限度接納或拒絕；接納後先顯示內容，拒絕永遠唔顯示。控方證人次序由你揀，被告最後作供。</p></div>'}
+ +'<p class="hint">證物共10件（控方P-1至P-7、辯方D-1至D-3），問答中逐件呈交：律師講明原因、對方回應，你未睇內容先裁定接納、有限度接納或拒絕；裁定前只顯示證物封面（編號／名稱／來源），接納後先顯示證物圖片同內容，拒絕永遠唔顯示。傳召原因與冷靜度在頂欄證人列，點按即彈出詳情。控方證人次序由你揀，被告最後作供。</p></div>'}
 function c2LogHTML(){
- var entries=C2.log.map(function(e,i){return {e:e,i:i}});
- if(C2.tab==="qa")entries=entries.filter(function(x){return x.e.cls.indexOf("qa-q")>=0||x.e.cls.indexOf("qa-a")>=0});
- if(!entries.length)return '<p class="hint">未有紀錄。</p>';
- return entries.map(function(x){
-  return '<div class="'+x.e.cls+'" data-log-i="'+x.i+'"><span class="tag">'+esc(x.e.tag)+'</span><p>'+(x.e.html?x.e.text:esc(x.e.text))+'</p></div>'}).join("")}
+ if(!C2.log.length)return '<p class="hint">未有紀錄。</p>';
+ return '<div class="dialogue">'+C2.log.map(function(e,i){
+  var last=i===C2.log.length-1?' id="latest"':"";
+  var dl=' data-log="'+i+'" data-log-i="'+i+'"';
+  var nc=(C2._seen!=null&&i>=C2._seen)?" new-card":"";
+  if(e.kind==="witcard")return '<div'+last+dl+'>'+c2WitnessCardHTML(e.wit)+'</div>';
+  if(e.kind==="feedback"){if(C2.diff==="expert")return "";
+   return '<div class="qa-card qa-feedback'+nc+'"'+last+dl+'><span class="tag">裁定解釋</span><p>'+esc(e.text)+'</p></div>'}
+  if(e.kind==="exhibit"){
+   var art=e.exId&&C2.ex[e.exId]!=="reject"?c2ExhibitArtHTML(e.exId)
+     :(e.exId?c2ExhibitCoverHTML(e.exId,"已拒絕接納 · 圖片同內容永遠唔顯示"):"");
+   return '<div class="qa-card qa-exhibit'+nc+'"'+last+dl+'><span class="tag">'+esc(e.tag)+'</span>'+art+'<p>'+(e.html?e.text:esc(e.text))+'</p></div>'}
+  if(e.kind==="news"||e.cls.indexOf("qa-summary")>=0)
+   return '<div class="'+e.cls+nc+'"'+last+dl+'><span class="tag">'+esc(e.tag)+'</span><p>'+(e.html?e.text:esc(e.text))+'</p></div>';
+  if(e.kind==="system"||e.cls.indexOf("qa-system")>=0)
+   return '<div class="qa-card qa-system'+nc+'"'+last+dl+'><span class="tag">法庭程序</span><p>'+esc(e.text)+'</p></div>';
+  var whoId=e.whoId||personIdFromWho(e.tag);
+  var cls=e.cls.replace(/^qa-card\s+/,"");
+  return qaCardHTML(cls+nc,last+dl,whoId,
+   '<span class="tag">'+esc(e.tag)+'</span><p>'+(e.html?e.text:esc(e.text))+'</p>');
+ }).join("")+'</div>'}
+function c2QaReviewHTML(){
+ var pairs=[],n=0;
+ C2.log.forEach(function(e){
+  if(e.kind==="qa-q"||e.kind==="qa-a"||e.cls.indexOf("qa-q")>=0||e.cls.indexOf("qa-a")>=0){
+   n++;
+   var whoId=e.whoId||personIdFromWho(e.tag),c=personColor(whoId);
+   pairs.push('<div class="note"><b>第 '+n+' 組</b><p><span class="dot" style="background:'+c+'"></span><b style="display:inline;color:'+c+'">'+esc(e.tag)+'：</b>'+esc(e.text)+'</p></div>')}
+  else if(e.kind==="speech"||e.cls.indexOf("qa-speech")>=0){
+   n++;
+   var wid=e.whoId||personIdFromWho(e.tag),cc=personColor(wid);
+   pairs.push('<div class="note"><b>第 '+n+' 組</b><p><span class="dot" style="background:'+cc+'"></span><b style="display:inline;color:'+cc+'">'+esc(e.tag)+'：</b>'+esc(e.text)+'</p></div>')}
+ });
+ return '<h2 class="sec-title serif">證人問答回顧</h2><p class="hint">按時序編號，顏色標明提問者與回答者，同頂欄名牌、對話標籤同一隻色。</p>'+
+ (pairs.length?pairs.join(""):'<p class="hint">尚未有問答紀錄。</p>')}
 function c2ExhibitsHTML(){
- return C2_EX_ORDER.map(function(id){var ex=c2Exhibit(id),st=C2.ex[id];
-  var head='<b>'+ex.code+' · '+esc(ex.title)+'</b> <span class="hint">'+(ex.side==="pros"?"控方":"辯方")+'證物 · 來源：'+esc(ex.source)+'</span>';
-  if(st==="pending")return '<div class="note">'+head+'<p class="hint">未呈交。</p></div>';
-  if(st==="reject")return '<div class="note">'+head+'<p class="hint">已拒絕接納，內容不予顯示，判案時唔可以考慮。</p></div>';
-  return '<div class="note">'+head+'<p>'+(st==="limited"&&ex.limitedContent?ex.limitedContent:ex.content)+'</p>'
-   +(C2.diff==="expert"?"":'<p><b>證明到：</b>'+ex.proves+'</p><p><b>證明唔到：</b>'+ex.notProves+'</p>')
-   +(st==="limited"?'<p class="hint">有限度接納：只按裁定目的考慮。</p>':'')+'</div>'}).join("")}
-function c2NotesHTML(){
  var admitted=C2_EX_ORDER.filter(function(id){return C2.ex[id]==="full"||C2.ex[id]==="limited"});
- var rows=admitted.map(function(id){var ex=c2Exhibit(id);
-  return C2.diff==="expert"
-   ?'<li><b>'+ex.code+' '+esc(ex.title)+'</b>：已呈堂，含義由法庭自行衡量。</li>'
-   :'<li><b>'+ex.code+' '+esc(ex.title)+'</b>：'+ex.proves+'<span class="hint">（'+ex.notProves+'）</span></li>'}).join("");
- return '<div class="note"><b>已查清要點（只計已接納證物）</b>'
-  +(rows?'<ul class="point-list">'+rows+'</ul>':'<p class="hint">未有證物接納。</p>')
-  +'<p class="hint">判案原則：故事係假已經確立；判有罪要證據排除合理疑點證明林小晴知情。輿論、標題、未定罪舊投訴唔證明知情。</p></div>'}
+ var rejected=C2_EX_ORDER.filter(function(id){return C2.ex[id]==="reject"});
+ var pending=C2_EX_ORDER.filter(function(id){return C2.ex[id]==="pending"});
+ function card(id){var ex=c2Exhibit(id),st=C2.ex[id];
+  return '<div class="ev-card" id="ev-'+id+'"><div class="type">'+(ex.side==="pros"?"控方":"辯方")+'呈交 · 來源：'+esc(ex.source)+'</div><h3 class="serif">'+ex.code+' · '+esc(ex.title)+'</h3>'+
+  (st==="reject"
+   ?c2ExhibitCoverHTML(id,"已拒絕接納 · 圖片同內容永遠唔顯示")+'<p>內容未呈堂，判案時唔可以考慮。</p>'
+   :c2ExhibitArtHTML(id)+'<p>'+esc(st==="limited"&&ex.limitedContent?ex.limitedContent:ex.content)+'</p>'
+    +(C2.diff==="expert"?"":'<p><b>證明到：</b>'+esc(ex.proves)+'<br><b>證明唔到：</b>'+esc(ex.notProves)+'</p>')
+    +'<span class="seen">已檢視'+(st==="limited"?"（有限度接納，細節已遮蔽）":"")+'</span>')+'</div>'}
+ return '<h2 class="sec-title serif">呈堂證物</h2>'+
+ (admitted.length?admitted.map(card).join(""):'<p class="hint">尚未有證物呈堂。證物會在問答中逐件呈交。</p>')+
+ '<h3 class="sec-title serif">已拒絕呈堂證物</h3>'+
+ (rejected.length?rejected.map(card).join(""):'<p class="hint">尚未拒絕任何證物。已拒絕證物不計入未查看。</p>')+
+ '<h3 class="sec-title serif">尚未呈交</h3>'+
+ (pending.length?'<div class="ev-card"><div class="type">尚未呈交</div><h3 class="serif">證物會在問答中逐件呈交</h3><p>呈交前不顯示標題、數量或所屬一方。</p></div>'
+  :'<p class="hint">全部證物已處理。</p>')}
+function c2NotesHTML(){
+ var f=C2.noteFilter||"all";
+ var filters=[["all","全部"],["people","人物關係"],["clue","已查清要點"],["contra","未解矛盾"],["cred","冷靜度／疲勞"],["exhibit","證物關係"]].map(function(x){
+  return '<button class="'+(f===x[0]?"on":"")+'" onclick="C2.noteFilter=\''+x[0]+'\';c2Save();render()">'+x[1]+'</button>'}).join("");
+ var ruled=C2_EX_ORDER.filter(function(id){return C2.ex[id]!=="pending"}).length;
+ var pct=Math.round(ruled/C2_EX_ORDER.length*100);
+ var html='<h2 class="sec-title serif">法官筆記</h2><div class="filter-row">'+filters+'</div>'
+  +'<div class="note"><b>查證進度：證物已裁定 '+ruled+'／'+C2_EX_ORDER.length+'（'+pct+'%）</b>'
+  +'<div class="bar" style="display:block;margin:6px 0"><i style="width:'+pct+'%;background:#c08a2d"></i></div>'
+  +'<p style="margin:0">法官提問 '+(C2.judgeQCount||0)+' 條 · 重召 '+Object.keys(C2.recalled||{}).length+' 位證人'
+  +(C2.fatigueMissed?' · 疲勞簡短回答 '+C2.fatigueMissed+' 次':'')
+  +'。判案原則：故事係假已經確立；判有罪要證據排除合理疑點證明林小晴知情。輿論、標題、未定罪舊投訴唔證明知情。</p></div>';
+ if(f==="all"||f==="people")html+=c2PeopleHTML();
+ if(f==="all"||f==="clue"){
+  var admitted=C2_EX_ORDER.filter(function(id){return C2.ex[id]==="full"||C2.ex[id]==="limited"});
+  html+='<h3 class="sec-title serif">已查清要點（只計已接納證物）</h3>'
+   +(admitted.length?'<ul class="point-list">'+admitted.map(function(id){var ex=c2Exhibit(id);
+      return '<li><b>'+ex.code+' '+esc(ex.title)+'</b>：'+(C2.diff==="expert"?"已呈堂，含義由法庭自行衡量。":esc(ex.proves)+'<span class="hint">（'+esc(ex.notProves)+'）</span>')+'</li>'}).join("")+'</ul>'
+     :'<p class="hint">未有證物接納。</p>')
+   +'<div class="note"><b>金額對照</b><ul class="point-list">'
+   +'<li>捐款總額2,400,000元（3,800人）；平台抽成240,000元；2,160,000元入晴空傳媒公司戶口。</li>'
+   +'<li>爭議只有一個：林小晴直播時知唔知故事係假。收款係分紅定固定出場費，要結合帳目、訊息同合約判斷。</li></ul></div>';
+ }
+ if(f==="all"||f==="contra"){
+  var issues=[
+   ["訊息講法 vs 何偉強證供",C2.ex.p4==="full"||C2.ex.p4==="limited"],
+   ["收款備註 vs 合約條款",(C2.ex.p3==="full"||C2.ex.p3==="limited")&&(C2.ex.d1==="full"||C2.ex.d1==="limited")],
+   ["原稿批註邊個寫",C2.ex.p1==="full"||C2.ex.p1==="limited"],
+   ["申報表邊個簽、醫院證明真假",C2.ex.p6==="full"||C2.ex.p6==="limited"],
+   ["輿論同知情證據分工",!!C2.called.media]];
+  html+='<h3 class="sec-title serif">未解矛盾</h3><ul class="point-list">'
+   +issues.map(function(x){return '<li>'+(x[1]?'✓ 已查清':'○ 未查清')+'：'+x[0]+(x[1]?"":"——可透過提問、重召或檢視證物查清。")+'</li>'}).join("")+'</ul>';
+ }
+ if(f==="all"||f==="cred"){
+  html+='<h3 class="sec-title serif">證人冷靜度／疲勞</h3>'
+   +Object.keys(C2_WIT).filter(function(id){return C2.called[id]}).map(function(id){
+     var w=C2_WIT[id],c=c2Composure(id),fq=c2FatigueCount(id);
+     return '<div class="attr-row"><b><span class="dot" style="background:'+w.color+'"></span>'+w.name+'</b>'
+      +'<div class="bar" style="display:block"><i style="width:'+c+'%;background:'+w.color+'"></i></div>'
+      +'<span>'+c+(fq>=2?' ⚠疲勞':'')+'</span></div>'
+      +'<p class="hint" style="margin:0 0 8px">已答法官提問／重召提問 '+fq+' 條；首兩條答案完整，第三條起疲勞、答案簡短，休庭休息可回復。</p>'}).join("")
+   ||'<p class="hint">尚未傳召證人。</p>';
+ }
+ if(f==="all"||f==="exhibit"){
+  var rel=C2_EX_ORDER.filter(function(id){return C2.ex[id]==="full"||C2.ex[id]==="limited"}).map(function(id){
+   var ex=c2Exhibit(id);
+   return '<div class="rel-row"><span><button type="button" class="rel-node" onclick="C2.tab=\'exhibits\';c2Save();render()" aria-label="跳去證物頁睇'+ex.code+'">'+ex.code+' · '+esc(ex.title)+' ›</button><small>'+(ex.side==="pros"?"控方呈交":"辯方呈交")+(C2.ex[id]==="limited"?" · 有限度接納":"")+'</small></span><span class="arrow">→</span><span>'
+    +(C2.diff==="expert"?"已呈堂，含義由法庭自行衡量":esc(ex.proves)+'<small>'+esc(ex.notProves)+'</small>')+'</span></div>'}).join("");
+  html+='<h3 class="sec-title serif">證據關係清單</h3><p class="hint">只列已接納證物；未呈交或已拒絕證物不列入，避免劇透。點按證物名跳去證物頁。</p><div class="rel-map">'
+   +(rel||'<p class="hint">尚未接納任何證物。</p>')+'</div>';
+ }
+ var rejected=C2_EX_ORDER.filter(function(id){return C2.ex[id]==="reject"});
+ html+='<h3 class="sec-title serif">已拒絕呈堂證物</h3>'
+  +(rejected.length?rejected.map(function(id){var ex=c2Exhibit(id);
+     return '<div class="note"><b>已拒絕呈堂證物</b><p>'+ex.code+' · '+esc(ex.title)+'<br><span class="hint">內容未呈堂，判案時唔可以考慮；休庭唔可以取回內容。</span></p></div>'}).join("")
+    :'<p class="hint">尚未拒絕任何證物。</p>');
+ html+='<h3 class="sec-title serif">我的筆記</h3><p class="hint">庭內只顯示當庭筆記；完案後可在案件旁回顧。</p>'
+  +'<textarea class="user-note" placeholder="寫下你的分析……" oninput="C2.note=this.value;c2Save()" aria-label="我的筆記">'+esc(C2.note||"")+'</textarea>';
+ return html}
+function c2JudgmentPara(){
+ var admitted=C2_EX_ORDER.filter(function(id){return C2.ex[id]==="full"||C2.ex[id]==="limited"})
+  .map(function(id){return c2Exhibit(id).code}).join("、")||"已呈堂證據";
+ if(C2.verdict==="guilty")
+  return "本庭按已呈堂證據（"+admitted+"）判斷：慈善故事屬虛假，捐款總額2,400,000元，3,800名捐款人受誤導；結合訊息、帳目、合約同被告收款金額，控方已排除合理疑點證明被告林小晴直播時知情並參與詐騙。輿論同未定罪舊投訴不作定罪依據。裁定罪名成立"
+   +(C2.sentence?"，判處"+C2.sentence:"")+"，並按賠償安排處理捐款退還。";
+ return "本庭按已呈堂證據（"+admitted+"）判斷：慈善故事屬虛假，捐款總額2,400,000元，惟控方證據未排除合理疑點證明被告林小晴直播時知情；造假文件、申報同大份收款指向經理人何偉強，被告收款同合約、訊息紀錄須一併衡量。輿論同未定罪舊投訴不作定罪依據。裁定罪名不成立，被告當庭釋放，凍結款項按平台紀錄退還捐款人。"}
+function c2MitigationText(){
+ var names={record:"無案底",volunteer:"長期義工紀錄",public:"輿論懲罰／事業已毁",compensation:"賠償意願"};
+ var keys=Object.keys(names).filter(function(k){return C2.mitigationRulings&&C2.mitigationRulings[k]});
+ if(!keys.length)return "";
+ return "求情逐項裁定："+keys.map(function(k){
+  return names[k]+(C2.mitigationRulings[k]==="accept"?"採納":"不採納")}).join("、")+"。"}
+function c2JournalText(){
+ var r=C2.result,confMap={very:"好肯定",fair:"幾肯定",unsure:"有啲猶豫",guess:"近乎估"};
+ var appealLine=C2.appeal==="approve"?"上訴許可批出，原判推翻"
+  :C2.appeal==="remand"?"發還重審（原判不即時生效，糾正程序／證據處理缺陷）"
+  :"上訴許可被拒，維持原判";
+ var attrLine=ATTRS.map(function(a){var d=C2.attrDelta[a[0]]||0;
+  return a[1]+" "+(d>0?"+":"")+d}).join("、");
+ var lines=[
+  "《生死冊 - 模擬法官》法官日誌 · 臨海市法院",
+  "主審法官："+(judgeName()||"（未命名）"),
+  "案件二《網紅假慈善》詐騙罪 · "+DIFFS[C2.diff].name+"難度 · "+new Date().toISOString().slice(0,10),
+  "裁決："+(C2.verdict==="guilty"?"罪名成立":"罪名不成立")+" · 評級 "+r.grade+"（"+r.total+" 分）"+(r.easyPerfect?" · 入門滿分（原始 100／100）":"")+" · 裁決已寫入生死冊",
+  "量刑："+(C2.sentence||"無量刑（判無罪，處理善後同退款）"),
+  "信心："+(C2.confidence?confMap[C2.confidence]:"未作選擇")+" · 法官提問 "+(C2.judgeQCount||0)+" 條 · 重召 "+Object.keys(C2.recalled||{}).length+" 位證人"+(C2.adjourned?" · 曾休庭休息":""),
+  "證物：已裁定 "+C2_EX_ORDER.filter(function(id){return C2.ex[id]!=="pending"}).length+"／"+C2_EX_ORDER.length+" 件",
+  "上訴："+appealLine,
+  "法官屬性變化（本局）："+attrLine,
+  "生涯："+meta.rank+" · 公眾信任 "+meta.trust+"／100 · 已審結 "+meta.casesDone+" 宗（每案只計一次）"];
+ if(c2MitigationText())lines.push(c2MitigationText());
+ lines.push("判詞段落："+c2JudgmentPara());
+ if(C2.note)lines.push("我的筆記："+C2.note);
+ return lines.join("\n")}
+function c2JournalCoverHTML(){
+ var r=C2.result;
+ return '<div class="journal-cover"><div class="jc-head">'+judgeAvatarHTML(96)+
+ '<div class="jc-title"><p class="jc-court">臨海市法院</p>'+
+ '<h3 class="serif">法官日誌</h3>'+
+ '<p class="jc-book">《生死冊 - 模擬法官》</p></div></div>'+
+ '<p class="jc-case">案件二《網紅假慈善》 · 詐騙罪</p>'+
+ '<p class="cover-judge">主審法官：'+esc(judgeName()||"未命名法官")+'</p>'+
+ '<span class="cover-verdict">'+(C2.verdict==="guilty"?"罪名成立":"罪名不成立")+' · 評級 '+r.grade+'（'+r.total+' 分）'+(r.easyPerfect?' · 入門滿分':'')+'</span>'+
+ '<p class="jc-note">裁決已寫入生死冊 · 可截圖保存</p></div>'}
+function c2JournalBodyHTML(){
+ var lines=c2JournalText().split("\n").slice(1);
+ return '<dl class="journal-rows">'+lines.map(function(line){
+  var i=line.indexOf("：");
+  if(i>0&&i<=8){
+   var label=line.slice(0,i),val=line.slice(i+1);
+   var wide=val.length>46||label.indexOf("判詞")>=0||label.indexOf("筆記")>=0;
+   return '<div class="j-row'+(wide?" j-wide":"")+'"><dt>'+esc(label)+'</dt><dd>'+esc(val)+'</dd></div>'}
+  return '<div class="j-row j-wide"><dd>'+esc(line)+'</dd></div>'}).join("")+'</dl>'}
+function c2CopyJournal(){
+ var text=c2JournalText();
+ function done(ok){var el=document.getElementById("c2-journal-msg");
+  if(el)el.textContent=ok?"《生死冊 - 模擬法官》日誌文字已複製，可貼上分享俾朋友。":"複製失敗，請截圖保存日誌頁。"}
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+  navigator.clipboard.writeText(text).then(function(){done(true)},function(){done(false)});return}
+ try{var ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);
+  ta.select();var ok=document.execCommand("copy");document.body.removeChild(ta);done(ok)}catch(e){done(false)}}
+function c2DownloadJournal(){
+ try{var blob=new Blob([c2JournalText()],{type:"text/plain;charset=utf-8"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="生死冊-模擬法官-法官日誌-網紅假慈善.txt";document.body.appendChild(a);a.click();
+  document.body.removeChild(a);setTimeout(function(){URL.revokeObjectURL(a.href)},1000);
+  var el=document.getElementById("c2-journal-msg");if(el)el.textContent="日誌已下載。";
+ }catch(e){var el2=document.getElementById("c2-journal-msg");if(el2)el2.textContent="下載失敗，請截圖保存日誌頁。"}}
+function c2DownloadJournalPNG(){
+ function msg(t){var el=document.getElementById("c2-journal-msg");if(el)el.textContent=t}
+ try{
+  var text=c2JournalText(),W=1080,pad=72,lineH=46;
+  var cv=document.createElement("canvas"),ctx=cv.getContext("2d");
+  ctx.font='400 34px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+  var wrapped=[];
+  text.split("\n").slice(2).forEach(function(raw){
+   if(!raw){wrapped.push("");return}
+   var cur="";
+   for(var i=0;i<raw.length;i++){var ch=raw[i];
+    if(ctx.measureText(cur+ch).width>W-pad*2&&cur){wrapped.push(cur);cur=ch}else cur+=ch}
+   if(cur)wrapped.push(cur)});
+  var H=pad*2+330+wrapped.length*lineH+70;
+  cv.width=W;cv.height=H;ctx=cv.getContext("2d");
+  ctx.fillStyle="#22304a";ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle="#c49a45";ctx.lineWidth=5;ctx.strokeRect(28,28,W-56,H-56);
+  ctx.fillStyle="#e5c374";ctx.font='900 52px "Noto Serif TC","Songti TC",serif';
+  ctx.fillText("生死冊 - 模擬法官 · 法官日誌",pad,pad+40);
+  var cx=pad+112,cy=pad+205;
+  ctx.save();ctx.beginPath();ctx.arc(cx,cy,104,0,Math.PI*2);ctx.clip();
+  ctx.fillStyle=AVATAR_BGS[judgeAvatar().bg];ctx.fillRect(cx-104,cy-104,208,208);
+  var coverImg=document.querySelector(".journal-cover img");
+  if(coverImg&&coverImg.complete&&coverImg.naturalWidth)ctx.drawImage(coverImg,cx-104,cy-104,208,208);
+  else{ctx.fillStyle="#e5c374";ctx.font='900 44px "Noto Serif TC",serif';ctx.fillText("法官",cx-44,cy+16)}
+  ctx.restore();
+  ctx.strokeStyle="#c49a45";ctx.lineWidth=6;ctx.beginPath();ctx.arc(cx,cy,104,0,Math.PI*2);ctx.stroke();
+  ctx.fillStyle="#e5c374";ctx.font='900 42px "Noto Serif TC","Songti TC",serif';
+  ctx.fillText("主審法官："+(judgeName()||"未命名法官"),pad+250,pad+150);
+  ctx.fillStyle="#f0e6cf";ctx.font='400 32px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+  ctx.fillText("臨海市法院",pad+250,pad+202);
+  ctx.fillText("案件二《網紅假慈善》",pad+250,pad+252);
+  ctx.fillStyle="#e5c374";ctx.font='900 38px "Noto Serif TC","Songti TC",serif';
+  ctx.fillText((C2.verdict==="guilty"?"罪名成立":"罪名不成立")+" · 裁決已寫入生死冊",pad+250,pad+306);
+  ctx.font='400 34px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+  ctx.fillStyle="#f0e6cf";
+  var y=pad+380;
+  wrapped.forEach(function(l){if(l)ctx.fillText(l,pad,y);y+=lineH});
+  ctx.fillStyle="#cbbd97";ctx.font='400 28px "Noto Sans TC",sans-serif';
+  ctx.fillText("臨海市法院 · 生死冊 - 模擬法官",pad,H-pad+10);
+  function save(blob){
+   if(!blob){msg("PNG 生成失敗，請截圖保存日誌頁。");return}
+   var a=document.createElement("a");a.href=URL.createObjectURL(blob);
+   a.download="生死冊-模擬法官-法官日誌-網紅假慈善.png";document.body.appendChild(a);a.click();
+   document.body.removeChild(a);setTimeout(function(){URL.revokeObjectURL(a.href)},1000);
+   msg("日誌 PNG 已下載。")}
+  if(cv.toBlob)cv.toBlob(save,"image/png");
+  else{var a2=document.createElement("a");a2.href=cv.toDataURL("image/png");
+   a2.download="生死冊-模擬法官-法官日誌-網紅假慈善.png";document.body.appendChild(a2);a2.click();
+   document.body.removeChild(a2);msg("日誌 PNG 已下載。")}
+ }catch(e){msg("PNG 下載失敗，請截圖保存日誌頁。")}}
 function c2ResultHTML(){
  var r=C2.result,g=c2G();
  var parts=Object.keys(C2_PARTS).map(function(k){
@@ -5971,14 +6411,29 @@ function c2ResultHTML(){
    +'<li>佢疏忽冇親自核實，但疏忽唔等於詐騙知情。</li></ul>';
  var attrRows=ATTRS.map(function(a){var d=C2.attrDelta[a[0]]||0;
   return '<span class="dot" style="background:'+a[2]+'"></span>'+a[1]+' 本局 '+(d>0?"+":"")+d+(r.isBest?'（已計入生涯，現 '+meta.attrs[a[0]]+'）':'（未超越最高分，唔計入生涯）')}).join("<br>");
+ var exRows=C2_EX_ORDER.map(function(id){var ex=c2Exhibit(id),st=C2.ex[id];
+  var label=st==="full"?"全份接納":st==="limited"?"有限度接納":st==="reject"?"拒絕接納":"未呈交";
+  var right=st===ex.correct,partial=(ex.partial||[]).indexOf(st)>=0;
+  return '<li><b>'+label+'「'+ex.code+' · '+esc(ex.title)+'」</b>（'+(right?"正確":partial?"次佳":"不正確")+'）'
+   +'<br><span class="hint">證明到：'+esc(ex.proves)+'證明唔到：'+esc(ex.notProves)+'</span></li>'}).join("");
+ var confMap={very:"好肯定",fair:"幾肯定",unsure:"有啲猶豫",guess:"近乎估"};
+ var correct=(C2.verdict==="guilty")===g;
+ var confText=C2.confidence?("你裁決前「"+confMap[C2.confidence]+"」，結果"+(correct?"與真相相符。":"與真相不符——信心與證據的距離，正是下局要查清之處。")):"未作信心選擇。";
  return '<div class="panel"><div style="text-align:center;padding:8px 0"><span class="stamp '+(C2.verdict==="guilty"?"guilty":"not")+'">'
   +(C2.verdict==="guilty"?"罪名成立":"罪名不成立")+'</span>'
+  +(C2.appeal==="approve"?'<p><b>上訴許可批出：原判已被推翻</b>（以下評分按原判裁決計算）</p>'
+    :C2.appeal==="remand"?'<p><b>發還重審：原判不即時生效，案件發還重新審理</b>（以下評分按原判裁決計算）</p>':"")
   +(C2.sentence?'<p><b>刑罰：'+esc(C2.sentence)+'</b></p>':'')+'</div>'
-  +'<div class="truth"><h3 class="serif">真相</h3>'+truth+'</div>'
+  +'<nav class="toc" aria-label="判決書目錄"><a href="#c2-sec-truth">真相</a><a href="#c2-sec-score">評分</a><a href="#c2-sec-attrs">法官屬性</a><a href="#c2-sec-exhibits">證物裁定</a><a href="#c2-sec-para">判詞段落</a><a href="#c2-sec-journal">法官日誌</a></nav>'
+  +'<section class="verdict-book compact" aria-label="判詞落款"><h3 class="serif">生死冊 · 裁決記錄</h3>'
+  +'<p class="ink-line">案件二《網紅假慈善》<br><span class="nowrap">被告林小晴</span> · <span class="nowrap">詐騙罪</span></p>'
+  +'<p class="ink-line verdict-ink '+(C2.verdict==="guilty"?"guilty":"not")+'">'+(C2.verdict==="guilty"?"罪名成立":"罪名不成立")+'</p>'
+  +'<div class="book-sign">'+judgeAvatarHTML(48)+'<span>判詞落款 · 主審法官<br><span class="sign-name">'+esc(judgeName()||"未命名法官")+'</span><small>臨海市法院</small></span></div></section>'
+  +'<div class="truth" id="c2-sec-truth"><h3 class="serif">真相</h3>'+truth+'</div>'
   +epilogueHTML("case2",C2.truth,C2.verdict)
-  +'<div class="result-head"><div class="grade">'+r.grade+'</div><div><b>總分 '+r.total+' / 100</b>'
+  +'<div class="result-head" id="c2-sec-score">'+judgeAvatarHTML(72)+'<div class="grade">'+r.grade+'</div><div><b>總分 '+r.total+' / 100</b>'
   +(r.easyPerfect?'<span class="perfect-badge">入門滿分</span>':'')
-  +'<span class="hint rh-line">'+DIFFS[C2.diff].name+'難度 · '+(r.isBest?"案件二新最高分，屬性同信任已計入生涯":"未超越案件二最高分 "+r.prev+" 分，生涯數值不變")+'</span></div></div>'
+  +'<span class="hint rh-line">'+DIFFS[C2.diff].name+'難度 · '+(r.isBest?"案件二新最高分，屬性同信任已計入生涯":"未超越案件二最高分 "+r.prev+" 分，生涯數值不變")+'<br>信心對照：'+confText+'</span></div></div>'
   +'<h3 class="sec-title serif">評分（列點）</h3><ul class="score-list">'+parts
   +'<li><b>總分計算</b> <span class="pts">'+r.total+' 分 · 評級 '+r.grade+'</span>：原始總分 '+r.raw+' / 100'
   +(C2.diff!=="normal"?'，乘'+DIFFS[C2.diff].name+'難度乘數 '+DIFFS[C2.diff].mult:'')
@@ -5987,12 +6442,137 @@ function c2ResultHTML(){
   +(r.easyPerfect?'；原始總分 100／100，入門乘數後 95 分封頂 A，係入門滿分，唔係失分，想攞 S／SS 要升難度':'')+'。</li>'
   +'<li><b>上訴結果</b>：'+(C2.appeal==="approve"
      ?(C2.appealSerious?"批准上訴許可，上訴庭重審糾正錯誤。":"批准上訴許可，但理由唔成立，案件無了期拖延。")
-     :(C2.appealSerious?"拒絕上訴許可，但有實質錯誤，上訴庭好可能推翻原判。":"拒絕上訴許可，維持原判。"))+'</li></ul>'
-  +'<h3 class="sec-title serif">法官屬性</h3><p>'+attrRows+'</p>'
+     :C2.appeal==="remand"
+     ?(C2.appealSerious?"發還重審，糾正程序／證據處理缺陷。":"發還重審，但理由唔成立，只會拖延正確判決。")
+     :(C2.appealSerious?"拒絕上訴許可，但有實質錯誤，上訴庭好可能推翻原判。":"拒絕上訴許可，維持原判。"))+'</li>'
+  +(c2MitigationText()?'<li><b>求情逐項裁定</b>：'+esc(c2MitigationText())+'</li>':"")
+  +'<li><b>補充紀錄</b>：法官提問 '+(C2.judgeQCount||0)+' 條 · 重召 '+Object.keys(C2.recalled||{}).length+' 位證人'
+  +(C2.adjourned?' · 曾休庭休息':'')
+  +(C2.fatigueMissed?' · 疲勞簡短回答 '+C2.fatigueMissed+' 次':' · 無證人疲勞簡短回答')+'。</li></ul>'
+  +'<h3 class="sec-title serif" id="c2-sec-attrs">法官屬性總結（完案一次結算）</h3>'+attrPieHTML()+'<p>'+attrRows+'</p>'
+  +'<h3 class="sec-title serif" id="c2-sec-exhibits">證物裁定回顧（列點）</h3><ul class="point-list">'+exRows+'</ul>'
+  +'<h3 class="sec-title serif" id="c2-sec-para">判詞段落（自動生成）</h3><div class="judgment-para"><p style="margin:0">'+esc(c2JudgmentPara())+'</p>'
+  +'<div class="judgment-sign"><span><b>主審法官：'+esc(judgeName()||"未命名法官")+'</b><small>臨海市法院 · 判詞落款</small></span>'+judgeAvatarHTML(42)+'</div></div>'
+  +'<p class="hint">按已呈堂證據拼成，只引用已接納證物編號；輿論同未定罪舊投訴不作定罪依據。</p>'
+  +'<h3 class="sec-title serif" id="c2-sec-journal">法官日誌</h3>'
+  +'<div class="journal-card">'+c2JournalCoverHTML()+c2JournalBodyHTML()+'</div>'
+  +'<div class="journal-actions"><button class="btn" onclick="c2CopyJournal()">複製日誌文字</button><button class="btn" onclick="c2DownloadJournal()">下載日誌文字</button><button class="btn brass" onclick="c2DownloadJournalPNG()">下載日誌 PNG 圖片</button></div>'
+  +'<p class="hint" id="c2-journal-msg" role="status"></p>'
   +'<div class="home-actions"><button class="btn brass" onclick="c2Start(C2.diff)">再審一次（真相每局不同）</button>'
   +'<button class="btn" onclick="C2=null;render()">返回主頁</button></div></div>'}
+function c2StageLabel(){
+ var pend=c2Pending();
+ if(pend){
+  if(pend.s==="pick")return "傳召證人";
+  if(pend.s==="ex")return "證物呈交";
+  var h=pend.head||"";
+  if(h.indexOf("法官提問")>=0)return "法官提問";
+  if(h.indexOf("重召")>=0||h.indexOf("休庭")>=0)return "段落休息";
+  if(h.indexOf("輿論")>=0)return "輿論裁定";
+  if(h.indexOf("信心")>=0)return "裁決前";
+  if(h.indexOf("裁決")>=0)return "裁決";
+  if(h.indexOf("求情")>=0)return "求情";
+  if(h.indexOf("量刑")>=0)return "量刑";
+  if(h.indexOf("賠償")>=0||h.indexOf("善後")>=0)return "賠償／善後";
+  if(h.indexOf("上訴")>=0)return "上訴聆訊";
+ }
+ if(C2.current&&C2_WIT[C2.current])return C2_WIT[C2.current].side==="pros"?"控方":"辯方";
+ return "審訊"}
+function c2PeopleRowHTML(){
+ function pill(pid,label){var c=personColor(pid);
+  return '<span class="person-pill" style="border-color:'+c+';background:color-mix(in srgb,'+c+' 11%,var(--panel2))"><span class="dot" style="background:'+c+'"></span>'+label+'</span>'}
+ return '<div class="people-row" aria-label="法庭人物">'+
+  '<span class="person-pill" title="主審'+esc(judgeTitle())+'" style="border-color:'+personColor("judge")+';background:color-mix(in srgb,'+personColor("judge")+' 11%,var(--panel2))">'+judgeAvatarHTML(20)+'<span class="judge-name">'+esc(judgeName()||"法官")+'</span></span>'+
+  pill("c2defendant","被告 林小晴")+
+  pill("prosLawyer","控方 黃敏儀")+
+  pill("defLawyer","辯方 劉家俊")+
+ '</div>'}
+function c2CurrentHTML(){
+ var pend=c2Pending();
+ if(C2.current&&C2_WIT[C2.current]){
+  var w=C2_WIT[C2.current],c=c2Composure(C2.current),fq=c2FatigueCount(C2.current);
+  var fIcon=fq>=2?'<span class="tb-fatigue bad" title="證人已答兩條法官提問，再問第三條起疲勞、答案變簡短" aria-hidden="true">⚠</span>':"";
+  var cDot='<span class="comp-dot" style="background:'+(c<30?"var(--red)":c<55?"#b7791f":"var(--green)")+'" aria-hidden="true"></span>';
+  return '<span class="dot" style="background:'+w.color+'"></span><span class="cur-name" style="color:'+w.color+'">'+w.name+'</span><span class="cur-rel">'+w.short+'</span><span class="cur-stage">· '+c2StageLabel()+'</span>'+
+  '<button type="button" class="wit-chip" onclick="c2ShowWit(\'summon\')" aria-label="查看'+w.name+'的傳召原因">傳召原因</button>'+
+  '<button type="button" class="wit-chip'+(c<30?" low":"")+'" onclick="c2ShowWit(\'composure\')" aria-label="查看'+w.name+'的冷靜度 '+c+(fq>=2?"，證人已答兩條法官提問，再問第三條起疲勞":"")+'">冷靜度'+cDot+c+fIcon+'</button>';
+ }
+ if(pend&&pend.s==="ex"){var ex=c2Exhibit(pend.id),lid=ex.side==="pros"?"prosLawyer":"defLawyer";
+  return '<span class="dot" style="background:'+personColor(lid)+'"></span><span class="cur-name" style="color:'+personColor(lid)+'">'+lawyerName(ex.side)+'</span><span class="cur-rel">'+(ex.side==="pros"?"控方":"辯方")+'呈交證物</span><span class="cur-summon">'+ex.code+' · '+esc(ex.title)+'</span>'}
+ if(pend&&pend.s==="pick"){var side=pend.side||"pros",lid2=side==="def"?"defLawyer":"prosLawyer";
+  return '<span class="dot" style="background:'+personColor(lid2)+'"></span><span class="cur-name" style="color:'+personColor(lid2)+'">'+lawyerName(side)+'</span><span class="cur-rel">傳召證人</span>'}
+ return ""}
+function c2HeaderHTML(){
+ var ruled=C2_EX_ORDER.filter(function(id){return C2.ex[id]!=="pending"}).length;
+ var tabs=[["trial","審訊"],["qa","證人問答"],["notes","法官筆記"],["exhibits","證物"]].map(function(t){
+  var badge=t[0]==="exhibits"&&ruled?' <span class="n">'+ruled+'</span>':"";
+  return '<button class="'+(C2.tab===t[0]?"on":"")+'" onclick="C2.tab=\''+t[0]+'\';c2Save();render()">'+t[1]+badge+'</button>'}).join("");
+ var personStatus=c2CurrentHTML();
+ var status=personStatus||('<span class="stage-pill">'+c2StageLabel()+'</span>');
+ var stars=c2Stars(C2.diff),starN={easy:1,normal:2,expert:3}[C2.diff]||1;
+ var menu=ui.menu?'<div class="menu-pop" role="menu">'+
+  '<button onclick="c2MenuAction(\'help\')">玩法<span class="val">›</span></button>'+
+  '<button onclick="menuAction(\'avatar\')">法官名稱同形象<span class="val">›</span></button>'+
+  '<button onclick="menuAction(\'font\')">字體大小<span class="val">'+(meta.fontLarge?"大字":"標準")+'</span></button>'+
+  '<button onclick="menuAction(\'sound\')">生死冊法槌聲<span class="val">'+(meta.sound?"開啟":"關閉")+'</span></button>'+
+  '<button onclick="menuAction(\'openingAnim\')">開場動畫<span class="val">'+(meta.openingAnim===false?"關閉":"每次開新案")+'</span></button>'+
+  '<button onclick="menuAction(\'fast\')">快速模式（重玩）<span class="val">'+(meta.fastMode?"開啟":"關閉")+'</span></button></div>':"";
+ return '<div class="topbar"><div class="topbar-in">'+
+ '<span class="charge tb-charge" title="詐騙系列">詐騙罪</span>'+
+ '<span class="tb-title">網紅假慈善</span><span class="tb-stars" role="img" aria-label="難度'+starN+'星" title="'+DIFFS[C2.diff].name+'難度">'+stars+'</span>'+
+ '<button class="tb-btn brief" onclick="c2ShowBrief()">案情</button>'+
+ '<button class="tb-btn menu" onclick="toggleMenu()" aria-label="選單" aria-expanded="'+ui.menu+'">…</button>'+
+ '<button class="tb-btn" onclick="c2AskLeave()">離開</button>'+menu+'</div>'+
+ c2PeopleRowHTML()+
+ '<div class="status-row'+(personStatus?"":" stage-only")+'">'+status+'</div>'+
+ '<div class="tabs-row"><span class="tabs">'+tabs+'</span>'+
+ '<button type="button" class="clearance-chip" onclick="C2.tab=\'notes\';c2Save();render()" aria-label="查證進度 證物已裁定 '+ruled+'／'+C2_EX_ORDER.length+'，點按查看法官筆記">證物 '+ruled+'／'+C2_EX_ORDER.length+'<span class="cc-detail">已裁定</span><span class="cc-short">已裁</span></button>'+
+ '</div></div>'}
+function c2ShowBrief(){openSheet(sheetHead("案情文件")+c2BriefHTML())}
+function c2AskLeave(){
+ openSheet(sheetHead("離開審訊？")+'<p>進度已自動保存，下次可繼續審訊。</p>'+
+ '<div class="home-actions"><button class="btn brass" onclick="closeSheet();c2Leave()">離開，返回主頁</button>'+
+ '<button class="btn" onclick="closeSheet()">取消，繼續審訊</button></div>')}
+function c2MenuAction(a){
+ if(a==="help"){ui.menu=false;render();
+  openSheet(sheetHead("玩法 · 案件二《網紅假慈善》")+
+  '<div class="help-sec"><h3>三步上手</h3><ol><li><b>聽證供</b>：每個人有固定身份色同人物圖，頂欄名牌、對話標籤、案情簡介同問答回顧用同一隻色；證人首次出庭有身份牌，頂欄證人列有「傳召原因」「冷靜度」兩粒掣。</li><li><b>作裁定</b>：所有選擇都在金色決定區，編號按鈕一按即定，亦可用鍵盤數字鍵 1–9。</li><li><b>查疑點後裁決</b>：故事係假已經確立；判有罪要證據排除合理疑點證明林小晴知情，輿論唔係證據。</li></ol></div>'+
+  '<div class="help-sec"><h3>傳召、提問、疲勞、重召、休庭</h3><ul><li>控方證人次序由你揀，辯方會計之後被告最後作供。每位證人經主問、盤問、覆問，再到法官提問，可逐條追問。</li><li>證人疲勞只計法官提問／重召提問：首兩條答案完整，第三條起答案變簡短、冷靜度下降；決定區同頂欄冷靜度掣會顯示警告，休庭安撫／休息可回復。</li><li>結案陳詞之前係自然段落：可逐位重召核心證人對質（列明重召理由）、批准休庭休息，或直接結案陳詞。已拒絕證物唔可以靠休庭取回內容。</li></ul></div>'+
+  '<div class="help-sec"><h3>證物、求情、上訴、判詞日誌</h3><ul><li>證物逐件呈交：律師講明原因、對方回應，你未睇內容先裁定；裁定前只顯示封面，接納後先顯示證物圖片同內容，有限度接納遮蔽細節，拒絕永遠唔顯示。</li><li>判有罪先入求情：人格證人、雙方陳詞、求情逐項裁定，再量刑同賠償；判無罪處理善後同退款。</li><li>上訴分三層：推翻原判、發還重審、維持原判，按理由同已呈堂證據判斷。完案有判詞段落同法官日誌，可複製／下載文字或 PNG。</li></ul></div>')}}
+function c2DecisionHTML(){
+ var pend=c2Pending(),hint=c2HintHTML(pend);
+ if(pend&&pend.s==="pick"){
+  var ids=pend.side==="pros"?C2.pool:["accountant"];
+  var sideName=pend.side==="pros"?"控方":"辯方";
+  if(!ids.length)return hint+dz(sideName+"證人已全部傳召","",dzBtn("c2Advance()","繼續審訊",""));
+  return hint+dz("傳召"+sideName+"證人：揀邊位先？",
+   "按真實法庭次序傳召"+sideName+"證人，同方次序由你決定。點按證人同列的「傳召原因」可先查看詳情，再決定次序。被告林小晴最後作供。",
+   ids.map(function(id){var w=C2_WIT[id];
+    return '<div class="pick-row"><button class="dz-btn" style="border-color:'+w.color+'" onclick="c2Pick(\''+id+'\')"><span class="pick-portrait" style="box-shadow:0 0 0 2.5px '+w.color+'">'+personPortraitSVG(w.pid,"normal")+'</span><span style="color:'+w.color+'">'+w.name+'</span>（'+w.rel+'）<small>傳召入席</small></button>'+
+    '<button type="button" class="wit-chip" onclick="c2ShowWit(\'summon\',\''+id+'\')" aria-label="查看'+w.name+'的傳召原因">傳召原因</button></div>'}).join(""));
+ }
+ if(pend&&pend.s==="ex"){
+  var ex=c2Exhibit(pend.id);
+  return c2ExhibitCoverHTML(pend.id)+hint+dz("證物呈交裁定：「"+ex.code+" · "+esc(ex.title)+"」",
+   "上面對話已按次序聽完："+lawyerName(ex.side)+"提出申請並交代來源、對方先講反對理由、呈交一方回應。而家先裁定接唔接納。你尚未看見證物內容，只靠申請、來源、反對理由、回應與證物名稱裁定。",
+   dzBtn("c2ExChoose('full')","全份接納","內容全部呈堂，證物圖片同內容即時顯示，份量由法庭衡量。")+
+   dzBtn("c2ExChoose('limited')","有限度接納","只按指定目的考慮，細節遮蔽，唔擴大用途。")+
+   dzBtn("c2ExChoose('reject')","拒絕接納","內容不會呈堂，列入「已拒絕呈堂證物」，圖片永遠唔顯示。"));
+ }
+ if(pend&&pend.s==="dec"){
+  return hint+dz(esc(pend.head),pend.sub?esc(pend.sub):"",
+   pend.opts.map(function(o,i){
+    var label=esc(o.label);
+    if(o.wit&&C2_WIT[o.wit]){var w=C2_WIT[o.wit];
+     label='<span class="pick-portrait" style="box-shadow:0 0 0 2.5px '+w.color+'">'+personPortraitSVG(w.pid,"normal")+'</span>'+label}
+    return '<button class="dz-btn'+(o.disabled?" done":"")+'" '+(o.disabled?"disabled":"")+' onclick="c2Choose('+i+')">'+label
+     +(o.sub?'<small>'+esc(o.sub)+'</small>':'')+'</button>'}).join(""));
+ }
+ if(C2.queue.length)
+  return '<div class="continue-row" id="decision"><button class="btn primary" onclick="c2Advance()">繼續聆訊'+(meta.fastMode?"（快速：一次過到下一個決定）":"")+'</button></div>';
+ return '<div class="continue-row" id="decision"><button class="btn primary" onclick="c2Recover()">繼續聆訊</button></div>'}
 function renderC2(){
- c2StepMarks();if(!C2)return;
+ c2Normalize();c2StepMarks();if(!C2)return;
  if(C2.stage==="trial"&&!(C2.log||[]).length&&C2.queue.length){c2RevealNext();c2Save()}
  var app=document.getElementById("app");
  if(C2.stage==="brief"){
@@ -6001,62 +6581,34 @@ function renderC2(){
    +'<button class="btn" onclick="c2Leave()">返回主頁</button></div></div></div>';
   return}
  if(C2.stage==="result"){app.innerHTML='<div class="wrap">'+c2ResultHTML()+'</div>';return}
- var pend=c2Pending();
- var hint=c2HintHTML(pend),zone=hint;
- if(pend&&pend.s==="pick"){
-  var ids=pend.side==="pros"?C2.pool:["accountant"];
-  zone=hint+'<div class="decision-zone"><p class="dz-head">'+(pend.side==="pros"?"傳召控方證人（次序由你揀）":"傳召辯方證人")
-   +'<small>每位證人有唔同作用；被告林小晴最後作供。</small></p><div class="dz-choices">'
-   +ids.map(function(id){var w=C2_WIT[id];
-     return '<button class="dz-btn" onclick="c2Pick(\''+id+'\')">'+w.name+' · '+w.rel+'<small>傳召原因：'+w.why+'</small></button>'}).join("")
-   +'</div></div>';
- }else if(pend&&pend.s==="ex"){
-  var ex=c2Exhibit(pend.id);
-  zone=hint+'<div class="decision-zone"><p class="dz-head">裁定證物 '+ex.code+'《'+esc(ex.title)+'》'
-   +'<small>你未睇內容。呈交原因：'+ex.why+'。接納後先顯示內容；拒絕永遠唔顯示。</small></p><div class="dz-choices">'
-   +'<button class="dz-btn" onclick="c2ExChoose(\'full\')">全份接納<small>內容全部呈堂，份量由法庭衡量</small></button>'
-   +'<button class="dz-btn" onclick="c2ExChoose(\'limited\')">有限度接納<small>只按指定目的考慮，唔擴大用途</small></button>'
-   +'<button class="dz-btn" onclick="c2ExChoose(\'reject\')">拒絕接納<small>內容唔顯示，判案唔可以考慮</small></button>'
-   +'</div></div>';
- }else if(pend&&pend.s==="dec"){
-  zone=hint+'<div class="decision-zone"><p class="dz-head">'+esc(pend.head)
-   +(pend.sub?'<small>'+esc(pend.sub)+'</small>':'')+'</p><div class="dz-choices">'
-   +pend.opts.map(function(o,i){
-     return '<button class="dz-btn" onclick="c2Choose('+i+')">'+esc(o.label)
-      +(o.sub?'<small>'+esc(o.sub)+'</small>':'')+'</button>'}).join("")
-   +'</div></div>';
- }else if(C2.queue.length){
-  zone='<div class="continue-row"><button class="btn brass" onclick="c2Advance()">繼續聆訊</button></div>';
- }else{
-  zone='<div class="continue-row"><button class="btn brass" onclick="c2Recover()">繼續聆訊</button></div>';
+ var body=C2.tab==="exhibits"?c2ExhibitsHTML()
+  :C2.tab==="notes"?c2NotesHTML()
+  :C2.tab==="qa"?c2QaReviewHTML()
+  :c2LogHTML()+'<div class="side-col">'+c2DecisionHTML()+'</div>';
+ app.innerHTML=c2HeaderHTML()+'<div class="trial-wrap">'
+  +(C2.tab==="trial"?body:'<div class="full-col">'+body+'<p class="hint">返回「審訊」分頁繼續聆訊。</p></div>')
+  +'</div>';
+ /* 捲動同案件一：揀完選項捲去第一段新增對話頂部，唔跳過新證供；
+    切換分頁／開選單唔亂捲。 */
+ if(C2.tab==="trial"&&C2._scroll==="new"){
+  var seen=C2._seen||0,firstNew=null;
+  if(C2.log.length>seen&&seen>0)firstNew=app.querySelector('[data-log="'+seen+'"]');
+  var target=firstNew||document.getElementById("decision")||document.getElementById("latest");
+  if(target)setTimeout(function(){scrollUnderHeader(target)},30);
  }
- var tabs=[["trial","審訊"],["qa","證人問答"],["notes","法官筆記"],["exhibits","證物"]].map(function(t){
-  return '<button class="'+(C2.tab===t[0]?"on":"")+'" onclick="C2.tab=\''+t[0]+'\';c2Save();render()">'+t[1]+'</button>'}).join("");
- var cur=C2.current&&C2_WIT[C2.current]
-  ?'<div class="c2-cur"><b>'+C2_WIT[C2.current].name+'</b><span>'+C2_WIT[C2.current].rel+'</span>'
-   +'<button type="button" class="wit-chip" onclick="c2ShowWit()">傳召原因</button></div>':"";
- var body=C2.tab==="exhibits"?c2ExhibitsHTML():C2.tab==="notes"?c2NotesHTML():c2LogHTML();
- app.innerHTML='<div class="c2-head"><div class="c2-head-in">'
-  +'<span class="charge">詐騙罪</span><span class="tb-title">網紅假慈善</span>'
-  +'<span class="tb-stars" role="img" aria-label="難度'+({easy:1,normal:2,expert:3}[C2.diff]||1)+'星" title="'+DIFFS[C2.diff].name+'難度">'+c2Stars(C2.diff)+'</span>'
-  +'<span class="hint">案件二</span><span style="flex:1"></span>'
-  +'<button class="btn" onclick="c2Leave()">離開</button></div>'
-  +'<div class="people-row" aria-label="法庭人物">'
-  +'<span class="person-pill">法官 '+(esc(judgeName())||"")+'</span>'
-  +'<span class="person-pill">被告 林小晴</span>'
-  +'<span class="person-pill">控方 黃敏儀</span>'
-  +'<span class="person-pill">辯方 劉家俊</span></div>'
-  +cur+'<nav class="tabs c2-tabs">'+tabs+'</nav></div>'
-  +'<div class="wrap c2-wrap">'+body+(C2.tab==="trial"?zone:'<p class="hint">返回「審訊」分頁繼續聆訊。</p>')+'</div>';
- /* 捲去新加對話嘅開頭，唔好跳過啱啱出現嘅證供／解釋 */
- var seen=C2._seen||0,firstNew=null;
- if(C2.tab==="trial"&&C2.log.length>seen&&seen>0)
-  firstNew=app.querySelector('[data-log-i="'+seen+'"]');
- C2._seen=C2.log.length;
- var z=firstNew||app.querySelector(".decision-zone,.continue-row");
- if(z&&C2.tab==="trial")setTimeout(function(){z.scrollIntoView({block:"start"})},30)}
-function c2ShowWit(){var w=C2_WIT[C2.current];if(!w)return;
- openSheet(sheetHead(w.name+" · "+w.rel)+'<div class="wit-info-sec"><h3>傳召原因</h3><p>'+esc(w.why)+'</p></div>')}
+ C2._seen=C2.log.length;C2._scroll=null}
+function c2ShowWit(focus,witId){
+ var id=witId||C2.current,w=C2_WIT[id];if(!w)return;
+ var c=c2Composure(id),fq=c2FatigueCount(id);
+ var summon='<div class="wit-info-sec"><h3>傳召原因</h3><p>'+esc(w.why)+'</p></div>';
+ var composure='<div class="wit-info-sec"><h3>冷靜度 '+c+'／100</h3><span class="bar'+(c<30?" low":"")+'" style="display:block;width:100%"><i style="width:'+c+'%"></i></span><p class="hint">'
+  +(fq>=2?"證人已答兩條法官提問／重召提問，再問第三條起會疲勞、答案變簡短。可在法官提問階段休庭安撫／休息回復。"
+    :c<30?"冷靜度偏低，證供可能受影響。可在法官提問階段選擇休庭安撫，或繼續聆訊。"
+    :"冷靜度太低會影響證供；首兩條法官提問答案完整，第三條起疲勞。")+'</p></div>';
+ openSheet(sheetHead(w.name+" · "+w.rel)
+  +'<div class="witness-id-card" style="--person-color:'+w.color+'">'+personPortraitHTML(w.pid,68)
+  +'<div><span class="wit-id-name">'+esc(w.name)+'</span><span class="wit-id-rel">'+esc(w.rel)+'</span></div></div>'
+  +(focus==="composure"?composure+summon:summon+composure))}
 function case2CardHTML(){
  var save=c2Load(),best=meta.caseBest&&meta.caseBest.case2,sel=c2DiffSel();
  return '<div class="case-card" style="margin-top:16px"><div class="no">案件二 · 進階版</div>'
@@ -6080,33 +6632,21 @@ function askStart2(){
  c2Start(c2DiffSel())}
 (function(){
  var st=document.createElement("style");
- st.textContent=".c2-head{position:sticky;top:0;z-index:40;background:var(--panel);border-bottom:1px solid var(--line);padding:8px 16px}"
- +".c2-head-in{max-width:920px;margin:0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}"
- +".c2-head .people-row,.c2-head .c2-tabs{max-width:920px;margin:6px auto 0}"
- +".c2-cur{max-width:920px;margin:6px auto 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}"
- +".c2-wrap{padding-top:14px}.c2-wrap .qa-card{margin-bottom:12px}"
- +".epi{margin:18px 0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel2)}"
- +".epi-scene svg{display:block;width:100%;height:150px}"
- +".epi-sky{fill:#f2d8a7}.epi-sun{fill:#e8a33d}.epi-cloud{fill:#fff8ea;opacity:.9}"
- +".epi-bld{fill:#8a7a5f;opacity:.55}.epi-ground{fill:#7d9b6a}"
- +".epi-figure{stroke:#33415c;fill:#33415c;transform:translate(90px,140px)}"
- +".epi.play .epi-sun{animation:epiSun 7s ease forwards}"
- +".epi.play .epi-cloud.c1{animation:epiCloud 9s linear forwards}"
- +".epi.play .epi-cloud.c2{animation:epiCloud 12s linear forwards}"
- +".epi.play .epi-figure{animation:epiWalk 7s ease forwards}"
- +"@keyframes epiSun{from{transform:translate(0,26px)}to{transform:translate(430px,-14px)}}"
- +"@keyframes epiCloud{from{transform:translateX(0)}to{transform:translateX(70px)}}"
- +"@keyframes epiWalk{0%{transform:translate(90px,140px)}50%{transform:translate(300px,136px)}100%{transform:translate(520px,140px)}}"
- +".epi-text{padding:14px 18px}.epi-text h3{margin:0 0 8px}"
- +".epi-line{margin:6px 0;line-height:1.75;opacity:0}"
+ st.textContent=".trial-wrap .dialogue .qa-card{margin:0}"
+ +".epi{margin:18px 0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#101623}"
+ +".epi-head{padding:14px 18px 10px}"
+ +".epi-head h3{margin:0;color:#e5c374}"
+ +".epi-scene{position:relative;overflow:hidden;background:#0b101c}"
+ +".epi-scene img{display:block;width:100%;aspect-ratio:16/9;object-fit:contain}"
+ +".epi.play .epi-scene img{animation:epiFade 1.2s ease forwards}"
+ +".epi-lines{padding:12px 18px 4px;color:#f5ecd7}"
+ +".epi-line{margin:5px 0;line-height:1.75;opacity:0}"
  +".epi.play .epi-line{animation:epiFade 1.2s ease forwards}"
  +"@keyframes epiFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}"
- +".epi-replay{margin-top:10px}"
- +".epi-label{display:inline-block;vertical-align:middle;margin-left:6px;border:1.5px solid var(--brass2);border-radius:999px;padding:1px 10px;font-family:'Noto Sans TC',sans-serif;font-size:.78rem;font-weight:900;color:var(--brass);white-space:nowrap}"
- /* 判錯版本：天色灰沉，同判啱嘅暖色一幕分得開 */
- +".epi.wrong{border-color:var(--red)}"
- +".epi.wrong .epi-sky{fill:#c3c9d4}.epi.wrong .epi-sun{fill:#98a2b3}"
- +".epi.wrong .epi-ground{fill:#7e8574}.epi.wrong .epi-label{border-color:var(--red);color:var(--red)}"
+ +".epi-replay{margin:12px 16px 14px}"
+ +".epi-label{display:inline-block;vertical-align:middle;margin-left:6px;border:1.5px solid #c9a45c;border-radius:999px;padding:1px 10px;font-family:'Noto Sans TC',sans-serif;font-size:.78rem;font-weight:900;color:#e5c374;white-space:nowrap}"
+ +".epi.wrong{border-color:var(--red)}.epi.wrong .epi-label{border-color:#e08a7a;color:#f0a08e}"
+ +"@media (max-width:640px){.epi-scene img{aspect-ratio:16/9}.epi-head{padding:12px 14px 8px}.epi-lines{padding:10px 14px 2px}}"
  +"@media (prefers-reduced-motion:reduce){.epi *{animation:none!important}.epi-line{opacity:1}}";
  document.head.appendChild(st);
  var __render2=render;
