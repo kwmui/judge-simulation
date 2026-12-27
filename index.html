@@ -5334,7 +5334,7 @@ function renderHome(){
  confirmBox()+
  '<button type="button" class="judge-nameplate" onclick="showAttrs()" aria-label="主審法官名牌，點按查看法官屬性比例">'+judgeAvatarHTML(54)+
  '<span><span class="np-label">主審法官</span><span class="np-name">'+esc(judgeName()||"未命名法官")+'</span>'+
- '<span class="np-sub">臨海市法院 · '+esc(meta.rank)+' · 點按頭像查看法官屬性</span></span></button>'+resume+
+ '<span class="np-sub">臨海市法院 · '+esc(meta.rank)+'</span></span></button>'+resume+
  (function(){var sug=difficultySuggestion();if(!sug)return "";
   return '<div class="suggest-card"><h2 class="serif">難度建議（按查清率）</h2><p style="margin:0 0 12px">你最近兩局查清率平均 '+sug.clearance+'%（評級 '+sug.grades+'）。'+(sug.dir==="up"?'查得清又穩定，建議下一局升一級試<b>'+DIFFS[sug.to].name+'難度</b>（'+DIFFS[sug.to].desc+'）。':'查清率偏低，建議下一局降一級去<b>'+DIFFS[sug.to].name+'難度</b>（'+DIFFS[sug.to].desc+'），先練熟查證節奏。')+'唔會自動改難度，由你決定。</p>'+
   '<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn brass" style="flex:1" onclick="acceptDiffSuggest()">好，轉'+DIFFS[sug.to].name+'難度</button>'+
@@ -5343,7 +5343,7 @@ function renderHome(){
  '<div class="hero"><img src="assets/courtroom.svg" alt="法庭內景"></div>'+
  shelf+review+
  confidenceHomeHTML()+
- '<p class="career-line">'+esc(caseBestText())+' · 公眾信任 '+meta.trust+'／100 · 已審結 '+meta.casesDone+' 宗（每案只取最高分一次，重玩唔累積）'+(meta.bestGrade?' · 最佳評級 '+meta.bestGrade:'')+' · 點按法官頭像查看法官屬性；改名同改形象喺「…」選單</p>'+
+ '<p class="career-line">'+esc(caseBestText())+' · 公眾信任 '+meta.trust+'／100 · 已審結 '+meta.casesDone+' 宗（每案只取最高分一次，重玩唔累積）'+(meta.bestGrade?' · 最佳評級 '+meta.bestGrade:'')+' · 改名同改形象喺「…」選單</p>'+
  '</div>';
 }
 function resumeGame(){var sv=loadSave();if(sv){S=sv;ui.lastLogLen=S.log.length;render(true)}}
