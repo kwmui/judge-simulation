@@ -263,6 +263,23 @@ h1,h2,h3,.serif{font-family:"Noto Serif TC","Songti TC",serif;line-height:1.3}
 .sent-range-note{color:var(--muted);font-size:.88rem;margin-top:2px}
 .sent-total{border:1.5px solid var(--qa-def);background:var(--qa-def-bg);border-radius:12px;padding:12px 14px;margin:10px 0;line-height:1.7;font-weight:700}
 .sent-total.warn{border-color:var(--red);background:color-mix(in srgb,var(--red) 10%,var(--panel2));color:var(--red)}
+/* 總刑罰視覺條：組成按份量分段，黑線係感化建議／量刑起點 */
+.sent-bar{position:relative;height:20px;border-radius:999px;background:color-mix(in srgb,var(--muted) 18%,var(--panel2));border:1px solid var(--line);margin:12px 0 4px;overflow:hidden}
+.sent-bar-seg{position:absolute;top:0;bottom:0;min-width:2px}
+.sent-bar-seg.service{background:var(--green)}.sent-bar-seg.probation{background:var(--qa-def)}
+.sent-bar-seg.fine{background:var(--brass2)}.sent-bar-seg.prison{background:var(--red)}
+.sent-bar-target{position:absolute;top:0;bottom:0;width:3px;background:var(--ink);box-shadow:0 0 0 1px var(--panel2)}
+.sent-bar-tick{position:absolute;top:0;bottom:0;width:1px;background:color-mix(in srgb,var(--ink) 35%,transparent)}
+.sent-bar-scale{display:flex;justify-content:space-between;gap:8px;font-size:.8rem;color:var(--muted);line-height:1.5}
+.sent-bar-legend{font-size:.86rem;line-height:1.7;margin-top:4px}
+.sent-bar-legend .dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 4px 0 10px;vertical-align:-1px}
+.sent-bar-legend .dot:first-child{margin-left:0}
+/* 上訴理由逐項裁定 */
+.appeal-item{border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:12px 14px;margin:10px 0;line-height:1.7}
+.appeal-item .appeal-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.appeal-item .appeal-row .btn{flex:1;min-width:120px}
+.appeal-item .btn.on{border-color:var(--green);background:color-mix(in srgb,var(--green) 16%,var(--panel2));font-weight:900}
+.sent-remarks{min-height:118px}
 @media (max-width:560px){.sent-row input[type=number]{width:82px}.sent-row{gap:6px}}
 .journal-card{background:var(--navy);color:#f0e6cf;border:2px solid var(--brass2);border-radius:16px;padding:20px;margin:14px 0;box-shadow:var(--shadow)}
 .journal-card h3{margin:0 0 4px;color:#e5c374;font-size:1.35rem}
@@ -1614,7 +1631,7 @@ function scoreLosses(r){
   {name:"全面仔細程度",got:r.thorough,max:12,why:thWhy.join("；")},
   {name:"中段陳詞裁定",got:r.midScore,max:5,why:S.midChoice==="dismiss"?"控方關鍵一環未呈堂、表面證據不成立時仍駁回申請":"表面證據已成立時中段即時判無罪，未聽辯方案情"},
   {name:S.verdict==="guilty"?"量刑與轉介":"轉介處理",got:r.endScore,max:10,why:S.verdict==="guilty"?("量刑拆解：種類／時數／理由 "+fmtScore(r.sentenceKindScore||0)+"／5 分、分期 "+fmtScore(r.sentencePlanScore||0)+"／1 分；失分睇邊部分偏離感化建議（建議種類會按查清程度／家庭／風險／加權分流，查清未達六成建議感化監督、六至七成中間地帶條件齊社會服務加覆核過渡；偏離一至兩細檔理由成立可補 0.5 分；採納家庭負擔後監禁再降 0.5 分、採納賠償意願後一次過扣分期分 0.5 同屬性，覆核跟足只加審慎度、唔跟亦影響屬性），轉介處理亦計入"):"店長轉介處理未達最佳"},
-  {name:"上訴處理",got:r.appealScore,max:3,why:"上訴許可層次揀錯"}];
+  {name:"上訴處理",got:r.appealScore,max:3,why:"上訴理由逐項裁定或整體處理層次揀錯"}];
  return cats.map(function(c){c.lost=c.max-c.got;return c})
   .filter(function(c){return c.lost>0})
   .sort(function(a,b){return b.lost-a.lost})}
@@ -2191,6 +2208,10 @@ function loadSave(){try{var s=JSON.parse(localStorage.getItem(SAVE_KEY)||"null")
  if(!s.tacticCount)s.tacticCount={pros:0,def:0};if(!s.orderIssues)s.orderIssues=[];if(!s.recallFatigue)s.recallFatigue={};if(s.recallFatigueBreak===undefined)s.recallFatigueBreak=null;if(!s.reasoningSelected)s.reasoningSelected={};if(s.fatigueMissed==null)s.fatigueMissed=0;
  if(s.precedent===undefined)s.precedent=null;if(s.midChoice&&s.midCorrect===undefined)s.midCorrect=(s.midChoice==="dismiss");if(!s.probationAsked)s.probationAsked={};if(!s.mgmtUsed)s.mgmtUsed={};if(s.focusExhibit===undefined)s.focusExhibit=null;if(s.judgmentPara===undefined)s.judgmentPara=null;
  if(!s.mitigationRulings)s.mitigationRulings={};if(s.sentenceDuration===undefined)s.sentenceDuration=null;if(s.sentenceReason===undefined)s.sentenceReason=null;
+ if(!Array.isArray(s.sentenceReasons))s.sentenceReasons=s.sentenceReason?[s.sentenceReason]:[];
+ if(s.probationConditions===undefined)s.probationConditions=null;
+ if(s.sentenceRemarksDraft===undefined)s.sentenceRemarksDraft=null;if(s.sentenceRemarksEdited===undefined)s.sentenceRemarksEdited=false;
+ if(s.sentenceRemarks===undefined)s.sentenceRemarks=null;if(!s.appealRulings)s.appealRulings={};
  if(s.sentenceParts===undefined)s.sentenceParts=null;
  if(s.sentenceParts&&typeof s.sentenceParts==="object"){
   Object.keys(s.sentenceParts).forEach(function(id){
@@ -2758,10 +2779,31 @@ function sentenceTotalInfo(parts){
   :ratio<0.7?"輕":ratio<=1.3?"中等":ratio<=1.8?"重":"可能過重";
  return {total:total,target:target,ratio:ratio,label:label,
   warn:ratio>1.8,heavy:ratio>1.3}}
+/* 總刑罰視覺條（兩案共用）：每段闊度按組成份量，黑線係對照基準
+   （案件一感化建議、案件二量刑起點），刻度係輕／中等／重分界。 */
+function sentenceBarHTML(segs,target,targetLabel){
+ var total=segs.reduce(function(x,g){return x+g.units},0);
+ var scale=Math.max(target*2,total*1.08,1);
+ var left=0;
+ var segHTML=segs.map(function(g){
+  var w=g.units/scale*100,l=left;left+=w;
+  return '<span class="sent-bar-seg '+g.id+'" style="left:'+l.toFixed(2)+'%;width:'+w.toFixed(2)+'%"></span>'}).join("");
+ var ticks=[0.7,1.3,1.8].map(function(r){
+  return '<span class="sent-bar-tick" style="left:'+(target*r/scale*100).toFixed(2)+'%"></span>'}).join("");
+ var legend=segs.map(function(g){
+  return '<span class="dot sent-bar-seg '+g.id+'" style="position:static"></span>'+esc(g.title)}).join("")
+  +'；黑線係'+esc(targetLabel)+'，條愈過黑線愈重';
+ return '<div class="sent-bar" role="img" aria-label="總刑罰視覺條：'+esc(segs.map(function(g){return g.title}).join("加"))+'，對照'+esc(targetLabel)+'">'
+  +segHTML+ticks+'<span class="sent-bar-target" style="left:'+(target/scale*100).toFixed(2)+'%"></span></div>'
+  +'<div class="sent-bar-scale"><span>輕</span><span>中等</span><span>重</span><span>可能過重</span></div>'
+  +'<div class="sent-bar-legend">'+legend+'</div>'}
 function sentenceTotalHTML(parts){
  var info=sentenceTotalInfo(parts);
  if(!sentencePartIds(parts).length)return "";
+ var segs=sentencePartIds(parts).map(function(id){
+  return {id:id,title:SENTENCE_PART_SPEC[id].title,units:sentencePartUnits(id,parts[id])}});
  return '<div class="sent-total'+(info.warn?" warn":"")+'" data-sent-total="1">總刑罰提示：'+info.label
+  +sentenceBarHTML(segs,info.target,"感化建議（加起點罰款份量）")
   +(info.warn?"。兩樣都揀得咁重，總量遠超量刑起點同感化建議，可能過重，確認前請再衡量——混合唔係雙重懲罰。":
     info.heavy?"。總量較量刑起點同感化建議為重，確認前請衡量加重因素係咪足夠。":
     "。罰款俾政府，賠償另外計俾受害人，唔好混埋。")+'</div>'}
@@ -2793,6 +2835,77 @@ var SENTENCE_REASONS={
  deterrence:{title:"阻嚇失信",desc:"刑罰要反映違反信任，阻嚇再犯；偏重一至兩細檔時用呢個理由。"},
  rehabilitation:{title:"更生還款",desc:"以監督、財務輔導同分期賠償處理再犯根源；揀社區刑罰、偏輕時用呢個理由。"},
  family:{title:"家庭照顧",desc:"保住工作同照顧父親，避免即時監禁令家庭陷入困境；偏輕、非監禁時用呢個理由。"}};
+/* 量刑理由勾選：可多選，舊存檔單一 sentenceReason 自動換算 */
+function sentenceReasons(){
+ var arr=(S&&Array.isArray(S.sentenceReasons))?S.sentenceReasons.filter(function(k){return SENTENCE_REASONS[k]}):[];
+ if(!arr.length&&S&&S.sentenceReason&&SENTENCE_REASONS[S.sentenceReason])arr=[S.sentenceReason];
+ return arr}
+function sentenceReasonsText(){
+ var r=sentenceReasons();
+ return r.length?r.map(function(k){return SENTENCE_REASONS[k].title}).join("、"):"未勾選"}
+/* 感化條件勾選：揀咗感化令先出現；財務輔導同還款覆核係核心條件，
+   缺核心條件量刑分扣 0.5（上限不變），其餘條件按需要勾。 */
+var PROBATION_CONDITIONS={
+ finance:{title:"財務輔導",desc:"接受財務輔導，處理欠債同還款安排。",core:true},
+ meetings:{title:"定期會面覆核",desc:"定期同感化主任會面，報告工作同家庭狀況。"},
+ repay:{title:"還款進度覆核",desc:"感化主任覆核賠償分期進度，唔遵守可再交法庭處理。",core:true},
+ family:{title:"照顧安排覆核",desc:"覆核照顧父親安排，確保社區刑罰唔影響家庭照顧。"},
+ review3:{title:"三個月覆核",desc:"三個月後覆核還款、照顧安排同財務輔導成效，向法庭報告。"}};
+function probationConditions(){
+ if(S&&Array.isArray(S.probationConditions))
+  return S.probationConditions.filter(function(k){return PROBATION_CONDITIONS[k]});
+ return ["finance","meetings"]}
+function probationConditionsText(){
+ var c=probationConditions();
+ return c.length?c.map(function(k){return PROBATION_CONDITIONS[k].title}).join("、"):"未勾選任何條件"}
+function probationConditionPenalty(parts){
+ parts=parts||sentenceParts();
+ if(parts.probation==null)return 0;
+ var c=probationConditions();
+ return (c.indexOf("finance")<0||c.indexOf("repay")<0)?0.5:0}
+/* 量刑判詞微調：按組成／理由／條件／賠償自動生成，可改字眼；
+   寫咗冇判嘅刑罰、賠償金額寫錯、引用未呈堂證物編號會封鎖確認。 */
+function sentencePlanText(plan){
+ if(plan==="once")return "賠償 5,500 元俾受害人，一次過繳付";
+ if(plan&&plan!=="none")return "賠償 5,500 元俾受害人，分 "+plan+" 期繳付（每期約 "+fmtMoney(Math.ceil(5500/Number(plan)))+" 元）";
+ return "賠償安排另行定明，金額只計已核實短少 5,500 元"}
+function sentenceRemarksAuto(plan){
+ var parts=sentenceParts();
+ var t="本庭考慮案情、求情逐項裁定同感化報告。量刑理由勾選："+sentenceReasonsText()
+  +"。判處："+sentencePartsText(parts)+"。";
+ if(parts.probation!=null)t+="感化條件："+probationConditionsText()+"；唔遵守條件，感化主任可向法庭報告，法庭可重新處理。";
+ t+=sentencePlanText(plan)+"（3,200 元舊差額不計入賠償）。"
+  +(parts.fine!=null?"罰款俾政府，同賠償分開計。":"");
+ return t}
+function sentenceRemarksIssues(text){
+ text=String(text||"");var block=[],warn=[];
+ var parts=sentenceParts();
+ if(text.trim().length<20)block.push("量刑判詞太短，未交代理由，唔可以確認");
+ if(parts.prison==null&&/即時監禁|入獄服刑/.test(text))block.push("判詞寫咗即時監禁，但你冇揀監禁組成");
+ if(parts.probation==null&&/感化令|感化條件/.test(text))block.push("判詞寫咗感化令／感化條件，但你冇揀感化組成");
+ if(parts.service==null&&/社會服務/.test(text))block.push("判詞寫咗社會服務，但你冇揀社會服務組成");
+ if(parts.fine==null&&/罰款\s*[\d,]+\s*元/.test(text))block.push("判詞寫咗罰款金額，但你冇揀罰款組成");
+ if(/賠償\s*16,?000|賠償\s*3,?200/.test(text))block.push("賠償金額寫錯：只計已核實短少 5,500 元，16,000 元含舊差額、3,200 元舊差額不計");
+ var allowed={};
+ EXHIBIT_ORDER.forEach(function(id){if(S.ex[id].status==="inspected")allowed[EXHIBITS[id].code]=true});
+ (text.match(/[PD]-\d+/g)||[]).forEach(function(c){
+  if(!allowed[c]&&block.indexOf("引用未呈堂證物 "+c)<0)block.push("引用未呈堂證物 "+c+"，量刑判詞只可引用已呈堂證物")});
+ if(sentenceReasons().length&&text.indexOf("量刑理由")<0)warn.push("判詞未提量刑理由勾選，建議交代取捨");
+ return {block:block,warn:warn}}
+function sentenceRemarksIssuesHTML(text){
+ var iss=sentenceRemarksIssues(text);
+ if(!iss.block.length&&!iss.warn.length)return "";
+ return '<div class="edit-issues'+(iss.block.length?"":" warn-only")+'" role="alert">'
+  +iss.block.map(function(t){return "⛔ "+esc(t)+"。請改走先可以確認。"}).join("<br>")
+  +(iss.block.length&&iss.warn.length?"<br>":"")
+  +iss.warn.map(function(t){return "⚠ "+esc(t)+"。"}).join("<br>")+'</div>'}
+function sentenceRemarksInput(el){
+ S.sentenceRemarksDraft=el.value;S.sentenceRemarksEdited=true;saveGame();
+ var box=document.getElementById("sentence-remarks-issues");
+ if(box)box.innerHTML=sentenceRemarksIssuesHTML(el.value);
+ var bad=sentenceRemarksIssues(el.value).block.length>0;
+ document.querySelectorAll('button[onclick*="actSentencePlan"]').forEach(function(b){b.disabled=bad})}
+function resetSentenceRemarks(){S.sentenceRemarksDraft=null;S.sentenceRemarksEdited=false;saveGame();render()}
 function sentenceReasonInfo(id,duration){
  var rec=probationRecommendation();
  if(duration==null)duration=chosenSentenceDuration(id);
@@ -2806,12 +2919,17 @@ function sentenceReasonInfo(id,duration){
   deterrence:heavier||(id===rec.kind&&lvl===rec.level&&rec.level>=3),
   rehabilitation:community&&(rehabAccepted||compAccepted)&&!heavier,
   family:id!=="prison"&&familyAccepted&&!heavier};
- var reason=S.sentenceReason||null;
+ var reasons=sentenceReasons();
  var diff=Math.abs(lvl-rec.level);
  var deviates=(id!==rec.kind&&community)||(id===rec.kind&&diff>=1&&diff<=2);
- var bonus=(reason&&valid[reason]&&deviates)?0.5:0;
- return {reason:reason,valid:valid,bonus:bonus,heavier:heavier,lighter:lighter,
-  text:reason?("量刑理由「"+SENTENCE_REASONS[reason].title+"」"+(valid[reason]?(bonus?"成立，偏離建議但理由脗合，補回 0.5 分":"成立，同建議方向一致，唔使補分"):"同已採納求情／偏離方向唔脗合，唔補分")):"未揀量刑理由"}}
+ /* 勾選多個理由：任何一個成立就補 0.5 分，上限不變，唔疊加 */
+ var anyValid=reasons.some(function(k){return valid[k]});
+ var bonus=(anyValid&&deviates)?0.5:0;
+ return {reason:reasons[0]||null,reasons:reasons,valid:valid,bonus:bonus,heavier:heavier,lighter:lighter,
+  text:reasons.length?("量刑理由勾選 "+reasons.length+" 項："+reasons.map(function(k){
+   return "「"+SENTENCE_REASONS[k].title+"」"+(valid[k]?"成立":"同已採納求情／偏離方向唔脗合")}).join("、")
+   +(bonus?"；偏離建議但有成立理由，補回 0.5 分（多個理由唔疊加）"
+     :anyValid?"；同建議方向一致，唔使補分":"；全部唔脗合，唔補分")):"未勾選量刑理由"}}
 function probationRecommendation(){
  /* 建議按已呈堂材料＋求情加權裁定＋感化提問分流，種類唔再有固定答案：
     種類再分流——查清未達六成：即使求情條件齊，證據完整度不足，
@@ -2935,7 +3053,7 @@ function effectiveSentenceScore(parts){
  var ids=sentencePartIds(parts);
  if(!ids.length)return 0;
  var primary=sentencePrimaryId(parts);
- if(ids.length===1)return sentenceKindScore(primary,parts[primary]);
+ if(ids.length===1)return Math.max(0,sentenceKindScore(primary,parts[primary])-probationConditionPenalty(parts));
  var info=sentenceTotalInfo(parts);
  var base=Math.max(0,5-0.5*Math.abs(info.total-info.target));
  var cap=sentenceKindScore(primary,parts[primary])+0.5;
@@ -2943,7 +3061,7 @@ function effectiveSentenceScore(parts){
  if(parts.service!=null&&parts.probation!=null)
   cap=Math.max(sentenceKindScore("service",parts.service),
    sentenceKindScore("probation",parts.probation))+0.5;
- return Math.max(0,Math.min(5,base+sentenceReasonInfo(primary,parts[primary]).bonus,cap))}
+ return Math.max(0,Math.min(5,base+sentenceReasonInfo(primary,parts[primary]).bonus,cap)-probationConditionPenalty(parts))}
 function sentenceRelText(id,duration){
  var parts=sentenceParts();
  if(sentencePartIds(parts).length>1){
@@ -2964,7 +3082,10 @@ function sentenceRelText(id,duration){
 function sentencePlanScore(){
  var rec=probationRecommendation();
  if(S.compensationPlan==="once"&&(S.mitigationRulings||{})[3]==="accept")return -0.5;
- return String(S.compensationPlan)===String(rec.months)?1:0}
+ if(String(S.compensationPlan)===String(rec.months))return 1;
+ /* 分期期數同建議差唔多（差 3 期內）攞半分，差太遠 0 分 */
+ var n=Number(S.compensationPlan);
+ return (isFinite(n)&&Math.abs(n-rec.months)<=3)?0.5:0}
 function sentenceSeverity(id){return {prison:4,fine:3,service:2,probation:1}[id]||0}
 /* 覆核條件後果：家庭同風險兩條都查清又採納，或查清中間地帶
    社會服務過渡，先有三個月覆核條件；跟足（社區刑罰＋分 6 期）
@@ -2991,7 +3112,9 @@ function probationCompareText(){
  var rel=sentenceRelText(primary);
  return "感化主任建議："+rec.title+"，"+rec.plan+"。你的選擇："+sentencePartsText(parts)+
   (S.compensationPlan&&S.compensationPlan!=="none"?"，另賠償 5,500 元俾受害人"+(S.compensationPlan==="once"?"（一次過繳付）":"（分 "+S.compensationPlan+" 期）"):"，不作賠償令")+
-  "（"+rel+"；"+sentenceReasonInfo(primary).text+"）。"+(S.compensationPlan==="once"&&(S.mitigationRulings||{})[3]==="accept"?"已採納賠償意願仍一次過繳付：分期分扣 0.5 分，人情度、審慎度各 -1。":"")+reviewOutcomeText()+"建議只按已呈堂材料，法庭可基於阻嚇、更生或家庭理由揀唔同刑罰，理由成立偏離一至兩細檔可補分。"}
+  (parts.probation!=null?"，感化條件勾選："+probationConditionsText():"")
+  +"（"+rel+"；"+sentenceReasonInfo(primary).text+"）。"
+  +(probationConditionPenalty(parts)?"感化條件缺核心項（財務輔導／還款進度覆核），量刑分扣 0.5 分。":"")+(S.compensationPlan==="once"&&(S.mitigationRulings||{})[3]==="accept"?"已採納賠償意願仍一次過繳付：分期分扣 0.5 分，人情度、審慎度各 -1。":"")+reviewOutcomeText()+"建議只按已呈堂材料，法庭可基於阻嚇、更生或家庭理由揀唔同刑罰，理由成立偏離一至兩細檔可補分。"}
 
 /* ---- 感化主任出庭接受提問（量刑前）：查還款能力、家庭／工作、
    再犯風險。答案只用已呈堂材料，未呈堂財務唔洩露。 ---- */
@@ -3128,7 +3251,8 @@ function credOverlayHTML(){
 /* ---- 重玩對照：自選任意兩局並排比較（只用已完成、已揭曉真相的局） ---- */
 function runSummaryCells(h){
  var appeal=h.appealChoice==="allow"?"推翻原判":h.appealChoice==="remand"?"發還重審":h.appealChoice==="uphold"?"維持原判":"無上訴";
- var sent=h.sentence?(h.sentenceText||(h.sentenceDuration?sentenceTermText(h.sentence,h.sentenceDuration):((SENTENCE_KINDS.filter(function(x){return x.id===h.sentence})[0]||{}).title||h.sentence)))+(h.sentenceReason&&SENTENCE_REASONS[h.sentenceReason]?"（理由："+SENTENCE_REASONS[h.sentenceReason].title+"）":""):"無量刑（判無罪）";
+ var sent=h.sentence?(h.sentenceText||(h.sentenceDuration?sentenceTermText(h.sentence,h.sentenceDuration):((SENTENCE_KINDS.filter(function(x){return x.id===h.sentence})[0]||{}).title||h.sentence)))+((h.sentenceReasons&&h.sentenceReasons.length)?"（理由勾選："+h.sentenceReasons.map(function(k){return SENTENCE_REASONS[k]?SENTENCE_REASONS[k].title:k}).join("、")+"）"
+   :(h.sentenceReason&&SENTENCE_REASONS[h.sentenceReason]?"（理由："+SENTENCE_REASONS[h.sentenceReason].title+"）":"")):"無量刑（判無罪）";
  /* 舊局查清率換算：舊制分母 13（緘默 11）按比例換算新制約數
     （13→15、11→13）俾對照有得比，但標明約數、唔參與查清率
     排名同難度建議。無標記嘅 15 必係新制；無標記嘅 13 可能係
@@ -3213,7 +3337,7 @@ function newGame(diff,tutorial){
   judgeAsked:{},recallAsked:{},followDone:{},decisions:[],court:0,tab:"trial",note:"",
   objRight:0,objTotal:0,exRight:0,exTotal:0,appeal:0,keyClues:0,recallCount:0,questionsAsked:0,irrelevantAsked:0,
   attrDelta:{},confidence:null,verdict:null,verdictViaMid:false,wording:null,sentence:null,sentenceKind:null,compensation:null,referral:null,referralSentence:null,
-  sentenceDuration:null,sentenceReason:null,sentenceParts:null,midChoice:null,midCorrect:null,resultApplied:false,tutStep:0,tutFeedback:null,wordingOrder:[0,1,2,3],sentenceOrder:[0,1,2,3],
+  sentenceDuration:null,sentenceReason:null,sentenceReasons:[],probationConditions:null,sentenceRemarksDraft:null,sentenceRemarksEdited:false,sentenceRemarks:null,appealRulings:{},sentenceParts:null,midChoice:null,midCorrect:null,resultApplied:false,tutStep:0,tutFeedback:null,wordingOrder:[0,1,2,3],sentenceOrder:[0,1,2,3],
   currentWitness:null,called:{},composure:{},cred:{},credLog:[],adjourned:false,appealChoice:null,appealDone:false,appealGrounds:[],appealNote:null,judgeQCount:{},recallSessionCount:0,compensationPlan:null,referralScore:null,
   mitigationAsked:{},mitigationRulings:{},startedAt:Date.now(),phase:"",silentRecallAsked:false,
   tacticCount:{pros:0,def:0},fatigueMissed:0,orderIssues:[],recallFatigue:{},recallFatigueBreak:null,reasoningItems:null,reasoningSelected:{},reasoningScore:null,reasoningCorrect:null,appealScore:null,
@@ -3930,6 +4054,7 @@ function actSentenceToggle(id){
  S.sentenceParts=parts;
  S.sentenceKind=sentencePrimaryId(parts);
  S.sentenceDuration=S.sentenceKind?parts[S.sentenceKind]:null;
+ if(parts.probation!=null&&!Array.isArray(S.probationConditions))S.probationConditions=["finance","meetings"];
  saveGame();render()}
 function actSentenceKindsDone(){
  if(!S||S.screen!=="sentence"||!sentencePartIds().length)return;
@@ -3970,8 +4095,23 @@ function actSentenceDuration(val){
  var id=sentencePrimaryId()||S.sentenceKind;
  if(id)actSentenceAmount(id,val);
  S.screen="sentence2";saveGame();render(true)}
-function actSentenceReason(reason){if(!S||S.screen!=="sentence2"||!SENTENCE_REASONS[reason])return;S.sentenceReason=reason;saveGame();render()}
-function actSentencePlan(id,plan){if(!S||S.screen!=="sentence2"||!S.sentenceReason)return;
+function actSentenceReason(reason){
+ if(!S||S.screen!=="sentence2"||!SENTENCE_REASONS[reason])return;
+ var arr=sentenceReasons().slice(),i=arr.indexOf(reason);
+ if(i>=0)arr.splice(i,1);else arr.push(reason);
+ S.sentenceReasons=arr;S.sentenceReason=arr[0]||null;
+ if(!S.sentenceRemarksEdited)S.sentenceRemarksDraft=null;
+ saveGame();render()}
+function actProbationCondition(key){
+ if(!S||S.screen!=="sentence2"||!PROBATION_CONDITIONS[key])return;
+ var arr=probationConditions().slice(),i=arr.indexOf(key);
+ if(i>=0)arr.splice(i,1);else arr.push(key);
+ S.probationConditions=arr;
+ if(!S.sentenceRemarksEdited)S.sentenceRemarksDraft=null;
+ saveGame();render()}
+function actSentencePlan(id,plan){
+ if(!S||S.screen!=="sentence2"||!sentenceReasons().length)return;
+ if(sentenceRemarksIssues(S.sentenceRemarksDraft!=null?S.sentenceRemarksDraft:sentenceRemarksAuto(plan)).block.length)return;
  /* 採納賠償意願後一次過可揀但扣分期分同屬性，唔硬鎖。
     賠償俾受害人，同罰款（俾政府）分開計。 */
  S.compensationPlan=plan;actSentence(sentencePrimaryId()||id)}
@@ -4008,7 +4148,11 @@ function actSentence(id){
  if(sentencePartIds(parts).length>1&&totalInfo.warn){
   S.appeal+=8;addAttr("compassion",-1);
   addAppealGround("def","混合刑罰總量明顯過重："+sentencePartsText(parts)+"，每個組成都要計入總量，法庭未交代點解要兩樣一齊加到咁重；被告無案底、金額 5,500 元不大、願意賠償，總刑罰同罪責不合比例",1)}
- decide("量刑選擇："+sentencePartsText(parts)+"（理由："+(SENTENCE_REASONS[S.sentenceReason]||{}).title+"）",parts.prison!=null?9:6);
+ S.sentenceRemarks=(S.sentenceRemarksEdited&&S.sentenceRemarksDraft!=null)
+  ?S.sentenceRemarksDraft+(S.sentenceRemarksDraft.indexOf("賠償")<0?sentencePlanText(S.compensationPlan)+"。":"")
+  :sentenceRemarksAuto(S.compensationPlan);
+ decide("量刑選擇："+sentencePartsText(parts)+"（理由勾選："+sentenceReasonsText()
+  +(parts.probation!=null?"；感化條件："+probationConditionsText():"")+"）",parts.prison!=null?9:6);
  S.screen="referral";saveGame();render(true);
 }
 function referralGrounds(){
@@ -4117,6 +4261,28 @@ function appealGroundsAll(){
     唔可以將雙方理由撈埋一齊計 */
  if(S.verdict)return gs.filter(function(g){return g.side===(S.verdict==="guilty"?"def":"pros")});
  return gs}
+/* 上訴理由逐項裁定：真缺陷理由要逐項判成立，另加一項弱理由
+   （語氣／公眾感受）要判不成立；逐項分佔整體處理 0.5／2 分，
+   整體處理（推翻／發還／維持）佔 2／3 分，總分上限不變。 */
+function appealItems(){
+ var gs=appealGroundsAll();
+ if(!gs.length)return gs;
+ return gs.concat([{side:gs[0].side,strength:0,kind:"weak",
+  text:"上訴方另指判詞語氣太嚴厲、公眾感受未獲考慮，要求重審；未有指出邊項裁定或證據衡量出錯"}])}
+function appealItemCorrect(g,ruling){
+ return g.strength>=1?ruling==="accept":ruling==="reject"}
+function appealRulingsDone(){
+ var items=appealItems(),r=S.appealRulings||{};
+ return items.length&&items.every(function(_,i){return r[i]==="accept"||r[i]==="reject"})}
+function appealItemScore(){
+ var items=appealItems(),r=S.appealRulings||{};
+ if(!items.length)return {correct:0,total:0,score:1};
+ var correct=items.filter(function(g,i){return appealItemCorrect(g,r[i])}).length;
+ return {correct:correct,total:items.length,score:Math.round(correct/items.length*10)/10}}
+function actAppealItem(i,ruling){
+ if(!S||S.screen!=="appeal"||S.appealDone)return;
+ if(!S.appealRulings)S.appealRulings={};
+ S.appealRulings[i]=ruling;saveGame();render()}
 function appealStrength(){return appealGroundsAll().reduce(function(x,g){return x+g.strength},0)}
 function appealNeeded(){return appealStrength()>=1}
 /* 上訴三選項判斷（輕量版發還重審，唔實際開完整重審一幕）：
@@ -4132,40 +4298,43 @@ function appealAssessment(){
  var best=sub>=3?"allow":(proc>=2||total>=2)?"remand":"uphold";
  return {best:best,substantive:sub,procedural:proc,total:total}}
 function actAppeal(choice){
- if(!S||S.screen!=="appeal"||S.appealDone)return;
+ if(!S||S.screen!=="appeal"||S.appealDone||!appealRulingsDone())return;
  S.appealChoice=choice;S.appealDone=true;
  var a=appealAssessment(),best=a.best;
  if(choice===best){
-  S.appealScore=3;
+  S.appealScore=2;
   if(choice==="allow"){addAttr("prudence",3);addAttr("dignity",1);
-   S.appealNote="已呈堂證據直接推翻裁決基礎，理由足以改判，你批出上訴許可、推翻原判：審慎度 +3、威嚴度 +1，上訴處理 3／3 分。肯按證據糾正自己嘅裁決，係法官應有嘅審慎。";
+   S.appealNote="已呈堂證據直接推翻裁決基礎，理由足以改判，你批出上訴許可、推翻原判：審慎度 +3、威嚴度 +1，整體處理 2／2 分。肯按證據糾正自己嘅裁決，係法官應有嘅審慎。";
    decide("批出上訴許可、推翻原判（理由足以改判）",6)}
   else if(choice==="remand"){addAttr("prudence",3);addAttr("dignity",1);addAttr("decisiveness",1);
-   S.appealNote="程序／證據處理有缺陷，但未足以直接改判，你發還重審：審慎度 +3、威嚴度 +1、決斷度 +1，上訴處理 3／3 分。發還等缺陷喺重審中糾正，係最合比例嘅處理。";
+   S.appealNote="程序／證據處理有缺陷，但未足以直接改判，你發還重審：審慎度 +3、威嚴度 +1、決斷度 +1，整體處理 2／2 分。發還等缺陷喺重審中糾正，係最合比例嘅處理。";
    decide("發還重審（程序缺陷，未足以直接改判）",6)}
   else{addAttr("dignity",2);addAttr("decisiveness",1);
-   S.appealNote="上訴理由不足，你拒絕批出許可、維持原判：威嚴度 +2、決斷度 +1，上訴處理 3／3 分。";
+   S.appealNote="上訴理由不足，你拒絕批出許可、維持原判：威嚴度 +2、決斷度 +1，整體處理 2／2 分。";
    decide("拒絕批出上訴許可、維持原判",5)}}
  else if(best==="allow"&&choice==="remand"){
-  S.appealScore=1;addAttr("prudence",1);addAttr("decisiveness",-1);addAttr("naivety",1);
-  S.appealNote="理由已足以推翻原判（已呈堂證據直接矛盾），你卻只發還重審：審慎度 +1、決斷度 -1、懵懂度 +1，上訴處理 1／3 分。發還拖延糾正一個已站不住嘅裁決，未正視證據。";
+  S.appealScore=0.5;addAttr("prudence",1);addAttr("decisiveness",-1);addAttr("naivety",1);
+  S.appealNote="理由已足以推翻原判（已呈堂證據直接矛盾），你卻只發還重審：審慎度 +1、決斷度 -1、懵懂度 +1，整體處理 0.5／2 分。發還拖延糾正一個已站不住嘅裁決，未正視證據。";
   decide("發還重審（理由本足以推翻）",9)}
  else if(best==="allow"&&choice==="uphold"){
   S.appealScore=0;addAttr("prudence",-3);addAttr("dignity",-2);addAttr("naivety",3);
-  S.appealNote="上訴理由足以推翻原判，你卻維持原判：審慎度 -3、威嚴度 -2、懵懂度 +3，上訴處理 0／3 分。律師已提出具體理由同已呈堂證據，維持等於未有正視原判問題。";
+  S.appealNote="上訴理由足以推翻原判，你卻維持原判：審慎度 -3、威嚴度 -2、懵懂度 +3，整體處理 0／2 分。律師已提出具體理由同已呈堂證據，維持等於未有正視原判問題。";
   decide("維持原判（理由本足以推翻）",12)}
  else if(best==="remand"&&choice==="allow"){
-  S.appealScore=1;addAttr("dignity",-2);addAttr("prudence",-1);addAttr("naivety",1);
-  S.appealNote="缺陷屬程序／證據處理層次，未證明應直接改判，你卻推翻原判：威嚴度 -2、審慎度 -1、懵懂度 +1，上訴處理 1／3 分。推翻過重——合比例做法係發還重審糾正缺陷。";
+  S.appealScore=0.5;addAttr("dignity",-2);addAttr("prudence",-1);addAttr("naivety",1);
+  S.appealNote="缺陷屬程序／證據處理層次，未證明應直接改判，你卻推翻原判：威嚴度 -2、審慎度 -1、懵懂度 +1，整體處理 0.5／2 分。推翻過重——合比例做法係發還重審糾正缺陷。";
   decide("推翻原判（本應發還重審）",9)}
  else if(best==="remand"&&choice==="uphold"){
   S.appealScore=0;addAttr("prudence",-2);addAttr("dignity",-1);addAttr("naivety",2);
-  S.appealNote="程序／證據處理缺陷成立，你卻維持原判、唔發還糾正：審慎度 -2、威嚴度 -1、懵懂度 +2，上訴處理 0／3 分。";
+  S.appealNote="程序／證據處理缺陷成立，你卻維持原判、唔發還糾正：審慎度 -2、威嚴度 -1、懵懂度 +2，整體處理 0／2 分。";
   decide("維持原判（本應發還重審）",11)}
  else{ /* best uphold, chose remand or allow with insufficient grounds */
   S.appealScore=0;addAttr("dignity",-2);addAttr("decisiveness",-1);addAttr("naivety",1);
-  S.appealNote="上訴理由不足，你卻"+(choice==="remand"?"發還重審":"推翻原判")+"：威嚴度 -2、決斷度 -1、懵懂度 +1，上訴處理 0／3 分。無足夠理由重開案件，會削弱判決嘅穩定性。";
+  S.appealNote="上訴理由不足，你卻"+(choice==="remand"?"發還重審":"推翻原判")+"：威嚴度 -2、決斷度 -1、懵懂度 +1，整體處理 0／2 分。無足夠理由重開案件，會削弱判決嘅穩定性。";
   decide((choice==="remand"?"發還重審":"推翻原判")+"（理由不足）",9)}
+ var itemRes=appealItemScore();
+ S.appealScore=Math.round((S.appealScore+itemRes.score)*10)/10;
+ S.appealNote+="上訴理由逐項裁定 "+itemRes.correct+"／"+itemRes.total+" 項正確，逐項分 "+fmtScore(itemRes.score)+"／1 分；上訴處理合共 "+fmtScore(S.appealScore)+"／3 分。";
  S.log.push({kind:"ruling",text:"上訴許可裁定："+(choice==="allow"?"批出上訴許可，原判推翻。":choice==="remand"?"發還重審：原判不即時生效，案件發還重新審理，糾正程序／證據處理缺陷（本局到此完結，不實際重演重審）。":"拒絕批出上訴許可，維持原判。")+S.appealNote});
  S.screen="result";clearSave();render(true);
 }
@@ -4312,7 +4481,7 @@ function applyResultOnce(r){
   appealChoice:S.appealChoice||null,referral:!!S.referral,sentence:S.sentence||null,
   reasoningCorrect:S.reasoningCorrect,reasoningTotal:(S.reasoningItems||[]).length,fatigueMissed:S.fatigueMissed||0,
   confidence:S.confidence||null,silent:!!S.silent,keyScheme:2,
-  sentenceDuration:S.sentence?chosenSentenceDuration(S.sentence):null,sentenceText:S.sentence?sentencePartsText():null,sentenceReason:S.sentenceReason||null,easyPerfect:!!r.easyPerfect});
+  sentenceDuration:S.sentence?chosenSentenceDuration(S.sentence):null,sentenceText:S.sentence?sentencePartsText():null,sentenceReason:S.sentenceReason||null,sentenceReasons:sentenceReasons(),easyPerfect:!!r.easyPerfect});
  if(meta.history.length>12)meta.history=meta.history.slice(-12);
  saveMeta();clearSave();
 }
@@ -4393,13 +4562,13 @@ function showHelp(){
     中性化要完整，唔可以變開卷考試；完案後先恢復完整說明。 */
  var appealHelp=(S&&S.screen==="appeal")
   ?"上訴聆訊進行中：玩法說明呢段只交代程序。先逐項睇雙方律師提出嘅理由同已呈堂證據，再喺金色決定區揀處理方式；判斷標準唔會喺聆訊期間顯示，完案後結果頁會交代你嘅處理同理由對照。揀錯會影響法官屬性同上訴處理分數。"
-  :"上訴有三個層次：已呈堂證據直接推翻裁決基礎先推翻原判；程序／證據處理有缺陷但未足以直接改判，發還重審最合比例（輕量版只交代結果，唔實際重演重審）；理由不足維持原判。揀錯層次影響法官屬性同上訴處理分數。";
+  :"上訴先逐項裁定每項理由成立定不成立（逐項分佔上訴處理 1 分，弱理由判不成立），全部裁定完先揀整體處理（佔 2 分）。整體有三個層次：已呈堂證據直接推翻裁決基礎先推翻原判；程序／證據處理有缺陷但未足以直接改判，發還重審最合比例（輕量版只交代結果，唔實際重演重審）；理由不足維持原判。揀錯層次影響法官屬性同上訴處理分數。";
  openSheet(sheetHead("玩法 · 生死冊 - 模擬法官")+
  '<div class="help-sec"><h3>《生死冊 - 模擬法官》</h3><p>你係臨海市法院法官，聽證供、裁定證物同反對、查清矛盾，再裁決。新玩家可先玩主頁「三分鐘試玩」。法官同人物係誇張動漫半身圖像：生成圖片做底圖（每人獨立原創造型，服裝跟職業——法官真法袍、收銀員制服、店長、警員制服、律師西裝等，頭大而清晰），程式繪製疊加證人微表情；喺「…」選單揀「法官名稱同形象」可輸入法官名稱（旁邊骰仔掣隨機生成一個名）同自定圖像（揀男／女法官、髮型、眼鏡、法袍顏色同背景顏色），名稱會顯示喺審訊名牌、裁決記錄同法官日誌，儲存喺本機，唔使上傳相。案情簡介同法官筆記有人物關係與證人簡介合拼一版，以被告為中心，一格睇晒關係、邊方傳召同傳召原因。開庭生死冊翻頁動畫約六秒、每次開新案自動播，案件元素（便利店、收銀機、保險箱、封條、閉路電視）會逐一出現，最後案件名寫入冊，可點「跳過動畫」即時開庭，亦可喺主頁「…」選單關閉或重播；生死冊法槌聲亦可喺同一選單開關。重玩玩家可喺「…」選單開快速模式：「繼續」一次過顯示到下一個決定（證物／反對／提問），對話照樣完整記錄，可向上捲回睇。</p></div>'+
  '<div class="help-sec"><h3>三步上手</h3><ol><li><b>聽證供</b>：每個人有固定身份色，頂欄名牌、對話標籤、案情簡介同問答回顧用同一隻色；證人圖像只會隨冷靜度／疲勞輕微郁眉角、眼瞼同嘴角，唔加汗珠、呵欠等符號，唔會用文字標示表情，專家模式幅度更細——微表情唔係測謊機，判斷可信度要睇證供同證據。</li><li><b>作裁定</b>：所有選擇都在金色決定區，編號按鈕一按即定，亦可用鍵盤數字鍵 1–9。</li><li><b>查疑點後裁決</b>：控方須證明至排除合理疑點。</li></ol></div>'+
  '<div class="help-sec"><h3>傳召與提問</h3><ul><li>按真實法庭次序：答辯 → 控方證人 → 中段陳詞 → 辯方證人（被告最後，可作供或緘默）→ 結案陳詞（控方先、辯方回應）→ 裁決 → 求情量刑。</li><li>同方證人由你揀傳召次序。每位證人經主問、盤問、覆問，再到法官提問；答案尾有「追問」按鈕。</li><li>律師用引導、複合、施壓等手法時，你可介入要求澄清重問、警告律師，或不介入。控方黃敏儀性格進取，手法較頻密；辯方劉家俊溫和細緻，手法較少但針對帳目程序；專家難度雙方頻率上升，控方仍較多。</li><li>證人疲勞：只計法官提問／追問／重召提問，律師主問盤問唔計。同一證人每次出庭首兩條答案完整、唔會疲勞；第三條起答案變簡短、細節可能未有交代，冷靜度下降。已答兩條之後，決定區、頂欄冷靜度掣同重召名單先會顯示疲勞警告，唔會問一條就疲勞。休庭安撫／休息可回復疲勞。疲勞簡短回答每 3 次扣全面仔細 1 分（上限 4 分），SS 設疲勞上限 4 次，逾 8 次評級封頂 B，問晒所有問題唔再攞到高評級，提問要取捨。頂欄分頁旁即時顯示查清進度（點按跳去法官筆記），筆記頂部亦顯示距離七成仲差幾多，提問取捨嗰刻唔使切頁都睇到；查清 14／15（緘默 12／13）全面仔細滿分，唔使靠隱藏技巧。法庭管理選項要有觸發理由先解鎖，屬性門檻 55：訓示雙方律師要有律師手法、反對爭拗或秩序問題發生過，安排證人支援要證人冷靜度偏低或已答兩條法官提問；無理由時會鎖定並講明未有需要，唔可以隨時用。每案最多用 2 次，掣面會寫明觸發理由同後果預覽，只影響管理同屬性，唔會鎖死正確裁定。</li><li>自然段落可重召任何已作供證人（包括對方證人，例如重召店長對質銀碼；名單按未解矛盾多少排序並列明理由）、批准休庭由警方索取全新證據——休庭係唯一取得後巷閉路電視片段（被告離開後實際路線）嘅機會，唔休庭就永遠冇呢段片段；已拒絕證物不能靠休庭取回內容。中段陳詞要睇表面證據仲成唔成立：控方指向扣起現金嘅關鍵一環（還款紀錄、後巷停留片段）被拒絕或未取得，只剩獨自在場同提袋離開，接納無須答辯申請可以係正確裁定，唔扣分；關鍵一環已呈堂就應聽完整個辯方案情。</li></ul></div>'+
  '<div class="help-sec"><h3>證物與反對</h3><ul><li>證物按控辯編號：控方證物 P-1、P-2……，辯方證物 D-1、D-2……，呈堂、檢視、筆記與判決書都以編號標示。律師先提出申請講明原因，新證據申請另交代來源；對方先講反對理由，呈交一方回應，聽完雙方你先裁定；你未看內容，只靠申請、來源、反對理由、回應與名稱裁定；裁定前只顯示證物封面（編號／名稱／來源），接納後撳檢視／查看先顯示簡單遊戲風證物圖片同內容，圖片可點「放大查看」放大，放大後按住拖動查看細節；拒絕就永遠唔顯示圖片，亦唔可以放大。警方調查員交代證物保存鏈後，警方小結、法官筆記同證物頁會顯示保存鏈圖。有限度接納只顯示遮蔽版摘要圖。拒絕須選理由，理由是否對應會影響評分與上訴風險。呈交申請只講證物性質同爭議，具體金額要接納檢視先顯示，拒絕咗唔會知金額。</li><li>有爭議證物可全份接納或拒絕接納；部分證物另有有限度接納（遮蔽無關部分，只呈與爭議有關的摘要，並限制用途與份量）。偏見大於證明價值的部分應遮蔽或拒絕，有關部分不必一併排除。</li><li>每條律師問題之前，律師會先交代邊個在場、幾時發生等事實背景，唔會講提問流程；證物呈交按次序：律師先提出申請講明原因，新證據申請另交代來源，對方先講反對理由，呈交一方回應，聽完雙方先俾你裁定接唔接納；問題反對同樣由反對律師先講明理由、聽埋提問一方回應，先俾你裁決。證人首次出庭會先出身份牌，列明姓名、身份同傳召原因。唔會突然跳去問一件未交代嘅事。</li><li>傳聞要分清：「某人有沒有講過」是證人親耳所聞的事實；「所講是否屬實」不能靠轉述證明。答案可交代經過，但不能用來證明轉述內容屬實。</li><li>反對成立，問題剔除，證人無需回答，法庭不會知道猜測答案。入門、標準裁定後有解釋；專家不設教學解釋，裁定後直接繼續聆訊。</li><li>還款紀錄由律師呈堂、唔係警方證人提交：兩筆還款分開幾日、合共接近但不等於已核實短少，單一紀錄唔可以定案，要結合已核實短少、保管證據、後巷路線、還款來源同店長可信度先夠判斷；辯方可呈堂來源紀錄解釋，法庭判斷解釋合唔合理。法官筆記「證物關係」有真節點網絡圖（可放大／縮小／平移，點節點跳去證物頁）同矛盾／印證連線清單：兩件證物都檢視先出現連線，紅色矛盾張力、綠色互相印證、啡色虛線證明範圍限制。</li><li>入門難度有原則提示與線索提示：查到重要線索時，審訊記錄會直接寫出「線索提示」，講明要留意邊一點；標準、專家沒有。專家多兩項矛盾細節（保險箱故障確認、送貨員手錶誤差）、評級門檻更高、錯誤扣分更重（失分另扣四分一，粗疏玩法唔可以靠乘數托高評級），頂欄亦不顯示難度。關鍵疑點分母 15 個（緘默局 13 個），參與封頂同全面仔細都要真係查清先過到；重玩對照入面舊制分母嘅舊局會按比例換算新制查清約數（舊制 13→15、緘默 11→13），標明約數、唔參與查清率排名同難度建議。判詞理由最多 8 項，核心證據佔 3 個名額、錯誤推論硬上限 2 個（池唔夠填時總數可以少過 8，錯誤推論唔補位；事實池唔夠 6 項時補程序事實——傳召／呈堂次序、檢視件數——湊夠 6 項，免得每項權重過大；程序湊數會加入一項次序講錯嘅錯誤程序項，計入錯誤上限，唔再全部屬實免費分），事實跨局輪換抽取，出現少嘅優先。入門原始總分 100／100 會標「入門滿分」（乘數後 95 分封頂 A，唔係失分）；多個評級封頂原因同時出現時，結果頁最嚴封頂嘅主因逐項列點，次要限制只列封頂評級、點開先睇全文（同樣逐項列點）；同一來源嘅重疊限制會合併，唔喺主因同次要重複列。結果頁查清清單一節合併列明查清率、矛盾逐項已查清／未查清、失分主因同升評級路徑；中段正確判無罪豁免參與封頂、全面仔細保底。</li></ul></div>'+
- '<div class="help-sec"><h3>裁決、量刑與生涯</h3><ul><li>裁決前選信心（不計分），結果頁有信心校準回顧同跨局信心色點圖（顯示全部最多 12 局，綠✓正確、紅✗不符、點大細代表信心、金圈係過度自信，過度自信／低估計數同色點同範圍），主頁同法官屬性頁亦會顯示色點圖，開局前一眼睇到校準習慣；宣判前請你確認。判有罪才入求情量刑（感化報告 → 刑罰種類 → 時數／期數細檔 → 量刑理由、賠償分期與預覽）；判無罪直接處理轉介。判詞寫法之後要逐項對照證據：判斷每項事實係咪已由呈堂證據證明，判錯影響判詞分數同上訴風險；對照結果會即時自動拼成判詞段落，確認前可微調編輯，但只可引用已呈堂證物編號，引用未呈堂證物／金額會封鎖確認，改到同對照或裁決矛盾會即時提示。感化報告完整度按查清程度增減，入面有感化主任建議刑罰——建議種類會再分流：查清未達六成建議感化令監督（證據完整度都計）；查清六至七成屬中間地帶，求情同更生條件齊就建議社會服務令加三個月覆核條件過渡，唔由一個疑點跳種類，條件未齊仍感化；查清達七成而欠債呈堂、家庭／更生／賠償都採納、加權高又查問過家庭或風險，建議社會服務令加財務覆核；欠債呈堂而條件未齊建議感化令；無欠債呈堂但加權低或家庭、更生都唔採納建議感化令監督；其餘建議社會服務令——完美路徑唔再永遠同一種刑罰。時數／感化期按求情加權漸進定（家庭負擔同賠償意願各計 2，總加權 8；加權每差 2 分移一細檔，唔再跳檔懸崖）：查過還款能力又採納賠償意願先排較短分期；查過家庭／工作又採納家庭負擔、或查過再犯風險又採納更生機會，建議輕一細檔；家庭同風險兩條都查清又採納，第二條改加三個月覆核條件、分期可排 6 期，每條提問都有後果；覆核跟唔跟（社區刑罰＋分 6 期先跟足）結果頁會交代覆核跟進並影響屬性，跟足只加審慎度、唔同提問獎勵疊加。求情採納有代價：採納家庭負擔後監禁分再降 0.5 分，採納賠償意願後一次過仍可揀但分期分扣 0.5 分、人情度同審慎度各 -1，逐項裁定要有取捨唔係全揀。量刑先睇量刑參考（遊戲虛構起點、範圍、加重／減輕因素同相似案例），再揀刑罰組成——可以混合，例如社會服務令加罰款，罰款俾政府、賠償俾受害人分開計；即時監禁唔同社區刑罰同時執行。服務時數用拉桿、加減掣或直接輸入（40 至 240 小時、每 10 小時一格），感化 6／9／12／15／18 個月、罰款 1,000 至 10,000 元、監禁 1／2／3 個月，總刑罰提示即時顯示輕／中／重，兩樣都揀最重會警告可能過重，計分按總量衡量，唔可以雙重懲罰。跟住揀量刑理由（阻嚇失信／更生還款／家庭照顧，必揀）：偏離建議一至兩細檔但理由成立補回 0.5 分，取捨靠判斷唔係抄建議；監禁期數有後果，一個月 2 分、兩個月 1.5 分、三個月 1 分，期數愈長屬性同上訴風險後果愈重，三個月另成上訴理由。結果頁拆解種類／時數／理由同分期得分；量刑確認前會同你嘅選擇並排對照輕重（建議只按已呈堂材料）；量刑前感化主任會出庭，你可問還款能力、家庭／工作同再犯風險，答案只用已呈堂材料。可信度喺法官筆記有全證人疊加圖同逐位走勢圖，點按節點睇每次升跌原因；證據網絡圖點按節點跳去證物頁，之後一按返回。</li><li>轉介店長帳目後，三個月後有簡單認罪庭：控罪嚴重性只按第一輪已查清證據計，未查清唔會憑空加重。</li><li>審訊節奏只影響法官屬性（威嚴度、人情度、審慎度、決斷度、懵懂度；公正／洞察併入審慎，耐心併入人情，權威即威嚴），不扣分。屬性變化完案後一次總結；主頁點按法官頭像開屬性頁，pie chart 每格按該屬性佔五項總和嘅比例繪製，結算後屬性改變，比例即刻跟住變，未結算變化唔會喺審訊中途提前顯示。</li><li>'+appealHelp+'完案後有最關鍵證據對照、判詞段落、重玩對照（可自選任意兩已完成局並排比較，預設同真相上一局 vs 最新一局）同法官日誌（封面用你自定嘅法官圖像，可截圖、複製、下載文字或 PNG 圖片）；宣判後裁決會寫入生死冊頁面；上一宗裁定會成為生涯先例，律師會引用具體證物裁定調整陳詞重點，反對頻率亦微調最多 ±1 項（唔會失衡），但唔預設本案結果。難度建議按最近兩局查清率同評級：查得清建議升一級、查清率低建議降一級，唔自動改，可拒絕或唔再提示。生涯包括職級、公眾信任與晉升；每案只取最高分一次，屬性、公眾信任、已審結宗數同職級只按每案最高分嗰局計，重玩同一案唔累積、唔可以刷分升級，打得高過舊最高分先取代紀錄，同分保留先前紀錄。</li></ul></div>');
+ '<div class="help-sec"><h3>裁決、量刑與生涯</h3><ul><li>裁決前選信心（不計分），結果頁有信心校準回顧同跨局信心色點圖（顯示全部最多 12 局，綠✓正確、紅✗不符、點大細代表信心、金圈係過度自信，過度自信／低估計數同色點同範圍），主頁同法官屬性頁亦會顯示色點圖，開局前一眼睇到校準習慣；宣判前請你確認。判有罪才入求情量刑（感化報告 → 刑罰種類 → 時數／期數細檔 → 量刑理由、賠償分期與預覽）；判無罪直接處理轉介。判詞寫法之後要逐項對照證據：判斷每項事實係咪已由呈堂證據證明，判錯影響判詞分數同上訴風險；對照結果會即時自動拼成判詞段落，確認前可微調編輯，但只可引用已呈堂證物編號，引用未呈堂證物／金額會封鎖確認，改到同對照或裁決矛盾會即時提示。感化報告完整度按查清程度增減，入面有感化主任建議刑罰——建議種類會再分流：查清未達六成建議感化令監督（證據完整度都計）；查清六至七成屬中間地帶，求情同更生條件齊就建議社會服務令加三個月覆核條件過渡，唔由一個疑點跳種類，條件未齊仍感化；查清達七成而欠債呈堂、家庭／更生／賠償都採納、加權高又查問過家庭或風險，建議社會服務令加財務覆核；欠債呈堂而條件未齊建議感化令；無欠債呈堂但加權低或家庭、更生都唔採納建議感化令監督；其餘建議社會服務令——完美路徑唔再永遠同一種刑罰。時數／感化期按求情加權漸進定（家庭負擔同賠償意願各計 2，總加權 8；加權每差 2 分移一細檔，唔再跳檔懸崖）：查過還款能力又採納賠償意願先排較短分期；查過家庭／工作又採納家庭負擔、或查過再犯風險又採納更生機會，建議輕一細檔；家庭同風險兩條都查清又採納，第二條改加三個月覆核條件、分期可排 6 期，每條提問都有後果；覆核跟唔跟（社區刑罰＋分 6 期先跟足）結果頁會交代覆核跟進並影響屬性，跟足只加審慎度、唔同提問獎勵疊加。求情採納有代價：採納家庭負擔後監禁分再降 0.5 分，採納賠償意願後一次過仍可揀但分期分扣 0.5 分、人情度同審慎度各 -1，逐項裁定要有取捨唔係全揀。量刑先睇量刑參考（遊戲虛構起點、範圍、加重／減輕因素同相似案例），再揀刑罰組成——可以混合，例如社會服務令加罰款，罰款俾政府、賠償俾受害人分開計；即時監禁唔同社區刑罰同時執行。服務時數用拉桿、加減掣或直接輸入（40 至 240 小時、每 10 小時一格），感化 6／9／12／15／18 個月、罰款 1,000 至 10,000 元、監禁 1／2／3 個月，總刑罰提示即時顯示輕／中／重，兩樣都揀最重會警告可能過重，計分按總量衡量，唔可以雙重懲罰。總刑罰提示有視覺條：每段按組成份量分段，黑線係感化建議，條愈過黑線愈重。跟住量刑理由勾選（阻嚇失信／更生還款／家庭照顧，可多選至少一項）：偏離建議一至兩細檔但有成立理由補回 0.5 分（多個理由唔疊加），取捨靠判斷唔係抄建議；揀感化令要勾選感化條件（財務輔導同還款進度覆核係核心，缺核心扣 0.5 分）；量刑判詞按組成／理由／條件自動生成可微調編輯，寫冇判嘅刑罰或寫錯賠償金額會封鎖確認；賠償分期期數自己揀（一次過或分 3／6／9／12／18 期，每期金額列明，同建議期數相同攞足分期分、差 3 期內半分）；監禁期數有後果，一個月 2 分、兩個月 1.5 分、三個月 1 分，期數愈長屬性同上訴風險後果愈重，三個月另成上訴理由。結果頁拆解種類／時數／理由勾選／感化條件同分期得分；量刑確認前會同你嘅選擇並排對照輕重（建議只按已呈堂材料）；量刑前感化主任會出庭，你可問還款能力、家庭／工作同再犯風險，答案只用已呈堂材料。可信度喺法官筆記有全證人疊加圖同逐位走勢圖，點按節點睇每次升跌原因；證據網絡圖點按節點跳去證物頁，之後一按返回。</li><li>轉介店長帳目後，三個月後有簡單認罪庭：控罪嚴重性只按第一輪已查清證據計，未查清唔會憑空加重。</li><li>審訊節奏只影響法官屬性（威嚴度、人情度、審慎度、決斷度、懵懂度；公正／洞察併入審慎，耐心併入人情，權威即威嚴），不扣分。屬性變化完案後一次總結；主頁點按法官頭像開屬性頁，pie chart 每格按該屬性佔五項總和嘅比例繪製，結算後屬性改變，比例即刻跟住變，未結算變化唔會喺審訊中途提前顯示。</li><li>'+appealHelp+'完案後有最關鍵證據對照、判詞段落、重玩對照（可自選任意兩已完成局並排比較，預設同真相上一局 vs 最新一局）同法官日誌（封面用你自定嘅法官圖像，可截圖、複製、下載文字或 PNG 圖片）；宣判後裁決會寫入生死冊頁面；上一宗裁定會成為生涯先例，律師會引用具體證物裁定調整陳詞重點，反對頻率亦微調最多 ±1 項（唔會失衡），但唔預設本案結果。難度建議按最近兩局查清率同評級：查得清建議升一級、查清率低建議降一級，唔自動改，可拒絕或唔再提示。生涯包括職級、公眾信任與晉升；每案只取最高分一次，屬性、公眾信任、已審結宗數同職級只按每案最高分嗰局計，重玩同一案唔累積、唔可以刷分升級，打得高過舊最高分先取代紀錄，同分保留先前紀錄。</li></ul></div>');
 }
 /* ===== 人物關係與證人簡介（合拼一版）：以被告為中心，
    每人一格同時交代關係、身份同傳召原因，唔再分開兩版重覆列人。
@@ -5083,14 +5252,15 @@ function journalText(r){
   "主審法官："+(judgeName()||"（未命名）"),
   "案件一《深夜便利店的收銀機》盜竊罪 · "+DIFFS[S.difficulty].name+"難度 · "+new Date().toISOString().slice(0,10),
   "裁決："+(S.verdict==="guilty"?"罪名成立":"罪名不成立")+(S.verdictViaMid?"（中段申請即時判無罪）":"")+" · 評級 "+r.grade+"（"+r.overall+" 分）"+(r.easyPerfect?" · 入門滿分（原始 100／100）":"")+" · 裁決已寫入生死冊",
-  "量刑："+(S.sentence?sentencePartsText()+(S.sentenceReason?"（理由："+SENTENCE_REASONS[S.sentenceReason].title+"）":"")+(S.compensationPlan&&S.compensationPlan!=="none"?"，另賠償 5,500 元俾受害人"+(S.compensationPlan==="once"?"（一次過繳付）":"（分 "+S.compensationPlan+" 期）"):"，不作賠償令"):"無量刑（判無罪）"),
+  "量刑："+(S.sentence?sentencePartsText()+"（理由勾選："+sentenceReasonsText()+"）"
+   +(sentenceParts().probation!=null?"，感化條件："+probationConditionsText():"")+(S.compensationPlan&&S.compensationPlan!=="none"?"，另賠償 5,500 元俾受害人"+(S.compensationPlan==="once"?"（一次過繳付）":"（分 "+S.compensationPlan+" 期）"):"，不作賠償令"):"無量刑（判無罪）"),
   "結果："+r.outcome.title,
   "信心："+(S.confidence?confMap[S.confidence]:"未作選擇")+" · 查清關鍵疑點 "+keyCluesDone()+"／"+maxKeyClues()+" · 已檢視證物 "+r.inspected+" 件",
   "判詞理由對照："+(S.reasoningCorrect==null?"未做":S.reasoningCorrect+"／"+((S.reasoningItems||[]).length)+" 項正確"),
   "最關鍵證據：D-2 · 銀行櫃位存款紀錄（"+(S.ex.deposit.status==="inspected"?"已檢視":S.ex.deposit.status==="rejected"?"已拒絕呈堂":"未檢視")+"）",
   "律師手法：控方 "+((S.tacticCount||{}).pros||0)+" 次、辯方 "+((S.tacticCount||{}).def||0)+" 次",
   "轉介："+(S.referral?"店長帳目已轉介，三個月後認罪庭判刑（嚴重性："+referralCase().level+"）":"未有轉介店長帳目"),
-  "上訴："+appealLine+"（上訴處理 "+r.appealScore+"／3 分）",
+  "上訴："+appealLine+"（上訴處理 "+fmtScore(r.appealScore)+"／3 分）",
   "法官屬性變化（計入生涯）："+attrLine,
   "本案最高分："+bestRunNote(),
   "生涯："+meta.rank+" · 公眾信任 "+meta.trust+"／100 · 已審結 "+meta.casesDone+" 宗（每案只計一次）"];
@@ -5098,6 +5268,7 @@ function journalText(r){
  var _losses=scoreLosses(r);
  lines.push(_losses.length?"失分主因："+_losses.slice(0,3).map(function(c){return c.name+" 失 "+fmtScore(c.lost)+" 分"}).join("、"):"失分主因：無失分");
  if(probationCompareText())lines.push(probationCompareText());
+ if(S.sentenceRemarks)lines.push("量刑判詞"+(S.sentenceRemarksEdited?"（經微調）":"")+"："+S.sentenceRemarks);
  if(S.judgmentPara)lines.push("判詞段落"+(S.judgmentEdited?"（經微調）":"")+"："+S.judgmentPara);
  if(S.note)lines.push("我的筆記："+S.note);
  if(r.biggest)lines.push("影響最大決定："+r.biggest.label);
@@ -5281,7 +5452,7 @@ function endScreenHTML(){
  }
  if(S.screen==="sentence"){
   var selParts=sentenceParts(),selIds=sentencePartIds(selParts);
-  return '<div class="panel"><h2 class="serif">量刑 · 第一步：刑罰組成（可混合）</h2><p>刑罰可以混合，例如社會服務令加罰款：點按組成開／關，可多選。罰款可加喺任何主刑之上；即時監禁唔同社區刑罰（社會服務／感化）同時執行，揀監禁會自動取消社區刑罰，反之亦然。第二步再逐樣調時數／期數／金額，第三步揀量刑理由、定賠償與預覽。</p>'+
+  return '<div class="panel"><h2 class="serif">量刑 · 第一步：刑罰組成（可混合）</h2><p>刑罰可以混合，例如社會服務令加罰款：點按組成開／關，可多選。罰款可加喺任何主刑之上；即時監禁唔同社區刑罰（社會服務／感化）同時執行，揀監禁會自動取消社區刑罰，反之亦然。第二步再逐樣調時數／期數／金額，第三步勾選量刑理由同感化條件、微調量刑判詞、定賠償分期。</p>'+
   sentenceReferenceHTML("case1")+
   '<div class="prob-compare"><b>感化主任建議：</b>'+esc(probationRecommendation().title)+'，'+esc(probationRecommendation().plan)+'。<br><span class="hint">'+esc(probationRecommendation().why)+' 你可以揀唔同刑罰，確認前會同建議並排對照。</span></div>'+
   (mitigationSummaryText()?'<div class="note"><b>求情逐項裁定</b><p>'+esc(mitigationSummaryText())+'</p></div>':"")+
@@ -5306,7 +5477,7 @@ function endScreenHTML(){
    return sentencePartControlHTML("c1",id,durParts[id],SENTENCE_PART_SPEC[id],"actSentenceAmount")}).join("")+
   sentenceTotalHTML(durParts)+
   dz("確認份量","調好每樣份量，睇埋總刑罰提示，先去第三步揀理由同賠償。",
-   dzBtn("actSentenceDurDone()","下一步：量刑理由、賠償與預覽","刑罰："+esc(sentencePartsText(durParts)),"plain")+
+   dzBtn("actSentenceDurDone()","下一步：理由勾選、判詞微調、賠償分期","刑罰："+esc(sentencePartsText(durParts)),"plain")+
    '<button class="dz-btn plain" onclick="S.screen=\'sentence\';saveGame();render(true)">返回重選刑罰組成</button>')+'</div>';
  }
  if(S.screen==="sentence2"){
@@ -5321,22 +5492,46 @@ function endScreenHTML(){
   var compAccepted=(S.mitigationRulings||{})[3]==="accept";
   var onceBtn=dzBtn("actSentencePlan('"+primary2+"','once')","確認："+myTerm+"，另賠償 5,500 元（一次過繳付）",
    compAccepted?"已採納賠償意願（分期賠償＋財務輔導）：一次過仍可揀，但同採納裁定矛盾，分期分扣 0.5 分，人情度、審慎度各 -1。":"賠償金額只計實際損失 5,500 元，3,200 元舊差額不計。");
-  var compBtns=loss>0?
-   onceBtn+
-   dzBtn("actSentencePlan('"+primary2+"','6')","確認："+myTerm+"，另賠償 5,500 元（分 6 期，每期約 917 元）","配合感化報告的還款能力評估。")+
-   dzBtn("actSentencePlan('"+primary2+"','12')","確認："+myTerm+"，另賠償 5,500 元（分 12 期，每期約 459 元）","還款壓力最低，完成時間最長。")
+  /* 賠償分期：期數自己揀，每期金額即時列明；同感化建議期數
+     相同攞足分期分，差 3 期內半分，太快／太慢 0 分。 */
+  var planBtns=[3,6,9,12,18].map(function(n){
+   return dzBtn("actSentencePlan('"+primary2+"','"+n+"')",
+    "確認："+myTerm+"，另賠償 5,500 元（分 "+n+" 期，每期約 "+fmtMoney(Math.ceil(5500/n))+" 元）",
+    n<=6?"還款較快完成，每期壓力較大，配合感化報告還款能力評估先好揀。"
+     :n<=12?"配合感化報告的還款能力評估，壓力同完成時間平衡。"
+     :"還款壓力最低，但完成時間最長，受害人等得耐。")}).join("");
+  var compBtns=loss>0?onceBtn+planBtns
    :dzBtn("actSentencePlan('"+primary2+"','none')","確認："+myTerm+"，不作賠償令","未證明實際損失，不應作出賠償令。");
+  var selReasons=sentenceReasons();
   var reasonBtns=Object.keys(SENTENCE_REASONS).map(function(key){
-   var rr=SENTENCE_REASONS[key],sel=S.sentenceReason===key;
-   return '<button class="dz-btn'+(sel?" done":"")+'" aria-pressed="'+sel+'" onclick="actSentenceReason(\''+key+'\')">'+(sel?"✓ 已揀：":"")+rr.title+'<small>'+rr.desc+'</small></button>'}).join("");
+   var rr=SENTENCE_REASONS[key],sel=selReasons.indexOf(key)>=0;
+   return '<button class="dz-btn'+(sel?" on":"")+'" aria-pressed="'+sel+'" onclick="actSentenceReason(\''+key+'\')">'+(sel?"✓ 已勾選：":"☐ ")+rr.title+'<small>'+rr.desc+'</small></button>'}).join("");
   /* 理由成立與否唔即時揭曉，免得逐個試到補分為止；結果頁先交代。 */
-  var reasonNote=S.sentenceReason?("已揀「"+SENTENCE_REASONS[S.sentenceReason].title+"」。理由同已採納求情／偏離方向脗唔脗合，確認後喺結果頁交代；偏離一至兩細檔但理由成立補回 0.5 分。"):"未揀量刑理由：揀咗先可以確認量刑。偏離建議一至兩細檔但理由成立，可補回 0.5 分；跟足建議就揀同方向一致嘅理由。";
-  return '<div class="panel"><h2 class="serif">量刑 · 第三步：量刑理由、賠償與預覽</h2>'+
+  var reasonNote=selReasons.length?("已勾選 "+selReasons.length+" 項："+sentenceReasonsText()+"。理由同已採納求情／偏離方向脗唔脗合，確認後喺結果頁逐項交代；偏離一至兩細檔但有成立理由補回 0.5 分，多個理由唔疊加。"):"未勾選量刑理由：至少勾一項先可以確認量刑。偏離建議一至兩細檔但理由成立，可補回 0.5 分；跟足建議就勾同方向一致嘅理由。";
+  var condBtns="";
+  if(parts2.probation!=null){
+   var selConds=probationConditions(),rec2=probationRecommendation();
+   condBtns=dz("感化條件勾選","揀咗感化令要定明條件：財務輔導同還款進度覆核係核心條件，缺核心條件量刑分扣 0.5 分；"
+    +(rec2.review?"建議附三個月覆核條件，記得勾埋。":"其餘按家庭／還款需要勾。")
+    +"已勾選："+probationConditionsText()+"。",
+    Object.keys(PROBATION_CONDITIONS).filter(function(k){return k!=="review3"||rec2.review}).map(function(key){
+     var cc=PROBATION_CONDITIONS[key],sel=selConds.indexOf(key)>=0;
+     return '<button class="dz-btn'+(sel?" on":"")+'" aria-pressed="'+sel+'" onclick="actProbationCondition(\''+key+'\')">'+(sel?"✓ 已勾選：":"☐ ")+cc.title+(cc.core?"（核心）":"")+'<small>'+cc.desc+'</small></button>'}).join(""))}
+  var remarksDraft=S.sentenceRemarksDraft!=null?S.sentenceRemarksDraft:sentenceRemarksAuto(null);
+  var remarksBad=sentenceRemarksIssues(remarksDraft).block.length>0;
+  return '<div class="panel"><h2 class="serif">量刑 · 第三步：理由勾選、判詞微調、賠償分期</h2>'+
   '<div class="note"><b>量刑預覽</b><p>刑罰：'+esc(myTerm)+'<br>'+guide2+'<br>'+compText+(mitigationSummaryText()?'<br>'+esc(mitigationSummaryText()):"")+'</p></div>'+
   sentenceTotalHTML(parts2)+
   '<div class="prob-compare"><b>感化建議 vs 你的選擇</b><br>感化主任建議：'+esc(probationRecommendation().title)+'，'+esc(probationRecommendation().plan)+'。<br>你的選擇：'+esc(myTerm)+'（'+sentenceRelText(primary2)+'）。<br><span class="hint">建議只按已呈堂材料，未呈堂財務唔作依據；你可以偏離建議，但要揀一個成立嘅量刑理由交代取捨。'+(probationRecommendation().review?'建議附三個月覆核條件：揀社區刑罰（社會服務／感化）並分 6 期賠償先跟足覆核，揀其他刑罰、一次過或分 12 期即唔跟覆核安排，結果頁會交代覆核跟進並影響法官屬性。':"")+'</span></div>'+
-  dz("選擇量刑理由（必揀）",reasonNote,reasonBtns)+
-  dz("確認量刑（刑罰＋賠償安排）",S.sentenceReason?"":"請先揀量刑理由，先可以確認。",S.sentenceReason?compBtns:'<button class="dz-btn plain" disabled>確認量刑<small>請先喺上面揀阻嚇失信／更生還款／家庭照顧其中一個理由</small></button>'+
+  dz("量刑理由勾選（可多選，至少一項）",reasonNote,reasonBtns)+
+  condBtns+
+  '<h3 class="sec-title serif">量刑判詞（自動生成，可微調編輯）</h3>'
+  +'<p class="hint">按刑罰組成、理由勾選'+(parts2.probation!=null?"、感化條件":"")+'自動生成；可改字眼，但唔可以寫冇判嘅刑罰、寫錯賠償金額或引用未呈堂證物，寫錯會封鎖確認。賠償分期喺下面確認時定，判詞會補返分期安排。</p>'
+  +'<textarea class="judgment-edit sent-remarks" id="sentence-remarks" maxlength="1200" oninput="sentenceRemarksInput(this)" aria-label="量刑判詞微調編輯">'+esc(remarksDraft)+'</textarea>'
+  +'<div id="sentence-remarks-issues">'+sentenceRemarksIssuesHTML(remarksDraft)+'</div>'
+  +'<div class="continue-row"><button class="btn" onclick="resetSentenceRemarks()">還原自動生成判詞</button></div>'+
+  dz("確認量刑（刑罰＋賠償分期）",!selReasons.length?"請先勾選量刑理由，先可以確認。":remarksBad?"量刑判詞有問題，請改好先確認。":"揀賠償安排即確認量刑：一次過或分期（期數自己揀）。",
+   selReasons.length&&!remarksBad?compBtns:'<button class="dz-btn plain" disabled>確認量刑<small>'+(!selReasons.length?"請先喺上面勾選至少一項量刑理由":"請先改好量刑判詞")+'</small></button>'+
    '<button class="dz-btn plain" onclick="S.screen=\'sentenceDur\';saveGame();render(true)">返回重調時數／期數／金額</button>'+
    '<button class="dz-btn plain" onclick="S.screen=\'sentence\';saveGame();render(true)">返回重選刑罰組成</button>')+'</div>';
  }
@@ -5368,21 +5563,33 @@ function endScreenHTML(){
    '<div class="continue-row"><button class="btn primary" onclick="actAppealSkip()">查看判決結果</button></div></div>';
   }
   if(!S.appealOrder||S.appealOrder.length!==3){S.appealOrder=shuffle(["uphold","allow","remand"]);saveGame()}
-  var grounds=appealGroundsAll();
+  var grounds=appealItems();
   var appellant=grounds[0].side;
+  var rulings=S.appealRulings||{};
+  var ruledCount=grounds.filter(function(_,i){return rulings[i]}).length;
   var groundList=grounds.map(function(g,i){
    var pts=String(g.text).split("；").filter(function(x){return x.trim()});
-   return '<div class="note"><b>上訴理由 '+(i+1)+'（'+(g.side==="pros"?"控方":"辯方")+'提出）</b><ul class="point-list">'+pts.map(function(x){return '<li>'+esc(x.trim())+'。</li>'}).join("")+'</ul></div>'}).join("");
+   var r=rulings[i];
+   return '<div class="appeal-item"><b>上訴理由 '+(i+1)+'／'+grounds.length+'（'+(g.side==="pros"?"控方":"辯方")+'提出）</b>'
+    +'<ul class="point-list">'+pts.map(function(x){return '<li>'+esc(x.trim())+'。</li>'}).join("")+'</ul>'
+    +'<div class="appeal-row" role="group" aria-label="上訴理由 '+(i+1)+' 逐項裁定">'
+    +'<button type="button" class="btn'+(r==="accept"?" on":"")+'" aria-pressed="'+(r==="accept")+'" onclick="actAppealItem('+i+',\'accept\')">'+(r==="accept"?"✓ ":"")+'呢項成立</button>'
+    +'<button type="button" class="btn'+(r==="reject"?" on":"")+'" aria-pressed="'+(r==="reject")+'" onclick="actAppealItem('+i+',\'reject\')">'+(r==="reject"?"✓ ":"")+'呢項不成立</button>'
+    +'</div></div>'}).join("");
   var appealOpts={uphold:{id:"uphold",label:"拒絕批出上訴許可，維持原判",sub:"原判繼續生效。"},
    allow:{id:"allow",label:"批出上訴許可，推翻原判",sub:"原判不再生效。"},
    remand:{id:"remand",label:"發還重審",sub:"案件交回重新審理（本局不實際重演重審）。"}};
   var opts2=S.appealOrder.map(function(id){return appealOpts[id]});
   return '<div class="panel"><h2 class="serif">上訴許可聆訊</h2>'+
-  '<p>你係原審法官，而家按律師提出嘅理由同已呈堂證據判斷——唔係由另一位法官全獨立覆核。逐項睇理由本身講咩、證據去到邊，再決定邊個處理合比例。揀錯會影響法官屬性同上訴處理分數。</p>'+
+  '<p>你係原審法官，而家按律師提出嘅理由同已呈堂證據判斷——唔係由另一位法官全獨立覆核。先逐項裁定每項理由成立定不成立，再按成立理由嘅份量決定邊個整體處理合比例。揀錯會影響法官屬性同上訴處理分數。</p>'+
   '<div class="qa-card qa-speech '+(appellant==="def"?"def-side":"")+'"><span class="tag">'+esc(lawyerName(appellant))+' · 上訴理由</span><p>法官閣下，我方申請上訴許可。理由唔係一句「證據不足」，而係逐項指出邊項裁定、邊件證據、邊個矛盾出問題，列點如下，請法庭按已呈堂證據衡量。</p></div>'+
   groundList+
   '<div class="qa-card qa-speech '+(appellant==="def"?"":"def-side")+'" style="margin-top:10px"><span class="tag">'+esc(lawyerName(appellant==="def"?"pros":"def"))+' · 回應</span><p>法官閣下，我方回應列點如下：</p><ul class="point-list"><li>原判理由已交代證據衡量，唔應只因上訴方重述爭議就推翻。</li><li>請法庭逐項衡量每項理由嘅性質同份量，唔好只睇上訴方嘅標籤。</li>'+(S.ex.deposit.status==="inspected"?'<li>D-2 存款紀錄要連同封條同保管證據一齊睇，唔可以抽離其他呈堂證據單獨衡量。</li>':'<li>存款紀錄未呈堂，唔可以引用未呈堂金額推翻原判。</li>')+'<li>我方認為原判站得住，請法庭按理由同證據明察。</li></ul></div>'+
-  dz("上訴許可裁定","選項次序隨機。按上面理由本身同已呈堂證據判斷，唔好靠估真相。",opts2.map(function(o){return dzBtn("actAppeal('"+o.id+"')",o.label,o.sub)}).join(""))+'</div>';
+  dz("上訴許可裁定（整體處理）",
+   appealRulingsDone()?"逐項裁定完成（"+ruledCount+"／"+grounds.length+"）。再按成立理由嘅性質同份量揀整體處理：證據直接推翻基礎先推翻，程序缺陷發還，理由不足維持。選項次序隨機。"
+    :"先逐項裁定上面每項上訴理由成立定不成立（已裁定 "+ruledCount+"／"+grounds.length+" 項），全部裁定完先可以揀整體處理。逐項分佔上訴處理 1 分，整體處理佔 2 分。",
+   appealRulingsDone()?opts2.map(function(o){return dzBtn("actAppeal('"+o.id+"')",o.label,o.sub)}).join("")
+    :'<button class="dz-btn plain" disabled>上訴許可裁定<small>請先逐項裁定全部上訴理由（已裁定 '+ruledCount+'／'+grounds.length+' 項）</small></button>')+'</div>';
  }
  if(S.screen==="result"){
   var r=computeResult();applyResultOnce(r);
@@ -5654,6 +5861,13 @@ function c2Normalize(){
  C2.tab=C2.tab||"trial";C2.composure=C2.composure||{};C2.judgeQByWit=C2.judgeQByWit||{};
  if(C2.sentenceDraft===undefined)C2.sentenceDraft=null;
  if(C2.sentenceParts===undefined)C2.sentenceParts=null;
+ if(!Array.isArray(C2.sentenceReasons))C2.sentenceReasons=[];
+ if(C2.probationConditions===undefined)C2.probationConditions=null;
+ if(C2.compPlan===undefined)C2.compPlan=null;
+ if(C2.sentenceRemarksDraft===undefined)C2.sentenceRemarksDraft=null;
+ if(C2.sentenceRemarksEdited===undefined)C2.sentenceRemarksEdited=false;
+ if(C2.sentenceRemarks===undefined)C2.sentenceRemarks=null;
+ if(!C2.appealRulings)C2.appealRulings={};
  /* 舊存檔量刑 beat 係單一選項：換做混合量刑介面，進度唔重置 */
  C2.queue=C2.queue.map(function(b){
   if(b&&b.s==="dec"&&!b.sentenceUI&&b.opts&&b.opts.length
@@ -6248,12 +6462,14 @@ function c2SentenceText(parts){
   if(id==="service")return "社會服務"+parts[id]+"小時";
   if(id==="probation")return "感化令"+parts[id]+"個月";
   return "罰款"+fmtMoney(parts[id])+"元"}).join("＋")||"未揀刑罰"}
+function c2SentencePartUnits(id,val){
+ if(id==="prison")return val;
+ if(id==="service")return val/20;
+ if(id==="probation")return val/4;
+ return val/10000}
 function c2SentenceUnits(parts){
  return c2SentencePartIds(parts).reduce(function(x,id){
-  if(id==="prison")return x+parts[id];
-  if(id==="service")return x+parts[id]/20;
-  if(id==="probation")return x+parts[id]/4;
-  return x+parts[id]/10000},0)}
+  return x+c2SentencePartUnits(id,parts[id])},0)}
 function c2SentenceTotalInfo(parts){
  parts=parts||c2SentenceDraft();
  var target=(c2MitigationAccepted()>=3?12:18)+5;
@@ -6265,7 +6481,10 @@ function c2SentenceTotalHTML(parts){
  if(!c2SentencePartIds(parts).length)
   return '<div class="sent-total" data-c2-sent-total="1">總刑罰提示：未揀任何組成</div>';
  var info=c2SentenceTotalInfo(parts);
+ var segs=c2SentencePartIds(parts).map(function(id){
+  return {id:id,title:C2_SENTENCE_SPEC[id].title,units:c2SentencePartUnits(id,parts[id])}});
  return '<div class="sent-total'+(info.warn?" warn":"")+'" data-c2-sent-total="1">總刑罰提示：'+info.label
+  +sentenceBarHTML(segs,info.target,"量刑起點（加罰款起點份量）")
   +(info.warn?"。兩樣都揀得咁重，總量遠超量刑起點，可能過重，確認前請再衡量——混合唔係雙重懲罰。":
     info.heavy?"。總量較量刑起點為重，確認前請衡量加重因素係咪足夠。":
     "。罰款俾政府，賠償另外計俾捐款人，唔好混埋。")+'</div>'}
@@ -6284,17 +6503,94 @@ function c2SentenceBaseScore(parts){
 function c2SentenceScore(parts){
  if(!parts||!c2SentencePartIds(parts).length)return 0;
  var base=c2SentenceBaseScore(parts);
- if(c2SentencePartIds(parts).length===1)return base;
+ if(c2SentencePartIds(parts).length===1)
+  return Math.max(0,base-c2ProbationConditionPenalty(parts));
  var info=c2SentenceTotalInfo(parts);
  var score=Math.max(0,6-0.34*Math.abs(info.total-info.target));
  score=Math.min(6,score,base+1);
- return Math.round(score*2)/2}
+ return Math.max(0,Math.round(score*2)/2-c2ProbationConditionPenalty(parts))}
+/* 案件二量刑理由勾選（可多選，至少一項先確認組成） */
+var C2_SENTENCE_REASONS={
+ deterrence:{title:"阻嚇利用慈善",desc:"涉款大、利用病童故事、受害人眾多，刑罰要反映嚴重性並阻嚇同類手法。"},
+ rehabilitation:{title:"更生還款",desc:"以監督、財務輔導同退回捐款處理再犯根源，偏社區刑罰或賠償安排時用。"},
+ personal:{title:"個人後果",desc:"無案底、事業已毁屬個人後果（唔將輿論當證據），量刑時有限度考慮。"}};
+function c2SentenceReasons(){
+ return (Array.isArray(C2.sentenceReasons)?C2.sentenceReasons:[])
+  .filter(function(k){return C2_SENTENCE_REASONS[k]})}
+function c2SentenceReasonsText(){
+ var r=c2SentenceReasons();
+ return r.length?r.map(function(k){return C2_SENTENCE_REASONS[k].title}).join("、"):"未勾選"}
+function c2SentenceReasonToggle(key){
+ if(!C2||!C2_SENTENCE_REASONS[key])return;
+ var arr=c2SentenceReasons().slice(),i=arr.indexOf(key);
+ if(i>=0)arr.splice(i,1);else arr.push(key);
+ C2.sentenceReasons=arr;
+ if(!C2.sentenceRemarksEdited)C2.sentenceRemarksDraft=null;
+ c2Save();render()}
+/* 案件二感化條件勾選：財務輔導同賠償進度覆核係核心，缺核心扣 0.5 */
+var C2_PROBATION_CONDITIONS={
+ finance:{title:"財務輔導",desc:"接受財務輔導，交代收入同還款安排。",core:true},
+ meetings:{title:"定期會面覆核",desc:"定期同感化主任會面，報告工作同生活狀況。"},
+ repay:{title:"賠償進度覆核",desc:"覆核退回捐款進度，唔遵守可再交法庭處理。",core:true},
+ charity:{title:"慈善活動限制",desc:"感化期間未經法庭批准，唔可以再舉辦或參與慈善籌款。"}};
+function c2ProbationConditions(){
+ if(Array.isArray(C2.probationConditions))
+  return C2.probationConditions.filter(function(k){return C2_PROBATION_CONDITIONS[k]});
+ return ["finance","meetings"]}
+function c2ProbationConditionsText(){
+ var c=c2ProbationConditions();
+ return c.length?c.map(function(k){return C2_PROBATION_CONDITIONS[k].title}).join("、"):"未勾選任何條件"}
+function c2ProbationConditionPenalty(parts){
+ parts=parts||c2SentenceDraft();
+ if(parts.probation==null)return 0;
+ var c=c2ProbationConditions();
+ return (c.indexOf("finance")<0||c.indexOf("repay")<0)?0.5:0}
+function c2ProbationConditionToggle(key){
+ if(!C2||!C2_PROBATION_CONDITIONS[key])return;
+ var arr=c2ProbationConditions().slice(),i=arr.indexOf(key);
+ if(i>=0)arr.splice(i,1);else arr.push(key);
+ C2.probationConditions=arr;
+ if(!C2.sentenceRemarksEdited)C2.sentenceRemarksDraft=null;
+ c2Save();render()}
+/* 案件二量刑判詞微調：自動生成可改，寫冇判嘅刑罰會封鎖確認 */
+function c2SentenceRemarksAuto(){
+ var parts=c2SentenceDraft();
+ var t="本庭考慮案情嚴重性、求情逐項裁定同加重／減輕因素。量刑理由勾選："
+  +c2SentenceReasonsText()+"。判處："+c2SentenceText(parts)+"。";
+ if(parts.probation!=null)t+="感化條件："+c2ProbationConditionsText()+"；唔遵守條件，感化主任可向法庭報告，法庭可重新處理。";
+ t+="賠償（退回捐款）另外計俾捐款人"+(parts.fine!=null?"，罰款俾政府，兩者分開計":"")+"。";
+ return t}
+function c2SentenceRemarksIssues(text){
+ text=String(text||"");var block=[],warn=[];
+ var parts=C2.sentenceParts||c2SentenceDraft();
+ if(text.trim().length<20)block.push("量刑判詞太短，未交代理由，唔可以確認");
+ if(parts.prison==null&&/監禁\s*\d+\s*個月|即時監禁/.test(text))block.push("判詞寫咗監禁，但你冇揀監禁組成");
+ if(parts.probation==null&&/感化令|感化條件/.test(text))block.push("判詞寫咗感化令／感化條件，但你冇揀感化組成");
+ if(parts.service==null&&/社會服務/.test(text))block.push("判詞寫咗社會服務，但你冇揀社會服務組成");
+ if(parts.fine==null&&/罰款\s*[\d,]+\s*元/.test(text))block.push("判詞寫咗罰款金額，但你冇揀罰款組成");
+ if(c2SentenceReasons().length&&text.indexOf("量刑理由")<0)warn.push("判詞未提量刑理由勾選，建議交代取捨");
+ return {block:block,warn:warn}}
+function c2SentenceRemarksIssuesHTML(text){
+ var iss=c2SentenceRemarksIssues(text);
+ if(!iss.block.length&&!iss.warn.length)return "";
+ return '<div class="edit-issues'+(iss.block.length?"":" warn-only")+'" role="alert">'
+  +iss.block.map(function(t){return "⛔ "+esc(t)+"。請改走先可以確認。"}).join("<br>")
+  +(iss.block.length&&iss.warn.length?"<br>":"")
+  +iss.warn.map(function(t){return "⚠ "+esc(t)+"。"}).join("<br>")+'</div>'}
+function c2SentenceRemarksInput(el){
+ C2.sentenceRemarksDraft=el.value;C2.sentenceRemarksEdited=true;c2Save();
+ var box=document.getElementById("c2-sentence-remarks-issues");
+ if(box)box.innerHTML=c2SentenceRemarksIssuesHTML(el.value);
+ var bad=c2SentenceRemarksIssues(el.value).block.length>0||!c2SentenceReasons().length;
+ document.querySelectorAll('button[onclick*="c2SentenceSubmit"]').forEach(function(b){b.disabled=bad})}
+function c2ResetSentenceRemarks(){
+ C2.sentenceRemarksDraft=null;C2.sentenceRemarksEdited=false;c2Save();render()}
 function c2SentenceBeat(){
  var acc=c2MitigationAccepted();
  c2SentenceDraft();
  return {s:"dec",sentenceUI:true,head:"量刑：判咩刑罰？（可混合）",
   sub:"詐騙涉款2,400,000元，利用病童故事，3,800人受害；求情逐項裁定採納 "+acc+"／4 項。"
-   +"刑罰可以混合，例如監禁加罰款；服務時數用拉桿或直接輸入。"
+   +"刑罰可以混合，例如監禁加罰款；服務時數用拉桿或直接輸入，總刑罰視覺條即時顯示。量刑理由勾選可多選，揀感化令要勾條件，量刑判詞可微調。"
    +"揀完刑罰同賠償安排，宣判確認先正式宣判；確認前可返回修改。",
   opts:[{label:"確認刑罰組成",got:0,part:"sentence",act:"sentenceUI:submit",plain:true}]}}
 function c2SentenceToggle(id){
@@ -6305,7 +6601,10 @@ function c2SentenceToggle(id){
   parts[id]=C2_SENTENCE_SPEC[id].def;
   if(id==="prison"){delete parts.service;delete parts.probation}
   if(id==="service"||id==="probation")delete parts.prison}
- C2.sentenceDraft=parts;c2Save();render()}
+ C2.sentenceDraft=parts;
+ if(parts.probation!=null&&!Array.isArray(C2.probationConditions))C2.probationConditions=["finance","meetings"];
+ if(!C2.sentenceRemarksEdited)C2.sentenceRemarksDraft=null;
+ c2Save();render()}
 function c2SentenceAmount(id,val,typing){
  if(!C2||!C2_SENTENCE_SPEC[id])return;
  var parts=c2SentenceDraft();if(parts[id]==null)return;
@@ -6327,7 +6626,8 @@ function c2SentenceSubmit(){
  var b=C2.queue[0];
  if(!b||!b.sentenceUI)return;
  var parts=c2SentenceDraft();
- if(!c2SentencePartIds(parts).length)return;
+ if(!c2SentencePartIds(parts).length||!c2SentenceReasons().length)return;
+ if(c2SentenceRemarksIssues(C2.sentenceRemarksDraft!=null?C2.sentenceRemarksDraft:c2SentenceRemarksAuto()).block.length)return;
  C2.queue.shift();C2._scroll="new";
  C2.sentenceParts=JSON.parse(JSON.stringify(parts));
  C2.pendingSentence=c2SentenceText(parts);
@@ -6345,13 +6645,41 @@ function c2SentenceUIHTML(pend){
    +'</small></button>'}).join("");
  var controls=ids.map(function(id){
   return sentencePartControlHTML("c2",id,parts[id],C2_SENTENCE_SPEC[id],"c2SentenceAmount","c2Save")}).join("");
+ var selReasons=c2SentenceReasons();
+ var reasonBtns=Object.keys(C2_SENTENCE_REASONS).map(function(key){
+  var rr=C2_SENTENCE_REASONS[key],sel=selReasons.indexOf(key)>=0;
+  return '<button class="dz-btn'+(sel?" on":"")+'" aria-pressed="'+sel+'" onclick="c2SentenceReasonToggle(\''+key+'\')">'
+   +(sel?"✓ 已勾選：":"☐ ")+rr.title+'<small>'+rr.desc+'</small></button>'}).join("");
+ var condHTML="";
+ if(parts.probation!=null){
+  var selConds=c2ProbationConditions();
+  condHTML='<div class="note"><b>感化條件勾選</b><p>揀咗感化令要定明條件：財務輔導同賠償進度覆核係核心條件，缺核心條件量刑分扣 0.5 分。已勾選：'
+   +esc(c2ProbationConditionsText())+'。</p></div>'
+   +Object.keys(C2_PROBATION_CONDITIONS).map(function(key){
+    var cc=C2_PROBATION_CONDITIONS[key],sel=selConds.indexOf(key)>=0;
+    return '<button class="dz-btn'+(sel?" on":"")+'" aria-pressed="'+sel+'" onclick="c2ProbationConditionToggle(\''+key+'\')">'
+     +(sel?"✓ 已勾選：":"☐ ")+cc.title+(cc.core?"（核心）":"")+'<small>'+cc.desc+'</small></button>'}).join("")}
+ var remarksDraft=C2.sentenceRemarksDraft!=null?C2.sentenceRemarksDraft:c2SentenceRemarksAuto();
+ var remarksBad=c2SentenceRemarksIssues(remarksDraft).block.length>0;
+ var canSubmit=ids.length&&selReasons.length&&!remarksBad;
  return sentenceReferenceHTML("case2")
   +dz(esc(pend.head),esc(pend.sub)
     +'<br>已揀：<b data-c2-sent-head="1">'+esc(c2SentenceText(parts))+'</b>。點按組成開／關，可多選；即時監禁唔同社區刑罰同時執行，揀監禁會自動取消社區刑罰，反之亦然。',
    toggles+controls+c2SentenceTotalHTML(parts)
-   +(ids.length?dzBtn("c2SentenceSubmit()","確認刑罰組成，下一步定賠償安排",
-      "刑罰："+esc(c2SentenceText(parts))+"。宣判確認前仲可以返回修改。","plain")
-     :'<button class="dz-btn plain" disabled>確認刑罰組成<small>請先至少揀一個刑罰組成</small></button>'))}
+   +'<div class="note"><b>量刑理由勾選（可多選，至少一項）</b><p>'
+   +(selReasons.length?"已勾選 "+selReasons.length+" 項："+esc(c2SentenceReasonsText())+"。"
+     :"未勾選：至少勾一項先可以確認刑罰組成。")+'</p></div>'+reasonBtns
+   +condHTML
+   +'<h3 class="sec-title serif">量刑判詞（自動生成，可微調編輯）</h3>'
+   +'<p class="hint">按刑罰組成、理由勾選'+(parts.probation!=null?"、感化條件":"")+'自動生成；可改字眼，但唔可以寫冇判嘅刑罰，寫錯會封鎖確認。</p>'
+   +'<textarea class="judgment-edit sent-remarks" id="c2-sentence-remarks" maxlength="1200" oninput="c2SentenceRemarksInput(this)" aria-label="量刑判詞微調編輯">'+esc(remarksDraft)+'</textarea>'
+   +'<div id="c2-sentence-remarks-issues">'+c2SentenceRemarksIssuesHTML(remarksDraft)+'</div>'
+   +'<div class="continue-row"><button class="btn" onclick="c2ResetSentenceRemarks()">還原自動生成判詞</button></div>'
+   +(canSubmit?dzBtn("c2SentenceSubmit()","確認刑罰組成，下一步定賠償分期",
+      "刑罰："+esc(c2SentenceText(parts))+"；理由勾選："+esc(c2SentenceReasonsText())+"。宣判確認前仲可以返回修改。","plain")
+     :'<button class="dz-btn plain" disabled>確認刑罰組成<small>'
+      +(!ids.length?"請先至少揀一個刑罰組成":!selReasons.length?"請先勾選至少一項量刑理由":"請先改好量刑判詞")
+      +'</small></button>'))}
 function c2CompBeat(){
  var g=c2G();
  return {s:"dec",head:"賠償安排點處理？",
@@ -6363,12 +6691,34 @@ function c2CompBeat(){
     got:0,part:"sentence",act:"comp:best"},
    {label:"只處理凍結款項退還，唔命令被告退回所得",got:0,part:"sentence",act:"comp:mid"},
    {label:"唔作賠償安排，捐款人自己追討",got:0,part:"sentence",act:"comp:none"}]}}
+/* 賠償分期：退回金額一次過定分期，每期金額列明；分紅尚在，
+   拖得愈長捐款人等得愈耐，分期分愈低（賠償總分上限不變）。 */
+function c2CompAmount(){return c2G()?400000:30000}
+function c2CompPlanBeat(){
+ var amt=c2CompAmount();
+ return {s:"dec",head:"賠償分期點安排？",
+  sub:"退回 "+fmtMoney(amt)+" 元入賠償基金，再按平台紀錄退還捐款人。一次過定分期？每期金額列明，宣判確認前可返回修改。",
+  opts:[{label:"一次過退回 "+fmtMoney(amt)+" 元",sub:"捐款人最快攞返錢。",got:0,part:"sentence",act:"compPlan:once"},
+   {label:"分 6 期退回（每期約 "+fmtMoney(Math.ceil(amt/6))+" 元）",sub:"半年內完成。",got:0,part:"sentence",act:"compPlan:6"},
+   {label:"分 12 期退回（每期約 "+fmtMoney(Math.ceil(amt/12))+" 元）",sub:"一年內完成，每期壓力較低。",got:0,part:"sentence",act:"compPlan:12"},
+   {label:"分 24 期退回（每期約 "+fmtMoney(Math.ceil(amt/24))+" 元）",sub:"兩年先完成，捐款人等得耐。",got:0,part:"sentence",act:"compPlan:24"}]}}
+function c2CompPlanText(){
+ if(!C2.compPlan)return "";
+ var amt=c2CompAmount();
+ return C2.compPlan==="once"?"一次過退回 "+fmtMoney(amt)+" 元"
+  :"分 "+C2.compPlan+" 期退回 "+fmtMoney(amt)+" 元（每期約 "+fmtMoney(Math.ceil(amt/Number(C2.compPlan)))+" 元）"}
+function c2CompPlanScore(){
+ if(C2.compPlan==null)return 1; /* 舊存檔未有分期選擇，照舊攞足 */
+ return {once:1,"6":0.5,"12":0.5,"24":0}[C2.compPlan]||0}
 function c2SentenceConfirmBeat(){
  return {s:"dec",head:"宣判確認",
   sub:"宣判前對照："+(c2MitigationText()||"求情未逐項裁定。")
    +"刑罰："+(C2.pendingSentence||"未揀")
    +(C2.sentenceParts?"（總刑罰提示："+c2SentenceTotalInfo(C2.sentenceParts).label+"；罰款俾政府，賠償另外計俾捐款人）":"")
-   +"。賠償安排："+(C2.compLabel||"未揀")
+   +"。量刑理由勾選："+c2SentenceReasonsText()
+   +((C2.sentenceParts&&C2.sentenceParts.probation!=null)?"。感化條件勾選："+c2ProbationConditionsText():"")
+   +"。賠償安排："+(C2.compLabel||"未揀")+(c2CompPlanText()?"（"+c2CompPlanText()+"）":"")
+   +"。量刑判詞："+(C2.sentenceRemarksDraft!=null?C2.sentenceRemarksDraft:c2SentenceRemarksAuto())
    +"。確認後正式宣判並計分；唔一致可返回重新考慮量刑同賠償。",
   opts:[
    {label:"確認宣判",sub:"按上面刑罰同賠償安排正式宣判。",got:0,part:"sentence",act:"sentenceConfirm:yes",plain:true},
@@ -6424,41 +6774,60 @@ function c2PostBeats(){var g=c2G();
      fb:"3,800名捐款人嘅錢仲凍結緊，法庭唔應該撒手唔理。"}]}]}
 function c2AppealBeats(){
  var grounds=[],serious=false;
- if(C2.flags.mediaFull){grounds.push("法庭全份接納輿論證供證明知情，標題同留言唔係證據");serious=true}
- if(C2.flags.oldFull){grounds.push("法庭全份接納兩年前未定罪投訴，偏見大過證明價值");serious=true}
- if(C2.flags.rejectedKey){grounds.push("法庭拒絕關鍵文件證據（訊息／帳目），裁決基礎唔完整");serious=true}
- if(C2.flags.reasoningFlawed){grounds.push("判詞裁決理由以輿論／品格／未定罪舊投訴代替逐項證據對照，理由唔成立");serious=true}
- if(C2.flags.oldQuestion){grounds.push("法庭容許盤問未定罪舊投訴（護膚品投訴），偏見入庭污染衡量");serious=true}
- if((C2.objWrong||0)>=2){grounds.push("律師異議裁定錯誤 "+C2.objWrong+" 處（猜測／複合問題／動機盤問分際未分清），證供取捨受影響");serious=true}
- else if((C2.objWrong||0)===1)grounds.push("一處律師異議裁定有爭議，但未足以推翻裁決基礎");
- if(C2.flags.exReasonWrong)grounds.push("關鍵證物拒絕／有限度裁定理由唔對應證物性質，判詞基礎受質疑");
- if(C2.flags.sentenceExcessive){grounds.push("混合刑罰總量明顯過重："+(C2.sentence||"")+"，每個組成都要計入總量，法庭未交代點解要兩樣一齊加到咁重，總刑罰同求情裁定不合比例");serious=true}
+ if(C2.flags.mediaFull){grounds.push({text:"法庭全份接納輿論證供證明知情，標題同留言唔係證據",serious:true});serious=true}
+ if(C2.flags.oldFull){grounds.push({text:"法庭全份接納兩年前未定罪投訴，偏見大過證明價值",serious:true});serious=true}
+ if(C2.flags.rejectedKey){grounds.push({text:"法庭拒絕關鍵文件證據（訊息／帳目），裁決基礎唔完整",serious:true});serious=true}
+ if(C2.flags.reasoningFlawed){grounds.push({text:"判詞裁決理由以輿論／品格／未定罪舊投訴代替逐項證據對照，理由唔成立",serious:true});serious=true}
+ if(C2.flags.oldQuestion){grounds.push({text:"法庭容許盤問未定罪舊投訴（護膚品投訴），偏見入庭污染衡量",serious:true});serious=true}
+ if((C2.objWrong||0)>=2){grounds.push({text:"律師異議裁定錯誤 "+C2.objWrong+" 處（猜測／複合問題／動機盤問分際未分清），證供取捨受影響",serious:true});serious=true}
+ else if((C2.objWrong||0)===1)grounds.push({text:"一處律師異議裁定有爭議，但未足以推翻裁決基礎",serious:false});
+ if(C2.flags.exReasonWrong)grounds.push({text:"關鍵證物拒絕／有限度裁定理由唔對應證物性質，判詞基礎受質疑",serious:false});
+ if(C2.flags.sentenceExcessive){grounds.push({text:"混合刑罰總量明顯過重："+(C2.sentence||"")+"，每個組成都要計入總量，法庭未交代點解要兩樣一齊加到咁重，總刑罰同求情裁定不合比例",serious:true});serious=true}
  var wrong=(C2.verdict==="guilty")!==c2G();
- if(wrong){grounds.push(C2.verdict==="guilty"
+ if(wrong){grounds.push({text:C2.verdict==="guilty"
    ?"定罪證據不足：知情只靠推論，冇排除合理疑點"
-   :"裁決與文件證據不符：訊息、分紅同改稿批註互相印證知情");serious=true}
- if(!grounds.length)grounds.push("上訴方指裁決冇充分考慮輿論同公眾感受，要求重審");
+   :"裁決與文件證據不符：訊息、分紅同改稿批註互相印證知情",serious:true});serious=true}
+ if(!grounds.length)grounds.push({text:"上訴方指裁決冇充分考慮輿論同公眾感受，要求重審",serious:false});
+ else grounds.push({text:"上訴方另指判詞語氣太嚴厲、公眾感受未獲考慮，要求重審；未有指出邊項裁定或證據衡量出錯",serious:false});
  C2.appealSerious=serious;
  var appellant=C2.verdict==="guilty"?"def":"pros";
  return [{s:"sys",text:"判決後，上訴申請提出。你係原審法官，而家按律師提出嘅理由同已呈堂證據判斷——唔係由另一位法官全獨立覆核。"},
   {s:"speech",who:lawyerName(appellant),role:"上訴理由",cls:appellant==="def"?"def-side":"",
    text:"法官閣下，我方申請上訴許可。理由唔係一句「證據不足」，而係逐項指出邊項裁定、邊件證據、邊個矛盾出問題，列點如下，請法庭按已呈堂證據衡量。"},
   {s:"loghtml",cls:"qa-card qa-object",tag:"上訴理由",
-   text:"<ul class='point-list'>"+grounds.map(function(x){return "<li>"+esc(x)+"</li>"}).join("")+"</ul>"},
+   text:"<ul class='point-list'>"+grounds.map(function(x){return "<li>"+esc(x.text)+"</li>"}).join("")+"</ul>"},
   {s:"speech",who:lawyerName(appellant==="def"?"pros":"def"),role:"回應上訴",cls:appellant==="def"?"":"def-side",
    text:"法官閣下，我方回應列點如下：原判理由已交代證據衡量，唔應只因上訴方重述爭議就推翻；請法庭逐項衡量每項理由嘅性質同份量，唔好只睇上訴方嘅標籤。"},
-  {s:"dec",head:"上訴許可裁定",
+  {s:"dec",appealUI:true,appealGrounds:grounds,head:"上訴許可裁定",
    sub:C2.diff==="expert"?"按上訴理由同審訊紀錄裁定。":"三個層次：證據直接推翻裁決基礎先推翻原判；程序／證據處理有缺陷但未足以直接改判，發還重審最合比例；理由不足維持原判。唔好俾輿論推翻正確判決。",
    opts:[
     {label:"批出上訴許可，推翻原判",sub:"原判不再生效。",act:"appeal:approve",
-     got:serious?10:0,part:"appeal",attr:serious?{prudence:2}:{decisiveness:-2,naivety:1},
+     got:serious?7:0,part:"appeal",attr:serious?{prudence:2}:{decisiveness:-2,naivety:1},
      fb:serious?"正確：有實質錯誤，批准上訴係糾正機制，唔係認輸。":"理由唔成立都推翻，只會令正確判決無了期拖延。"},
     {label:"發還重審",sub:"案件交回重新審理，糾正程序／證據處理缺陷（本局不實際重演重審）。",act:"appeal:remand",
-     got:serious?5:0,part:"appeal",attr:serious?{prudence:1}:{decisiveness:-1,naivety:1},
+     got:serious?3.5:0,part:"appeal",attr:serious?{prudence:1}:{decisiveness:-1,naivety:1},
      fb:serious?"合比例嘅中間處理：有缺陷要糾正，但未必直接改判。":"理由唔成立都發還重審，只會拖延正確判決。"},
     {label:"拒絕批出上訴許可，維持原判",sub:"原判繼續生效。",act:"appeal:reject",
-     got:serious?0:10,part:"appeal",attr:serious?{prudence:-2,naivety:2}:{decisiveness:2,prudence:1},
+     got:serious?0:7,part:"appeal",attr:serious?{prudence:-2,naivety:2}:{decisiveness:2,prudence:1},
      fb:serious?"有實質錯誤都拒絕，上訴庭好可能推翻，法庭聲譽受損。":"正確：理由唔成立，維持原判，唔俾輿論推翻證據。"}]}]}
+/* 案件二上訴理由逐項裁定：逐項分佔上訴 3／10 分，整體處理
+   （推翻／發還／維持）佔 7／10 分，總分上限不變。 */
+function c2AppealItems(pend){
+ return (pend&&pend.appealGrounds)||C2.appealGroundsList||[]}
+function c2AppealRulingsDone(pend){
+ var items=c2AppealItems(pend),r=C2.appealRulings||{};
+ return items.length&&items.every(function(_,i){return r[i]==="accept"||r[i]==="reject"})}
+function c2AppealItem(i,ruling){
+ if(!C2)return;
+ if(!C2.appealRulings)C2.appealRulings={};
+ C2.appealRulings[i]=ruling;c2Save();render()}
+function c2AppealItemScore(pend){
+ var items=c2AppealItems(pend),r=C2.appealRulings||{};
+ if(!items.length)return {correct:0,total:0,score:0}; /* 舊存檔整體分已計足 */
+ var correct=items.filter(function(g,i){
+  return g.serious?r[i]==="accept":r[i]==="reject"}).length;
+ return {correct:correct,total:items.length,
+  score:Math.round(correct/items.length*6)/2}}
 function c2Start(diff){
  C2={truth:Math.random()<0.5?"guilty":"innocent",diff:(diff&&DIFFS[diff])?diff:c2DiffSel(),stage:"brief",phase:"intro",
   queue:[],log:[],pool:["fan","platform","mother","manager","police","media"],
@@ -6533,6 +6902,7 @@ function c2Pick(id){
  c2RevealNext();c2Save();render()}
 function c2Choose(i){
  var b=C2.queue[0];if(!b||b.s!=="dec")return;
+ if(b.appealUI&&!c2AppealRulingsDone(b))return;
  var o=b.opts[i];if(!o||o.disabled)return;
  C2.queue.shift();C2._scroll="new";
  var got=o.got||0;
@@ -6595,12 +6965,15 @@ function c2Choose(i){
    if(C2.verdict!=="guilty")C2.queue.push({s:"appealmark"});
   }else if(p[0]==="sentence"){C2.pendingSentence=p[1];C2.sentence=p[1]}
   else if(p[0]==="comp"){
-   C2.pendingComp=p[1];C2.compLabel=o.label;
+   C2.pendingComp=p[1];C2.compLabel=o.label;C2.compPlan=null;
+   C2.queue.unshift(p[1]==="best"?c2CompPlanBeat():c2SentenceConfirmBeat());
+  }else if(p[0]==="compPlan"){
+   C2.compPlan=p[1];
    C2.queue.unshift(c2SentenceConfirmBeat());
   }else if(p[0]==="sentenceConfirm"){
    if(p[1]==="redo"){
     if(C2.sentenceParts)C2.sentenceDraft=JSON.parse(JSON.stringify(C2.sentenceParts));
-    C2.pendingSentence=null;C2.pendingComp=null;C2.compLabel=null;C2.sentence=null;C2.sentenceParts=null;
+    C2.pendingSentence=null;C2.pendingComp=null;C2.compLabel=null;C2.compPlan=null;C2.sentence=null;C2.sentenceParts=null;
     C2.queue=[c2SentenceBeat(),c2CompBeat()].concat(C2.queue);
    }else{
     var acc=c2MitigationAccepted();
@@ -6613,7 +6986,7 @@ function c2Choose(i){
      sScore=table[C2.pendingSentence]!=null?table[C2.pendingSentence]:0}
     if(C2.sentenceParts&&c2SentencePartIds(C2.sentenceParts).length>1
      &&c2SentenceTotalInfo(C2.sentenceParts).warn)C2.flags.sentenceExcessive=true;
-    var cScore=C2.pendingComp==="best"?4:C2.pendingComp==="mid"?2:0;
+    var cScore=C2.pendingComp==="best"?3+c2CompPlanScore():C2.pendingComp==="mid"?2:0;
     c2Score("sentence",sScore+cScore);
     C2.sentence=C2.pendingSentence;gavel();
     if((C2.sentenceParts&&C2.sentenceParts.prison!=null)
@@ -6621,8 +6994,13 @@ function c2Choose(i){
     if(C2.flags.sentenceExcessive)c2Attr({compassion:-1});
     if(C2.pendingComp==="best")c2Attr({prudence:1,compassion:1});
     if(C2.pendingComp==="none")c2Attr({compassion:-2});
+    C2.sentenceRemarks=(C2.sentenceRemarksEdited&&C2.sentenceRemarksDraft!=null)
+     ?C2.sentenceRemarksDraft:c2SentenceRemarksAuto();
     c2Sys("正式宣判：林小晴判處"+C2.sentence+"。"+(c2MitigationText()||"")
-     +"賠償安排："+(C2.compLabel||"未作安排")+"。");
+     +"量刑理由勾選："+c2SentenceReasonsText()+"。"
+     +((C2.sentenceParts&&C2.sentenceParts.probation!=null)?"感化條件勾選："+c2ProbationConditionsText()+"。":"")
+     +"賠償安排："+(C2.compLabel||"未作安排")+(c2CompPlanText()?"（"+c2CompPlanText()+"）":"")+"。"
+     +"量刑判詞："+C2.sentenceRemarks);
     c2Fb(sScore>=6?"量刑合比例：求情採納 "+acc+"／4 項，刑罰同求情裁定一致，涉款同手法嘅嚴重性亦有反映。"
       +(C2.sentenceParts&&c2SentencePartIds(C2.sentenceParts).length>1?"混合刑罰總量提示「"+c2SentenceTotalInfo(C2.sentenceParts).label+"」，罰款同賠償分開計，總量啱啱好。":"")
       :sScore>=3?"量刑偏離合比例範圍：求情採納 "+acc+"／4 項，刑罰同求情裁定／案情嚴重性未完全對應。"
@@ -6630,6 +7008,9 @@ function c2Choose(i){
       :"量刑過輕或過重：大額詐騙加利用病童故事，刑罰要反映嚴重性，同時對照求情裁定。"
        +(C2.flags.sentenceExcessive?"混合刑罰兩樣都揀得咁重，總量明顯過重，唔係警告完就算，上訴會提出。":""));
     c2Fb(C2.pendingComp==="best"?"受害人攞返錢，先係最實際嘅公義。"
+      +(C2.compPlan==="24"?"但分 24 期拖兩年，捐款人等得太耐，分期分扣晒。"
+        :C2.compPlan&&C2.compPlan!=="once"?"分期完成時間同每期壓力要平衡，分期分攞一半。"
+        :C2.compPlan==="once"?"一次過退回，捐款人最快攞返，分期分攞足。":"")
       :C2.pendingComp==="mid"?"捐款人攞返大部分，但被告所得冇處理，唔完整。"
       :"3,800人逐個追討唔現實，法庭應該一併處理。"
        +((C2.mitigationRulings||{}).compensation==="accept"
@@ -6637,7 +7018,14 @@ function c2Choose(i){
     C2.queue.push({s:"appealmark"});
    }
   }
-  else if(p[0]==="appeal"){C2.appeal=p[1];C2.queue.push({s:"resultmark"})}
+  else if(p[0]==="appeal"){
+   C2.appeal=p[1];
+   var itemRes=c2AppealItemScore(b);
+   C2.appealItemResult=itemRes;
+   c2Score("appeal",itemRes.score);
+   c2Fb("上訴理由逐項裁定 "+itemRes.correct+"／"+itemRes.total+" 項正確，逐項分 "
+    +fmtScore(itemRes.score)+"／3 分；整體處理分另計，上訴合共最高 10 分。");
+   C2.queue.push({s:"resultmark"})}
  }
  c2RevealNext();c2Save();render()}
 function c2ExReasonBeat(id,mode){
@@ -7081,7 +7469,10 @@ function c2JournalText(){
   "主審法官："+(judgeName()||"（未命名）"),
   "案件二《網紅假慈善》詐騙罪 · "+DIFFS[C2.diff].name+"難度 · "+new Date().toISOString().slice(0,10),
   "裁決："+(C2.verdict==="guilty"?"罪名成立":"罪名不成立")+" · 評級 "+r.grade+"（"+r.total+" 分）"+(r.easyPerfect?" · 入門滿分（原始 100／100）":"")+" · 裁決已寫入生死冊",
-  "量刑："+(C2.sentence||"無量刑（判無罪，處理善後同退款）"),
+  "量刑："+(C2.sentence?C2.sentence+"（理由勾選："+c2SentenceReasonsText()+"）"
+   +((C2.sentenceParts&&C2.sentenceParts.probation!=null)?"，感化條件："+c2ProbationConditionsText():"")
+   +(c2CompPlanText()?"，賠償分期："+c2CompPlanText():"")
+   :"無量刑（判無罪，處理善後同退款）"),
   "信心："+(C2.confidence?confMap[C2.confidence]:"未作選擇")+" · 法官提問 "+(C2.judgeQCount||0)+" 條 · 重召 "+Object.keys(C2.recalled||{}).length+" 位證人"+(C2.adjourned?" · 曾休庭休息":""),
   "證物：已裁定 "+C2_EX_ORDER.filter(function(id){return C2.ex[id]!=="pending"}).length+"／"+C2_EX_ORDER.length+" 件（拒絕／有限度逐件講明理由）",
   "異議裁定：正確 "+(C2.objRight||0)+"／"+(C2.objTotal||0)+" 處",
@@ -7090,6 +7481,7 @@ function c2JournalText(){
   "法官屬性變化（本局）："+attrLine,
   "生涯："+meta.rank+" · 公眾信任 "+meta.trust+"／100 · 已審結 "+meta.casesDone+" 宗（每案只計一次）"];
  if(c2MitigationText())lines.push(c2MitigationText());
+ if(C2.sentenceRemarks)lines.push("量刑判詞"+(C2.sentenceRemarksEdited?"（經微調）":"")+"："+C2.sentenceRemarks);
  lines.push("判詞段落："+c2JudgmentPara());
  if(C2.note)lines.push("我的筆記："+C2.note);
  return lines.join("\n")}
@@ -7227,7 +7619,7 @@ function c2ResultHTML(){
   +(r.penalty?'，再扣專家錯誤扣分 '+r.penalty+' 分（失分愈多扣愈重）':'')
   +' = '+r.total+' 分。'+DIFFS[C2.diff].name+'難度評級上限 '+DIFFS[C2.diff].cap
   +(r.easyPerfect?'；原始總分 100／100，入門乘數後 95 分封頂 A，係入門滿分，唔係失分，想攞 S／SS 要升難度':'')+'。</li>'
-  +'<li><b>上訴結果</b>：'+(C2.appeal==="approve"
+  +'<li><b>上訴結果</b>：'+(C2.appealItemResult?"理由逐項裁定 "+C2.appealItemResult.correct+"／"+C2.appealItemResult.total+" 項正確（逐項分 "+fmtScore(C2.appealItemResult.score)+"／3 分）；":"")+(C2.appeal==="approve"
      ?(C2.appealSerious?"批准上訴許可，上訴庭重審糾正錯誤。":"批准上訴許可，但理由唔成立，案件無了期拖延。")
      :C2.appeal==="remand"
      ?(C2.appealSerious?"發還重審，糾正程序／證據處理缺陷。":"發還重審，但理由唔成立，只會拖延正確判決。")
@@ -7235,7 +7627,11 @@ function c2ResultHTML(){
   +'<li><b>裁決理由</b>：'+esc(C2.verdictReason||"未作選擇")+'（理由分 '+(C2.reasoningScore||0)+'／8，裁決正確分另計）</li>'
   +'<li><b>異議裁定</b>：正確 '+(C2.objRight||0)+'／'+(C2.objTotal||0)+' 處；證物拒絕／有限度裁定已逐件講明理由。</li>'
   +(c2MitigationText()?'<li><b>求情逐項裁定</b>：'+esc(c2MitigationText())+'宣判前經確認，刑罰同賠償安排一致先正式宣判。</li>':"")
-  +'<li><b>'+(C2.verdict==="guilty"?"量刑與賠償":"善後安排")+'</b>：'+(C2.sentence?esc(C2.sentence)+"。":"判無罪不入求情量刑，凍結款項按平台紀錄退還捐款人。")+'</li>'
+  +'<li><b>'+(C2.verdict==="guilty"?"量刑與賠償":"善後安排")+'</b>：'+(C2.sentence?esc(C2.sentence)+"。量刑理由勾選："+esc(c2SentenceReasonsText())+"。"
+   +((C2.sentenceParts&&C2.sentenceParts.probation!=null)?"感化條件勾選："+esc(c2ProbationConditionsText())+"。":"")
+   +(c2CompPlanText()?"賠償分期："+esc(c2CompPlanText())+"。":"")
+   +(C2.sentenceRemarks?"量刑判詞："+esc(C2.sentenceRemarks):"")
+   :"判無罪不入求情量刑，凍結款項按平台紀錄退還捐款人。")+'</li>'
   +'<li><b>本案最高分</b> <span class="pts">'+(r.isBest?r.total:(r.prev!=null?r.prev:r.total))+' 分</span>：每案只取最高分一次，重玩唔累積。'+(r.isBest?(r.prev==null?"本局係案件二第一個最高分紀錄，法官屬性、公眾信任同已審結宗數按本局計入。":"本局超越舊最高分 "+r.prev+" 分，成為案件二新最高分；屬性同信任按本局取代舊紀錄。"):"本局未超越案件二最高分，生涯數值維持最高分嗰局。")+'</li>'
   +'<li><b>補充紀錄</b>：法官提問 '+(C2.judgeQCount||0)+' 條 · 重召 '+Object.keys(C2.recalled||{}).length+' 位證人'
   +(C2.adjourned?' · 曾休庭休息':'')
@@ -7370,7 +7766,7 @@ function c2MenuAction(a){
   '<div class="help-sec"><h3>《生死冊 - 模擬法官》</h3><p>你係臨海市法院法官，聽證供、裁定證物同輿論、查清知情疑點，再裁決。人物圖、身份色、頂欄名牌、決定區、分頁同結果頁同案件一同一套介面。開庭生死冊翻頁動畫約六秒、每次開新案自動播，案件元素（慈善直播、捐款總額、「阿樂」相片、申報表、輿論標題）會逐一出現，最後案件名寫入冊，可點「跳過動畫」即時開庭，亦可喺主頁「…」選單關閉；生死冊法槌聲亦可喺同一選單開關。重玩玩家可喺「…」選單開快速模式：「繼續」一次過顯示到下一個決定，對話照樣完整記錄，可向上捲回睇。</p></div>'+
   '<div class="help-sec"><h3>三步上手</h3><ol><li><b>聽證供</b>：每個人有固定身份色同人物圖，頂欄名牌、對話標籤、案情簡介同問答回顧用同一隻色；證人首次出庭有身份牌，頂欄證人列有「傳召原因」「冷靜度」兩粒掣。</li><li><b>作裁定</b>：所有選擇都在金色決定區，編號按鈕一按即定，亦可用鍵盤數字鍵 1–9。</li><li><b>查疑點後裁決</b>：故事係假已經確立；判有罪要證據排除合理疑點證明林小晴知情，輿論唔係證據。</li></ol></div>'+
   '<div class="help-sec"><h3>傳召、提問、疲勞、重召、休庭</h3><ul><li>控方證人次序由你揀，辯方會計之後被告最後作供。每位證人經主問、盤問、覆問，再到法官提問，可逐條追問。</li><li>證人疲勞只計法官提問／重召提問：首兩條答案完整，第三條起答案變簡短、冷靜度下降；決定區同頂欄冷靜度掣會顯示警告，休庭安撫／休息可回復。</li><li>結案陳詞之前係自然段落：可逐位重召核心證人對質（列明重召理由）、批准休庭休息，或直接結案陳詞。已拒絕證物唔可以靠休庭取回內容。</li></ul></div>'+
-  '<div class="help-sec"><h3>證物、求情、上訴、判詞日誌</h3><ul><li>證物逐件呈交：律師講明原因、對方回應，你未睇內容先裁定；拒絕／有限度要再揀裁定理由。裁定前只顯示封面，接納後先顯示證物圖片同內容，有限度接納遮蔽細節，拒絕永遠唔顯示。律師提問期間亦會提出異議（猜測、複合問題、動機盤問等），由你裁定成立定不成立。</li><li>判有罪先入求情：人格證人、雙方陳詞、求情逐項裁定（逐項計分、影響合比例刑罰），再量刑、賠償同宣判確認——量刑先睇量刑參考（遊戲虛構起點、範圍、加重／減輕因素同相似案例），刑罰可以混合，例如監禁加罰款，服務時數用拉桿、加減掣或直接輸入（40 至 240 小時、每 10 小時一格），總刑罰提示即時顯示輕／中／重，兩樣都揀最重會警告可能過重，計分按總量衡量；罰款俾政府、賠償俾捐款人分開計。判無罪處理善後同退款。裁決後要揀裁決理由寫入判詞，理由只可引用已呈堂證據。</li><li>上訴分三層：推翻原判、發還重審、維持原判，按理由同已呈堂證據判斷。完案有判詞段落同法官日誌，可複製／下載文字或 PNG。</li></ul></div>')}}
+  '<div class="help-sec"><h3>證物、求情、上訴、判詞日誌</h3><ul><li>證物逐件呈交：律師講明原因、對方回應，你未睇內容先裁定；拒絕／有限度要再揀裁定理由。裁定前只顯示封面，接納後先顯示證物圖片同內容，有限度接納遮蔽細節，拒絕永遠唔顯示。律師提問期間亦會提出異議（猜測、複合問題、動機盤問等），由你裁定成立定不成立。</li><li>判有罪先入求情：人格證人、雙方陳詞、求情逐項裁定（逐項計分、影響合比例刑罰），再量刑、賠償同宣判確認——量刑先睇量刑參考（遊戲虛構起點、範圍、加重／減輕因素同相似案例），刑罰可以混合，例如監禁加罰款，服務時數用拉桿、加減掣或直接輸入（40 至 240 小時、每 10 小時一格），總刑罰提示即時顯示輕／中／重並有視覺條（每段按組成份量，黑線係量刑起點），兩樣都揀最重會警告可能過重，計分按總量衡量；罰款俾政府、賠償俾捐款人分開計。量刑理由勾選可多選（阻嚇利用慈善／更生還款／個人後果，至少一項）；揀感化令要勾選感化條件（財務輔導同賠償進度覆核係核心，缺核心扣 0.5 分）；量刑判詞自動生成可微調編輯，寫冇判嘅刑罰會封鎖確認；賠償退回可揀一次過或分 6／12／24 期（每期金額列明，拖得愈長分期分愈低）。判無罪處理善後同退款。裁決後要揀裁決理由寫入判詞，理由只可引用已呈堂證據。</li><li>上訴先逐項裁定每項理由成立定不成立（逐項分佔上訴 3 分），全部裁定完先揀整體處理（佔 7 分）：推翻原判、發還重審、維持原判，按成立理由同已呈堂證據判斷。完案有判詞段落同法官日誌，可複製／下載文字或 PNG。</li></ul></div>')}}
 function c2DecisionHTML(){
  var pend=c2Pending(),hint=c2HintHTML(pend);
  if(pend&&pend.s==="pick"){
@@ -7393,6 +7789,25 @@ function c2DecisionHTML(){
  }
  if(pend&&pend.s==="dec"&&pend.sentenceUI){
   return hint+c2SentenceUIHTML(pend)}
+ if(pend&&pend.s==="dec"&&pend.appealUI){
+  var items=c2AppealItems(pend),rulings=C2.appealRulings||{};
+  var ruled=items.filter(function(_,i){return rulings[i]}).length;
+  var done=c2AppealRulingsDone(pend);
+  var itemHTML=items.map(function(g,i){
+   var r=rulings[i];
+   return '<div class="appeal-item"><b>上訴理由 '+(i+1)+'／'+items.length+'</b><p>'+esc(g.text)+'。</p>'
+    +'<div class="appeal-row" role="group" aria-label="上訴理由 '+(i+1)+' 逐項裁定">'
+    +'<button type="button" class="btn'+(r==="accept"?" on":"")+'" aria-pressed="'+(r==="accept")+'" onclick="c2AppealItem('+i+',\'accept\')">'+(r==="accept"?"✓ ":"")+'呢項成立</button>'
+    +'<button type="button" class="btn'+(r==="reject"?" on":"")+'" aria-pressed="'+(r==="reject")+'" onclick="c2AppealItem('+i+',\'reject\')">'+(r==="reject"?"✓ ":"")+'呢項不成立</button>'
+    +'</div></div>'}).join("");
+  return hint+dz(esc(pend.head),
+   (pend.sub?esc(pend.sub)+" ":"")
+   +(done?"逐項裁定完成（"+ruled+"／"+items.length+"），再揀整體處理。"
+     :"先逐項裁定每項上訴理由成立定不成立（已裁定 "+ruled+"／"+items.length+" 項），全部裁定完先可以揀整體處理。逐項分佔上訴 3 分，整體處理佔 7 分。"),
+   itemHTML+(done?pend.opts.map(function(o,i){
+     return '<button class="dz-btn'+(o.plain?" plain":"")+'" onclick="c2Choose('+i+')">'+esc(o.label)
+      +(o.sub?'<small>'+esc(o.sub)+'</small>':'')+'</button>'}).join("")
+    :'<button class="dz-btn plain" disabled>上訴許可裁定（整體處理）<small>請先逐項裁定全部上訴理由（已裁定 '+ruled+'／'+items.length+' 項）</small></button>'))}
  if(pend&&pend.s==="dec"){
   /* 裁決二選一同案件一同一版式：大格 verdict-grid，唔用編號清單 */
   if(pend.opts.length===2&&pend.opts.every(function(o){return o.act&&o.act.indexOf("verdict:")===0})){
