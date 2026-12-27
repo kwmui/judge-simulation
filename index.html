@@ -18,7 +18,7 @@
 :root{--fs-root:clamp(14.5px,calc(13.1px + .55vw),16.5px)}
 html{font-size:var(--fs-root)}
 html.font-lg{font-size:calc(var(--fs-root)*1.18)}
-body{margin:0;background:linear-gradient(180deg,var(--bg),var(--bg2));color:var(--ink);font-family:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.65;min-height:100vh;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+body{margin:0;background:linear-gradient(180deg,var(--bg),var(--bg2));color:var(--ink);font-family:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.65;min-height:100vh;overflow-anchor:none;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
 button{font:inherit;cursor:pointer;min-height:44px}
 button:focus-visible,textarea:focus-visible{outline:3px solid var(--brass2);outline-offset:2px}
 h1,h2,h3,.serif{font-family:"Noto Serif TC","Songti TC",serif;line-height:1.3}
@@ -3174,7 +3174,7 @@ var SENTENCE_REFERENCE={
    "職員偷 9,000 元再犯，判監 2 個月。"]},
  case3:{title:"量刑參考（遊戲虛構指引）· 案件三 疏忽／失職",
   lines:["主罪起點監禁 12 個月，範圍社會服務 80 小時至監禁 24 個月；較輕罪名失職起點較低，社會服務或感化為主。",
-   "加重：具體求助被壓低、後果嚴重。減輕：初犯、悔意、校方施壓同制度因素。賠償俾家屬、制度改善分開處理。"],
+   "加重：具體求助被壓低、後果嚴重。減輕：初犯、悔意、校方施壓同制度因素。家屬賠償轉介民事索償／學校保險，唔係刑事法庭命令被告個人賠償；制度改善另行建議。"],
   cases:["班主任壓低欺凌投訴致學生輕生，判監 9 個月。",
    "老師失職冇跟進求助，判社會服務 160 小時。"]},
  case2:{title:"量刑參考（遊戲虛構指引）· 案件二 詐騙 2,400,000 元",
@@ -3187,7 +3187,7 @@ function sentenceReferenceHTML(key){
  return '<div class="sent-ref"><b>'+esc(r.title)+'</b><ul>'
   +r.lines.map(function(x){return '<li>'+esc(x)+'</li>'}).join("")
   +'<li><b>相似案例（虛構）：</b>'+r.cases.map(esc).join(" ")+'</li></ul>'
-  +'<span class="hint">參考只幫你定起點，唔係答案；最後要按本案求情裁定同加重／減輕因素衡量。罰款俾政府，賠償俾受害人，兩者分開計。</span></div>'}
+  +'<span class="hint">參考只幫你定起點，唔係答案；最後要按本案求情裁定同加重／減輕因素衡量。'+(key==="case3"?"罰款俾政府；家屬賠償轉介民事索償／學校保險，唔係命令被告個人賠償，制度改善另行建議。":"罰款俾政府，賠償俾受害人，兩者分開計。")+'</span></div>'}
 function sentenceDurationOptions(id){return SENTENCE_DURATIONS[id]||SENTENCE_DURATIONS.service}
 function fmtMoney(v){return Number(v).toLocaleString("en-US")}
 function sentenceDurationLabel(id,val){
@@ -6317,6 +6317,9 @@ function endScreenHTML(){
  }
  return "";
 }
+/* 揀選項前嘅捲動位置：原地勾選／冇新增對話時停返原位，唔跳去最底。
+   由最外層 render 包裝喺每次渲染前記低。 */
+var __keepY=0;
 function scrollUnderHeader(el){
  if(!el)return;
  var bar=document.querySelector(".topbar"),off=(bar?bar.offsetHeight:0)+8;
@@ -6336,8 +6339,8 @@ function renderTrial(scroll){
  /* 捲動規則：揀完選項彈返去之前對話之後、第一段新增對話嘅頂部，
     俾玩家順住讀落去；唔好跳去最底／決策區跳過新對話。
     ui.lastLogLen 記住上次渲染時對話長度，>= 佢嘅第一段就係新增。
-    無新增對話（例如只係開選項清單）先捲去決策區；
-    換咗新畫面又無新對話就由頂開始。 */
+    無新增對話（例如揀完即刻出下一個決定）停返揀之前嘅位置，
+    唔好跳去最底決策區；換咗新畫面又無新對話就由頂開始。 */
  if(scroll&&S.tab==="trial"){
   var target=scroll===true?"latest":scroll;
   var firstNew=null;
@@ -6348,7 +6351,7 @@ function renderTrial(scroll){
   if(target==="exhibit"&&document.getElementById("exhibit-view"))scrollUnderHeader(document.getElementById("exhibit-view"));
   else if(firstNew)scrollUnderHeader(firstNew);
   else if(S.screen!=="trial")window.scrollTo(0,0);
-  else scrollUnderHeader(document.getElementById("decision")||document.getElementById("latest"));
+  else window.scrollTo(0,__keepY);
  }
  ui.lastLogLen=S.log.length;
 }
@@ -8686,12 +8689,16 @@ function renderC2(){
   +(C2.tab==="trial"?body:'<div class="full-col">'+body+'<p class="hint">返回「審訊」分頁繼續聆訊。</p></div>')
   +'</div>'+sealOverlayHTML();
  /* 捲動同案件一：揀完選項捲去第一段新增對話頂部，唔跳過新證供；
-    切換分頁／開選單唔亂捲。 */
+    冇新增對話（例如揀完即刻出下一個決定）停返揀之前嘅位置，
+    唔好跳去最底決策區；切換分頁／開選單唔亂捲。 */
  if(C2.tab==="trial"&&C2._scroll==="new"){
   var seen=C2._seen||0,firstNew=null;
-  if(C2.log.length>seen&&seen>0)firstNew=app.querySelector('[data-log="'+seen+'"]');
-  var target=firstNew||document.getElementById("decision")||document.getElementById("latest");
-  if(target)setTimeout(function(){scrollUnderHeader(target)},30);
+  if(C2.log.length>seen&&seen>0){
+   var cards2=app.querySelectorAll("[data-log]");
+   for(var ci2=0;ci2<cards2.length;ci2++){
+    if(parseInt(cards2[ci2].getAttribute("data-log"),10)>=seen){firstNew=cards2[ci2];break}}}
+  if(firstNew)setTimeout(function(){scrollUnderHeader(firstNew)},30);
+  else window.scrollTo(0,__keepY);
  }
  C2._seen=C2.log.length;C2._scroll=null}
 function c2ShowWit(focus,witId){
@@ -8752,7 +8759,7 @@ function askStart2(){
 var C3=null,C3_KEY="judge3.case3.v1";
 /* 計分拆分（總分仍 100）：裁決正確 32＋裁決理由 8；
    證物裁定 11＋律師異議裁定 5（每處 1）＋拒絕／有限度理由 4（兩處關鍵證物各 2）；
-   求情逐項 4＋衡量 1＋量刑 6＋賠償 4（判無罪善後 15 不變）。 */
+   求情逐項 4＋衡量 1＋量刑 6＋賠償轉介 4（判無罪善後 15 不變）。 */
 var C3_PARTS={verdict:["裁決與裁決理由",40],exhibits:["證物、異議與裁定理由",20],
  procedure:["程序與查證（輿論、追問、重召）",15],sentence:["量刑／善後安排",15],
  appeal:["上訴裁定",10]};
@@ -8852,7 +8859,6 @@ function setDiff3(k){
   openSheet(diffMismatchHTML("案件三",k,save.diff));return}
  meta.difficulty3=k;saveMeta();render()}
 function c3Stars(diff){return {easy:"★",normal:"★★",expert:"★★★"}[diff]||"★"}
-function c3Frozen(){return "180,000元"}
 function c3DiffRowHTML(){var cur=c3DiffSel();
  return '<div class="diff-row">'+Object.keys(DIFFS).map(function(k){var d=DIFFS[k];
   var th=["SS","S","A","B","C"].filter(function(g){return GRADE_ORDER.indexOf(g)<=GRADE_ORDER.indexOf(d.cap)}).map(function(g){return g+" "+d.thresholds[g]+"分"}).join(" · ");
@@ -8873,15 +8879,15 @@ function c3HintHTML(pend){
   else if(h.indexOf("重召")>=0)t="原則：重召係對質機會，揀邊個就睇邊度仲有矛盾未解——紙條去向、投訴內容、紀錄有冇跟進。";
   else if(h.indexOf("法官提問")>=0)t="原則：追問幫你查清細節，唔問唔扣分；問邊條，就睇你仲有邊個疑點未解。";
   else if(h.indexOf("求情")>=0)t="原則：求情只影響量刑，唔推翻定罪；校方施壓、資源不足同個人責任要一併衡量。";
-  else if(h.indexOf("量刑")>=0)t="原則：量刑要合比例——失職程度、後果嚴重性係加重因素；無案底、悔意同制度因素令刑罰唔去到最重。賠償俾家屬同制度改善要分開處理。";
-  else if(h.indexOf("賠償")>=0||h.indexOf("善後")>=0)t="原則：賠償係俾家屬嘅實際支援，制度改善係防止再發生，兩樣唔好混埋，亦唔好用錢代替檢討。";
+  else if(h.indexOf("量刑")>=0)t="原則：量刑要合比例——失職程度、後果嚴重性係加重因素；無案底、悔意同制度因素令刑罰唔去到最重。家屬賠償轉介民事／學校保險，制度改善另行建議，兩樣分開處理，唔好同刑罰混埋。";
+  else if(h.indexOf("賠償")>=0||h.indexOf("善後")>=0)t="原則：刑事法庭判刑罰，唔命令老師個人賠償；家屬賠償通常循民事索償或學校責任保險處理，法庭可以轉介同記錄。制度改善係學校防止再發生，另行建議，唔好用轉介代替檢討。";
   else if(h.indexOf("上訴")>=0)t="原則：有實質錯誤先批准上訴許可；理由唔成立就維持原判，唔俾輿論推翻證據。";
   else if(h.indexOf("休庭")>=0)t="原則：休庭俾證人休息、回復冷靜同疲勞，唔會取得已拒絕證物內容，亦唔改變證據本身。";
   else if(h.indexOf("信心")>=0)t="原則：信心選擇唔計分，結果頁會同真相對照；證據查得幾清，就揀幾肯定。";
   else if(h.indexOf("判詞")>=0)t="原則：判詞只可以引用已呈堂證據同已查清事實，唔好寫未呈堂材料或者輿論。";
   else if(h.indexOf("異議")>=0)t="原則：異議裁定睇問題本身——要求猜測、複合問題、問專家答法律結論、未定罪舊事通常成立；盤問證人動機同可信度通常不成立，俾證人回答，法庭再衡量份量。";
   else if(h.indexOf("證物裁定理由")>=0)t="原則：理由要對應證物性質——偏見大過證明價值、只證明背景唔證明知情、私隱需要遮蔽，分清楚先揀。";
-  else if(h.indexOf("宣判確認")>=0)t="原則：宣判前對照求情逐項裁定、刑罰同賠償安排係咪一致；唔一致可以返回重新考慮，確認後先正式宣判計分。";
+  else if(h.indexOf("宣判確認")>=0)t="原則：宣判前對照求情逐項裁定、刑罰同賠償轉介安排係咪一致；唔一致可以返回重新考慮，確認後先正式宣判計分。";
  }
  return t?'<div class="coach"><b>入門提示</b>　'+t+'</div>':""}
 function c3Score(part,got){if(!part)return;var mx=C3_PARTS[part][1];C3.parts[part]=Math.min(mx,(C3.parts[part]||0)+got)}
@@ -9496,13 +9502,14 @@ function c3MitigationAccepted(){
  return ["record","service","pressure","remorse"].filter(function(k){return r[k]==="accept"}).length}
 /* 案件三混合量刑：同案件一同一套組成／拉桿／總量提示，
    數字跟批核文案——起點監禁 18 個月、罰款起點 50,000 元，
-   範圍社會服務 240 小時至監禁 36 個月。罰款俾政府，賠償
-   （退回捐款）另外計俾捐款人，唔好混埋。 */
+   範圍社會服務 240 小時至監禁 36 個月。罰款俾政府；家屬賠償
+   轉介民事索償／學校保險，唔係命令被告個人賠償，制度改善
+   另行建議，三樣分開，唔好混埋。 */
 var C3_SENTENCE_ORDER=["service","probation","fine","prison"];
 var C3_SENTENCE_SPEC={
  service:{title:"社會服務令",unit:"小時",min:80,max:240,step:10,def:160,note:"80 至 240 小時，每 10 小時一格"},
  probation:{title:"感化令",unit:"個月",min:6,max:24,step:6,def:12,note:"6 至 24 個月，接受監督同輔導，唔再任教職務期間受監管"},
- fine:{title:"罰款",unit:"元",min:5000,max:100000,step:5000,def:30000,note:"5,000 至 100,000 元，起點 30,000 元，俾政府；賠償另外計，俾家屬"},
+ fine:{title:"罰款",unit:"元",min:5000,max:100000,step:5000,def:30000,note:"5,000 至 100,000 元，起點 30,000 元，俾政府；家屬賠償唔喺刑事法庭判，轉介民事／學校保險"},
  prison:{title:"即時監禁",unit:"個月",min:3,max:24,step:3,def:12,note:"3 至 24 個月，起點 12 個月；唔同社區刑罰同時執行"}};
 function c3SentenceDraft(){
  if(!C3.sentenceDraft||typeof C3.sentenceDraft!=="object")
@@ -9549,7 +9556,7 @@ function c3SentenceTotalHTML(parts){
   +sentenceBarHTML(segs,info.target,"量刑起點（加罰款起點份量）")
   +(info.warn?"。兩樣都揀得咁重，總量遠超量刑起點，可能過重，確認前請再衡量——混合唔係雙重懲罰。":
     info.heavy?"。總量較量刑起點為重，確認前請衡量加重因素係咪足夠。":
-    "。罰款俾政府，賠償另外計俾家屬，制度改善分開處理，唔好混埋。")+'</div>'}
+    "。罰款俾政府；家屬賠償轉介民事／學校保險，制度改善另行建議，唔好混埋。")+'</div>'}
 /* 計分：單一刑罰照舊表（最高 6 分，總分上限不變）；混合按總量
    同起點（求情採納多寡定監禁起點，加罰款起點份量）距離計，
    唔高過主刑本身分數加 1，輕主刑加罰款唔可以扮合比例，
@@ -9575,7 +9582,7 @@ function c3SentenceScore(parts){
 /* 案件三量刑理由勾選（可多選，至少一項先確認組成） */
 var C3_SENTENCE_REASONS={
  deterrence:{title:"阻嚇失職",desc:"學生求助被壓低、後果嚴重，刑罰要反映嚴重性並阻嚇同類失職。"},
- rehabilitation:{title:"更生輔導",desc:"以監督、輔導同賠償家屬處理責任，偏社區刑罰或賠償安排時用。"},
+ rehabilitation:{title:"更生輔導",desc:"以監督同輔導處理責任同再犯風險，偏社區刑罰時用；家屬賠償另行轉介民事／學校保險。"},
  personal:{title:"個人後果",desc:"無案底、教學生涯已毁屬個人後果（唔將輿論當證據），量刑時有限度考慮。"}};
 function c3SentenceReasons(){
  return (Array.isArray(C3.sentenceReasons)?C3.sentenceReasons:[])
@@ -9590,11 +9597,11 @@ function c3SentenceReasonToggle(key){
  C3.sentenceReasons=arr;
  if(!C3.sentenceRemarksEdited)C3.sentenceRemarksDraft=null;
  c3Save();render()}
-/* 案件三感化條件勾選：財務輔導同賠償進度覆核係核心，缺核心扣 0.5 */
+/* 案件三感化條件勾選：輔導跟進同轉介跟進覆核係核心，缺核心扣 0.5 */
 var C3_PROBATION_CONDITIONS={
- finance:{title:"輔導跟進",desc:"接受輔導，交代生活同賠償安排。",core:true},
+ finance:{title:"輔導跟進",desc:"接受輔導，交代生活同工作安排。",core:true},
  meetings:{title:"定期會面覆核",desc:"定期同感化主任會面，報告工作同生活狀況。"},
- repay:{title:"賠償進度覆核",desc:"覆核賠償家屬進度，唔遵守可再交法庭處理。",core:true},
+ repay:{title:"轉介跟進覆核",desc:"覆核家屬民事索償／學校保險轉介有冇跟進，唔係覆核被告個人賠償進度。",core:true},
  charity:{title:"教職限制",desc:"感化期間未經法庭批准，唔可以再擔任教職或照顧未成年學生嘅工作。"}};
 function c3ProbationConditions(){
  if(Array.isArray(C3.probationConditions))
@@ -9621,7 +9628,7 @@ function c3SentenceRemarksAuto(){
  var t="本庭考慮案情嚴重性、求情逐項裁定同加重／減輕因素。量刑理由勾選："
   +c3SentenceReasonsText()+"。判處："+c3SentenceText(parts)+"。";
  if(parts.probation!=null)t+="感化條件："+c3ProbationConditionsText()+"；唔遵守條件，感化主任可向法庭報告，法庭可重新處理。";
- t+="賠償另外計俾家屬，制度改善分開處理"+(parts.fine!=null?"，罰款俾政府，兩者分開計":"")+"。";
+ t+="家屬賠償唔喺本庭判處，轉介循民事索償／學校責任保險處理；制度改善另行建議學校跟進"+(parts.fine!=null?"；罰款俾政府，同賠償轉介分開計":"")+"。";
  return t}
 function c3SentenceRemarksIssues(text){
  text=String(text||"");var block=[],warn=[];
@@ -9631,6 +9638,7 @@ function c3SentenceRemarksIssues(text){
  if(parts.probation==null&&/感化令|感化條件/.test(text))block.push("判詞寫咗感化令／感化條件，但你冇揀感化組成");
  if(parts.service==null&&/社會服務/.test(text))block.push("判詞寫咗社會服務，但你冇揀社會服務組成");
  if(parts.fine==null&&/罰款\s*[\d,]+\s*元/.test(text))block.push("判詞寫咗罰款金額，但你冇揀罰款組成");
+ if(/命令被告[^。]{0,12}賠償|被告個人賠償\s*[\d,]|賠償家屬\s*[\d,]+\s*元/.test(text))block.push("刑事法庭唔命令被告個人賠償家屬；賠償轉介民事索償／學校保險，唔好喺量刑判詞寫賠償金額");
  if(c3SentenceReasons().length&&text.indexOf("量刑理由")<0)warn.push("判詞未提量刑理由勾選，建議交代取捨");
  return {block:block,warn:warn}}
 function c3SentenceRemarksIssuesHTML(text){
@@ -9652,7 +9660,7 @@ function c3SentenceBeat(){
  var acc=c3MitigationAccepted();
  c3SentenceDraft();
  return {s:"dec",sentenceUI:true,head:"量刑：判咩刑罰？（可混合）",
-  sub:"疏忽／失職案：求情逐項裁定採納 "+acc+"／4 項。刑罰可以混合，例如監禁加罰款；服務時數用拉桿或直接輸入，總刑罰視覺條即時顯示。量刑理由勾選可多選，揀感化令要勾條件，量刑判詞可微調。揀完刑罰同賠償安排，宣判確認先正式宣判；確認前可返回修改。",
+  sub:"疏忽／失職案：求情逐項裁定採納 "+acc+"／4 項。刑罰可以混合，例如監禁加罰款；服務時數用拉桿或直接輸入，總刑罰視覺條即時顯示。量刑理由勾選可多選，揀感化令要勾條件，量刑判詞可微調。揀完刑罰，再定賠償轉介同制度改善建議，宣判確認先正式宣判；確認前可返回修改。",
   opts:[{label:"確認刑罰組成",got:0,part:"sentence",act:"sentenceUI:submit",plain:true}]}}
 function c3SentenceToggle(id){
  if(!C3||!C3_SENTENCE_SPEC[id])return;
@@ -9714,7 +9722,7 @@ function c3SentenceUIHTML(pend){
  var condHTML="";
  if(parts.probation!=null){
   var selConds=c3ProbationConditions();
-  condHTML='<div class="note"><b>感化條件勾選</b><p>揀咗感化令要定明條件：輔導跟進同賠償進度覆核係核心條件，缺核心條件量刑分扣 0.5 分。已勾選：'
+  condHTML='<div class="note"><b>感化條件勾選</b><p>揀咗感化令要定明條件：輔導跟進同轉介跟進覆核係核心條件，缺核心條件量刑分扣 0.5 分。已勾選：'
    +esc(c3ProbationConditionsText())+'。</p></div>'
    +Object.keys(C3_PROBATION_CONDITIONS).map(function(key){
     var cc=C3_PROBATION_CONDITIONS[key],sel=selConds.indexOf(key)>=0;
@@ -9732,67 +9740,69 @@ function c3SentenceUIHTML(pend){
      :"未勾選：至少勾一項先可以確認刑罰組成。")+'</p></div>'+reasonBtns
    +condHTML
    +'<h3 class="sec-title serif">量刑判詞（自動生成，可微調編輯）</h3>'
-   +'<p class="hint">按刑罰組成、理由勾選'+(parts.probation!=null?"、感化條件":"")+'自動生成；可改字眼，但唔可以寫冇判嘅刑罰，寫錯會封鎖確認。</p>'
+   +'<p class="hint">按刑罰組成、理由勾選'+(parts.probation!=null?"、感化條件":"")+'自動生成；可改字眼，但唔可以寫冇判嘅刑罰，或者命令被告個人賠償，寫錯會封鎖確認。</p>'
    +'<textarea class="judgment-edit sent-remarks" id="c3-sentence-remarks" maxlength="1200" oninput="c3SentenceRemarksInput(this)" aria-label="量刑判詞微調編輯">'+esc(remarksDraft)+'</textarea>'
    +'<div id="c3-sentence-remarks-issues">'+c3SentenceRemarksIssuesHTML(remarksDraft)+'</div>'
    +'<div class="continue-row"><button class="btn" onclick="c3ResetSentenceRemarks()">還原自動生成判詞</button></div>'
-   +(canSubmit?dzBtn("c3SentenceSubmit()","確認刑罰組成，下一步定賠償與制度改善",
+   +(canSubmit?dzBtn("c3SentenceSubmit()","確認刑罰組成，下一步定賠償轉介與制度改善",
       "刑罰："+esc(c3SentenceText(parts))+"；理由勾選："+esc(c3SentenceReasonsText())+"。宣判確認前仲可以返回修改。","plain")
      :'<button class="dz-btn plain" disabled>確認刑罰組成<small>'
       +(!ids.length?"請先至少揀一個刑罰組成":!selReasons.length?"請先勾選至少一項量刑理由":"請先改好量刑判詞")
       +'</small></button>'))}
+/* 現實版（Ka 批核）：刑事法庭判刑罰，唔命令老師個人賠償；
+   家屬賠償轉介民事索償／學校責任保險，制度改善另行建議。
+   轉介跟進分照舊 1／0.5／0.5／0，總分結構不變。 */
 function c3CompBeat(){
  var g=c3G();
- return {s:"dec",head:"賠償與制度改善點處理？（分開處理）",
-  sub:"賠償係俾林朗家屬嘅實際支援；制度改善係學校防止再發生。兩樣分開，唔好用錢代替檢討。",
+ return {s:"dec",head:"賠償轉介與制度改善點處理？（分開處理）",
+  sub:"呢度係刑事法庭，判嘅係刑罰；林朗家屬嘅賠償唔係由刑事法庭命令老師個人俾，通常循民事索償或學校責任保險處理，法庭可以轉介同記錄。制度改善係學校防止再發生，另行建議。兩樣分開，唔好用轉介代替檢討。",
   opts:[
-   {label:"命令賠償家屬，並建議學校制度改善：投訴即日入系統、訓導社工同時收到、求助紙條專人跟進",
+   {label:"轉介家屬循民事索償／學校責任保險處理賠償（唔係命令被告個人賠償），並建議學校制度改善：投訴即日入系統、訓導社工同時收到、求助紙條專人跟進",
     got:0,part:"sentence",act:"comp:best"},
-   {label:"只命令賠償家屬，唔作制度改善建議",got:0,part:"sentence",act:"comp:mid"},
-   {label:"只建議制度改善，唔命令賠償",got:0,part:"sentence",act:"comp:reform"},
-   {label:"唔作賠償或制度改善安排",got:0,part:"sentence",act:"comp:none"}]}}
-function c3CompAmount(){return 180000}
+   {label:"只轉介家屬循民事索償／學校責任保險處理賠償，唔作制度改善建議",got:0,part:"sentence",act:"comp:mid"},
+   {label:"只建議學校制度改善，唔轉介家屬民事索償／學校保險",got:0,part:"sentence",act:"comp:reform"},
+   {label:"唔作賠償轉介或制度改善安排",got:0,part:"sentence",act:"comp:none"}]}}
 function c3CompPlanBeat(){
- var amt=c3CompAmount();
- return {s:"dec",head:"賠償分期點安排？",
-  sub:"賠償 "+fmtMoney(amt)+" 元俾林朗家屬作實際支援，制度改善另外處理。一次過定分期？每期金額列明，宣判確認前可返回修改。",
-  opts:[{label:"一次過賠償 "+fmtMoney(amt)+" 元",sub:"家屬最快得到支援。",got:0,part:"sentence",act:"compPlan:once"},
-   {label:"分 6 期賠償（每期約 "+fmtMoney(Math.ceil(amt/6))+" 元）",sub:"半年內完成。",got:0,part:"sentence",act:"compPlan:6"},
-   {label:"分 12 期賠償（每期約 "+fmtMoney(Math.ceil(amt/12))+" 元）",sub:"一年內完成，每期壓力較低。",got:0,part:"sentence",act:"compPlan:12"},
-   {label:"分 24 期賠償（每期約 "+fmtMoney(Math.ceil(amt/24))+" 元）",sub:"兩年先完成，家屬等得耐。",got:0,part:"sentence",act:"compPlan:24"}]}}
+ return {s:"dec",head:"賠償轉介點跟進？",
+  sub:"轉介唔等於判咗賠償金額：賠幾多、邊個負責，由民事程序／學校保險按證據定。法庭轉介做得幾足，影響家屬幾快得到支援；制度改善另外處理。宣判確認前可返回修改。",
+  opts:[{label:"即日書面轉介，並安排專人聯絡家屬，交代民事索償同學校保險途徑",sub:"家屬最快知點行下一步。",got:0,part:"sentence",act:"compPlan:once"},
+   {label:"宣判後書面轉介學校同保險公司跟進",sub:"有書面記錄，但家屬要自己追問進度。",got:0,part:"sentence",act:"compPlan:6"},
+   {label:"只喺判詞記錄家屬可考慮民事索償／學校保險",sub:"有記錄，冇主動轉介，家屬要自己搵途徑。",got:0,part:"sentence",act:"compPlan:12"},
+   {label:"口頭提一句就算，唔作書面轉介",sub:"家屬好易唔知下一步，支援容易落空。",got:0,part:"sentence",act:"compPlan:24"}]}}
 function c3CompPlanText(){
  if(!C3.compPlan)return "";
- var amt=c3CompAmount();
- return C3.compPlan==="once"?"一次過賠償 "+fmtMoney(amt)+" 元"
-  :"分 "+C3.compPlan+" 期賠償 "+fmtMoney(amt)+" 元（每期約 "+fmtMoney(Math.ceil(amt/Number(C3.compPlan)))+" 元）"}
+ return {once:"即日書面轉介＋專人聯絡家屬交代民事／學校保險途徑",
+  "6":"宣判後書面轉介學校同保險公司跟進",
+  "12":"判詞記錄家屬可考慮民事索償／學校保險",
+  "24":"只口頭提及，冇書面轉介"}[C3.compPlan]||""}
 function c3CompPlanScore(){
- if(C3.compPlan==null)return 1; /* 舊存檔未有分期選擇，照舊攞足 */
+ if(C3.compPlan==null)return 1; /* 舊存檔未有轉介跟進選擇，照舊攞足 */
  return {once:1,"6":0.5,"12":0.5,"24":0}[C3.compPlan]||0}
 function c3SentenceConfirmBeat(){
  return {s:"dec",head:"宣判確認",
   sub:"宣判前對照："+(c3MitigationText()||"求情未逐項裁定。")
    +"刑罰："+(C3.pendingSentence||"未揀")
-   +(C3.sentenceParts?"（總刑罰提示："+c3SentenceTotalInfo(C3.sentenceParts).label+"；罰款俾政府，賠償另外計俾家屬）":"")
+   +(C3.sentenceParts?"（總刑罰提示："+c3SentenceTotalInfo(C3.sentenceParts).label+"；罰款俾政府，家屬賠償轉介民事／學校保險）":"")
    +"。量刑理由勾選："+c3SentenceReasonsText()
    +((C3.sentenceParts&&C3.sentenceParts.probation!=null)?"。感化條件勾選："+c3ProbationConditionsText():"")
-   +"。賠償安排："+(C3.compLabel||"未揀")+(c3CompPlanText()?"（"+c3CompPlanText()+"）":"")
+   +"。賠償轉介／制度改善安排："+(C3.compLabel||"未揀")+(c3CompPlanText()?"（"+c3CompPlanText()+"）":"")
    +"。量刑判詞："+(C3.sentenceRemarksDraft!=null?C3.sentenceRemarksDraft:c3SentenceRemarksAuto())
-   +"。確認後正式宣判並計分；唔一致可返回重新考慮量刑同賠償。",
+   +"。確認後正式宣判並計分；唔一致可返回重新考慮量刑同轉介安排。",
   opts:[
-   {label:"確認宣判",sub:"按上面刑罰同賠償安排正式宣判。",got:0,part:"sentence",act:"sentenceConfirm:yes",plain:true},
-   {label:"返回重新考慮量刑／賠償",sub:"未宣判、未計分，可重新揀刑罰同賠償安排。",got:0,part:"sentence",act:"sentenceConfirm:redo"}]}}
+   {label:"確認宣判",sub:"按上面刑罰同轉介安排正式宣判。",got:0,part:"sentence",act:"sentenceConfirm:yes",plain:true},
+   {label:"返回重新考慮量刑／轉介",sub:"未宣判、未計分，可重新揀刑罰同轉介安排。",got:0,part:"sentence",act:"sentenceConfirm:redo"}]}}
 function c3PostBeats(){var g=c3G();
  if(C3.verdict==="guilty"||C3.verdict==="lesser")return [
   {s:"sys",text:(C3.verdict==="lesser"?"較輕罪名失職成立。":"主罪成立。")+"進入求情階段：辯方講述陳淑芬背景。求情只影響量刑，唔影響定罪。"},
   {s:"speech",who:"辯方律師 劉家俊",role:"求情",cls:"def-side",
-   text:"法官閣下，辯方求情理由列點如下：無案底，教書12年第一次犯事；多年教學，學生評價正面；校方施壓同制度冇警報，唔係佢一個人造成；佢已道歉，願意賠償家屬，唔再教書。"},
+   text:"法官閣下，辯方求情理由列點如下：無案底，教書12年第一次犯事；多年教學，學生評價正面；校方施壓同制度冇警報，唔係佢一個人造成；佢已道歉，願意配合家屬民事索償同學校保險調查，唔再教書。"},
   {s:"speech",who:"控方律師 黃敏儀",role:"量刑陳詞",cls:"",
-   text:"法官閣下，控方量刑理由列點如下：學生求助被壓低、紙條冇跟進、後果不可挽回。求情可以考慮，但唔可以蓋過失職嚴重性；賠償同制度改善要分開處理。"},
+   text:"法官閣下，控方量刑理由列點如下：學生求助被壓低、紙條冇跟進、後果不可挽回。求情可以考慮，但唔可以蓋過失職嚴重性；家屬賠償應轉介民事／學校保險，制度改善另行處理，唔好混埋刑罰。"},
   {s:"loghtml",cls:"qa-card qa-summary",tag:"求情要點（辯方提出）",
    text:"<ul class='point-list'><li><b>無案底：</b>36歲，教書12年，第一次犯事。</li>"
    +"<li><b>多年教學：</b>學生同家長評價正面，有紀錄。</li>"
    +"<li><b>校方施壓／制度：</b>校譽氣氛、投訴冇自動警報。</li>"
-   +"<li><b>悔意賠償：</b>已道歉，願意賠償家屬，唔再教書。</li>"
+   +"<li><b>悔意配合：</b>已道歉，願意配合民事索償同學校保險調查，唔再教書。</li>"
    +"<li><b>加重因素（控方指出）：</b>具體求助被壓低、後果嚴重、家屬受創。</li></ul>"},
   {s:"dec",head:"求情逐項裁定（1／4）：無案底",sub:"逐項決定採納定不採納，量刑時會列明對照。求情只影響量刑，唔推翻定罪。",
    opts:[{label:"採納：無案底，首次犯事",got:1,part:"sentence",act:"mitigation:record:accept",attr:{compassion:1}},
@@ -9803,9 +9813,9 @@ function c3PostBeats(){var g=c3G();
   {s:"dec",head:"求情逐項裁定（3／4）：校方施壓／制度不足",sub:g?"校長承認講過唔好影響校譽，制度冇自動警報。":"校方否認施壓，制度靠班主任主動跟進。",
    opts:[{label:"採納：校方氣氛同制度不足屬背景因素（唔免除個人責任）",got:g?1:0.5,part:"sentence",act:"mitigation:pressure:accept",attr:{compassion:1,prudence:1}},
          {label:"不採納：班主任責任唔可以推俾制度",got:g?0:1,part:"sentence",act:"mitigation:pressure:reject",attr:{prudence:1}}]},
-  {s:"dec",head:"求情逐項裁定（4／4）：悔意與賠償意願",sub:"已道歉，願意賠償家屬，唔再教書。",
-   opts:[{label:"採納：悔意、道歉同賠償意願",got:1,part:"sentence",act:"mitigation:remorse:accept",attr:{compassion:1,prudence:1}},
-         {label:"不採納：賠償係應有之義，唔額外減刑",got:0.5,part:"sentence",act:"mitigation:remorse:reject"}]},
+  {s:"dec",head:"求情逐項裁定（4／4）：悔意與配合意願",sub:"已道歉，願意配合家屬民事索償同學校保險調查，唔再教書。",
+   opts:[{label:"採納：悔意、道歉同配合民事／保險調查意願",got:1,part:"sentence",act:"mitigation:remorse:accept",attr:{compassion:1,prudence:1}},
+         {label:"不採納：道歉同配合係應有之義，唔額外減刑",got:0.5,part:"sentence",act:"mitigation:remorse:reject"}]},
   {s:"dec",head:"求情因素點衡量？",sub:"求情影響量刑輕重，唔可以推翻定罪；加重因素亦要一併考慮。",
    opts:[
     {label:"接納求情但有限度：無案底、悔意同制度因素減輕少少，求助被壓低仍然嚴重",got:1,part:"sentence",attr:{compassion:1,prudence:1},
@@ -9819,15 +9829,15 @@ function c3PostBeats(){var g=c3G();
  return [
   {s:"sys",text:"罪名不成立，陳淑芬當庭釋放。法庭要處理善後：家屬支援同學校制度檢討。"},
   {s:"dec",head:"善後安排點處理？",
-   sub:"林朗家屬需要支援；學校投訴同求助跟進制度要檢討；趙子軒等學生已轉介少年法庭同紀律處理。",
+   sub:"林朗家屬需要支援，賠償可循民事索償／學校保險處理（判無罪唔等於家屬冇民事途徑），法庭可以轉介；學校投訴同求助跟進制度要檢討；趙子軒等學生已轉介少年法庭同紀律處理。",
    opts:[
-    {label:"建議學校公開檢討報告、投訴即日入系統同專人跟進求助，並轉介家屬支援服務",
+    {label:"建議學校公開檢討報告、投訴即日入系統同專人跟進求助，並轉介家屬支援服務同民事索償／學校保險途徑",
      got:15,part:"sentence",attr:{prudence:2,compassion:1},
-     fb:"完整善後：制度改善防止再發生，家屬有支援，唔用定罪代替檢討。"},
-    {label:"只建議學校內部檢討，唔公開、唔轉介家屬支援",got:8,part:"sentence",
-     fb:"方向正確，但唔公開檢討同冇家屬支援，善後唔完整。"},
+     fb:"完整善後：制度改善防止再發生，家屬有支援同賠償途徑，唔用定罪代替檢討。"},
+    {label:"只建議學校內部檢討，唔公開、唔轉介家屬支援／民事保險途徑",got:8,part:"sentence",
+     fb:"方向正確，但唔公開檢討同冇家屬支援同賠償途徑，善後唔完整。"},
     {label:"唔作任何安排，案件完結就算",got:0,part:"sentence",attr:{compassion:-2},
-     fb:"悲劇之後制度唔檢討、家屬冇支援，法庭唔應該撒手唔理。"}]}]}
+     fb:"悲劇之後制度唔檢討、家屬冇支援同賠償途徑，法庭唔應該撒手唔理。"}]}]}
 function c3AppealBeats(){
  var grounds=[],serious=false;
  if(C3.flags.mediaFull){grounds.push({text:"法庭全份接納輿論／洩露節錄證明失職，標題同未呈堂材料唔係證據",serious:true});serious=true}
@@ -10165,19 +10175,19 @@ function c3Choose(i){
     c3Sys("正式宣判：陳淑芬判處"+C3.sentence+"。"+(c3MitigationText()||"")
      +"量刑理由勾選："+c3SentenceReasonsText()+"。"
      +((C3.sentenceParts&&C3.sentenceParts.probation!=null)?"感化條件勾選："+c3ProbationConditionsText()+"。":"")
-     +"賠償安排："+(C3.compLabel||"未作安排")+(c3CompPlanText()?"（"+c3CompPlanText()+"）":"")+"。"
+     +"賠償轉介／制度改善安排："+(C3.compLabel||"未作安排")+(c3CompPlanText()?"（"+c3CompPlanText()+"）":"")+"。"
      +"量刑判詞："+C3.sentenceRemarks);
     c3Fb(sScore>=6?"量刑合比例：求情採納 "+acc+"／4 項，刑罰同求情裁定一致，失職嚴重性亦有反映。"
       :sScore>=3?"量刑偏離合比例範圍：求情採納 "+acc+"／4 項，刑罰同求情裁定／案情嚴重性未完全對應。"
        :"量刑過輕或過重：求助被壓低、後果嚴重，刑罰要反映嚴重性，同時對照求情裁定。"
        +(C3.flags.sentenceExcessive?"混合刑罰兩樣都揀得咁重，總量明顯過重，上訴會提出。":""));
-    c3Fb(C3.pendingComp==="best"?"賠償家屬同制度改善分開處理，先係完整善後。"
-      +(C3.compPlan==="24"?"但分 24 期拖兩年，家屬等得太耐，分期分扣晒。"
-        :C3.compPlan&&C3.compPlan!=="once"?"分期完成時間同每期壓力要平衡，分期分攞一半。"
-        :C3.compPlan==="once"?"一次過賠償，家屬最快得到支援，分期分攞足。":"")
-      :C3.pendingComp==="mid"?"家屬得到賠償，但制度唔改善，唔完整。"
-      :C3.pendingComp==="reform"?"制度改善重要，但家屬冇實際支援，唔完整。"
-      :"家屬冇支援、制度唔檢討，法庭應該一併處理。");
+    c3Fb(C3.pendingComp==="best"?"賠償轉介同制度改善分開處理，先係完整善後：刑事判刑，賠償循民事／學校保險，唔係老師個人賠償。"
+      +(C3.compPlan==="24"?"但只口頭提一句、冇書面轉介，家屬好易唔知下一步，轉介分扣晒。"
+        :C3.compPlan&&C3.compPlan!=="once"?"轉介有記錄但唔夠主動，家屬要自己追，轉介分攞一半。"
+        :C3.compPlan==="once"?"即日書面轉介加專人聯絡，家屬最快知賠償途徑，轉介分攞足。":"")
+      :C3.pendingComp==="mid"?"家屬有賠償轉介途徑，但制度唔改善，唔完整。"
+      :C3.pendingComp==="reform"?"制度改善重要，但家屬冇賠償轉介途徑，唔完整。"
+      :"家屬冇賠償轉介、制度唔檢討，法庭應該一併處理。");
     C3.queue.push({s:"appealmark"});
    }
   }
@@ -10592,13 +10602,13 @@ function c3JudgmentPara(){
    .map(function(id){return c3Exhibit(id).code})).join("、")||"已呈堂證據";
  if(C3.verdict==="guilty")
   return "本庭按已呈堂證據（"+admitted+"）判斷：被告陳淑芬作為班主任有照顧責任；家長投訴同求助紙條令佢知悉風險；佢冇按指引記錄、轉介同回覆，壓低處理，失去介入機會，三要素齊備，排除合理疑點。輿論同遺書感受不作定罪依據。"+reason+"裁定疏忽導致他人死亡罪名成立"
-   +(C3.sentence?"，判處"+C3.sentence:"")+"，賠償家屬同制度改善分開處理。";
+   +(C3.sentence?"，判處"+C3.sentence:"")+"。家屬賠償轉介循民事索償／學校責任保險處理，唔係命令被告個人賠償；制度改善另行建議學校跟進。";
  if(C3.verdict==="lesser")
   return "本庭按已呈堂證據（"+admitted+"）判斷：被告陳淑芬處理投訴同求助有失職，未完全按指引跟進；惟主罪三要素未全部排除合理疑點。輿論同遺書感受不作定罪依據。"+reason+"裁定較輕罪名失職成立"
-   +(C3.sentence?"，判處"+C3.sentence:"")+"，賠償家屬同制度改善分開處理。";
- return "本庭按已呈堂證據（"+admitted+"）判斷：控方證據未排除合理疑點證明被告陳淑芬知悉具體風險或冇合理處理；投訴內容、紙條去向、日誌同社工轉介紀錄須一併衡量，事後偏差唔可以代替當時標準。輿論同遺書感受不作定罪依據。"+reason+"裁定罪名不成立，被告當庭釋放，學校制度檢討同家屬支援另行跟進。"}
+   +(C3.sentence?"，判處"+C3.sentence:"")+"。家屬賠償轉介循民事索償／學校責任保險處理，唔係命令被告個人賠償；制度改善另行建議學校跟進。";
+ return "本庭按已呈堂證據（"+admitted+"）判斷：控方證據未排除合理疑點證明被告陳淑芬知悉具體風險或冇合理處理；投訴內容、紙條去向、日誌同社工轉介紀錄須一併衡量，事後偏差唔可以代替當時標準。輿論同遺書感受不作定罪依據。"+reason+"裁定罪名不成立，被告當庭釋放；家屬賠償可循民事索償／學校保險另行處理，學校制度檢討同家屬支援另行跟進。"}
 function c3MitigationText(){
- var names={record:"無案底",service:"多年教學紀錄",pressure:"校方施壓／制度不足",remorse:"悔意與賠償意願"};
+ var names={record:"無案底",service:"多年教學紀錄",pressure:"校方施壓／制度不足",remorse:"悔意與配合意願"};
  var keys=Object.keys(names).filter(function(k){return C3.mitigationRulings&&C3.mitigationRulings[k]});
  if(!keys.length)return "";
  return "求情逐項裁定："+keys.map(function(k){
@@ -10618,7 +10628,7 @@ function c3JournalText(){
   "裁決："+verdictText+" · 評級 "+r.grade+"（"+r.total+" 分）"+(r.easyPerfect?" · 入門滿分（原始 100／100）":"")+" · 裁決已寫入生死冊",
   "量刑："+(C3.sentence?C3.sentence+"（理由勾選："+c3SentenceReasonsText()+"）"
    +((C3.sentenceParts&&C3.sentenceParts.probation!=null)?"，感化條件："+c3ProbationConditionsText():"")
-   +(c3CompPlanText()?"，賠償分期："+c3CompPlanText():"")
+   +(c3CompPlanText()?"，賠償轉介跟進："+c3CompPlanText():"")
    :"無量刑（判無罪，處理善後同制度檢討）"),
   "信心："+(C3.confidence?confMap[C3.confidence]:"未作選擇")+" · 法官提問 "+(C3.judgeQCount||0)+" 條 · 重召 "+Object.keys(C3.recalled||{}).length+" 位證人"+(C3.adjourned?" · 曾休庭休息":""),
   "證物：已裁定 "+C3_EX_ORDER.filter(function(id){return C3.ex[id]!=="pending"}).length+"／"+C3_EX_ORDER.length+" 件（拒絕／有限度逐件講明理由）",
@@ -10777,12 +10787,12 @@ function c3ResultHTML(){
      :(C3.appealSerious?"拒絕上訴許可，但有實質錯誤，上訴庭好可能推翻原判。":"拒絕上訴許可，維持原判。"))+'</li>'
   +'<li><b>裁決理由</b>：'+esc(C3.verdictReason||"未作選擇")+'（理由分 '+(C3.reasoningScore||0)+'／7，依據證物勾選 '+(C3.evidenceTickScore==null?"—":fmtScore(C3.evidenceTickScore))+'／1，裁決正確分另計）</li>'
   +'<li><b>異議裁定</b>：正確 '+(C3.objRight||0)+'／'+(C3.objTotal||0)+' 處'+((C3.lawyerWarned&&(C3.lawyerWarned.pros||C3.lawyerWarned.def))?'；曾警告律師（'+[C3.lawyerWarned.pros?"控方黃敏儀":null,C3.lawyerWarned.def?"辯方劉家俊":null].filter(Boolean).join("、")+'，警告記錄在案）':"")+'；證物拒絕／有限度裁定已逐件講明理由。</li>'
-  +(c3MitigationText()?'<li><b>求情逐項裁定</b>：'+esc(c3MitigationText())+'宣判前經確認，刑罰同賠償安排一致先正式宣判。</li>':"")
-  +'<li><b>'+(C3.verdict!=="innocent"?"量刑與賠償":"善後安排")+'</b>：'+(C3.sentence?esc(C3.sentence)+"。量刑理由勾選："+esc(c3SentenceReasonsText())+"。"
+  +(c3MitigationText()?'<li><b>求情逐項裁定</b>：'+esc(c3MitigationText())+'宣判前經確認，刑罰同轉介安排一致先正式宣判。</li>':"")
+  +'<li><b>'+(C3.verdict!=="innocent"?"量刑與賠償轉介":"善後安排")+'</b>：'+(C3.sentence?esc(C3.sentence)+"。量刑理由勾選："+esc(c3SentenceReasonsText())+"。"
    +((C3.sentenceParts&&C3.sentenceParts.probation!=null)?"感化條件勾選："+esc(c3ProbationConditionsText())+"。":"")
-   +(c3CompPlanText()?"賠償分期："+esc(c3CompPlanText())+"。":"")
+   +(c3CompPlanText()?"賠償轉介跟進："+esc(c3CompPlanText())+"。":"")
    +(C3.sentenceRemarks?"量刑判詞："+esc(C3.sentenceRemarks):"")
-   :"判無罪不入求情量刑，學校制度檢討同家屬支援另行跟進。")+'</li>'
+   :"判無罪不入求情量刑；家屬賠償可循民事索償／學校保險另行處理，學校制度檢討同家屬支援另行跟進。")+'</li>'
   +'<li><b>本案最高分</b> <span class="pts">'+(r.isBest?r.total:(r.prev!=null?r.prev:r.total))+' 分</span>：每案只取最高分一次，重玩唔累積。'+(r.isBest?(r.prev==null?"本局係案件三第一個最高分紀錄，法官屬性、公眾信任同已審結宗數按本局計入。":"本局超越舊最高分 "+r.prev+" 分，成為案件三新最高分；屬性同信任按本局取代舊紀錄。"):"本局未超越案件三最高分，生涯數值維持最高分嗰局。")+'</li>'
   +'<li><b>補充紀錄</b>：法官提問 '+(C3.judgeQCount||0)+' 條 · 重召 '+Object.keys(C3.recalled||{}).length+' 位證人'
   +(C3.adjourned?' · 曾休庭休息':'')
@@ -10835,7 +10845,7 @@ function c3StageLabel(){
   if(h.indexOf("裁決")>=0)return "裁決";
   if(h.indexOf("求情")>=0)return "求情";
   if(h.indexOf("量刑")>=0)return "量刑";
-  if(h.indexOf("賠償")>=0||h.indexOf("善後")>=0)return "賠償／善後";
+  if(h.indexOf("賠償")>=0||h.indexOf("善後")>=0)return "賠償轉介／善後";
   if(h.indexOf("上訴")>=0)return "上訴聆訊";
  }
  /* 流程牌同案件一咁寫明當前程序，唔淨係「審訊」：
@@ -10919,7 +10929,7 @@ function c3MenuAction(a){
   '<div class="help-sec"><h3>《生死冊 - 模擬法官》</h3><p>你係臨海市法院法官，聽證供、裁定證物、匿名證人、媒體洩露同校長施壓，查清三要素再裁決。人物圖、身份色、頂欄名牌、決定區、分頁同結果頁同案件一同一套介面。開庭生死冊翻頁動畫約六秒、每次開新案自動播，案件元素（求助紙條、投訴紀錄、班群訊息、閉路電視、輿論標題）會逐一出現，最後案件名寫入冊，可點「跳過動畫」即時開庭，亦可喺主頁「…」選單關閉；生死冊法槌聲亦可喺同一選單開關。重玩玩家可喺「…」選單開快速模式。</p></div>'+
   '<div class="help-sec"><h3>三步上手</h3><ol><li><b>聽證供</b>：每個人有固定身份色同人物圖，頂欄名牌、對話標籤、案情簡介同問答回顧用同一隻色；證人首次出庭有身份牌，頂欄證人列有「傳召原因」「冷靜度」兩粒掣。</li><li><b>作裁定</b>：所有選擇都在金色決定區，編號按鈕一按即定，亦可用鍵盤數字鍵 1–9。</li><li><b>查三要素後裁決</b>：照顧責任、知／應知風險、冇合理處理且與死亡有關，欠一主罪不成立；有失職可判較輕罪名；同情同輿論唔係證據。</li></ol></div>'+
   '<div class="help-sec"><h3>傳召、提問、疲勞、重召、休庭</h3><ul><li>控方證人次序由你揀，辯方證人（專家、副校長、隔籬班班主任）次序亦由你揀，被告最後作供。每位證人經主問、盤問、覆問，再到法官提問，可逐條追問。匿名證人屏風後作供，媒體洩露同校長施壓會中途出現，由你裁定。</li><li>證人疲勞只計法官提問／重召提問：首兩條答案完整，第三條起答案變簡短、冷靜度下降；休庭安撫／休息可回復。</li><li>結案陳詞之前可逐位重召核心證人對質、批准休庭休息，或直接結案陳詞。已拒絕證物唔可以靠休庭取回內容。</li></ul></div>'+
-  '<div class="help-sec"><h3>證物、求情、上訴、判詞日誌</h3><ul><li>證物逐件呈交：律師講明原因、對方回應，你未睇內容先裁定；拒絕／有限度要再揀裁定理由。裁定前只顯示封面，接納後先顯示證物圖片同內容，有限度接納遮蔽細節，拒絕永遠唔顯示。律師異議由你裁定；無理異議／提問不當累計兩次可警告律師。法官筆記可搜尋，證物頁可對照兩件已接納證物。</li><li>判有罪或較輕罪名先入求情：逐項裁定、量刑、賠償同制度改善分開處理、宣判確認。刑罰可以混合，總刑罰提示即時顯示；量刑理由勾選可多選，感化條件要勾選，量刑判詞可微調。判無罪處理善後同制度檢討。裁決後揀裁決理由，再勾選依據證物。完案結局收入結局圖鑑，未解鎖封存唔劇透。</li><li>上訴先逐項裁定每項理由，再揀整體處理：推翻原判、發還重審、維持原判。完案有判詞段落同法官日誌，可複製／下載文字或 PNG。</li></ul></div>')}}
+  '<div class="help-sec"><h3>證物、求情、上訴、判詞日誌</h3><ul><li>證物逐件呈交：律師講明原因、對方回應，你未睇內容先裁定；拒絕／有限度要再揀裁定理由。裁定前只顯示封面，接納後先顯示證物圖片同內容，有限度接納遮蔽細節，拒絕永遠唔顯示。律師異議由你裁定；無理異議／提問不當累計兩次可警告律師。法官筆記可搜尋，證物頁可對照兩件已接納證物。</li><li>判有罪或較輕罪名先入求情：逐項裁定、量刑、賠償轉介（民事索償／學校保險，唔係命令被告個人賠償）同制度改善建議分開處理、宣判確認。刑罰可以混合，總刑罰提示即時顯示；量刑理由勾選可多選，感化條件要勾選，量刑判詞可微調。判無罪處理善後同制度檢討。裁決後揀裁決理由，再勾選依據證物。完案結局收入結局圖鑑，未解鎖封存唔劇透。</li><li>上訴先逐項裁定每項理由，再揀整體處理：推翻原判、發還重審、維持原判。完案有判詞段落同法官日誌，可複製／下載文字或 PNG。</li></ul></div>')}}
 function c3DecisionHTML(){
  var pend=c3Pending(),hint=c3HintHTML(pend);
  if(pend&&pend.s==="pick"){
@@ -11022,12 +11032,16 @@ function renderC3(){
   +(C3.tab==="trial"?body:'<div class="full-col">'+body+'<p class="hint">返回「審訊」分頁繼續聆訊。</p></div>')
   +'</div>'+sealOverlayHTML();
  /* 捲動同案件一：揀完選項捲去第一段新增對話頂部，唔跳過新證供；
-    切換分頁／開選單唔亂捲。 */
+    冇新增對話（例如揀完即刻出下一個決定）停返揀之前嘅位置，
+    唔好跳去最底決策區；切換分頁／開選單唔亂捲。 */
  if(C3.tab==="trial"&&C3._scroll==="new"){
   var seen=C3._seen||0,firstNew=null;
-  if(C3.log.length>seen&&seen>0)firstNew=app.querySelector('[data-log="'+seen+'"]');
-  var target=firstNew||document.getElementById("decision")||document.getElementById("latest");
-  if(target)setTimeout(function(){scrollUnderHeader(target)},30);
+  if(C3.log.length>seen&&seen>0){
+   var cards3=app.querySelectorAll("[data-log]");
+   for(var ci3=0;ci3<cards3.length;ci3++){
+    if(parseInt(cards3[ci3].getAttribute("data-log"),10)>=seen){firstNew=cards3[ci3];break}}}
+  if(firstNew)setTimeout(function(){scrollUnderHeader(firstNew)},30);
+  else window.scrollTo(0,__keepY);
  }
  C3._seen=C3.log.length;C3._scroll=null}
 function c3ShowWit(focus,witId){
@@ -11102,7 +11116,35 @@ function askStart3(){
  +"@media (prefers-reduced-motion:reduce){.epi *{animation:none!important}.epi-line{opacity:1}}";
  document.head.appendChild(st);
  var __render2=render;
- render=function(scroll){if(C3){renderC3();try{paragraphize()}catch(e){}}else if(C2){renderC2();try{paragraphize()}catch(e){}}else __render2(scroll)};
+ /* 捲動停原位（Ka 2026-12-27：好多選項揀完跳去最底）：
+    成版 innerHTML 重繪會令瀏覽器捲動錨點失效，勾選類選項
+    （依據證物、量刑組成／理由／感化條件、上訴逐項、求情逐項等）
+    揀完跳去最底。冇捲動意圖、又係同一個畫面／分頁嘅重繪，
+    渲染後還原揀之前嘅位置；版面遲到先定型再跳落去嘅，
+    下一幀同 80ms 後再拉返（只拉「跳得低過原位」嘅，
+    唔會推翻呼叫方之後自己 scrollTo(0,0) 嘅意圖）。
+    有新增對話嘅推進照舊捲去第一段新增對話頂部。 */
+ var __lastCtx=null;
+ function __ctxKey(){
+  return C3?"c3:"+C3.stage+":"+C3.tab
+   :C2?"c2:"+C2.stage+":"+C2.tab
+   :S?"s:"+S.screen+":"+S.tab:"home"}
+ render=function(scroll){
+  var intent=!!scroll||(C3&&C3._scroll==="new")||(C2&&C2._scroll==="new");
+  var y=window.scrollY||0,keep=!intent&&__ctxKey()===__lastCtx;
+  __keepY=y;
+  if(keep&&document.activeElement&&document.activeElement.tagName==="BUTTON")
+   document.activeElement.blur();
+  if(C3){renderC3();try{paragraphize()}catch(e){}}
+  else if(C2){renderC2();try{paragraphize()}catch(e){}}
+  else __render2(scroll);
+  __lastCtx=__ctxKey();
+  if(keep){
+   window.scrollTo(0,y);
+   var fix=function(){if((window.scrollY||0)>y+4)window.scrollTo(0,y)};
+   if(window.requestAnimationFrame)requestAnimationFrame(fix);
+   setTimeout(fix,80);
+  }};
 })();
 
 loadMeta();
