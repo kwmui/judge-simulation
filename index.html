@@ -584,6 +584,16 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradi
 .cb-title{display:block;white-space:nowrap;font-family:"LXGW WenKai TC","Noto Serif TC",serif;font-weight:700;font-size:clamp(8px,7.2cqw,20px);letter-spacing:0;line-height:1.3;color:#241708}
 .case-book-btn.case2 .cb-title{letter-spacing:.3em;padding-left:.3em}
 .cb-def{display:block;margin-top:6%;padding-top:6%;padding-left:.1em;border-top:1px solid rgba(138,106,53,.55);white-space:nowrap;font-family:"LXGW WenKai TC","Noto Serif TC",serif;font-weight:700;font-size:clamp(9px,7.4cqw,17px);letter-spacing:.1em;line-height:1.35;color:#5d4310}
+/* 書面合併標示（Ka 2026-12-27）：複雜度圓點＋難度星星合併放喺書面橫牌，
+   簡介頁保留分開說明。星星跟返每案已揀難度。 */
+.cb-merged{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;margin-top:7%;padding-top:6%;border-top:1px solid rgba(138,106,53,.55);white-space:nowrap;font-family:"Noto Sans TC",sans-serif;font-weight:900;font-size:clamp(7px,5.6cqw,12px);letter-spacing:.02em;line-height:1.45;color:#5d4310}
+.cb-merged .cb-sep{display:none}
+.cb-merged .cb-dots{letter-spacing:.08em}
+.cb-merged.cx-simple .cb-dots{color:#1d7a52}
+.cb-merged.cx-mid .cb-dots{color:#9a6b14}
+.cb-merged.cx-hard .cb-dots{color:#b3261e}
+.cb-merged .cb-sep{color:rgba(93,67,16,.55);font-weight:400}
+.cb-merged .cb-stars{color:#9a6b14;letter-spacing:.06em}
 /* 案件新頁：點書之後成頁顯示簡介、難度同開庭，頂部返回案件書架 */
 .case-page{animation:rise .3s ease}
 .case-page .case-card{margin-top:0!important}
@@ -2744,7 +2754,7 @@ function showBookshelf(){
     +'<span class="spine-title">'+c.title+'</span><span class="spine-sub">'+c.sub+'</span><span class="spine-grade">'+esc(rec.grade)+'</span></button>'}).join("");
   return '<div class="shelf-layer '+cls+'">'+books+'</div>'}
  openSheet(sheetHead("生死冊書架（已解鎖 "+endingsCount()+"／12 冊）")
-  +'<p class="hint">三案各四個結局（真相有罪／無罪 × 判有罪／無罪），每個結局一冊放上書架。點已解鎖書脊睇判後人生；未解鎖嘅封存喺生死冊入面，唔會劇透。案件三判後人生暫以文字呈現，新圖待批准後加入。</p>'
+  +'<p class="hint">三案各四個結局（真相有罪／無罪 × 判有罪／無罪），每個結局一冊放上書架。點已解鎖書脊睇判後人生；未解鎖嘅封存喺生死冊入面，唔會劇透。案件三四個判後人生都有圖連文字。</p>'
   +'<div class="bookshelf" role="group" aria-label="生死冊書架，已解鎖 '+endingsCount()+'／12 冊">'
   +layer("case1","top","案件一《深夜便利店的收銀機》")
   +layer("case2","mid","案件二《網紅假慈善》")
@@ -2761,9 +2771,6 @@ function showGallery(){
     var key=endingKey(c[0],c[1]),rec=st[caseId][key],label=endingLabel(c[0],c[1]);
     if(!rec)return '<div class="ending-card"><div class="ending-locked">生死冊封存<br>未解鎖</div>'
      +'<p style="margin:8px 0 0"><b>'+label+'</b><br><span class="hint">打出呢個真相×裁決組合，先會解鎖判後人生。</span></p></div>';
-    if(caseId==="case3")return '<div class="ending-card"><div class="ending-locked">判後人生（文字版）<br>新圖待批准</div>'
-     +'<p style="margin:8px 0"><b>'+label+'</b><br><span class="hint">最佳紀錄：評級 '+esc(rec.grade)+'（'+rec.overall+' 分）· '+esc(rec.date)+'</span></p>'
-     +'<button type="button" class="btn" onclick="showEnding(\''+caseId+'\',\''+c[0]+'\',\''+c[1]+'\')">睇判後人生</button></div>';
     return '<div class="ending-card"><img src="assets/epilogue/'+caseId+'-'+key+'.webp" alt="判後人生圖（'+label+'）" loading="lazy">'
      +'<p style="margin:8px 0"><b>'+label+'</b><br><span class="hint">最佳紀錄：評級 '+esc(rec.grade)+'（'+rec.overall+' 分）· '+esc(rec.date)+'</span></p>'
      +'<button type="button" class="btn" onclick="showEnding(\''+caseId+'\',\''+c[0]+'\',\''+c[1]+'\')">睇判後人生</button></div>'}).join("")
@@ -5219,17 +5226,25 @@ function renderHome(){
     書脊喺左、右邊少少書頁邊；案名橫向置中靠上、下面加被告名；
     點按一冊開新一頁先有簡介同難度。
     法官名牌、繼續審訊、難度建議、上局回顧、信心同生涯照舊，唔郁。 */
+ /* 書面合併標示：複雜度圓點＋難度星星（跟每案已揀難度）放喺書面橫牌；
+    簡介頁保留複雜度同難度分開說明。 */
+ var starOf=function(k){return {easy:"★",normal:"★★",expert:"★★★"}[k]||"★"};
+ var starNOf=function(k){return {easy:1,normal:2,expert:3}[k]||1};
+ var d1=ui.diff||"easy",d2=c2DiffSel(),d3=c3DiffSel();
  var shelf='<div class="case-shelf-head"><h2 class="serif">揀案件</h2><p>點按一冊書，開新頁睇簡介同揀難度</p></div>'
   +'<div class="case-books" role="group" aria-label="案件古書">'
-  +'<div class="case-book-wrap"><span class="cb-cat" aria-hidden="true"><span class="cb-cat-name">案件一 · 盜竊案</span><span class="cb-complex cx-simple">複雜度 簡單 ●○○</span></span>'
-  +'<button type="button" class="case-book-btn case1" onclick="selectHomeCase(1)" aria-label="案件一，盜竊案，案件複雜度簡單，《深夜便利店的收銀機》，被告陳志明，點按開新頁睇案件簡介同揀難度">'
-  +'<span class="cb-plaque" aria-hidden="true"><span class="cb-title">深夜便利店的收銀機</span><span class="cb-def">被告：陳志明</span></span></button></div>'
-  +'<div class="case-book-wrap"><span class="cb-cat" aria-hidden="true"><span class="cb-cat-name">案件二 · 詐騙案</span><span class="cb-complex cx-mid">複雜度 中等 ●●○</span></span>'
-  +'<button type="button" class="case-book-btn case2" onclick="selectHomeCase(2)" aria-label="案件二，詐騙案，案件複雜度中等，《網紅假慈善》，被告林小晴，點按開新頁睇案件簡介同揀難度">'
-  +'<span class="cb-plaque" aria-hidden="true"><span class="cb-title">網紅假慈善</span><span class="cb-def">被告：林小晴</span></span></button></div>'
-  +'<div class="case-book-wrap"><span class="cb-cat" aria-hidden="true"><span class="cb-cat-name">案件三 · 過失案</span><span class="cb-complex cx-hard">複雜度 複雜 ●●●</span></span>'
-  +'<button type="button" class="case-book-btn case3" onclick="selectHomeCase(3)" aria-label="案件三，過失案，案件複雜度複雜，《消失的求助紙條》，被告陳淑芬，點按開新頁睇案件簡介同揀難度">'
-  +'<span class="cb-plaque" aria-hidden="true"><span class="cb-title">消失的求助紙條</span><span class="cb-def">被告：陳淑芬</span></span></button></div>'
+  +'<div class="case-book-wrap"><span class="cb-cat" aria-hidden="true"><span class="cb-cat-name">案件一 · 盜竊案</span></span>'
+  +'<button type="button" class="case-book-btn case1" onclick="selectHomeCase(1)" aria-label="案件一，盜竊案，案件複雜度簡單，難度'+starNOf(d1)+'星（'+DIFFS[d1].name+'），《深夜便利店的收銀機》，被告陳志明，點按開新頁睇案件簡介同揀難度">'
+  +'<span class="cb-plaque" aria-hidden="true"><span class="cb-title">深夜便利店的收銀機</span><span class="cb-def">被告：陳志明</span>'
+  +'<span class="cb-merged cx-simple"><span>複雜度 <span class="cb-dots">●○○</span></span><span class="cb-sep">·</span><span>難度 <span class="cb-stars">'+starOf(d1)+'</span></span></span></span></button></div>'
+  +'<div class="case-book-wrap"><span class="cb-cat" aria-hidden="true"><span class="cb-cat-name">案件二 · 詐騙案</span></span>'
+  +'<button type="button" class="case-book-btn case2" onclick="selectHomeCase(2)" aria-label="案件二，詐騙案，案件複雜度中等，難度'+starNOf(d2)+'星（'+DIFFS[d2].name+'），《網紅假慈善》，被告林小晴，點按開新頁睇案件簡介同揀難度">'
+  +'<span class="cb-plaque" aria-hidden="true"><span class="cb-title">網紅假慈善</span><span class="cb-def">被告：林小晴</span>'
+  +'<span class="cb-merged cx-mid"><span>複雜度 <span class="cb-dots">●●○</span></span><span class="cb-sep">·</span><span>難度 <span class="cb-stars">'+starOf(d2)+'</span></span></span></span></button></div>'
+  +'<div class="case-book-wrap"><span class="cb-cat" aria-hidden="true"><span class="cb-cat-name">案件三 · 過失案</span></span>'
+  +'<button type="button" class="case-book-btn case3" onclick="selectHomeCase(3)" aria-label="案件三，過失案，案件複雜度複雜，難度'+starNOf(d3)+'星（'+DIFFS[d3].name+'），《消失的求助紙條》，被告陳淑芬，點按開新頁睇案件簡介同揀難度">'
+  +'<span class="cb-plaque" aria-hidden="true"><span class="cb-title">消失的求助紙條</span><span class="cb-def">被告：陳淑芬</span>'
+  +'<span class="cb-merged cx-hard"><span>複雜度 <span class="cb-dots">●●●</span></span><span class="cb-sep">·</span><span>難度 <span class="cb-stars">'+starOf(d3)+'</span></span></span></span></button></div>'
   +'<span class="shelf-plate" aria-hidden="true">案卷</span>'
   +'</div>';
  var case1Card='<div class="case-card"><div class="no">案件一 · 入門版</div><h2 class="serif">深夜便利店的收銀機 <span class="charge" title="盜竊系列">盜竊罪</span></h2>'
@@ -7835,12 +7850,17 @@ function epilogueHTML(caseId,truth,verdict){
  /* 已批統一風格判後人生圖：八張完整 16:9 顯示，唔裁切、唔疊字遮圖，
     左上唔加字；標題列喺圖上方。第一案有罪誤判無罪（第3張）文字四行，
     講愈行愈錯；圖內文字同下面無障礙說明一致。 */
+ /* 案件三：Ka 2026-12-27 批一（無罪判啱）、二（有罪判啱），
+    其後批三新圖（無罪誤判有罪）、四新圖（有罪誤判無罪）；
+    四個判後人生全部圖連文字描述。 */
  if(caseId==="case3"){
+  var epiLines='<div class="epi-lines">'+lines.map(function(l,i){
+      return '<p class="epi-line" style="animation-delay:'+(i*0.55)+'s">'+esc(l)+'</p>'}).join("")+'</div>';
+  var img3="assets/epilogue/case3-"+truth+"-"+(vg?"guilty":"not")+".webp";
   return '<figure class="epi play'+(tg===vg?"":" wrong")+'" aria-label="判後人生（'+label+'）">'
    +'<figcaption class="epi-head"><h3 class="serif">判後人生 <span class="epi-label">'+label+'</span></h3></figcaption>'
-   +'<div class="epi-lines">'+lines.map(function(l,i){
-      return '<p class="epi-line" style="animation-delay:'+(i*0.55)+'s">'+esc(l)+'</p>'}).join("")+'</div>'
-   +'<p class="hint" style="padding:0 18px;color:#cbbd97">判後人生圖待批准後加入，暫以文字呈現。</p>'
+   +'<div class="epi-scene"><img src="'+img3+'" alt="'+esc("判後人生圖（"+label+"）："+lines.join(""))+'" loading="lazy"></div>'
+   +epiLines
    +'<button type="button" class="btn epi-replay" onclick="var e=this.closest(\'.epi\');e.classList.remove(\'play\');void e.offsetWidth;e.classList.add(\'play\')">重播一幕</button>'
    +'</figure>'}
  var img="assets/epilogue/"+caseId+"-"+truth+"-"+(vg?"guilty":"not")+".webp";
