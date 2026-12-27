@@ -55,6 +55,15 @@ h1,h2,h3,.serif{font-family:"Noto Serif TC","Songti TC",serif;line-height:1.3}
 .charge{display:inline-block;color:var(--theft);font-size:.92rem;font-weight:900;letter-spacing:.06em;white-space:nowrap;border:1.5px solid var(--theft);border-radius:8px;padding:0 7px;background:color-mix(in srgb,var(--theft) 9%,transparent);line-height:1.5;vertical-align:baseline}
 .tb-charge{flex:none;height:36px;display:inline-flex;align-items:center;padding:0 6px;font-size:.8rem}
 .stars{color:var(--brass);letter-spacing:.12em;font-weight:900}
+/* 案件複雜度（Ka 2026-12-27）：案件本身簡單／中等／複雜，同玩家揀嘅難度星星分開標示，
+   用圓點唔用星，免混淆。書冊上方同案件簡介頁都有。 */
+.case-meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:2px 0 4px}
+.complexity{display:inline-flex;align-items:center;gap:6px;border:1.5px solid;border-radius:999px;padding:1px 10px;font-size:.86rem;font-weight:800;line-height:1.5;white-space:nowrap}
+.complexity .cx-dots{letter-spacing:.14em;font-size:.72rem}
+.cx-simple{color:var(--green);border-color:var(--green);background:color-mix(in srgb,var(--green) 10%,transparent)}
+.cx-mid{color:var(--brass);border-color:var(--brass2);background:color-mix(in srgb,var(--brass2) 14%,transparent)}
+.cx-hard{color:var(--red);border-color:var(--red);background:color-mix(in srgb,var(--red) 10%,transparent)}
+.diff-label{font-weight:800;color:var(--muted);font-size:.9rem;white-space:nowrap}
 .diff-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
 .diff-btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:12px;padding:10px 6px;font-weight:900;line-height:1.35}
 .diff-btn small{display:block;font-weight:400;color:var(--muted);font-size:.76rem}
@@ -556,10 +565,14 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradi
 .case-book-btn{width:100%}
 /* 書冊上方案件類別（Ka 2026-12-27）：古典文體字，跟書架木框同銅牌風格 */
 .case-book-wrap{display:flex;flex-direction:column;gap:7px;min-width:0}
-.cb-cat{text-align:center;font-family:"LXGW WenKai TC","Noto Serif TC",serif;font-weight:700;font-size:clamp(.62rem,2.55vw,.95rem);letter-spacing:.02em;color:#e5c374;text-shadow:0 1px 3px rgba(0,0,0,.85);white-space:nowrap;max-width:100%;overflow:hidden}
-@media (max-width:560px){.cb-cat::before,.cb-cat::after{display:none}}
-.cb-cat::before,.cb-cat::after{content:"";display:inline-block;vertical-align:middle;width:7px;height:1px;margin:0 3px;background:linear-gradient(90deg,transparent,#c49a45)}
-.cb-cat::after{background:linear-gradient(90deg,#c49a45,transparent)}
+.cb-cat{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font-family:"LXGW WenKai TC","Noto Serif TC",serif;font-weight:700;font-size:clamp(.62rem,2.55vw,.95rem);letter-spacing:.02em;color:#e5c374;text-shadow:0 1px 3px rgba(0,0,0,.85);white-space:nowrap;max-width:100%}
+@media (max-width:560px){.cb-cat-name::before,.cb-cat-name::after{display:none}}
+.cb-cat-name::before,.cb-cat-name::after{content:"";display:inline-block;vertical-align:middle;width:7px;height:1px;margin:0 3px;background:linear-gradient(90deg,transparent,#c49a45)}
+.cb-cat-name::after{background:linear-gradient(90deg,#c49a45,transparent)}
+.cb-complex{font-family:"Noto Sans TC",sans-serif;font-size:clamp(.58rem,2.3vw,.78rem);font-weight:900;letter-spacing:.04em;border:1px solid;border-radius:999px;padding:0 8px;line-height:1.55;background:rgba(0,0,0,.38);white-space:nowrap}
+.cb-complex.cx-simple{color:#8fe0bb;border-color:rgba(143,224,187,.65)}
+.cb-complex.cx-mid{color:#e5c374;border-color:rgba(229,195,116,.65)}
+.cb-complex.cx-hard{color:#ffab9e;border-color:rgba(255,171,158,.65)}
 /* 左邊書脊摺位陰影：針腳以左壓暗，書面近脊微微凹入 */
 .case-book-btn::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.5),rgba(0,0,0,.16) 8%,transparent 16%,transparent 87%,rgba(0,0,0,.38));pointer-events:none}
 /* 右邊書頁再重啲：頁邊加闊、頁紋加深，睇得出厚厚一疊紙 */
@@ -5076,7 +5089,7 @@ function personRelationshipHTML(){
  '</div></section>'}
 function briefHTML(){
  return '<div class="brief-doc"><h2 class="serif">深夜便利店的收銀機 <span class="charge" title="盜竊系列">盜竊罪</span></h2>'+
- '<span class="stars" aria-label="難度'+({easy:1,normal:2,expert:3}[(S&&S.difficulty)||"easy"]||1)+'星">'+({easy:"★",normal:"★★",expert:"★★★"}[(S&&S.difficulty)||"easy"]||"★")+'</span> <span class="hint">臨海市法院 · 案件一（入門版）</span>'+
+ '<div class="case-meta"><span class="complexity cx-simple">案件複雜度 <b>簡單</b><span class="cx-dots" aria-hidden="true">●○○</span></span><span class="diff-label">難度 <span class="stars" role="img" aria-label="難度'+({easy:1,normal:2,expert:3}[(S&&S.difficulty)||"easy"]||1)+'星">'+({easy:"★",normal:"★★",expert:"★★★"}[(S&&S.difficulty)||"easy"]||"★")+'</span></span><span class="hint">臨海市法院 · 案件一（入門版）</span></div>'+
  '<h3>案情摘要</h3><p>錢只有一筆、一個存款袋。當日現金收入應有 12,800 元；下午 6:40，店長馬國強親手點算當日現金，全部放入存款袋，用封條甲三八一封好、登記編號，放入保險箱。夜班規矩係唔可以拆袋。晚上 11:48，店長傳訊息叫夜班店員陳志明「照舊處理」，影低封條號碼。凌晨時分，陳志明獨自當值，開保險箱拎出已封存款袋；閉路電視畫面中斷約五分鐘，他提袋從後門離開，數分鐘後返回。後巷對面係 24 小時銀行分行，夜更櫃位有職員當值，商戶存款袋交職員簽收、唔即場開袋，入庫後翌日先開袋點算。銀行開袋只數到 7,300 元，短少 5,500 元。翌晨店長最初報稱失款 16,000 元，但控罪唔係 16,000 元。</p>'+'<div class="note"><b>金額先分清</b><ul class="point-list"><li><b>應存 12,800 元，實存 7,300 元，短少 5,500 元：</b>警方落案前已向銀行取得完整存款紀錄，實存金額同封條情況一併記錄，差額 12,800 − 7,300 = 5,500 元，短少屬實，唔係靠聲稱，亦唔係只核實金額就落案。</li><li><b>爭議只有一個：</b>5,500 元係店長封袋之前已經唔喺袋入面，定係被告拎袋去銀行途中開袋取走？封條狀態係判斷關鍵，完整存款紀錄 D-2 落案前已取得並披露，審訊中呈堂後先可以引用細節。</li><li><b>知悉封條線索仍起訴嘅理由：</b>店長堅持下午封袋時袋入面有 12,800 元；被告夜間獨自保管已封存款袋、閉路電視中斷、開保險箱提袋離開。控方指差額由被告扣起，辯方否認，法庭要判斷控方推論係咪排除合理疑點；店長另案調查。</li><li><b>店長最初報稱 16,000 元：</b>係店長翌晨報案的數字，計算待查清，唔等於控罪金額。</li><li><b>法官角色：</b>主審只判被告有冇偷；真兇線索如製造合理疑點，被告應判無罪，其他人責任轉介另案調查，唔喺本案定罪。</li></ul></div>'+amountChartHTML()+'<p>被告承認開過保險箱、承認提袋離開，但否認盜竊：他稱保險箱鎖早有故障，店長指示他「照舊處理」並影低封條號碼，而故障時拎已封存款袋去後巷對面 24 小時銀行、交俾夜更職員簽收是店內既定做法，他按規矩冇拆袋。店長則稱「照舊」是指將存款袋留喺保險箱。</p>'+
  '<p><b>爭議核心：</b>被告承認的部分事實，是否有合理原因？已核實短少嘅 5,500 元，係咪由被告取走？證物會驗證辯方說法哪一部分可信。</p>'+
  (S&&S.precedent?'<p class="hint">'+esc(precedentSummary())+'</p>':'')+
@@ -5202,19 +5215,19 @@ function renderHome(){
     法官名牌、繼續審訊、難度建議、上局回顧、信心同生涯照舊，唔郁。 */
  var shelf='<div class="case-shelf-head"><h2 class="serif">揀案件</h2><p>點按一冊書，開新頁睇簡介同揀難度</p></div>'
   +'<div class="case-books" role="group" aria-label="案件古書">'
-  +'<div class="case-book-wrap"><span class="cb-cat" aria-hidden="true">案件一 · 盜竊案</span>'
-  +'<button type="button" class="case-book-btn case1" onclick="selectHomeCase(1)" aria-label="案件一，盜竊案，《深夜便利店的收銀機》，被告陳志明，點按開新頁睇案件簡介同揀難度">'
+  +'<div class="case-book-wrap"><span class="cb-cat" aria-hidden="true"><span class="cb-cat-name">案件一 · 盜竊案</span><span class="cb-complex cx-simple">複雜度 簡單 ●○○</span></span>'
+  +'<button type="button" class="case-book-btn case1" onclick="selectHomeCase(1)" aria-label="案件一，盜竊案，案件複雜度簡單，《深夜便利店的收銀機》，被告陳志明，點按開新頁睇案件簡介同揀難度">'
   +'<span class="cb-plaque" aria-hidden="true"><span class="cb-title">深夜便利店的收銀機</span><span class="cb-def">被告：陳志明</span></span></button></div>'
-  +'<div class="case-book-wrap"><span class="cb-cat" aria-hidden="true">案件二 · 詐騙案</span>'
-  +'<button type="button" class="case-book-btn case2" onclick="selectHomeCase(2)" aria-label="案件二，詐騙案，《網紅假慈善》，被告林小晴，點按開新頁睇案件簡介同揀難度">'
+  +'<div class="case-book-wrap"><span class="cb-cat" aria-hidden="true"><span class="cb-cat-name">案件二 · 詐騙案</span><span class="cb-complex cx-mid">複雜度 中等 ●●○</span></span>'
+  +'<button type="button" class="case-book-btn case2" onclick="selectHomeCase(2)" aria-label="案件二，詐騙案，案件複雜度中等，《網紅假慈善》，被告林小晴，點按開新頁睇案件簡介同揀難度">'
   +'<span class="cb-plaque" aria-hidden="true"><span class="cb-title">網紅假慈善</span><span class="cb-def">被告：林小晴</span></span></button></div>'
-  +'<div class="case-book-wrap"><span class="cb-cat" aria-hidden="true">案件三 · 過失案</span>'
-  +'<button type="button" class="case-book-btn case3" onclick="selectHomeCase(3)" aria-label="案件三，過失案，《消失的求助紙條》，被告陳淑芬，點按開新頁睇案件簡介同揀難度">'
+  +'<div class="case-book-wrap"><span class="cb-cat" aria-hidden="true"><span class="cb-cat-name">案件三 · 過失案</span><span class="cb-complex cx-hard">複雜度 複雜 ●●●</span></span>'
+  +'<button type="button" class="case-book-btn case3" onclick="selectHomeCase(3)" aria-label="案件三，過失案，案件複雜度複雜，《消失的求助紙條》，被告陳淑芬，點按開新頁睇案件簡介同揀難度">'
   +'<span class="cb-plaque" aria-hidden="true"><span class="cb-title">消失的求助紙條</span><span class="cb-def">被告：陳淑芬</span></span></button></div>'
   +'<span class="shelf-plate" aria-hidden="true">案卷</span>'
   +'</div>';
  var case1Card='<div class="case-card"><div class="no">案件一 · 入門版</div><h2 class="serif">深夜便利店的收銀機 <span class="charge" title="盜竊系列">盜竊罪</span></h2>'
-  +'<span class="stars" aria-label="難度'+({easy:1,normal:2,expert:3}[ui.diff]||1)+'星">'+({easy:"★",normal:"★★",expert:"★★★"}[ui.diff]||"★")+'</span> <span class="hint">長度視乎重召、上訴等環節</span>'
+  +'<div class="case-meta"><span class="complexity cx-simple">案件複雜度 <b>簡單</b><span class="cx-dots" aria-hidden="true">●○○</span></span><span class="diff-label">難度 <span class="stars" role="img" aria-label="難度'+({easy:1,normal:2,expert:3}[ui.diff]||1)+'星">'+({easy:"★",normal:"★★",expert:"★★★"}[ui.diff]||"★")+'</span></span><span class="hint">長度視乎重召、上訴等環節</span></div>'
   +((meta.caseBest&&meta.caseBest.case1)?'<p class="hint">案件一最高分 '+meta.caseBest.case1.overall+' 分（評級 '+meta.caseBest.case1.grade+(meta.caseBest.case1.difficulty?' · '+DIFFS[meta.caseBest.case1.difficulty].name+'難度':'')+'）</p>':'')
   +'<p>當日現金收入應有 12,800 元，店長下午親手點算、全部放入一個存款袋封好放入保險箱；夜班店員承認開過保險箱、提袋去銀行交俾夜更職員簽收，卻否認盜竊。銀行只收到 7,300 元，短少 5,500 元屬實（警方落案前已取得完整銀行紀錄，封條情況一併知悉，仍按店長講法同被告獨自保管等具體證據起訴）。爭議只有一個：差額係封袋之前已經唔見，定係被告拎袋途中取走？店長最初報稱 16,000 元係另一數字，計算待查清。你只判被告有冇偷，真兇線索製造合理疑點。</p>'
   +'<div class="diff-row">'+diffs+'</div>'
@@ -7950,7 +7963,7 @@ function c2AmountChartHTML(){
   +'</div>'}
 function c2BriefHTML(){
  return '<div class="brief-doc"><h2 class="serif">網紅假慈善 <span class="charge">詐騙罪</span></h2>'
- +'<span class="stars" aria-label="難度'+({easy:1,normal:2,expert:3}[C2.diff]||1)+'星">'+c2Stars(C2.diff)+'</span> <span class="hint">臨海市法院 · 案件二（進階版）</span>'
+ +'<div class="case-meta"><span class="complexity cx-mid">案件複雜度 <b>中等</b><span class="cx-dots" aria-hidden="true">●●○</span></span><span class="diff-label">難度 <span class="stars" role="img" aria-label="難度'+({easy:1,normal:2,expert:3}[C2.diff]||1)+'星">'+c2Stars(C2.diff)+'</span></span><span class="hint">臨海市法院 · 案件二（進階版）</span></div>'
  +'<h3>案情摘要</h3><p>網紅「小晴」林小晴，28歲，粉絲120萬，無案底。3月14日晚，佢直播為「阿樂」籌手術費，含淚講阿樂7歲患急性白血病、手術費仲差80萬元，承諾籌得款項全數用於阿樂手術及康復。3,800名捐款人捐出2,400,000元。</p>'
  +'<p>事後證實：相中「阿樂」係三年前真慈善活動嘅阿朗，而家10歲，已康復；媽媽梁太冇授權籌款，冇收過錢；醫院證明係偽造。慈善故事係假，呢點冇爭議。</p>'
  +'<div class="note"><b>金額先分清</b><ul class="point-list">'
@@ -8582,7 +8595,7 @@ function case2CardHTML(){
  var save=c2Load(),best=meta.caseBest&&meta.caseBest.case2,sel=c2DiffSel();
  return '<div class="case-card" style="margin-top:16px"><div class="no">案件二 · 進階版</div>'
   +'<h2 class="serif">網紅假慈善 <span class="charge">詐騙罪</span></h2>'
-  +'<span class="stars" aria-label="難度'+({easy:1,normal:2,expert:3}[sel]||1)+'星">'+c2Stars(sel)+'</span> <span class="hint">7位證人加被告 · 10件證物 · 輿論壓力機制</span>'
+  +'<div class="case-meta"><span class="complexity cx-mid">案件複雜度 <b>中等</b><span class="cx-dots" aria-hidden="true">●●○</span></span><span class="diff-label">難度 <span class="stars" role="img" aria-label="難度'+({easy:1,normal:2,expert:3}[sel]||1)+'星">'+c2Stars(sel)+'</span></span><span class="hint">7位證人加被告 · 10件證物 · 輿論壓力機制</span></div>'
   +'<p>網紅林小晴直播為重病小朋友籌手術費，3,800名粉絲捐出2,400,000元；事後證實小朋友相片係三年前舊相，醫院證明係偽造。故事係假冇爭議，爭議只有一個：佢知唔知，定係俾經理人呃埋？新聞標題一面倒判佢有罪，但輿論唔係證據——你要分清標題同證據。</p>'
   +(best?'<p class="hint">案件二最高分 '+best.overall+' 分（評級 '+best.grade+(best.difficulty?' · '+DIFFS[best.difficulty].name+'難度':'')+'）</p>':'')
   +c2DiffRowHTML()
@@ -10205,7 +10218,7 @@ function c3AmountChartHTML(){
   +'<li><b>1月</b>：林朗輕生。法庭只判被告責任，唔渲染細節。</li></ul></div>'}
 function c3BriefHTML(){
  return '<div class="brief-doc"><h2 class="serif">消失的求助紙條 <span class="charge">疏忽導致他人死亡</span></h2>'
- +'<span class="stars" aria-label="難度'+({easy:1,normal:2,expert:3}[C3.diff]||1)+'星">'+c3Stars(C3.diff)+'</span> <span class="hint">臨海市法院 · 案件三（進階版 · 過失案）</span>'
+ +'<div class="case-meta"><span class="complexity cx-hard">案件複雜度 <b>複雜</b><span class="cx-dots" aria-hidden="true">●●●</span></span><span class="diff-label">難度 <span class="stars" role="img" aria-label="難度'+({easy:1,normal:2,expert:3}[C3.diff]||1)+'星">'+c3Stars(C3.diff)+'</span></span><span class="hint">臨海市法院 · 案件三（進階版 · 過失案）</span></div>'
  +'<h3>案情摘要</h3><p>林朗，14歲，育才中學中二學生，長期被同學排擠欺凌，1月輕生。班主任陳淑芬，36歲，教書12年，無案底，被控疏忽導致他人死亡，另有較輕罪名失職供法庭考慮。</p>'
  +'<p>家長指老師收到投訴同求助紙條冇處理；老師話投訴只講同學唔夾、紙條從未到手、已按程序跟進，12月網上欺凌佢唔知。邊個講法屬實，要睇投訴紀錄、紙條去向、閉路電視、日誌同社工報告互相對照。</p>'
  +'<div class="note"><b>三要素先分清</b><ul class="point-list">'
@@ -10848,7 +10861,7 @@ function case3CardHTML(){
  var save=c3Load(),best=meta.caseBest&&meta.caseBest.case3,sel=c3DiffSel();
  return '<div class="case-card" style="margin-top:16px"><div class="no">案件三 · 進階版 · 過失案</div>'
   +'<h2 class="serif">消失的求助紙條 <span class="charge">疏忽導致他人死亡</span></h2>'
-  +'<span class="stars" aria-label="難度'+({easy:1,normal:2,expert:3}[sel]||1)+'星">'+c3Stars(sel)+'</span> <span class="hint">9位證人加被告 · 12件證物 · 匿名證人、專家對決、媒體洩露</span>'
+  +'<div class="case-meta"><span class="complexity cx-hard">案件複雜度 <b>複雜</b><span class="cx-dots" aria-hidden="true">●●●</span></span><span class="diff-label">難度 <span class="stars" role="img" aria-label="難度'+({easy:1,normal:2,expert:3}[sel]||1)+'星">'+c3Stars(sel)+'</span></span><span class="hint">9位證人加被告 · 12件證物 · 匿名證人、專家對決、媒體洩露</span></div>'
   +'<p>中學生林朗長期被排擠欺凌後輕生。家長指班主任陳淑芬收到投訴同求助紙條冇處理；老師話投訴只講同學唔夾、紙條從未到手、已按程序跟進。法官要分開同情同證據，逐項查三要素：照顧責任、知／應知風險、冇合理處理且與死亡有關。欠一主罪不成立，有失職可判較輕罪名。</p>'
   +(best?'<p class="hint">案件三最高分 '+best.overall+' 分（評級 '+best.grade+(best.difficulty?' · '+DIFFS[best.difficulty].name+'難度':'')+'）</p>':'')
   +c3DiffRowHTML()
