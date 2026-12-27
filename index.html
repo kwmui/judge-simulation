@@ -551,21 +551,21 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradi
 .case-shelf-head{display:flex;align-items:baseline;justify-content:space-between;gap:6px 14px;flex-wrap:wrap;max-width:600px;margin:18px auto 9px;padding:0 2px}
 .case-shelf-head h2{margin:0;font-size:1.32rem}
 .case-shelf-head p{margin:0;color:var(--muted);font-weight:700;font-size:.92rem}
-.case-books{position:relative;display:grid;grid-template-columns:1fr 1fr 1fr;gap:clamp(10px,3.5vw,26px);max-width:640px;margin:0 auto;padding:clamp(30px,7vw,42px) clamp(20px,5.5vw,38px) clamp(24px,5.5vw,30px);border:3px solid #33200b;border-radius:10px;background:radial-gradient(ellipse at 50% 0%,rgba(229,195,116,.16),transparent 55%),repeating-linear-gradient(90deg,rgba(0,0,0,.34) 0 2px,transparent 2px 76px),repeating-linear-gradient(90deg,rgba(255,220,160,.035) 0 1px,transparent 1px 5px),linear-gradient(180deg,#2e1d0c,#1a1005 62%,#221606);box-shadow:inset 0 0 0 4px rgba(0,0,0,.35),inset 0 -18px 24px rgba(0,0,0,.55),0 18px 34px rgba(0,0,0,.45)}
+.case-books{position:relative;display:grid;grid-template-columns:1fr 1fr 1fr;gap:clamp(10px,3.5vw,26px);max-width:640px;margin:0 auto;padding:clamp(22px,5.5vw,32px) clamp(20px,5.5vw,38px) clamp(24px,5.5vw,30px);border:3px solid #33200b;border-radius:10px;background:radial-gradient(ellipse at 50% 0%,rgba(229,195,116,.16),transparent 55%),repeating-linear-gradient(90deg,rgba(0,0,0,.34) 0 2px,transparent 2px 76px),repeating-linear-gradient(90deg,rgba(255,220,160,.035) 0 1px,transparent 1px 5px),linear-gradient(180deg,#2e1d0c,#1a1005 62%,#221606);box-shadow:inset 0 0 0 4px rgba(0,0,0,.35),inset 0 -18px 24px rgba(0,0,0,.55),0 18px 34px rgba(0,0,0,.45)}
 /* 書架木框：頂樑連兩邊立柱，木紋橫直跟返樑柱方向 */
 .case-books::before{content:"";position:absolute;inset:0;border-radius:7px;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 4px),linear-gradient(180deg,#6b4720,#4a2f14 55%,#33200b);background-size:100% clamp(18px,4.5vw,24px);background-repeat:no-repeat;box-shadow:inset clamp(13px,3.5vw,18px) 0 0 #4a2f14,inset calc(-1*clamp(13px,3.5vw,18px)) 0 0 #4a2f14,inset clamp(15px,4vw,20px) 0 6px rgba(0,0,0,.5),inset calc(-1*clamp(15px,4vw,20px)) 0 6px rgba(0,0,0,.5)}
 /* 底層架板：上面一截係板面（書企喺上面），下面係板嘅前緣木面 */
 .case-books::after{content:"";position:absolute;left:0;right:0;bottom:0;height:clamp(30px,7vw,38px);border-radius:0 0 7px 7px;pointer-events:none;background:linear-gradient(180deg,#8a5f2c 0,#6b4720 22%,#4a2f14 30%,#3a240d 100%);box-shadow:0 -12px 20px rgba(0,0,0,.55),inset 0 2px 0 rgba(255,226,170,.55),inset 0 -3px 0 rgba(0,0,0,.5)}
 /* 架板前緣中央銅牌，古典字寫「案卷」 */
 .shelf-plate{position:absolute;left:50%;bottom:clamp(3px,1vw,5px);transform:translateX(-50%);z-index:2;padding:0 12px 1px;border:1px solid #8a6a35;border-radius:3px;background:linear-gradient(180deg,#e5c374,#b98d3e);color:#33200b;font-family:"LXGW WenKai TC","Noto Serif TC",serif;font-weight:700;font-size:.82rem;letter-spacing:.42em;text-indent:.42em;line-height:1.4;box-shadow:0 2px 6px rgba(0,0,0,.55),inset 0 0 0 2px rgba(90,64,20,.3);pointer-events:none}
-.case-book-btn{position:relative;aspect-ratio:544/1040;min-height:44px;border:0;border-radius:8px 4px 4px 8px;padding:0;cursor:pointer;font:inherit;overflow:hidden;background-size:cover;background-position:center;box-shadow:0 14px 26px rgba(0,0,0,.55),inset 0 0 0 1px rgba(0,0,0,.45);transition:transform .18s ease,box-shadow .18s ease;container-type:inline-size}
+.case-book-btn{position:relative;aspect-ratio:544/820;min-height:44px;border:0;border-radius:8px 4px 4px 8px;padding:0;cursor:pointer;font:inherit;overflow:hidden;background-size:cover;background-position:center;box-shadow:0 14px 26px rgba(0,0,0,.55),inset 0 0 0 1px rgba(0,0,0,.45);transition:transform .18s ease,box-shadow .18s ease;container-type:inline-size}
 .case-book-btn.case1{background-image:url(assets/case-book-1.svg)}
 .case-book-btn.case2{background-image:url(assets/case-book-2.svg)}
 .case-book-btn.case3{background-image:url(assets/case-book-3.svg)}
 .case-book-btn{width:100%}
 /* 書冊上方案件類別（Ka 2026-12-27）：古典文體字，跟書架木框同銅牌風格 */
 .case-book-wrap{display:flex;flex-direction:column;gap:7px;min-width:0}
-.cb-cat{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font-family:"LXGW WenKai TC","Noto Serif TC",serif;font-weight:700;font-size:clamp(.62rem,2.55vw,.95rem);letter-spacing:.02em;color:#e5c374;text-shadow:0 1px 3px rgba(0,0,0,.85);white-space:nowrap;max-width:100%}
+.cb-cat{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font-family:"LXGW WenKai TC","Noto Serif TC",serif;font-weight:700;font-size:clamp(8px,2.55vw,.95rem);letter-spacing:.02em;color:#e5c374;text-shadow:0 1px 3px rgba(0,0,0,.85);white-space:nowrap;max-width:100%}
 @media (max-width:560px){.cb-cat-name::before,.cb-cat-name::after{display:none}}
 .cb-cat-name::before,.cb-cat-name::after{content:"";display:inline-block;vertical-align:middle;width:7px;height:1px;margin:0 3px;background:linear-gradient(90deg,transparent,#c49a45)}
 .cb-cat-name::after{background:linear-gradient(90deg,#c49a45,transparent)}
@@ -575,19 +575,20 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradi
 .cb-complex.cx-hard{color:#ffab9e;border-color:rgba(255,171,158,.65)}
 /* 左邊書脊摺位陰影：針腳以左壓暗，書面近脊微微凹入 */
 .case-book-btn::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.5),rgba(0,0,0,.16) 8%,transparent 16%,transparent 87%,rgba(0,0,0,.38));pointer-events:none}
-/* 右邊書頁再重啲：頁邊加闊、頁紋加深，睇得出厚厚一疊紙 */
-.case-book-btn::after{content:"";position:absolute;top:.6%;bottom:.6%;right:0;width:clamp(15px,7.5cqw,24px);background:repeating-linear-gradient(90deg,rgba(90,64,20,.65) 0 1px,rgba(255,248,230,.55) 1px 2px,transparent 2px 3.5px),repeating-linear-gradient(0deg,rgba(122,90,33,.22) 0 1px,transparent 1px 5px),linear-gradient(90deg,#8f7440,#e8d5a8 22%,#f7ecd0 48%,#dcc491 78%,#96793f);box-shadow:-5px 0 8px rgba(0,0,0,.55),inset 2px 0 0 rgba(255,248,230,.8),inset -2px 0 3px rgba(90,64,20,.55);pointer-events:none}
+/* 右邊書頁邊（Ka 2026-12-27 批准修佔位重疊）：頁邊收窄減少佔位，
+   唔再壓入橫牌；書冊同時縮高、案名分兩行，名稱唔重疊。 */
+.case-book-btn::after{content:"";position:absolute;top:.6%;bottom:.6%;right:0;width:clamp(8px,5cqw,14px);background:repeating-linear-gradient(90deg,rgba(90,64,20,.65) 0 1px,rgba(255,248,230,.55) 1px 2px,transparent 2px 3.5px),repeating-linear-gradient(0deg,rgba(122,90,33,.22) 0 1px,transparent 1px 5px),linear-gradient(90deg,#8f7440,#e8d5a8 22%,#f7ecd0 48%,#dcc491 78%,#96793f);box-shadow:-5px 0 8px rgba(0,0,0,.55),inset 2px 0 0 rgba(255,248,230,.8),inset -2px 0 3px rgba(90,64,20,.55);pointer-events:none}
 .case-book-btn:hover,.case-book-btn:active{transform:translateY(-4px);box-shadow:0 18px 30px rgba(0,0,0,.6),0 0 0 3px rgba(229,195,116,.85)}
 .case-book-btn:focus-visible{outline:3px solid #e5c374;outline-offset:2px}
 /* 橫牌置中靠上：中心對準書面（唔計左邊書脊針腳同右邊書頁邊），字全部橫向 */
-.cb-plaque{position:absolute;left:50%;top:12%;transform:translateX(-50%);width:84%;padding:7% 2% 6%;text-align:center;color:#2b2110;background:linear-gradient(180deg,#f5ead0,#e6d2a6);border:1px solid #8a6a35;border-radius:3px;box-shadow:0 3px 10px rgba(0,0,0,.5),inset 0 0 0 3px rgba(138,106,53,.22);pointer-events:none}
-.cb-title{display:block;white-space:nowrap;font-family:"LXGW WenKai TC","Noto Serif TC",serif;font-weight:700;font-size:clamp(8px,7.2cqw,20px);letter-spacing:0;line-height:1.3;color:#241708}
-.case-book-btn.case2 .cb-title{letter-spacing:.3em;padding-left:.3em}
-.cb-def{display:block;margin-top:6%;padding-top:6%;padding-left:.1em;border-top:1px solid rgba(138,106,53,.55);white-space:nowrap;font-family:"LXGW WenKai TC","Noto Serif TC",serif;font-weight:700;font-size:clamp(9px,7.4cqw,17px);letter-spacing:.1em;line-height:1.35;color:#5d4310}
+.cb-plaque{position:absolute;left:50%;top:10%;transform:translateX(-50%);width:80%;padding:6% 2% 5%;text-align:center;color:#2b2110;background:linear-gradient(180deg,#f5ead0,#e6d2a6);border:1px solid #8a6a35;border-radius:3px;box-shadow:0 3px 10px rgba(0,0,0,.5),inset 0 0 0 3px rgba(138,106,53,.22);pointer-events:none}
+.cb-title{display:block;white-space:nowrap;font-family:"LXGW WenKai TC","Noto Serif TC",serif;font-weight:700;font-size:clamp(9px,10.5cqw,24px);letter-spacing:.04em;line-height:1.38;color:#241708}
+.case-book-btn.case2 .cb-title{letter-spacing:.18em;padding-left:.18em}
+.cb-def{display:block;margin-top:5%;padding-top:5%;padding-left:.1em;border-top:1px solid rgba(138,106,53,.55);white-space:nowrap;font-family:"LXGW WenKai TC","Noto Serif TC",serif;font-weight:700;font-size:clamp(9px,7.4cqw,17px);letter-spacing:.1em;line-height:1.35;color:#5d4310}
 /* 書面複雜度（Ka 2026-12-27 更正）：書面只用菱形◆◇表示案件複雜度
    （簡單◆◇◇／中等◆◆◇／複雜◆◆◆），唔用圓點、唔顯示難度星星；
    難度星星只喺案件簡介頁揀難度嗰度顯示。 */
-.cb-complexity{display:block;margin-top:7%;padding-top:6%;border-top:1px solid rgba(138,106,53,.55);white-space:nowrap;font-family:"Noto Sans TC",sans-serif;font-weight:900;font-size:clamp(7px,5.6cqw,12px);letter-spacing:.02em;line-height:1.45;color:#5d4310}
+.cb-complexity{display:block;margin-top:5%;padding-top:5%;border-top:1px solid rgba(138,106,53,.55);white-space:nowrap;font-family:"Noto Sans TC",sans-serif;font-weight:900;font-size:clamp(7px,5.6cqw,12px);letter-spacing:.02em;line-height:1.45;color:#5d4310}
 .cb-complexity .cb-diamonds{letter-spacing:.14em}
 .cb-complexity.cx-simple .cb-diamonds{color:#1d7a52}
 .cb-complexity.cx-mid .cb-diamonds{color:#9a6b14}
@@ -5300,15 +5301,15 @@ function renderHome(){
   +'<div class="case-books" role="group" aria-label="案件古書">'
   +'<div class="case-book-wrap"><span class="cb-cat" aria-hidden="true"><span class="cb-cat-name">案件一 · 盜竊案</span></span>'
   +'<button type="button" class="case-book-btn case1" onclick="selectHomeCase(1)" aria-label="案件一，盜竊案，案件複雜度簡單，《深夜便利店的收銀機》，被告陳志明，點按開新頁睇案件簡介同揀難度">'
-  +'<span class="cb-plaque" aria-hidden="true"><span class="cb-title">深夜便利店的收銀機</span><span class="cb-def">被告：陳志明</span>'
+  +'<span class="cb-plaque" aria-hidden="true"><span class="cb-title">深夜便利店<br>的收銀機</span><span class="cb-def">被告：陳志明</span>'
   +'<span class="cb-complexity cx-simple">複雜度 <span class="cb-diamonds">◆◇◇</span></span></span></button></div>'
   +'<div class="case-book-wrap"><span class="cb-cat" aria-hidden="true"><span class="cb-cat-name">案件二 · 詐騙案</span></span>'
   +'<button type="button" class="case-book-btn case2" onclick="selectHomeCase(2)" aria-label="案件二，詐騙案，案件複雜度中等，《網紅假慈善》，被告林小晴，點按開新頁睇案件簡介同揀難度">'
-  +'<span class="cb-plaque" aria-hidden="true"><span class="cb-title">網紅假慈善</span><span class="cb-def">被告：林小晴</span>'
+  +'<span class="cb-plaque" aria-hidden="true"><span class="cb-title">網紅<br>假慈善</span><span class="cb-def">被告：林小晴</span>'
   +'<span class="cb-complexity cx-mid">複雜度 <span class="cb-diamonds">◆◆◇</span></span></span></button></div>'
   +'<div class="case-book-wrap"><span class="cb-cat" aria-hidden="true"><span class="cb-cat-name">案件三 · 過失案</span></span>'
   +'<button type="button" class="case-book-btn case3" onclick="selectHomeCase(3)" aria-label="案件三，過失案，案件複雜度複雜，《消失的求助紙條》，被告陳淑芬，點按開新頁睇案件簡介同揀難度">'
-  +'<span class="cb-plaque" aria-hidden="true"><span class="cb-title">消失的求助紙條</span><span class="cb-def">被告：陳淑芬</span>'
+  +'<span class="cb-plaque" aria-hidden="true"><span class="cb-title">消失的<br>求助紙條</span><span class="cb-def">被告：陳淑芬</span>'
   +'<span class="cb-complexity cx-hard">複雜度 <span class="cb-diamonds">◆◆◆</span></span></span></button></div>'
   +'<span class="shelf-plate" aria-hidden="true">案卷</span>'
   +'</div>';
