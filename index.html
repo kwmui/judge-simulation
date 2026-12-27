@@ -493,6 +493,39 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradi
 .verdict-book .verdict-ink.guilty{color:#a83a32}.verdict-book .verdict-ink.not{color:#14532d}
 .verdict-book .book-sign{display:flex;align-items:center;gap:12px;margin-top:14px;color:#5d4a22;font-weight:800}
 @keyframes ink-in{from{opacity:0;clip-path:inset(0 100% 0 0)}to{opacity:1;clip-path:inset(0 0 0 0)}}
+
+/* ===== 裁決落印動畫 + 主頁生死冊書架（2026-12-27 Ka 揀選 7、8）===== */
+.verdict-book{padding-right:92px}
+.book-seal{position:absolute;right:18px;top:16px;width:56px;height:56px;border:3.5px double #b3271e;border-radius:9px;color:#b3271e;display:grid;place-items:center;font-family:"Noto Serif TC",serif;font-size:1.7rem;font-weight:900;transform:rotate(-9deg);opacity:.88;background:radial-gradient(circle at 35% 30%,rgba(179,39,30,.16),rgba(179,39,30,.05) 70%);box-shadow:inset 0 0 0 2px rgba(179,39,30,.25);pointer-events:none}
+.seal-overlay{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:20px;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,rgba(10,14,24,.42),rgba(10,14,24,.68));animation:seal-veil 1.9s ease both}
+.seal-page{position:relative;width:min(430px,92vw);border:2.5px solid #7a5a21;border-radius:8px 18px 18px 8px;background:linear-gradient(90deg,#d8c9a3,#fff8e6 12%,#f7efdb);color:#22304a;text-align:center;padding:30px 26px 26px 38px;box-shadow:0 34px 70px rgba(0,0,0,.55);animation:seal-page-in .45s cubic-bezier(.2,1.3,.4,1) both}
+.seal-page::before{content:"";position:absolute;left:15px;top:0;bottom:0;width:2px;background:#c49a45;opacity:.8}
+.seal-case{margin:0 0 8px;color:#7a5a21;font-family:"Noto Serif TC",serif;font-weight:900;letter-spacing:.08em}
+.seal-verdict{margin:6px 0 4px;font-family:"Noto Serif TC",serif;font-size:clamp(2rem,9vw,2.9rem);font-weight:900;letter-spacing:.16em}
+.seal-verdict.guilty{color:#a83a32}.seal-verdict.not{color:#14532d}
+.seal-note{margin:8px 0 0;color:#5d4a22;font-weight:800;letter-spacing:.14em}
+.seal-stamp{position:absolute;right:22px;bottom:18px;width:84px;height:84px;border:5px double #b3271e;border-radius:12px;color:#b3271e;display:grid;place-items:center;font-family:"Noto Serif TC",serif;font-size:2.6rem;font-weight:900;background:radial-gradient(circle at 35% 30%,rgba(179,39,30,.2),rgba(179,39,30,.06) 72%);animation:seal-drop .6s cubic-bezier(.16,1.55,.36,1) .38s both}
+.seal-stamp::after{content:"";position:absolute;inset:-7px;border:2.5px solid rgba(179,39,30,.65);border-radius:16px;opacity:0;animation:seal-ring .65s ease-out .86s both}
+@keyframes seal-veil{0%{opacity:0}12%{opacity:1}82%{opacity:1}100%{opacity:0}}
+@keyframes seal-page-in{from{opacity:0;transform:translateY(18px) scale(.95)}to{opacity:1;transform:none}}
+@keyframes seal-drop{0%{opacity:0;transform:translateY(-64px) rotate(-21deg) scale(2.15)}62%{opacity:1;transform:translateY(3px) rotate(-7deg) scale(.94)}82%{transform:translateY(-2px) rotate(-10deg) scale(1.04)}100%{opacity:.94;transform:rotate(-9deg) scale(1)}}
+@keyframes seal-ring{0%{opacity:.85;transform:scale(.92)}100%{opacity:0;transform:scale(1.38)}}
+.bookshelf{margin:14px 0 4px;border:2px solid #5d4310;border-radius:14px;padding:16px 14px 6px;background:radial-gradient(ellipse at 50% 0%,rgba(229,195,116,.16),transparent 55%),linear-gradient(180deg,#241a0d,#171106 70%,#100b04);box-shadow:inset 0 0 0 4px rgba(0,0,0,.35),inset 0 18px 34px rgba(0,0,0,.5)}
+.shelf-label{margin:2px 2px 0;color:#e5c374;font-family:"Noto Serif TC",serif;font-weight:900;letter-spacing:.1em}
+.shelf-label small{color:#cbbd97;font-family:"Noto Sans TC",sans-serif;font-weight:700;letter-spacing:0;margin-left:8px}
+.shelf-books{display:flex;align-items:flex-end;gap:7px;padding:14px 6px 0}
+.spine{flex:1 1 0;min-width:0;border:1.5px solid rgba(0,0,0,.55);border-radius:5px 7px 2px 2px;color:#f7efdb;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:6px;padding:12px 3px 9px;box-shadow:inset 3px 0 0 rgba(255,255,255,.16),inset -4px 0 0 rgba(0,0,0,.28),0 6px 12px rgba(0,0,0,.4);transition:transform .18s ease;cursor:pointer;font:inherit}
+.spine:hover{transform:translateY(-5px)}
+.spine:focus-visible{outline:3px solid #e5c374;outline-offset:2px}
+.spine .spine-title{writing-mode:vertical-rl;font-family:"Noto Serif TC",serif;font-weight:900;font-size:1.02rem;letter-spacing:.22em;line-height:1.25}
+.spine .spine-sub{font-size:.72rem;font-weight:800;opacity:.92;line-height:1.3;text-align:center}
+.spine .spine-grade{border:1.5px solid rgba(247,239,219,.85);border-radius:6px;padding:0 6px;font-family:"Noto Serif TC",serif;font-weight:900;font-size:.82rem;line-height:1.5}
+.spine.locked{background:linear-gradient(180deg,#2c2c30,#1b1b1f);color:#9a958a;border-style:dashed;cursor:pointer}
+.spine.locked .spine-grade{border-color:rgba(154,149,138,.6)}
+.shelf-plank{height:13px;margin:0 0 16px;border-radius:3px;background:linear-gradient(180deg,#8a6428,#5d4310 55%,#3a2a08);box-shadow:0 10px 16px rgba(0,0,0,.55),inset 0 2px 0 rgba(255,232,180,.35)}
+@media (max-width:560px){.verdict-book{padding-right:80px}.book-seal{width:48px;height:48px;font-size:1.45rem;right:13px}.spine .spine-title{font-size:.92rem;letter-spacing:.16em}.shelf-books{gap:5px;padding-left:2px;padding-right:2px}.bookshelf{padding-left:10px;padding-right:10px}}
+@media (prefers-reduced-motion:reduce){.seal-overlay{display:none!important}}
+
 /* 法官日誌封面 */
 .journal-cover{display:grid;grid-template-columns:132px minmax(0,1fr);gap:18px;align-items:center;border:1.5px solid #c49a45;border-radius:14px;padding:18px;margin:0 0 16px;background:linear-gradient(145deg,rgba(196,154,69,.2),rgba(255,248,234,.05))}
 .journal-cover .judge-avatar{width:132px;height:132px;box-shadow:0 0 0 4px #c49a45,0 14px 30px rgba(0,0,0,.35)}
@@ -1098,8 +1131,8 @@ function rollJudgeName(btn){
    底圖：生成圖片（assets/portraits/*.webp），每人獨立原創造型，服裝跟職業
    （法官真法袍連白領帶、收銀員制服連掃描器、店長、警員制服、律師西裝、
    銀行職員、送貨員、前職員、早班員工、感化主任、書記員、社工），頭大而清晰。
-   疊加：程式繪製 SVG —— 證人微表情（眉／眼瞼／嘴角 + 色調，專家幅度收細，
-   唔加汗珠等符號，唔當測謊機）、法官背景顏色、身份色框。
+   疊加：程式繪製 SVG —— 證人表情（眉／眼／嘴 + 面色／汗滴，入門標準明顯、
+   專家收細，只跟冷靜度／疲勞，唔當測謊機）、法官背景顏色、身份色框。
    face 座標係每張底圖量度嘅眼部位置（百分比），疊加先對得準。 */
 function hybridArtHTML(src,overlay,filter,opt){
  opt=opt||{};
@@ -1112,24 +1145,40 @@ function overlaySVG(inner){
  return '<svg class="overlay" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+inner+'</svg>'}
 function frameRect(color){
  return '<rect x="1.6" y="1.6" width="96.8" height="96.8" rx="11" fill="none" stroke="'+color+'" stroke-width="3.2" opacity=".9"/>'}
-/* 微表情疊加：只輕微郁眉、眼瞼、嘴角；外貌中性，唔暗示好壞 */
+/* 表情疊加（2026-12-27 Ka 追加加強分別）：眉／眼／嘴加粗加角度，
+   緊張有面紅同汗滴、不安面色轉淡加一滴汗、疲勞眼瞼下垂加眼圈；
+   入門／標準明顯，專家收細（無汗滴、幅度同不透明度減半）。
+   只跟冷靜度／疲勞，唔跟真相／可信度，唔係測謊機；外貌中性。 */
 function moodOverlay(face,mood,expert){
  if(!face||!mood||mood==="normal")return "";
- var k=expert?0.45:1,x=face[0],y=face[1],h=face[2]/2,mouthY=y+13;
- var ink='stroke="#1a0f08" stroke-linecap="round" fill="none"';
- if(mood==="tense")return '<path d="M'+(x-h-4.5)+' '+(y-6.2)+' L'+(x-1.6)+' '+(y-3.4)+' M'+(x+h+4.5)+' '+(y-6.2)+' L'+(x+1.6)+' '+(y-3.4)+'" '+ink+' stroke-width="2.5" opacity="'+(0.55*k)+'"/>'+
-  '<path d="M'+(x-h-4)+' '+(y-3.4)+' L'+(x-1.6)+' '+(y-1.2)+' L'+(x+h+4)+' '+(y-3.4)+' L'+(x+1.6)+' '+(y-1.2)+'Z" fill="#000" opacity="'+(0.1*k)+'"/>'+
-  '<path d="M'+(x-3.4)+' '+mouthY+' L'+(x+3.4)+' '+mouthY+'" '+ink+' stroke-width="1.7" opacity="'+(0.32*k)+'"/>';
- if(mood==="uneasy")return '<path d="M'+(x-h-4.5)+' '+(y-4)+' L'+(x-1.6)+' '+(y-6.6)+' M'+(x+h+4.5)+' '+(y-4)+' L'+(x+1.6)+' '+(y-6.6)+'" '+ink+' stroke-width="2.3" opacity="'+(0.42*k)+'"/>'+
-  '<path d="M'+(x-3)+' '+(mouthY+0.8)+' Q'+x+' '+(mouthY-0.8)+' '+(x+3)+' '+(mouthY+0.8)+'" '+ink+' stroke-width="1.6" opacity="'+(0.3*k)+'"/>';
- if(mood==="tired")return '<path d="M'+(x-h-4)+' '+(y-1.4)+' Q'+(x-h)+' '+(y+1.8)+' '+(x-h+4)+' '+(y-1.4)+' M'+(x+h-4)+' '+(y-1.4)+' Q'+(x+h)+' '+(y+1.8)+' '+(x+h+4)+' '+(y-1.4)+'" '+ink+' stroke-width="2.2" opacity="'+(0.5*k)+'"/>'+
-  '<path d="M'+(x-h-3)+' '+(y+3.6)+' Q'+(x-h)+' '+(y+5)+' '+(x-h+3)+' '+(y+3.6)+' M'+(x+h-3)+' '+(y+3.6)+' Q'+(x+h)+' '+(y+5)+' '+(x+h+3)+' '+(y+3.6)+'" '+ink+' stroke-width="1.5" opacity="'+(0.34*k)+'"/>'+
-  '<path d="M'+(x-3)+' '+(mouthY+0.6)+' Q'+x+' '+(mouthY+2)+' '+(x+3)+' '+(mouthY+0.6)+'" '+ink+' stroke-width="1.6" opacity="'+(0.3*k)+'"/>';
+ var k=expert?0.42:1,x=face[0],y=face[1],h=face[2]/2,mouthY=y+13.5;
+ var ink='stroke="#170c05" stroke-linecap="round" stroke-linejoin="round" fill="none"';
+ function drop(cx,cy,sc,op){
+  return '<path d="M'+cx+' '+(cy-4.6*sc)+' Q'+(cx+3.1*sc)+' '+(cy+0.6*sc)+' '+(cx+2.4*sc)+' '+(cy+2.9*sc)
+   +' Q'+(cx+1.4*sc)+' '+(cy+5*sc)+' '+cx+' '+(cy+5*sc)
+   +' Q'+(cx-1.4*sc)+' '+(cy+5*sc)+' '+(cx-2.4*sc)+' '+(cy+2.9*sc)
+   +' Q'+(cx-3.1*sc)+' '+(cy+0.6*sc)+' '+cx+' '+(cy-4.6*sc)+'Z" fill="#8fd0f2" stroke="#2b6cb0" stroke-width="'+(1.1*sc)+'" opacity="'+op+'"/>'}
+ if(mood==="tense")return '<ellipse cx="'+(x-h-2)+'" cy="'+(y+7.5)+'" rx="6.4" ry="4.4" fill="#e0654f" opacity="'+(0.34*k)+'"/>'
+  +'<ellipse cx="'+(x+h+2)+'" cy="'+(y+7.5)+'" rx="6.4" ry="4.4" fill="#e0654f" opacity="'+(0.34*k)+'"/>'
+  +'<path d="M'+(x-h-6)+' '+(y-7.4)+' L'+(x-0.8)+' '+(y-2.6)+' M'+(x+h+6)+' '+(y-7.4)+' L'+(x+0.8)+' '+(y-2.6)+'" '+ink+' stroke-width="'+(expert?2.2:3.6)+'" opacity="'+(0.92*k)+'"/>'
+  +'<path d="M'+(x-h-5)+' '+(y-3)+' L'+(x-1)+' '+(y-0.4)+' M'+(x+h+5)+' '+(y-3)+' L'+(x+1)+' '+(y-0.4)+'" '+ink+' stroke-width="'+(expert?1.8:3)+'" opacity="'+(0.78*k)+'"/>'
+  +'<path d="M'+(x-4.6)+' '+mouthY+' L'+(x+4.6)+' '+mouthY+' M'+(x-4.6)+' '+(mouthY-1.5)+' L'+(x-4.6)+' '+(mouthY+1.5)+' M'+(x+4.6)+' '+(mouthY-1.5)+' L'+(x+4.6)+' '+(mouthY+1.5)+'" '+ink+' stroke-width="'+(expert?1.6:2.7)+'" opacity="'+(0.85*k)+'"/>'
+  +(expert?"":drop(x-h-10.5,y-1,1.15,0.95)+drop(x+h+10.5,y+2.5,0.9,0.85));
+ if(mood==="uneasy")return '<ellipse cx="'+x+'" cy="'+(y+5)+'" rx="'+(h+9)+'" ry="13" fill="#b9c8d8" opacity="'+(0.3*k)+'"/>'
+  +'<path d="M'+(x-h-6)+' '+(y-3.2)+' L'+(x-0.8)+' '+(y-8)+' M'+(x+h+6)+' '+(y-3.2)+' L'+(x+0.8)+' '+(y-8)+'" '+ink+' stroke-width="'+(expert?2:3.3)+'" opacity="'+(0.85*k)+'"/>'
+  +'<path d="M'+(x-h-5)+' '+(y-2.6)+' Q'+(x-h)+' '+(y-5.2)+' '+(x-h+5)+' '+(y-2.6)+' M'+(x+h-5)+' '+(y-2.6)+' Q'+(x+h)+' '+(y-5.2)+' '+(x+h+5)+' '+(y-2.6)+'" '+ink+' stroke-width="'+(expert?1.6:2.6)+'" opacity="'+(0.7*k)+'"/>'
+  +'<path d="M'+(x-4.2)+' '+(mouthY+1)+' Q'+(x-2.1)+' '+(mouthY-1.6)+' '+x+' '+(mouthY+1)+' Q'+(x+2.1)+' '+(mouthY-1.6)+' '+(x+4.2)+' '+(mouthY+1)+'" '+ink+' stroke-width="'+(expert?1.5:2.5)+'" opacity="'+(0.82*k)+'"/>'
+  +(expert?"":drop(x+h+10.5,y-0.5,0.95,0.9));
+ if(mood==="tired")return '<ellipse cx="'+x+'" cy="'+(y+5.5)+'" rx="'+(h+9)+'" ry="13" fill="#8d94a6" opacity="'+(0.26*k)+'"/>'
+  +'<path d="M'+(x-h-5.5)+' '+(y-5.4)+' L'+(x-1)+' '+(y-4.2)+' M'+(x+h+5.5)+' '+(y-5.4)+' L'+(x+1)+' '+(y-4.2)+'" '+ink+' stroke-width="'+(expert?1.9:3.1)+'" opacity="'+(0.72*k)+'"/>'
+  +'<path d="M'+(x-h-5)+' '+(y-1.6)+' Q'+(x-h)+' '+(y+2.6)+' '+(x-h+5)+' '+(y-1.6)+' M'+(x+h-5)+' '+(y-1.6)+' Q'+(x+h)+' '+(y+2.6)+' '+(x+h+5)+' '+(y-1.6)+'" '+ink+' stroke-width="'+(expert?2:3.4)+'" opacity="'+(0.92*k)+'"/>'
+  +'<path d="M'+(x-h-4)+' '+(y+4.4)+' Q'+(x-h)+' '+(y+6.6)+' '+(x-h+4)+' '+(y+4.4)+' M'+(x+h-4)+' '+(y+4.4)+' Q'+(x+h)+' '+(y+6.6)+' '+(x+h+4)+' '+(y+4.4)+'" stroke="#4a3a5e" stroke-linecap="round" fill="none" stroke-width="'+(expert?1.6:2.8)+'" opacity="'+(0.62*k)+'"/>'
+  +'<path d="M'+(x-4.2)+' '+(mouthY+1.6)+' Q'+x+' '+(mouthY-1.4)+' '+(x+4.2)+' '+(mouthY+1.6)+'" '+ink+' stroke-width="'+(expert?1.5:2.6)+'" opacity="'+(0.85*k)+'"/>';
  return ""}
 function moodFilter(mood,expert){
- if(mood==="tense")return expert?"contrast(1.04) saturate(1.03)":"contrast(1.08) saturate(1.07)";
- if(mood==="uneasy")return expert?"saturate(.94)":"saturate(.87) brightness(1.01)";
- if(mood==="tired")return expert?"saturate(.85) brightness(.98)":"saturate(.68) brightness(.96) contrast(.98)";
+ if(mood==="tense")return expert?"contrast(1.04) saturate(1.04)":"contrast(1.13) saturate(1.16) brightness(1.02)";
+ if(mood==="uneasy")return expert?"saturate(.92)":"saturate(.76) brightness(1.05) contrast(.97)";
+ if(mood==="tired")return expert?"saturate(.82) brightness(.97)":"saturate(.52) brightness(.92) contrast(.96)";
  return ""}
 /* 法官組合圖：按玩家揀嘅男女／髮型／眼鏡／法袍，顯示對應嗰張完整預設圖；
    圖已去背，背景用玩家揀嘅純色；人物本身唔做任何疊加或改色。 */
@@ -1180,9 +1229,9 @@ function setAvatarOpt(key,i){var a=judgeAvatar();
  a[key]=i;
  meta.judgeAvatar=normalizeAvatar(a);saveMeta();refreshAvatarPicker()}
 
-/* ===== 人物底圖：證人／被告／律師（生成圖片）+ 程式疊加微表情 =====
-   表情按冷靜度／疲勞變化：正常、不安、緊張、疲勞；專家模式幅度收細，
-   唔加汗珠等符號，唔當測謊機；外貌中性，唔以樣貌暗示好壞。 */
+/* ===== 人物底圖：證人／被告／律師（生成圖片）+ 程式疊加表情 =====
+   表情按冷靜度／疲勞變化：正常、不安、緊張、疲勞；入門標準明顯、
+   專家收細，唔跟真相／可信度，唔當測謊機；外貌中性，唔以樣貌暗示好壞。 */
 var PERSON_ART={
  manager:{name:"馬國強",face:[33,27,15]},
  morning:{name:"何佩儀",face:[47,30,16]},
@@ -2545,9 +2594,33 @@ function endingNoteHTML(caseId){
   +'目前已解鎖 '+endingsCount()+'／8 個結局（兩案各四個真相×裁決組合）。</p>'
   +'<button type="button" class="btn" onclick="showGallery()">翻睇結局圖鑑</button></div>'}
 function galleryCardHTML(){
- return '<div class="case-card" style="margin-top:16px"><div class="no">生死冊 · 圖鑑</div>'
-  +'<h2 class="serif">結局圖鑑 <span class="hint">已解鎖 '+endingsCount()+'／8</span></h2>'
-  +'<p>兩案各有四個結局：真相有罪／無罪 × 判有罪／無罪。完案後判後人生自動收入圖鑑；未解鎖嘅結局封存喺生死冊入面，唔會劇透。</p>'
+ /* 主頁生死冊書架（Ka 揀選 8）：兩案各一層書架，四個結局各一冊書脊；
+    已解鎖書脊點按睇判後人生，未解鎖封存書脊點按開圖鑑，唔劇透。 */
+ var st=endingsState();
+ var combos=[
+  {truth:"guilty",verdict:"guilty",title:"判有罪",sub:"真相有罪"},
+  {truth:"innocent",verdict:"not",title:"判無罪",sub:"真相無罪"},
+  {truth:"innocent",verdict:"guilty",title:"冤判",sub:"真相無罪"},
+  {truth:"guilty",verdict:"not",title:"縱放",sub:"真相有罪"}];
+ var palettes={
+  case1:["linear-gradient(180deg,#31456e,#1d2c4a)","linear-gradient(180deg,#2e6e5e,#1c463c)","linear-gradient(180deg,#8a3b34,#5d241f)","linear-gradient(180deg,#6b5a2e,#463a1a)"],
+  case2:["linear-gradient(180deg,#7c2d5e,#4f1c3c)","linear-gradient(180deg,#2563eb,#173d8f)","linear-gradient(180deg,#a83a32,#6e231e)","linear-gradient(180deg,#5b4a8a,#382c5c)"]};
+ var heights=[152,140,158,146];
+ function shelf(caseId,label,plain){
+  var books=combos.map(function(c,i){
+   var rec=st[caseId][endingKey(c.truth,c.verdict)];
+   if(!rec)return '<button type="button" class="spine locked" style="height:'+heights[i]+'px" onclick="showGallery()" aria-label="'+plain+'結局未解鎖，生死冊封存，點按翻睇結局圖鑑">'
+    +'<span class="spine-title">生死冊封存</span><span class="spine-sub">未解鎖</span><span class="spine-grade">封</span></button>';
+   return '<button type="button" class="spine" style="height:'+heights[i]+'px;background:'+palettes[caseId][i]+'" onclick="showEnding(\''+caseId+'\',\''+c.truth+'\',\''+c.verdict+'\')" aria-label="'+plain+'結局'+c.sub+'，'+c.title+'，最佳評級 '+esc(rec.grade)+'，點按睇判後人生">'
+    +'<span class="spine-title">'+c.title+'</span><span class="spine-sub">'+c.sub+'</span><span class="spine-grade">'+esc(rec.grade)+'</span></button>'}).join("");
+  return '<p class="shelf-label">'+label+'</p><div class="shelf-books">'+books+'</div><div class="shelf-plank" aria-hidden="true"></div>'}
+ return '<div class="case-card" style="margin-top:16px"><div class="no">生死冊 · 書架</div>'
+  +'<h2 class="serif">生死冊書架 <span class="hint">已解鎖 '+endingsCount()+'／8 冊</span></h2>'
+  +'<p>兩案各四個結局（真相有罪／無罪 × 判有罪／無罪），每個結局一冊放上書架。點已解鎖書脊睇判後人生；未解鎖嘅封存喺生死冊入面，唔會劇透。</p>'
+  +'<div class="bookshelf" role="group" aria-label="生死冊書架，已解鎖 '+endingsCount()+'／8 冊">'
+  +shelf("case1","案件一《深夜便利店的收銀機》<small>盜竊罪</small>","案件一《深夜便利店的收銀機》")
+  +shelf("case2","案件二《網紅假慈善》<small>詐騙罪</small>","案件二《網紅假慈善》")
+  +'</div>'
   +'<div class="home-actions"><button class="btn brass" onclick="showGallery()">翻睇結局圖鑑（'+endingsCount()+'／8）</button></div></div>'}
 function showGallery(){
  var st=endingsState();
@@ -4082,13 +4155,13 @@ function actMid(choice){
   S.log.push({kind:"ruling",text:"法官裁定：接納中段申請，被告無須答辯，裁定罪名不成立。"});
   S.verdict="not";S.verdictViaMid=true;addAttr("decisiveness",2);addAttr("naivety",2);S.appeal+=15;
   addAppealGround("pros","中段即時判無罪屬程序錯誤：短少 5,500 元已核實屬實，控方證據已證明被告獨自保管、閉路電視中斷、提袋離開，關鍵一環亦已呈堂，表面上足以構成案件，法庭未聽辯方證人與存款紀錄便終止審訊，剝奪控方以完整證據證明差額由被告取走的機會",3);
-  decide("接納中段申請即時判無罪",15);gavel();
+  decide("接納中段申請即時判無罪",15);gavel();playSeal(1,"not");
   pushFeedback("本案控方關鍵一環已呈堂，連同獨自在場、閉路電視中斷、提袋離開，已達表面證據門檻，應聽完整個辯方案情才裁決。中段即時判無罪屬程序錯誤——即使被告最終可能無罪，亦不應在未聽辯方案情前終止審訊，上訴風險上升。");
   S.screen="wording";S.wordingOrder=shuffle([0,1,2,3]);S.pending=null;saveGame();render(true);
  }else{
   S.log.push({kind:"ruling",text:"法官裁定：控方未提出表面證據，接納中段申請，被告無須答辯，裁定罪名不成立。"});
   S.verdict="not";S.verdictViaMid=true;addAttr("prudence",2);addAttr("decisiveness",1);
-  decide("表面證據不成立，接納中段申請判無罪",7);gavel();
+  decide("表面證據不成立，接納中段申請判無罪",7);gavel();playSeal(1,"not");
   pushFeedback("正確裁定：控方關鍵一環未呈堂——還款紀錄被拒絕／未檢視，後巷片段亦無停留開袋證據。只剩短少屬實加獨自在場、提袋離開，未指向差額由被告取走，表面上不足以構成案件，被告無須答辯。呢個係程序上證據不足的無罪，唔等於證明被告清白，亦唔扣分。");
   S.screen="wording";S.wordingOrder=shuffle([0,1,2,3]);S.pending=null;saveGame();render(true);
  }
@@ -4117,7 +4190,7 @@ function actVerdict(v){if(!S||S.screen!=="verdict")return;S.verdict=v;S.pendingV
 function actPronounce(confirm){
  if(!S||S.screen!=="pronounce")return;
  if(!confirm){S.screen="verdict";S.pendingVerdict=null;saveGame();render(true);return}
- S.verdict=S.pendingVerdict;S.wordingOrder=shuffle([0,1,2,3]);S.screen="wording";gavel();saveGame();render(true);
+ S.verdict=S.pendingVerdict;S.wordingOrder=shuffle([0,1,2,3]);S.screen="wording";gavel();playSeal(1,S.verdict);saveGame();render(true);
 }
 function actWording(idx){
  if(!S||S.screen!=="wording")return;
@@ -4836,11 +4909,11 @@ function showHelp(){
   ?"上訴聆訊進行中：玩法說明呢段只交代程序。先逐項睇雙方律師提出嘅理由同已呈堂證據，再喺金色決定區揀處理方式；判斷標準唔會喺聆訊期間顯示，完案後結果頁會交代你嘅處理同理由對照。揀錯會影響法官屬性同上訴處理分數。"
   :"上訴先逐項裁定每項理由成立定不成立（逐項分佔上訴處理 1 分，弱理由判不成立），全部裁定完先揀整體處理（佔 2 分）。整體有三個層次：已呈堂證據直接推翻裁決基礎先推翻原判；程序／證據處理有缺陷但未足以直接改判，發還重審最合比例（輕量版只交代結果，唔實際重演重審）；理由不足維持原判。揀錯層次影響法官屬性同上訴處理分數。";
  openSheet(sheetHead("玩法 · 生死冊 - 模擬法官")+
- '<div class="help-sec"><h3>《生死冊 - 模擬法官》</h3><p>你係臨海市法院法官，聽證供、裁定證物同反對、查清矛盾，再裁決。新玩家可先玩主頁「三分鐘試玩」。法官同人物係誇張動漫半身圖像：生成圖片做底圖（每人獨立原創造型，服裝跟職業——法官真法袍、收銀員制服、店長、警員制服、律師西裝等，頭大而清晰），程式繪製疊加證人微表情；喺「…」選單揀「法官名稱同形象」可輸入法官名稱（旁邊骰仔掣隨機生成一個名）同自定圖像（揀男／女法官、髮型、眼鏡、法袍顏色同背景顏色），名稱會顯示喺審訊名牌、裁決記錄同法官日誌，儲存喺本機，唔使上傳相。案情簡介同法官筆記有人物關係與證人簡介合拼一版，以被告為中心，一格睇晒關係、邊方傳召同傳召原因。開庭生死冊翻頁動畫約六秒、每次開新案自動播，案件元素（便利店、收銀機、保險箱、封條、閉路電視）會逐一出現，最後案件名寫入冊，可點「跳過動畫」即時開庭，亦可喺主頁「…」選單關閉或重播；生死冊法槌聲亦可喺同一選單開關。重玩玩家可喺「…」選單開快速模式：「繼續」一次過顯示到下一個決定（證物／反對／提問），對話照樣完整記錄，可向上捲回睇。</p></div>'+
- '<div class="help-sec"><h3>三步上手</h3><ol><li><b>聽證供</b>：每個人有固定身份色，頂欄名牌、對話標籤、案情簡介同問答回顧用同一隻色；證人圖像只會隨冷靜度／疲勞輕微郁眉角、眼瞼同嘴角，唔加汗珠、呵欠等符號，唔會用文字標示表情，專家模式幅度更細——微表情唔係測謊機，判斷可信度要睇證供同證據。</li><li><b>作裁定</b>：所有選擇都在金色決定區，編號按鈕一按即定，亦可用鍵盤數字鍵 1–9。</li><li><b>查疑點後裁決</b>：控方須證明至排除合理疑點。</li></ol></div>'+
+ '<div class="help-sec"><h3>《生死冊 - 模擬法官》</h3><p>你係臨海市法院法官，聽證供、裁定證物同反對、查清矛盾，再裁決。新玩家可先玩主頁「三分鐘試玩」。法官同人物係誇張動漫半身圖像：生成圖片做底圖（每人獨立原創造型，服裝跟職業——法官真法袍、收銀員制服、店長、警員制服、律師西裝等，頭大而清晰），程式繪製疊加證人表情；喺「…」選單揀「法官名稱同形象」可輸入法官名稱（旁邊骰仔掣隨機生成一個名）同自定圖像（揀男／女法官、髮型、眼鏡、法袍顏色同背景顏色），名稱會顯示喺審訊名牌、裁決記錄同法官日誌，儲存喺本機，唔使上傳相。案情簡介同法官筆記有人物關係與證人簡介合拼一版，以被告為中心，一格睇晒關係、邊方傳召同傳召原因。開庭生死冊翻頁動畫約六秒、每次開新案自動播，案件元素（便利店、收銀機、保險箱、封條、閉路電視）會逐一出現，最後案件名寫入冊，可點「跳過動畫」即時開庭，亦可喺主頁「…」選單關閉或重播；生死冊法槌聲亦可喺同一選單開關。重玩玩家可喺「…」選單開快速模式：「繼續」一次過顯示到下一個決定（證物／反對／提問），對話照樣完整記錄，可向上捲回睇。</p></div>'+
+ '<div class="help-sec"><h3>三步上手</h3><ol><li><b>聽證供</b>：每個人有固定身份色，頂欄名牌、對話標籤、案情簡介同問答回顧用同一隻色；證人圖像隨冷靜度／疲勞變表情：入門、標準眉眼嘴、面色同汗滴較明顯，專家模式收細；唔會用文字標示表情，表情只跟冷靜度／疲勞、唔跟真相——唔係測謊機，判斷可信度要睇證供同證據。</li><li><b>作裁定</b>：所有選擇都在金色決定區，編號按鈕一按即定，亦可用鍵盤數字鍵 1–9。</li><li><b>查疑點後裁決</b>：控方須證明至排除合理疑點。</li></ol></div>'+
  '<div class="help-sec"><h3>傳召與提問</h3><ul><li>按真實法庭次序：答辯 → 控方證人 → 中段陳詞 → 辯方證人（被告最後，可作供或緘默）→ 結案陳詞（控方先、辯方回應）→ 裁決 → 求情量刑。</li><li>同方證人由你揀傳召次序。每位證人經主問、盤問、覆問，再到法官提問；答案尾有「追問」按鈕。</li><li>律師用引導、複合、施壓等手法時，你可介入要求澄清重問、警告律師，或不介入。控方黃敏儀性格進取，手法較頻密；辯方劉家俊溫和細緻，手法較少但針對帳目程序；專家難度雙方頻率上升，控方仍較多。</li><li>證人疲勞：只計法官提問／追問／重召提問，律師主問盤問唔計。同一證人每次出庭首兩條答案完整、唔會疲勞；第三條起答案變簡短、細節可能未有交代，冷靜度下降。已答兩條之後，決定區、頂欄冷靜度掣同重召名單先會顯示疲勞警告，唔會問一條就疲勞。休庭安撫／休息可回復疲勞。疲勞簡短回答每 3 次扣全面仔細 1 分（上限 4 分），SS 設疲勞上限 4 次，逾 8 次評級封頂 B，問晒所有問題唔再攞到高評級，提問要取捨。頂欄分頁旁即時顯示查清進度（點按跳去法官筆記），筆記頂部亦顯示距離七成仲差幾多，提問取捨嗰刻唔使切頁都睇到；查清 14／15（緘默 12／13）全面仔細滿分，唔使靠隱藏技巧。法庭管理選項要有觸發理由先解鎖，屬性門檻 55：訓示雙方律師要有律師手法、反對爭拗或秩序問題發生過，安排證人支援要證人冷靜度偏低或已答兩條法官提問；無理由時會鎖定並講明未有需要，唔可以隨時用。每案最多用 2 次，掣面會寫明觸發理由同後果預覽，只影響管理同屬性，唔會鎖死正確裁定。</li><li>自然段落可重召任何已作供證人（包括對方證人，例如重召店長對質銀碼；名單按未解矛盾多少排序並列明理由）、批准休庭由警方索取全新證據——休庭係唯一取得後巷閉路電視片段（被告離開後實際路線）嘅機會，唔休庭就永遠冇呢段片段；已拒絕證物不能靠休庭取回內容。中段陳詞要睇表面證據仲成唔成立：控方指向扣起現金嘅關鍵一環（還款紀錄、後巷停留片段）被拒絕或未取得，只剩獨自在場同提袋離開，接納無須答辯申請可以係正確裁定，唔扣分；關鍵一環已呈堂就應聽完整個辯方案情。</li></ul></div>'+
  '<div class="help-sec"><h3>證物與反對</h3><ul><li>證物按控辯編號：控方證物 P-1、P-2……，辯方證物 D-1、D-2……，呈堂、檢視、筆記與判決書都以編號標示。律師先提出申請講明原因，新證據申請另交代來源；對方先講反對理由，呈交一方回應，聽完雙方你先裁定；你未看內容，只靠申請、來源、反對理由、回應與名稱裁定；裁定前只顯示證物封面（編號／名稱／來源），接納後撳檢視／查看先顯示簡單遊戲風證物圖片同內容，圖片可點「放大查看」放大，放大後按住拖動查看細節；拒絕就永遠唔顯示圖片，亦唔可以放大。警方調查員交代證物保存鏈後，警方小結、法官筆記同證物頁會顯示保存鏈圖。有限度接納只顯示遮蔽版摘要圖。拒絕須選理由，理由是否對應會影響評分與上訴風險；理由未對應證物性質，確認前有一次修訂機會（唔會講邊個先啱）。律師無理反對／提問不當／不當手法累計兩次，法庭會畀你警告該方律師，警告記錄在案後之後裁錯上訴風險加幅減半。法官筆記頂部可搜尋關鍵字、金額同證物編號（只搜已記錄內容）；證物頁可將兩件已檢視證物加入對照模式並排睇證明範圍。呈交申請只講證物性質同爭議，具體金額要接納檢視先顯示，拒絕咗唔會知金額。</li><li>有爭議證物可全份接納或拒絕接納；部分證物另有有限度接納（遮蔽無關部分，只呈與爭議有關的摘要，並限制用途與份量）。偏見大於證明價值的部分應遮蔽或拒絕，有關部分不必一併排除。</li><li>每條律師問題之前，律師會先交代邊個在場、幾時發生等事實背景，唔會講提問流程；證物呈交按次序：律師先提出申請講明原因，新證據申請另交代來源，對方先講反對理由，呈交一方回應，聽完雙方先俾你裁定接唔接納；問題反對同樣由反對律師先講明理由、聽埋提問一方回應，先俾你裁決。證人首次出庭會先出身份牌，列明姓名、身份同傳召原因。唔會突然跳去問一件未交代嘅事。</li><li>傳聞要分清：「某人有沒有講過」是證人親耳所聞的事實；「所講是否屬實」不能靠轉述證明。答案可交代經過，但不能用來證明轉述內容屬實。</li><li>反對成立，問題剔除，證人無需回答，法庭不會知道猜測答案。入門、標準裁定後有解釋；專家不設教學解釋，裁定後直接繼續聆訊。</li><li>還款紀錄由律師呈堂、唔係警方證人提交：兩筆還款分開幾日、合共接近但不等於已核實短少，單一紀錄唔可以定案，要結合已核實短少、保管證據、後巷路線、還款來源同店長可信度先夠判斷；辯方可呈堂來源紀錄解釋，法庭判斷解釋合唔合理。法官筆記「證物關係」有真節點網絡圖（可放大／縮小／平移，點節點跳去證物頁）同矛盾／印證連線清單：兩件證物都檢視先出現連線，紅色矛盾張力、綠色互相印證、啡色虛線證明範圍限制。</li><li>入門難度有原則提示與線索提示：查到重要線索時，審訊記錄會直接寫出「線索提示」，講明要留意邊一點；標準、專家沒有。專家多兩項矛盾細節（保險箱故障確認、送貨員手錶誤差）、評級門檻更高、錯誤扣分更重（失分另扣四分一，粗疏玩法唔可以靠乘數托高評級），頂欄亦不顯示難度。關鍵疑點分母 15 個（緘默局 13 個），參與封頂同全面仔細都要真係查清先過到；重玩對照入面舊制分母嘅舊局會按比例換算新制查清約數（舊制 13→15、緘默 11→13），標明約數、唔參與查清率排名同難度建議。判詞理由最多 8 項，核心證據佔 3 個名額、錯誤推論硬上限 2 個（池唔夠填時總數可以少過 8，錯誤推論唔補位；事實池唔夠 6 項時補程序事實——傳召／呈堂次序、檢視件數——湊夠 6 項，免得每項權重過大；程序湊數會加入一項次序講錯嘅錯誤程序項，計入錯誤上限，唔再全部屬實免費分），事實跨局輪換抽取，出現少嘅優先。入門原始總分 100／100 會標「入門滿分」（乘數後 95 分封頂 A，唔係失分）；多個評級封頂原因同時出現時，結果頁最嚴封頂嘅主因逐項列點，次要限制只列封頂評級、點開先睇全文（同樣逐項列點）；同一來源嘅重疊限制會合併，唔喺主因同次要重複列。結果頁查清清單一節合併列明查清率、矛盾逐項已查清／未查清、失分主因同升評級路徑；中段正確判無罪豁免參與封頂、全面仔細保底。</li></ul></div>'+
- '<div class="help-sec"><h3>裁決、量刑與生涯</h3><ul><li>裁決前選信心（不計分），結果頁有信心校準回顧同跨局信心色點圖（顯示全部最多 12 局，綠✓正確、紅✗不符、點大細代表信心、金圈係過度自信，過度自信／低估計數同色點同範圍），主頁同法官屬性頁亦會顯示色點圖，開局前一眼睇到校準習慣；宣判前請你確認。判有罪才入求情量刑（感化報告 → 刑罰種類 → 時數／期數細檔 → 量刑理由、賠償分期與預覽）；判無罪直接處理轉介。判詞寫法之後要逐項對照證據：判斷每項事實係咪已由呈堂證據證明，再勾選裁決實際依據的已檢視證物（理由分 4 分：事實對照 3 分＋依據證物 1 分，只勾機會／品格材料份量不足），判錯影響判詞分數同上訴風險；完案結局（真相×裁決四個組合）會收入主頁結局圖鑑，未解鎖封存唔劇透；對照結果會即時自動拼成判詞段落，確認前可微調編輯，但只可引用已呈堂證物編號，引用未呈堂證物／金額會封鎖確認，改到同對照或裁決矛盾會即時提示。感化報告完整度按查清程度增減，入面有感化主任建議刑罰——建議種類會再分流：查清未達六成建議感化令監督（證據完整度都計）；查清六至七成屬中間地帶，求情同更生條件齊就建議社會服務令加三個月覆核條件過渡，唔由一個疑點跳種類，條件未齊仍感化；查清達七成而欠債呈堂、家庭／更生／賠償都採納、加權高又查問過家庭或風險，建議社會服務令加財務覆核；欠債呈堂而條件未齊建議感化令；無欠債呈堂但加權低或家庭、更生都唔採納建議感化令監督；其餘建議社會服務令——完美路徑唔再永遠同一種刑罰。時數／感化期按求情加權漸進定（家庭負擔同賠償意願各計 2，總加權 8；加權每差 2 分移一細檔，唔再跳檔懸崖）：查過還款能力又採納賠償意願先排較短分期；查過家庭／工作又採納家庭負擔、或查過再犯風險又採納更生機會，建議輕一細檔；家庭同風險兩條都查清又採納，第二條改加三個月覆核條件、分期可排 6 期，每條提問都有後果；覆核跟唔跟（社區刑罰＋分 6 期先跟足）結果頁會交代覆核跟進並影響屬性，跟足只加審慎度、唔同提問獎勵疊加。求情採納有代價：採納家庭負擔後監禁分再降 0.5 分，採納賠償意願後一次過仍可揀但分期分扣 0.5 分、人情度同審慎度各 -1，逐項裁定要有取捨唔係全揀。量刑先睇量刑參考（遊戲虛構起點、範圍、加重／減輕因素同相似案例），再揀刑罰組成——可以混合，例如社會服務令加罰款，罰款俾政府、賠償俾受害人分開計；即時監禁唔同社區刑罰同時執行。服務時數用拉桿、加減掣或直接輸入（40 至 240 小時、每 10 小時一格），感化 6／9／12／15／18 個月、罰款 1,000 至 10,000 元、監禁 1／2／3 個月，總刑罰提示即時顯示輕／中／重，兩樣都揀最重會警告可能過重，計分按總量衡量，唔可以雙重懲罰。總刑罰提示有視覺條：每段按組成份量分段，黑線係感化建議，條愈過黑線愈重。跟住量刑理由勾選（阻嚇失信／更生還款／家庭照顧，可多選至少一項）：偏離建議一至兩細檔但有成立理由補回 0.5 分（多個理由唔疊加），取捨靠判斷唔係抄建議；揀感化令要勾選感化條件（財務輔導同還款進度覆核係核心，缺核心扣 0.5 分）；量刑判詞按組成／理由／條件自動生成可微調編輯，寫冇判嘅刑罰或寫錯賠償金額會封鎖確認；賠償分期期數自己揀（一次過或分 3／6／9／12／18 期，每期金額列明，同建議期數相同攞足分期分、差 3 期內半分）；監禁期數有後果，一個月 2 分、兩個月 1.5 分、三個月 1 分，期數愈長屬性同上訴風險後果愈重，三個月另成上訴理由。結果頁拆解種類／時數／理由勾選／感化條件同分期得分；量刑確認前會同你嘅選擇並排對照輕重（建議只按已呈堂材料）；量刑前感化主任會出庭，你可問還款能力、家庭／工作同再犯風險，答案只用已呈堂材料。可信度喺法官筆記有全證人疊加圖同逐位走勢圖，點按節點睇每次升跌原因；證據網絡圖點按節點跳去證物頁，之後一按返回。</li><li>轉介店長帳目後，三個月後有簡單認罪庭：控罪嚴重性只按第一輪已查清證據計，未查清唔會憑空加重。</li><li>審訊節奏只影響法官屬性（威嚴度、人情度、審慎度、決斷度、懵懂度；公正／洞察併入審慎，耐心併入人情，權威即威嚴），不扣分。屬性變化完案後一次總結；主頁點按法官頭像開屬性頁，pie chart 每格按該屬性佔五項總和嘅比例繪製，結算後屬性改變，比例即刻跟住變，未結算變化唔會喺審訊中途提前顯示。</li><li>'+appealHelp+'完案後有最關鍵證據對照、判詞段落、重玩對照（可自選任意兩已完成局並排比較，預設同真相上一局 vs 最新一局）同法官日誌（封面用你自定嘅法官圖像，可截圖、複製、下載文字或 PNG 圖片）；宣判後裁決會寫入生死冊頁面；上一宗裁定會成為生涯先例，律師會引用具體證物裁定調整陳詞重點，反對頻率亦微調最多 ±1 項（唔會失衡），但唔預設本案結果。難度建議按最近兩局查清率同評級：查得清建議升一級、查清率低建議降一級，唔自動改，可拒絕或唔再提示。生涯包括職級、公眾信任與晉升；每案只取最高分一次，屬性、公眾信任、已審結宗數同職級只按每案最高分嗰局計，重玩同一案唔累積、唔可以刷分升級，打得高過舊最高分先取代紀錄，同分保留先前紀錄。</li></ul></div>');
+ '<div class="help-sec"><h3>裁決、量刑與生涯</h3><ul><li>裁決前選信心（不計分），結果頁有信心校準回顧同跨局信心色點圖（顯示全部最多 12 局，綠✓正確、紅✗不符、點大細代表信心、金圈係過度自信，過度自信／低估計數同色點同範圍），主頁同法官屬性頁亦會顯示色點圖，開局前一眼睇到校準習慣；宣判前請你確認。判有罪才入求情量刑（感化報告 → 刑罰種類 → 時數／期數細檔 → 量刑理由、賠償分期與預覽）；判無罪直接處理轉介。判詞寫法之後要逐項對照證據：判斷每項事實係咪已由呈堂證據證明，再勾選裁決實際依據的已檢視證物（理由分 4 分：事實對照 3 分＋依據證物 1 分，只勾機會／品格材料份量不足），判錯影響判詞分數同上訴風險；完案結局（真相×裁決四個組合）會收入主頁結局圖鑑，未解鎖封存唔劇透；對照結果會即時自動拼成判詞段落，確認前可微調編輯，但只可引用已呈堂證物編號，引用未呈堂證物／金額會封鎖確認，改到同對照或裁決矛盾會即時提示。感化報告完整度按查清程度增減，入面有感化主任建議刑罰——建議種類會再分流：查清未達六成建議感化令監督（證據完整度都計）；查清六至七成屬中間地帶，求情同更生條件齊就建議社會服務令加三個月覆核條件過渡，唔由一個疑點跳種類，條件未齊仍感化；查清達七成而欠債呈堂、家庭／更生／賠償都採納、加權高又查問過家庭或風險，建議社會服務令加財務覆核；欠債呈堂而條件未齊建議感化令；無欠債呈堂但加權低或家庭、更生都唔採納建議感化令監督；其餘建議社會服務令——完美路徑唔再永遠同一種刑罰。時數／感化期按求情加權漸進定（家庭負擔同賠償意願各計 2，總加權 8；加權每差 2 分移一細檔，唔再跳檔懸崖）：查過還款能力又採納賠償意願先排較短分期；查過家庭／工作又採納家庭負擔、或查過再犯風險又採納更生機會，建議輕一細檔；家庭同風險兩條都查清又採納，第二條改加三個月覆核條件、分期可排 6 期，每條提問都有後果；覆核跟唔跟（社區刑罰＋分 6 期先跟足）結果頁會交代覆核跟進並影響屬性，跟足只加審慎度、唔同提問獎勵疊加。求情採納有代價：採納家庭負擔後監禁分再降 0.5 分，採納賠償意願後一次過仍可揀但分期分扣 0.5 分、人情度同審慎度各 -1，逐項裁定要有取捨唔係全揀。量刑先睇量刑參考（遊戲虛構起點、範圍、加重／減輕因素同相似案例），再揀刑罰組成——可以混合，例如社會服務令加罰款，罰款俾政府、賠償俾受害人分開計；即時監禁唔同社區刑罰同時執行。服務時數用拉桿、加減掣或直接輸入（40 至 240 小時、每 10 小時一格），感化 6／9／12／15／18 個月、罰款 1,000 至 10,000 元、監禁 1／2／3 個月，總刑罰提示即時顯示輕／中／重，兩樣都揀最重會警告可能過重，計分按總量衡量，唔可以雙重懲罰。總刑罰提示有視覺條：每段按組成份量分段，黑線係感化建議，條愈過黑線愈重。跟住量刑理由勾選（阻嚇失信／更生還款／家庭照顧，可多選至少一項）：偏離建議一至兩細檔但有成立理由補回 0.5 分（多個理由唔疊加），取捨靠判斷唔係抄建議；揀感化令要勾選感化條件（財務輔導同還款進度覆核係核心，缺核心扣 0.5 分）；量刑判詞按組成／理由／條件自動生成可微調編輯，寫冇判嘅刑罰或寫錯賠償金額會封鎖確認；賠償分期期數自己揀（一次過或分 3／6／9／12／18 期，每期金額列明，同建議期數相同攞足分期分、差 3 期內半分）；監禁期數有後果，一個月 2 分、兩個月 1.5 分、三個月 1 分，期數愈長屬性同上訴風險後果愈重，三個月另成上訴理由。結果頁拆解種類／時數／理由勾選／感化條件同分期得分；量刑確認前會同你嘅選擇並排對照輕重（建議只按已呈堂材料）；量刑前感化主任會出庭，你可問還款能力、家庭／工作同再犯風險，答案只用已呈堂材料。可信度喺法官筆記有全證人疊加圖同逐位走勢圖，點按節點睇每次升跌原因；證據網絡圖點按節點跳去證物頁，之後一按返回。</li><li>轉介店長帳目後，三個月後有簡單認罪庭：控罪嚴重性只按第一輪已查清證據計，未查清唔會憑空加重。</li><li>審訊節奏只影響法官屬性（威嚴度、人情度、審慎度、決斷度、懵懂度；公正／洞察併入審慎，耐心併入人情，權威即威嚴），不扣分。屬性變化完案後一次總結；主頁點按法官頭像開屬性頁，pie chart 每格按該屬性佔五項總和嘅比例繪製，結算後屬性改變，比例即刻跟住變，未結算變化唔會喺審訊中途提前顯示。</li><li>'+appealHelp+'完案後有最關鍵證據對照、判詞段落、重玩對照（可自選任意兩已完成局並排比較，預設同真相上一局 vs 最新一局）同法官日誌（封面用你自定嘅法官圖像，可截圖、複製、下載文字或 PNG 圖片）；宣判一刻有落印動畫，裁決寫入生死冊頁面並留低印記；主頁生死冊書架每案一層、每個結局一冊書脊，點已解鎖書脊睇判後人生；上一宗裁定會成為生涯先例，律師會引用具體證物裁定調整陳詞重點，反對頻率亦微調最多 ±1 項（唔會失衡），但唔預設本案結果。難度建議按最近兩局查清率同評級：查得清建議升一級、查清率低建議降一級，唔自動改，可拒絕或唔再提示。生涯包括職級、公眾信任與晉升；每案只取最高分一次，屬性、公眾信任、已審結宗數同職級只按每案最高分嗰局計，重玩同一案唔累積、唔可以刷分升級，打得高過舊最高分先取代紀錄，同分保留先前紀錄。</li></ul></div>');
 }
 /* ===== 人物關係與證人簡介（合拼一版）：以被告為中心，
    每人一格同時交代關係、身份同傳召原因，唔再分開兩版重覆列人。
@@ -5493,14 +5566,30 @@ function finishOpening(){
  ui.openingCase=null;
  if(S&&S.screen==="brief"){S.screen="trial";saveGame();render(true)}
  else render()}
+/* ===== 裁決落印動畫（Ka 揀選 7）：宣判一刻印章落喺生死冊頁面，
+   播一次、唔阻撳掣（pointer-events:none），之後冊頁留低印記；
+   減少動態偏好時唔播。兩案同一落印。 */
+function bookSealHTML(){return '<span class="book-seal" aria-hidden="true">判</span>'}
+function playSeal(caseId,verdict){
+ ui.seal={caseId:caseId,verdict:verdict};
+ setTimeout(function(){var e=document.getElementById("sealOverlay");if(e&&e.parentNode)e.parentNode.removeChild(e)},2050)}
+function sealOverlayHTML(){
+ if(!ui.seal)return "";
+ var seal=ui.seal;ui.seal=null;
+ var guilty=seal.verdict==="guilty";
+ var caseLine=seal.caseId===2?"案件二《網紅假慈善》 · 被告林小晴 · 詐騙罪":"案件一《深夜便利店的收銀機》 · 被告陳志明 · 盜竊罪";
+ return '<div class="seal-overlay" id="sealOverlay" role="status" aria-label="裁決落印：'+(guilty?"罪名成立":"罪名不成立")+'，已寫入生死冊">'
+  +'<div class="seal-page" aria-hidden="true"><p class="seal-case">'+caseLine+'</p>'
+  +'<p class="seal-verdict '+(guilty?"guilty":"not")+'">'+(guilty?"罪名成立":"罪名不成立")+'</p>'
+  +'<p class="seal-note">裁決寫入生死冊</p><span class="seal-stamp">判</span></div></div>'}
 /* ===== 裁決寫入生死冊 ===== */
 function verdictBookHTML(compact){
  if(!S||!S.verdict)return "";
  var guilty=S.verdict==="guilty";
  var sign='<div class="book-sign">'+judgeAvatarHTML(48)+'<span>判詞落款 · 主審法官<br><span class="sign-name">'+esc(judgeName()||"未命名法官")+'</span><small>臨海市法院</small></span></div>';
- if(compact)return '<section class="verdict-book compact" aria-label="判詞落款"><h3 class="serif">生死冊 · 裁決記錄</h3>'+
+ if(compact)return '<section class="verdict-book compact" aria-label="判詞落款">'+bookSealHTML()+'<h3 class="serif">生死冊 · 裁決記錄</h3>'+
   '<p class="ink-line">'+(S.verdictViaMid?"中段申請接納，被告無須答辯，裁決已寫入生死冊。":"宣判完成，裁決已寫入生死冊。")+'</p>'+sign+'</section>';
- return '<section class="verdict-book" aria-label="裁決已寫入生死冊"><h3 class="serif">生死冊 · 裁決記錄</h3>'+
+ return '<section class="verdict-book" aria-label="裁決已寫入生死冊">'+bookSealHTML()+'<h3 class="serif">生死冊 · 裁決記錄</h3>'+
  '<p class="ink-line">案件一《深夜便利店的收銀機》<br><span class="nowrap">被告陳志明</span> · <span class="nowrap">盜竊罪</span></p>'+
  '<p class="ink-line verdict-ink '+(guilty?"guilty":"not")+'">'+(guilty?"罪名成立":"罪名不成立")+'</p>'+
  '<p class="ink-line">'+(S.verdictViaMid?"中段申請接納，被告無須答辯，裁決已寫入生死冊。":"宣判完成，裁決已寫入生死冊。")+'</p>'+sign+'</section>'}
@@ -5975,7 +6064,7 @@ function renderTrial(scroll){
  else if(S.tab==="exhibits")main='<div class="full-col">'+exhibitsHTML()+'</div>';
  else if(S.screen!=="trial"&&S.screen!=="brief")main='<div class="full-col">'+endScreenHTML()+'</div>';
  else main=logHTML()+'<div class="side-col">'+decisionHTML()+'</div>';
- document.getElementById("app").innerHTML=trialHeader()+'<div class="trial-wrap">'+main+'</div>';
+ document.getElementById("app").innerHTML=trialHeader()+'<div class="trial-wrap">'+main+'</div>'+sealOverlayHTML();
  /* 捲動規則：揀完選項彈返去之前對話之後、第一段新增對話嘅頂部，
     俾玩家順住讀落去；唔好跳去最底／決策區跳過新對話。
     ui.lastLogLen 記住上次渲染時對話長度，>= 佢嘅第一段就係新增。
@@ -7331,7 +7420,7 @@ function c2Choose(i){
   else if(p[0]==="confidence"){C2.confidence=p[1]}
   else if(p[0]==="mitigation"){C2.mitigationRulings[p[1]]=p[2]}
   else if(p[0]==="verdict"){
-   C2.verdict=p[1];gavel();
+   C2.verdict=p[1];gavel();playSeal(2,p[1]);
    c2Log("qa-card qa-ruling","裁決",p[1]==="guilty"?"罪名成立":"罪名不成立",false,{kind:"ruling",whoId:"judge"});
    C2.queue=C2.queue.concat([c2ReasoningBeat()]);
   }else if(p[0]==="reasoning"){
@@ -8000,7 +8089,7 @@ function c2ResultHTML(){
   +'</div>'
   +'<h2 class="serif" style="text-align:center" id="c2-judgment-top">'+outcomeTitle+'</h2>'
   +'<nav class="toc" aria-label="判決書目錄"><a href="#c2-sec-truth">真相</a><a href="#c2-sec-score">評分</a><a href="#c2-sec-checklist">查清清單</a><a href="#c2-sec-attrs">法官屬性</a><a href="#c2-sec-exhibits">證物裁定</a><a href="#c2-sec-key">關鍵證據</a><a href="#c2-sec-para">判詞段落</a><a href="#c2-sec-journal">法官日誌</a><a href="#c2-sec-career">生涯</a></nav>'
-  +'<section class="verdict-book compact" aria-label="判詞落款"><h3 class="serif">生死冊 · 裁決記錄</h3>'
+  +'<section class="verdict-book compact" aria-label="判詞落款">'+bookSealHTML()+'<h3 class="serif">生死冊 · 裁決記錄</h3>'
   +'<p class="ink-line">宣判完成，裁決已寫入生死冊。</p>'
   +'<div class="book-sign">'+judgeAvatarHTML(48)+'<span>判詞落款 · 主審法官<br><span class="sign-name">'+esc(judgeName()||"未命名法官")+'</span><small>臨海市法院</small></span></div></section>'
   +'<div class="qa-card qa-system"><span class="tag">系統提示</span><p>判錯方向，上訴會推翻原判；判案只按呈堂證據，唔跟輿論。</p></div>'
@@ -8257,14 +8346,14 @@ function renderC2(){
    +'<div class="home-actions"><button class="btn brass" onclick="c2Begin()">開庭</button>'
    +'<button class="btn" onclick="c2LeaveBrief()">返回主頁</button></div></div></div>'+openingBookHTML();
   return}
- if(C2.stage==="result"){app.innerHTML='<div class="wrap">'+c2ResultHTML()+'</div>';return}
+ if(C2.stage==="result"){app.innerHTML='<div class="wrap">'+c2ResultHTML()+'</div>'+sealOverlayHTML();return}
  var body=C2.tab==="exhibits"?c2ExhibitsHTML()
   :C2.tab==="notes"?c2NotesHTML()
   :C2.tab==="qa"?c2QaReviewHTML()
   :c2LogHTML()+'<div class="side-col">'+c2DecisionHTML()+'</div>';
  app.innerHTML=c2HeaderHTML()+'<div class="trial-wrap">'
   +(C2.tab==="trial"?body:'<div class="full-col">'+body+'<p class="hint">返回「審訊」分頁繼續聆訊。</p></div>')
-  +'</div>';
+  +'</div>'+sealOverlayHTML();
  /* 捲動同案件一：揀完選項捲去第一段新增對話頂部，唔跳過新證供；
     切換分頁／開選單唔亂捲。 */
  if(C2.tab==="trial"&&C2._scroll==="new"){
