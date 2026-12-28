@@ -548,6 +548,8 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradi
 .spine .spine-sub{flex:none;align-self:flex-start;margin:auto 0 1px 5px;font-size:.62rem;font-weight:800;color:#e8d9b0;line-height:1.25;text-align:center;white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.8)}
 .spine .spine-grade{position:absolute;right:5px;bottom:6px;z-index:2;border:1.5px solid rgba(232,217,176,.85);border-radius:6px;padding:0 5px;font-family:"Noto Serif TC",serif;font-weight:900;font-size:.74rem;line-height:1.3;color:#f3e7c8;background:rgba(0,0,0,.3)}
 .spine.locked{background:linear-gradient(180deg,#4a3a28,#2e2114);color:#e8d9b0;cursor:pointer}
+.spine.partial{border-color:#d99a2b;box-shadow:inset 0 0 0 2px #d99a2b,inset 3px 0 0 rgba(255,255,255,.13),inset -6px 0 0 rgba(0,0,0,.34),0 7px 10px rgba(0,0,0,.55)}
+.spine.wrong-lesser{border-color:var(--red)}
 .spine.locked .spine-grade{background:#8e2f26;border-color:#c9a45c;color:#f7efdb}
 .shelf-caption{margin:10px 2px 0;color:var(--muted);font-weight:700;line-height:1.6}
 /* 主頁案件書（Ka 2026-12-27 批准古典真實線裝古書圖）：靛藍、赭紅兩冊
@@ -941,6 +943,8 @@ body{line-height:1.6}
 .ending-card{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px}
 .ending-card img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px}
 .ending-card img.contain{object-fit:contain;background:#171106}
+.ending-card.partial{border-color:#d99a2b;box-shadow:inset 0 0 0 1px #d99a2b}
+.ending-card.wrong-lesser{border-color:var(--red)}
 .ending-locked{display:flex;align-items:center;justify-content:center;aspect-ratio:16/9;border-radius:10px;background:var(--navy);color:#cbbd97;font-weight:900;letter-spacing:.2em;text-align:center;padding:12px}
 </style>
 </head>
@@ -2947,7 +2951,7 @@ function showBookshelf(){
    var rec=st[caseId][endingKey(c.truth,c.verdict)];
    if(!rec)return '<button type="button" class="spine locked" style="height:'+heights[i%heights.length]+'%" onclick="showGallery()" aria-label="'+plain+'結局未解鎖，生死冊封存，點按翻睇結局圖鑑">'
     +'<span class="spine-title">生死冊</span><span class="spine-sub">未解鎖</span><span class="spine-grade">封</span></button>';
-   return '<button type="button" class="spine" style="height:'+heights[i%heights.length]+'%;background:'+palettes[caseId][i%palettes[caseId].length]+'" onclick="showEnding(\''+caseId+'\',\''+c.truth+'\',\''+c.verdict+'\')" aria-label="'+plain+'結局'+c.sub+'，'+c.title+'，最佳評級 '+esc(rec.grade)+'，點按睇判後人生">'
+   return '<button type="button" class="spine'+(caseId==="case3"&&c.truth==="guilty"&&c.verdict==="lesser"?' partial':caseId==="case3"&&c.truth==="innocent"&&c.verdict==="lesser"?' wrong-lesser':"")+'" style="height:'+heights[i%heights.length]+'%;background:'+palettes[caseId][i%palettes[caseId].length]+'" onclick="showEnding(\''+caseId+'\',\''+c.truth+'\',\''+c.verdict+'\')" aria-label="'+plain+'結局'+c.sub+'，'+c.title+'，最佳評級 '+esc(rec.grade)+'，點按睇判後人生">'
     +'<span class="spine-title">'+c.title+'</span><span class="spine-sub">'+c.sub+'</span><span class="spine-grade">'+esc(rec.grade)+'</span></button>'}).join("");
   return '<div class="shelf-layer '+cls+'">'+books+'</div>'}
  openSheet(sheetHead("生死冊書架（已解鎖 "+endingsCount()+"／14 冊）")
@@ -2969,7 +2973,7 @@ function showGallery(){
     var key=endingKey(c[0],c[1]),rec=st[caseId][key],label=endingLabel(c[0],c[1]);
     if(!rec)return '<div class="ending-card"><div class="ending-locked">生死冊封存<br>未解鎖</div>'
      +'<p style="margin:8px 0 0"><span class="hint">完成案件解鎖判後人生，封存期間唔顯示組合。</span></p></div>';
-    return '<div class="ending-card"><img'+(c[1]==="lesser"?' class="contain"':"")+' src="'+(EPILOGUE_SRC[caseId+'-'+key]||EPILOGUE_SRC[caseId+'-'+c[0]+'-guilty'])+'" alt="判後人生圖（'+label+'）" loading="lazy" decoding="async">'
+    return '<div class="ending-card'+(caseId==="case3"&&c[0]==="guilty"&&c[1]==="lesser"?' partial':caseId==="case3"&&c[0]==="innocent"&&c[1]==="lesser"?' wrong-lesser':"")+'"><img'+(c[1]==="lesser"?' class="contain"':"")+' src="'+(EPILOGUE_SRC[caseId+'-'+key]||EPILOGUE_SRC[caseId+'-'+c[0]+'-guilty'])+'" alt="判後人生圖（'+label+'）" loading="lazy" decoding="async">'
      +'<p style="margin:8px 0"><b>'+label+'</b><br><span class="hint">最佳紀錄：評級 '+esc(rec.grade)+'（'+rec.overall+' 分）· '+esc(rec.date)+(endingAppealLabel(rec.appeal)?' · '+endingAppealLabel(rec.appeal):"")+'</span></p>'
      +'<button type="button" class="btn" onclick="showEnding(\''+caseId+'\',\''+c[0]+'\',\''+c[1]+'\')">睇判後人生</button></div>'}).join("")
    +'</div>'}
@@ -8829,6 +8833,9 @@ function epilogueHTML(caseId,truth,verdict,ctx){
     if(tg&&!vg)lines=["上訴推翻原判之後，陳淑芬嘅失職責任重新被法庭認定，唔再繼續以班主任身分處理投訴。",
      "學校投訴即日入系統，訓導同社工同時收到，求助紙條有人專責跟進。",
      "林朗返唔到嚟，但下一個求助嘅學生，紙條唔再入櫃桶。"];
+    else if(!tg&&vg&&ctx.rawVerdict==="lesser")lines=["上訴推翻較輕罪名失職原判之後，陳淑芬嘅失職紀錄被撤銷，唔使再背住一個唔屬於佢嘅責任。",
+     "佢轉做行政，推動求助信箱同專人跟進，唔俾訊號斷喺一個人手上。",
+     "學校要交代紙條點解消失，制度檢討唔再因為原判而停低。"];
     else if(!tg&&vg)lines=["上訴推翻原判之後，陳淑芬洗脫疏忽致死罪名，唔使再背「冷血班主任」個名服刑。",
      "佢轉做行政，推動求助信箱同專人跟進，唔俾訊號斷喺一個人手上。",
      "學校要交代紙條點解消失，制度檢討唔再因為原判而停低。"];
@@ -8838,7 +8845,7 @@ function epilogueHTML(caseId,truth,verdict,ctx){
     else lines=["上訴推翻原判之後，陳淑芬嘅清白裁決被推翻重審，佢暫停班主任職務等候結果。",
      "學校先改制度：求助信箱、專人跟進、投訴同時通知訓導同社工。",
      "邊個責任幾大，要等重審按證據再定，唔靠輿論。"];
-    if(ctx.rawVerdict==="lesser")lines[0]="上訴推翻較輕罪名失職原判之後，"+lines[0].replace(/^上訴推翻原判之後，/,"");
+    if(ctx.rawVerdict==="lesser"&&tg)lines[0]="上訴推翻較輕罪名失職原判之後，"+lines[0].replace(/^上訴推翻原判之後，/,"");
    }else if(caseId==="case2"){
     /* 判後人生按上訴結果全段生成（案件二獨立，第4項）：推翻後
        唔保留原判結局後續行——誤判無罪推翻唔再寫法庭冇判到佢
@@ -8870,7 +8877,7 @@ function epilogueHTML(caseId,truth,verdict,ctx){
    else lines[0]="原判發還重審、未即時生效期間，"+rest6;}
   else if(vg){
    if(ctx.rawVerdict==="lesser"&&caseId==="case3")
-    lines=tg?["陳淑芬離開班主任崗位。","投訴即日入系統，紙條專人跟進。"]:["陳淑芬背住失職紀錄轉行政。","佢推動求助信箱，唔俾訊號再斷。"];
+    lines=tg?["陳淑芬離開班主任崗位。","投訴即日入系統，紙條專人跟進。","林朗屋企人收到書面交代——遲到，但總算有人講清楚。"]:["陳淑芬背住失職紀錄轉行政。","佢推動求助信箱，唔俾訊號再斷。","林朗屋企人同佢見過一次面，邊個責任幾大，仍然冇人講得清。"];
    else lines[0]=done6+"，"+rest6;}
  }
  label=(ctx&&ctx.rawVerdict==="lesser")
@@ -8889,7 +8896,7 @@ function epilogueHTML(caseId,truth,verdict,ctx){
    +lines.map(function(l,i){
       return '<p class="epi-line" style="animation-delay:'+((i+(c3AppealText?1:0))*0.55)+'s">'+esc(l)+'</p>'}).join("")+'</div>';
   var img3=(ctx&&ctx.rawVerdict==="lesser"&&EPILOGUE_SRC["case3-"+truth+"-lesser"])||EPILOGUE_SRC["case3-"+truth+"-"+(vg?"guilty":"not")]||EPILOGUE_SRC["case3-"+truth+"-guilty"];
-  return '<figure class="epi play'+(tg===vg?"":" wrong")+'" aria-label="判後人生（'+label+(c3AppealText?(ctx.appeal==="remand"?"，發還重審":"，上訴推翻原判"):"")+'）">'
+  return '<figure class="epi play'+(ctx&&ctx.rawVerdict==="lesser"&&tg?" partial":tg===vg?"":" wrong")+'" aria-label="判後人生（'+label+(c3AppealText?(ctx.appeal==="remand"?"，發還重審":"，上訴推翻原判"):"")+'）">'
    +'<figcaption class="epi-head"><h3 class="serif">判後人生 <span class="epi-label">'+label+'</span></h3></figcaption>'
    +'<div class="epi-scene"><img src="'+img3+'" alt="'+esc((c3AppealText?"原判判後人生圖（"+label+"）；上訴後文字：":"判後人生圖（"+label+"）：")+lines.join(""))+'" loading="lazy" decoding="async"></div>'
    +epiLines
@@ -12742,6 +12749,7 @@ function askStart3(){
  +".epi-replay{margin:12px 16px 14px}"
  +".epi-label{display:inline-block;vertical-align:middle;margin-left:6px;border:1.5px solid #c9a45c;border-radius:999px;padding:1px 10px;font-family:'Noto Sans TC',sans-serif;font-size:.78rem;font-weight:900;color:#e5c374;white-space:nowrap}"
  +".epi.wrong{border-color:var(--red)}.epi.wrong .epi-label{border-color:#e08a7a;color:#f0a08e}"
+ +".epi.partial{border-color:#d99a2b}.epi.partial .epi-label{border-color:#d99a2b;color:#f2c66d}"
  +"@media (max-width:640px){.epi-scene img{aspect-ratio:16/9}.epi-head{padding:12px 14px 8px}.epi-lines{padding:10px 14px 2px}}"
  +"@media (prefers-reduced-motion:reduce){.epi *{animation:none!important}.epi-line{opacity:1}}";
  document.head.appendChild(st);
