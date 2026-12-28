@@ -950,6 +950,7 @@ body{line-height:1.6}
 .ending-card.partial{border-color:#d99a2b;box-shadow:inset 0 0 0 1px #d99a2b}
 .ending-card.wrong-lesser{border-color:var(--red)}
 .ending-locked{display:flex;align-items:center;justify-content:center;aspect-ratio:16/9;border-radius:10px;background:var(--navy);color:#cbbd97;font-weight:900;letter-spacing:.2em;text-align:center;padding:12px}
+.expert-cmp{margin:10px 0}.expert-cmp .ec-row{border:1px solid var(--line,#ccc);border-radius:10px;padding:8px;margin:8px 0}.expert-cmp .ec-cols{display:grid;grid-template-columns:1fr 1fr;gap:8px}.expert-cmp .ec-col{background:var(--panel2,#f4f1ea);border-radius:8px;padding:8px;overflow-wrap:anywhere}.expert-cmp .ec-tag{font-weight:700}.expert-cmp details{margin-top:6px}@media(max-width:480px){.expert-cmp .ec-cols{grid-template-columns:1fr 1fr;gap:6px}.expert-cmp .ec-col{padding:6px;font-size:.92em}}
 </style>
 </head>
 <body>
@@ -13799,7 +13800,7 @@ function c4QaReviewHTML(){
    var ac2=personColor(e.whoId||personIdFromWho(e.tag));
    groups.push({key:e.whoId||personIdFromWho(e.tag)||curPid||"__speech",html:'<div class="note"><b>第 '+n+' 組 · 回答（異議裁定後）</b><p><span class="dot" style="background:'+ac2+'"></span><b style="display:inline;color:'+ac2+'">'+esc(e.tag)+'：</b>'+esc(e.text)+'</p></div>'})}
  }
- if(!groups.length)return '<h2 class="sec-title serif">證人問答回顧</h2><p class="hint">尚未有問答紀錄。</p>';
+ if(!groups.length)return '<h2 class="sec-title serif">證人問答回顧</h2><div class="continue-row"><button type="button" class="btn brass" onclick="c4ShowExpertCompare()">專家對照</button></div><p class="hint">尚未有問答紀錄。</p>';
  function witLabel(k){
   if(k==="__speech")return "陳詞／程序";
   var lab=k;
@@ -13817,7 +13818,7 @@ function c4QaReviewHTML(){
     (x[0]==="all"?"":'<span class="dot" style="background:'+personColor(x[0])+'"></span>')+
     esc(x[1])+'<span class="n">'+x[2]+' 組</span></button>'}).join("");
  var shown=sel==="all"?groups:groups.filter(function(g){return g.key===sel});
- return '<h2 class="sec-title serif">證人問答回顧</h2><p class="hint">'+
+ return '<h2 class="sec-title serif">證人問答回顧</h2><div class="continue-row"><button type="button" class="btn brass" onclick="c4ShowExpertCompare()">專家對照</button></div><p class="hint">'+
   (sel==="all"?"撳證人名，只睇嗰位證人嘅回答；組號跟返原本時序，顏色標明提問者與回答者，同頂欄名牌、對話標籤同一隻色。"
    :"而家只睇"+esc(witLabel(sel))+"嘅問答，共 "+shown.length+" 組（組號跟返原本時序）。撳「全部」睇返全部。")+'</p>'+
   '<div class="filter-row qa-wit-row" role="group" aria-label="按證人篩選問答">'+chips+'</div>'+
@@ -14957,8 +14958,41 @@ function c4BriefHTML(){
   +'<h3>案情摘要</h3><p>周敏同梁志遠因遺傳性血液病風險做試管，胚胎經基因編輯並植入，雙胞胎出生目前健康，甲需密切長期跟進。母親指只同意篩查；父親指輔導聽過基因修正。倫理批准有兩個版本。被告陳以諾，42歲生殖遺傳科醫生，被控未經批准植入，另有較輕罪名未按規定申報研究變更。道德爭議唔等於犯罪，輿論唔係證據。</p>'
   +c4AmountChartHTML()+c4PeopleHTML()
   +'<h3>三元素</h3><p>①明知胚胎經編輯仍安排植入；②未獲有效批准或明顯超範圍；③明知或罔顧批准無效。欠一主罪不成立。申報遲誤屬實，較輕罪名上限監禁12個月、服務160小時、感化18個月、罰款50,000。</p></div>'}
+
+function c4ExpertCompareHTML(){
+ var pCalled=!!(C4.called&&C4.called.expertp),dCalled=!!(C4.called&&C4.called.expertd);
+ var p4=C4.ex.p4;
+ var basis=p4==="limited"?"私隱：遮身份結論｜專家依據：遮蔽版結論（P-4有限度接納）"
+  :p4==="full"?"私隱：專家完整、公眾不閱｜專家依據：完整報告（本頁只摘庭上結論）"
+  :p4==="reject"?"私隱：全拒披露｜專家依據：無 P-4 內容（被拒，不顯示）"
+  :"私隱：未定｜P-4 未呈堂／待裁定，依據不顯示報告內容";
+ var rows=[
+  ["意外遺傳改變","同意","測序見意外遺傳改變","意外改變需跟進","兩人主問"],
+  ["甲嘅跟進","同意","甲需密切長期跟進","甲密切跟進有必要，明言同意唐博士呢點","唐主問、葉盤問"],
+  ["乙嘅跟進","未明言","乙一般跟進","未明言（只講跟進安排合理）","唐主問"],
+  ["即時危險","同意","無即時生命危險","無即時傷害","唐盤問、葉主問"],
+  ["不確定性","同意","風險程度有不確定；現時健康唔等於冇長遠不確定","風險不確定；不確定唔等於必然出事","主問／盤問"],
+  ["健康現況代表乜","分歧／側重不同","而家健康唔等於冇編輯、冇長遠不確定","無即時傷害，唔好將不確定讀成必然出事","主問"],
+  ["跟進安排係咪足夠","分歧／側重不同","未明言是否足夠（只講甲要密切長期跟進）","跟進安排合理；跟進係監察變化，唔係治療已發生傷害","主問／澄清"],
+  ["盤問讓步／界線","同意","只講科學，唔講被告知唔知違法；脫靶即改到唔想改嘅位置","批准有效性唔係專業判斷；同意甲密切跟進","盤問／澄清"]];
+ function col(called,text,basisText){
+  if(!called)return '<div class="ec-col"><b>未作供</b><p>未作供，唔預填。</p></div>';
+  return '<div class="ec-col"><p>'+esc(text)+'</p><p class="hint">依據：'+esc(basisText)+'</p>'
+   +'<details><summary>展開庭上原句</summary><p>'+esc(text)+'</p></details></div>'}
+ var both=pCalled&&dCalled;
+ return '<div class="expert-cmp"><h3 class="serif">專家對照（只並排，唔評啱錯）</h3>'
+  +'<p class="hint">'+esc(basis)+'</p>'
+  +'<p class="hint">點睇：同意＝兩邊都明言；分歧／側重＝講法或著重點不同；未明言＝庭上冇講，唔等於反對。'
+  +(both?"":" 兩位未齊作供，完整同意／分歧標籤待齊先作準。")+'</p>'
+  +rows.map(function(r){
+    return '<div class="ec-row"><b>'+esc(r[0])+'</b> <span class="ec-tag">'+esc(both?r[1]:"待齊作供")+'</span>'
+     +'<div class="ec-cols"><div><b>唐博士（控方）</b>'+col(pCalled,r[2],r[4])+'</div>'
+     +'<div><b>葉博士（辯方）</b>'+col(dCalled,r[3],r[4])+'</div></div></div>'}).join("")
+  +'<div class="note"><b>兩位都冇判斷</b><p>被告意圖、被告有冇罪、倫理批准係咪有效、父母係咪知情同意。科學風險高低唔自動等於明知違法；風險低亦唔令批准變有效。</p></div></div>'}
+function c4ShowExpertCompare(){openSheet(sheetHead("專家對照")+c4ExpertCompareHTML()
+ +'<div class="home-actions"><button class="btn brass" onclick="closeSheet()">返回</button></div>')}
 function c4NotesHTML(){
- var html='<h2 class="sec-title serif">法官筆記</h2>'+noteSearchHTML(4);
+ var html='<h2 class="sec-title serif">法官筆記</h2>'+noteSearchHTML(4)+'<div class="continue-row"><button type="button" class="btn brass" onclick="c4ShowExpertCompare()">專家對照</button></div>';
  var ruled=C4_EX_ORDER.filter(function(id){return C4.ex[id]!=="pending"}).length;
  var pressure=C4.publicPressure==null?45:C4.publicPressure;
  var level=pressure<=35?"平靜":pressure<=75?"升溫":"爆發";
