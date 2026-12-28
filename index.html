@@ -11827,7 +11827,7 @@ function c3AppealBeats(){
  else if(C3.verdict==="lesser")grounds.push({text:"辯方指較輕罪名失職元素亦未排除合理疑點，要求推翻較輕罪名定罪",serious:true,lesserValid:true,side:"def"});
  if(!grounds.length)grounds.push({text:"上訴方指裁決冇充分考慮輿論同家屬感受，要求重審",serious:false});
  else grounds.push({text:"上訴方另指判詞語氣太嚴厲、公眾感受未獲考慮，要求重審；未有指出邊項裁定或證據衡量出錯",serious:false});
- grounds.forEach(function(g){if(!g.side)g.side=C3.verdict==="innocent"?"pros":"def"});
+ grounds.forEach(function(g){if(!g.side&&g.serious)g.side=C3.verdict==="innocent"?"pros":"def"});
  var prosSentenceAppeal3=grounds.some(function(g){return /刑罰明顯過輕/.test(g.text)});
  var defSerious3=grounds.some(function(g){return g.side==="def"&&g.serious});
  var appellant=(C3.verdict==="innocent"||lesserPros3
@@ -15569,7 +15569,7 @@ function c4AppealBeats(){
    lesserValid:true});
  if(!grounds.length)grounds.push({text:"上訴方指裁決冇充分考慮輿論同公眾感受，要求重審",serious:false});
  else grounds.push({text:"上訴方另指判詞語氣太嚴厲、公眾感受未獲考慮；未指出邊項裁定出錯",serious:false});
- grounds.forEach(function(g){if(!g.side)g.side=C4.verdict==="innocent"?"pros":"def"});
+ grounds.forEach(function(g){if(!g.side&&g.serious)g.side=C4.verdict==="innocent"?"pros":"def"});
  var prosSentenceAppeal4=grounds.some(function(g){return /刑罰明顯過輕/.test(g.text)});
  var defSerious4=grounds.some(function(g){return g.side==="def"&&g.serious});
  var appellant=(C4.verdict==="innocent"||lesserPros4
