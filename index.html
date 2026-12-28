@@ -8919,7 +8919,7 @@ function epilogueHTML(caseId,truth,verdict,ctx){
  var img=EPILOGUE_SRC[caseId+"-"+truth+"-"+(vg?"guilty":"not")];
  /* 案件二上訴／發還（第4項）：圖係原判判後人生圖，文字係上訴後
     版本，兩者標明唔好混淆；alt 同可見文字一致。 */
- var c2AppealText=caseId==="case2"&&ctx&&(ctx.appeal==="approve"||ctx.appeal==="remand");
+ var c2AppealText=(caseId==="case1"||caseId==="case2")&&ctx&&(ctx.appeal==="approve"||ctx.appeal==="allow"||ctx.appeal==="remand");
  var alt=c2AppealText
   ?"原判判後人生圖（"+label+"）；上訴後文字："+lines.join("")
   :"判後人生圖（"+label+"）："+lines.join("");
