@@ -2915,9 +2915,11 @@ function recordEnding(caseId,truth,verdict,grade,overall,appeal){
  var st=endingsState(),key=endingKey(truth,verdict);
  if(!VALID_ENDING_KEYS[caseId]||VALID_ENDING_KEYS[caseId].indexOf(key)<0)return false;
  var prev=st[caseId][key],isNew=!prev;
+ var ap=["allow","approve","remand","uphold"].indexOf(appeal)>=0?appeal:null;
  if(!prev||overall>prev.overall)
-  st[caseId][key]={date:new Date().toISOString().slice(0,10),grade:grade,overall:overall,
-   appeal:["allow","approve","remand","uphold"].indexOf(appeal)>=0?appeal:null};
+  st[caseId][key]={date:new Date().toISOString().slice(0,10),grade:grade,overall:overall,appeal:ap,
+   recentAppeal:ap,recentDate:new Date().toISOString().slice(0,10)};
+ else{prev.recentAppeal=ap;prev.recentDate=new Date().toISOString().slice(0,10)}
  saveMeta();return isNew}
 function endingsCount(){var st=endingsState(),n=0;
  ["case1","case2","case3"].forEach(function(c){VALID_ENDING_KEYS[c].forEach(function(k){if(st[c][k])n++})});return n}
@@ -2974,7 +2976,7 @@ function showGallery(){
     if(!rec)return '<div class="ending-card"><div class="ending-locked">生死冊封存<br>未解鎖</div>'
      +'<p style="margin:8px 0 0"><span class="hint">完成案件解鎖判後人生，封存期間唔顯示組合。</span></p></div>';
     return '<div class="ending-card'+(caseId==="case3"&&c[0]==="guilty"&&c[1]==="lesser"?' partial':caseId==="case3"&&c[0]==="innocent"&&c[1]==="lesser"?' wrong-lesser':"")+'"><img'+(c[1]==="lesser"?' class="contain"':"")+' src="'+(EPILOGUE_SRC[caseId+'-'+key]||EPILOGUE_SRC[caseId+'-'+c[0]+'-guilty'])+'" alt="判後人生圖（'+label+'）" loading="lazy" decoding="async">'
-     +'<p style="margin:8px 0"><b>'+label+'</b><br><span class="hint">最佳紀錄：評級 '+esc(rec.grade)+'（'+rec.overall+' 分）· '+esc(rec.date)+(endingAppealLabel(rec.appeal)?' · '+endingAppealLabel(rec.appeal):"")+'</span></p>'
+     +'<p style="margin:8px 0"><b>'+label+'</b><br><span class="hint">最佳紀錄：評級 '+esc(rec.grade)+'（'+rec.overall+' 分）· '+esc(rec.date)+(endingAppealLabel(rec.appeal)?' · 最佳局'+endingAppealLabel(rec.appeal):"")+(rec.recentAppeal&&rec.recentAppeal!==rec.appeal?' · 最近局'+endingAppealLabel(rec.recentAppeal)+(rec.recentDate?'（'+esc(rec.recentDate)+'）':""):"")+'</span></p>'
      +'<button type="button" class="btn" onclick="showEnding(\''+caseId+'\',\''+c[0]+'\',\''+c[1]+'\')">睇判後人生</button></div>'}).join("")
    +'</div>'}
  openSheet(sheetHead("結局圖鑑（已解鎖 "+endingsCount()+"／14）")
@@ -2989,7 +2991,7 @@ function showEnding(caseId,truth,verdict){
   +'<p class="hint">呢個結局未解鎖，封存期間唔顯示判後人生。</p>'
   +'<div class="home-actions"><button type="button" class="btn brass" onclick="showBookshelf()">返回生死冊書架</button><button type="button" class="btn" onclick="showGallery()">返回結局圖鑑</button></div>');return}
  openSheet(sheetHead("結局 · "+endingLabel(truth,verdict))
-  +'<p class="hint">'+(caseId==="case1"?"案件一":caseId==="case3"?"案件三":"案件二")+' · 最佳紀錄：評級 '+esc(rec.grade)+'（'+rec.overall+' 分）· '+esc(rec.date)+(endingAppealLabel(rec.appeal)?' · '+endingAppealLabel(rec.appeal):"")+'</p>'
+  +'<p class="hint">'+(caseId==="case1"?"案件一":caseId==="case3"?"案件三":"案件二")+' · 最佳紀錄：評級 '+esc(rec.grade)+'（'+rec.overall+' 分）· '+esc(rec.date)+(endingAppealLabel(rec.appeal)?' · 最佳局'+endingAppealLabel(rec.appeal):"")+(rec.recentAppeal&&rec.recentAppeal!==rec.appeal?' · 最近局'+endingAppealLabel(rec.recentAppeal)+(rec.recentDate?'（'+esc(rec.recentDate)+'）':""):"")+'</p>'
   +epilogueHTML(caseId,truth,verdict==="lesser"?"guilty":verdict,verdict==="lesser"?{rawVerdict:"lesser"}:null)
   +'<div class="home-actions"><button type="button" class="btn brass" onclick="showBookshelf()">返回生死冊書架</button><button type="button" class="btn" onclick="showGallery()">返回結局圖鑑</button></div>')}
 
@@ -8909,7 +8911,7 @@ function epilogueHTML(caseId,truth,verdict,ctx){
  var alt=c2AppealText
   ?"原判判後人生圖（"+label+"）；上訴後文字："+lines.join("")
   :"判後人生圖（"+label+"）："+lines.join("");
- var c2Lines=caseId==="case2"
+ var c2Lines=true
   ?'<div class="epi-lines">'+(c2AppealText?'<p class="epi-line" style="color:#e5c374;font-weight:900">上圖係原判判後人生圖；以下文字按上訴處置寫，唔好混淆。</p>':"")
    +lines.map(function(l,i){
      return '<p class="epi-line" style="animation-delay:'+((i+(c2AppealText?1:0))*0.55)+'s">'+esc(l)+'</p>'}).join("")+'</div>'
