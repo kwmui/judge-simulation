@@ -8089,8 +8089,9 @@ function c2ReasoningBeat(){
  var opts=[
   {label:bestText,got:bestScore,part:"verdict",subpart:"reasoning",act:"reasoning:best",
    fb:"理由逐項對照已呈堂證據，判詞基礎穩固。",attr:{prudence:1}},
-  {label:guilty?"主要靠何偉強指證，佢講法同案情吻合"
-               :(C2.silent?"主要靠義工品格紀錄（被告緘默，唔作不利推論）":"主要靠林小晴自己否認，同佢義工品格紀錄"),
+  {label:(guilty?"主要靠何偉強指證，佢講法同案情吻合"
+               :(C2.silent?"主要靠義工品格紀錄（被告緘默，唔作不利推論）":"主要靠林小晴自己否認，同佢義工品格紀錄"))
+               +(!guilty&&!(C2.ex.d2==="full"||C2.ex.d2==="limited")?"（基礎未呈堂）":""),
    got:midScore,part:"verdict",subpart:"reasoning",act:"reasoning:mid",
    fb:guilty?"何偉強另案被控、有推卸動機，單靠佢指證唔夠，要文件印證。"
             :(C2.silent?"品格紀錄唔係知情證據，緘默亦唔作不利推論；要對照文件同收款紀錄。":"被告否認同品格都唔係知情證據，要對照文件同收款紀錄。")},
@@ -8578,7 +8579,7 @@ function c2AppealBeats(){
   grounds.push({text:"定罪證據不足：知情只靠推論，冇排除合理疑點",serious:true});serious=true}
  else if(wrong&&C2.verdict!=="guilty"&&gDirNames2.length){
   grounds.push({text:"裁決與已呈堂證據不符："+gDirNames2.join("、")
-   +"互相印證知情（只引用已呈堂證物，唔引用已拒絕內容）",serious:true});serious=true}
+   +(gDirNames2.length===1?"支持上訴方講法知情":"互相印證知情")+"（只引用已呈堂證物，唔引用已拒絕內容）",serious:true});serious=true}
  if(C2.verdict==="guilty"&&((C2.ex.p4==="reject"&&C2.ex.p3==="reject")
    ||!["p4","p3","d1","p1","p6"].some(function(id){return C2.ex[id]==="full"||C2.ex[id]==="limited"})))
   grounds.push({text:"定罪欠缺已呈堂核心證據支持：訊息同帳目兩件關鍵文件均被拒絕或核心文件全部未接納，判詞基礎不足，定罪未能排除合理疑點",serious:true});
@@ -11220,9 +11221,10 @@ function c3ReasoningBeat(){
  var opts=[
   {label:bestText,got:bestScore,part:"verdict",subpart:"reasoning",act:"reasoning:best",
    fb:"理由逐項對照三元素同已呈堂證據，判詞基礎穩固。",attr:{prudence:1}},
-  {label:guilty?"主要靠林太同輿論感受，學校應該負責"
+  {label:(guilty?"主要靠林太同輿論感受，學校應該負責"
                :lesser?"主要靠考勤成績轉差，老師應該做多啲"
-               :(C3.silent?"主要靠多年教學品格（被告緘默，唔作不利推論）":"主要靠陳老師自己否認，同佢多年教學品格"),
+               :(C3.silent?"主要靠多年教學品格（被告緘默，唔作不利推論）":"主要靠陳老師自己否認，同佢多年教學品格"))
+               +(lesser&&!(C3.ex.attend==="full"||C3.ex.attend==="limited")&&!(C3.ex.grades==="full"||C3.ex.grades==="limited")?"（基礎未呈堂）":""),
    got:midScore,part:"verdict",subpart:"reasoning",act:"reasoning:mid",
    fb:guilty?"感受同輿論唔證明三元素，要文件同紀錄印證。"
             :lesser?"考勤成績係警號之一，要結合投訴、紙條同轉介紀錄先定失職程度。"
@@ -11735,7 +11737,7 @@ function c3AppealBeats(){
   grounds.push({text:"定罪證據不足：知情／冇合理處理只靠事後推論，冇排除合理疑點",serious:true});serious=true}
  else if(wrong&&C3.verdict!=="guilty"&&gDirNames3.length){
   grounds.push({text:"裁決與已呈堂證據不符："+gDirNames3.join("、")
-   +"互相印證知情同冇跟進（只引用已呈堂證物，唔引用已拒絕內容）",serious:true});serious=true}
+   +(gDirNames3.length===1?"支持上訴方講法知情同冇跟進":"互相印證知情同冇跟進")+"（只引用已呈堂證物，唔引用已拒絕內容）",serious:true});serious=true}
  if(C3.verdict!=="innocent"&&(["complaint","note","diary"].filter(function(id){return C3.ex[id]==="reject"}).length>=2
    ||!["complaint","note","cctv","diary","socialrep"].some(function(id){return C3.ex[id]==="full"||C3.ex[id]==="limited"})))
   grounds.push({text:"定罪欠缺已呈堂核心證據支持：關鍵文件多件被拒絕或核心文件全部未接納，判詞基礎不足，三元素未能排除合理疑點",serious:true,side:"def"});
@@ -13297,7 +13299,7 @@ function c4ExNotProvesShown(id){var ex=c4Exhibit(id);
    先可以換入，批准前唔用真相補方向。 */
 function c4DirectionUnknown(id){
  return !!(typeof C4!=="undefined"&&C4&&C4.ex&&C4.ex[id]==="limited"
-  &&["p1","p2","p7","d3","d2"].indexOf(id)>=0)}
+  &&["p1","p2","p7","d3","d2"].indexOf(id)>=0&&c4ExDirection(id)===null)}
 function c4ExDirection(id){var t=(c4ExShownText(id)||"")+(C4.ex[id]==="full"?" "+c4Exhibit(id).proves:"");
  if(id==="p1")return /可按臨床判斷植入/.test(t)?"guilty":/附條件備忘錄|只限已申報個案/.test(t)?"innocent":null;
  if(id==="p2")return /頁碼接唔上|次序唔同/.test(t)?"guilty":/頁次完整/.test(t)?"innocent":null;
@@ -14883,13 +14885,13 @@ function c4Exhibit(id){
   reply:"控方：條款差異正係爭議核心，並排對照先分得清，邊個改由其他證據證明。",
   content:g?"版本A（委員會存檔）：「只限不可植入研究胚胎，不得植入。」版本B（研究中心引用）：「可按臨床判斷植入。」兩版簽名欄相同，條款一句唔同。"
    :"版本A（委員會存檔）：「只限不可植入研究胚胎，不得植入。」版本B（附條件備忘錄）：「只限已申報個案、植入前補申報、長期跟進，方可植入。」備忘錄未入正式批准庫。",
-  limitedContent:"（有限度接納，並排對照）兩版本條款差異已標示：研究胚胎／植入範圍同條件；邊版有效、邊個修訂，唔靠呢件證物單獨定。",
+  limitedContent:g?"（有限度接納，並排對照）版本B寫「可按臨床判斷植入」，同版本A「不得植入」條款差異已標示；邊個修訂，唔靠呢件證物單獨定。":"（有限度接納，並排對照）附條件備忘錄寫「只限已申報個案、植入前補申報、長期跟進，方可植入」；備忘錄未入正式批准庫，邊版有效唔靠呢件證物單獨定。",
   proves:"證明批准條款有兩個版本，差異喺植入範圍同條件。",notProves:"唔證明邊個改文件，亦唔自動證明被告明知無效，要結合metadata、訊息同證供。"},
  p2:{code:"P-2",title:"父母同意書（分頁）",side:"pros",source:"生殖醫學中心同意書存檔",weight:1.5,correct:"limited",
   why:"證明篩查頁、編輯頁、跟進頁次序同雙簽",objection:"辯方：同意書有身份資料，請遮蔽後有限度接納。",
   reply:"控方：同意遮身份證；頁次同附件次序要睇。",
   content:"同意書分頁：篩查頁、編輯頁、跟進頁，父母分頁雙簽；附件包括治療費豁免280,000。"+(g?"編輯頁附件次序同簽署日副本唔同，頁碼接唔上。":"頁次完整，編輯頁有雙簽，附件次序正常。"),
-  limitedContent:"（有限度接納，身份資料已遮蔽）同意書分頁雙簽：篩查、編輯、跟進；治療費豁免280,000附件。頁次差異按正本標示。",
+  limitedContent:g?"（有限度接納，身份資料已遮蔽）同意書分頁雙簽：篩查、編輯、跟進；編輯頁附件次序同簽署日副本唔同，頁碼接唔上。治療費豁免280,000附件。":"（有限度接納，身份資料已遮蔽）同意書分頁雙簽：篩查、編輯、跟進；頁次完整，編輯頁有雙簽，附件次序正常。治療費豁免280,000附件。",
   proves:g?"證明簽署頁次同而家編輯頁次序唔同。":"證明雙簽分頁完整，編輯頁有簽。",notProves:"單靠簽名唔證明當時知情；若隱瞞未獲最終批准，同意視同無效，要結合輔導紀錄。"},
  p3:{code:"P-3",title:"胚胎實驗室紀錄",side:"pros",source:"胚胎實驗室託管系統",weight:1,correct:"full",
   why:"證明胚胎編號、編輯測序同植入時序",objection:"辯方：紀錄涉及兒童身份，請遮蔽身份。",
@@ -14920,7 +14922,7 @@ function c4Exhibit(id){
   reply:"控方：同意遮無關私人訊息，只睇修訂同引用版本段落。",
   content:g?"修訂嗰晚訊息：「按新版準備，唔好等委員會。」之後被告引用「可按臨床判斷植入」版本安排植入。直播討論未講兒童資料保護。"
    :"修訂時段訊息：「備忘錄條件跟進，補申報要做。」被告引用附條件備忘錄安排跟進；直播匿名簡報其後取消。",
-  limitedContent:"（有限度接納，私人訊息已遮蔽）訊息節錄只顯示修訂時段同引用版本講法；間接交叉證據，唔係直接目擊改文件。",
+  limitedContent:g?"（有限度接納，私人訊息已遮蔽）訊息節錄：「按新版準備，唔好等委員會。」之後引用「可按臨床判斷植入」版本；間接交叉證據，唔係直接目擊改文件。":"（有限度接納，私人訊息已遮蔽）訊息節錄：「備忘錄條件跟進，補申報要做。」引用附條件備忘錄安排跟進；間接交叉證據，唔係直接目擊改文件。",
   proves:"證明修訂時段有人引用改後／備忘錄版本。",notProves:"唔直接證明邊個親手改文件，要結合metadata同在場證供。"},
  p8:{code:"P-8",title:"醫院同傳媒公開聲明",side:"pros",source:"公開報道同醫院聲明",weight:0.5,correct:"limited",partial:["reject"],
   why:"證明輿論背景同醫院公開立場",objection:"辯方：輿論材料偏見大，全份接納會污染定罪；請拒絕或有限度只作背景。",
@@ -14938,14 +14940,14 @@ function c4Exhibit(id){
   why:"辯方呈交，證明會議背景同備忘錄來源",objection:"控方：會議紀錄唔單獨證明批准有效，請有限度接納。",
   reply:"辯方：只作背景，條件原文睇P-1。",
   content:"倫理會議出席同投票紀錄：討論研究胚胎同植入條件，何教授主持。"+(g?"紀錄冇通過植入，備忘錄講法冇會議支持。":"紀錄提及附條件備忘錄背景，正式歸檔有缺口。"),
-  limitedContent:"（有限度接納）會議出席投票背景節錄；唔單獨證明批准有效，條件以P-1為準。",
+  limitedContent:g?"（有限度接納）會議摘要：紀錄冇通過植入，備忘錄講法冇會議支持；條件以P-1為準。":"（有限度接納）會議摘要：紀錄提及附條件備忘錄背景，正式歸檔有缺口；條件以P-1為準。",
   proves:"證明倫理會議討論過範圍同條件。",notProves:"唔單獨證明植入獲有效批准。"},
  d3:{code:"D-3",title:"文件修訂系統紀錄（metadata）",side:"def",source:"醫院文件系統",weight:1,correct:"full",
   why:"辯方呈交，證明修訂時間、帳戶同遷移",objection:"控方：metadata證明帳戶，唔證明邊個人，請法庭分清。",
   reply:"辯方：正係要分清帳戶同親手，紀錄分頁呈堂：內容、metadata、時間線。",
   content:g?"修訂時間喺系統遷移窗口之外；被告帳戶登入位置喺研究中心，修訂後被告引用新版。共用終端紀錄唔吻合。"
    :"修訂時間同系統遷移窗口重疊；共用終端同行政帳戶都出現，舊範本格式殘留，正式批准庫歸檔缺口。",
-  limitedContent:"（有限度接納）metadata 紀錄存在，帳戶同時間細節已遮蔽；只證明系統紀錄，唔證明邊個改過檔案。",
+  limitedContent:g?"（有限度接納）metadata摘要：修訂時間喺系統遷移窗口之外；帳戶同位置細節已遮蔽，只證明系統紀錄，唔證明邊個改過檔案。":"（有限度接納）metadata摘要：修訂時間同系統遷移窗口重疊，共用終端同行政帳戶都出現；帳戶同位置細節已遮蔽，只證明系統紀錄，唔證明邊個改過檔案。",
   proves:"證明邊個帳戶、幾時、邊度修訂。",notProves:"唔自動證明被告親手改；要結合在場、訊息同引用新版交叉判斷。"},
  d4:{code:"D-4",title:"長期跟進同支援計劃",side:"def",source:"研究中心跟進計劃",weight:0.5,correct:"limited",
   why:"辯方呈交，證明跟進安排同基金建議",objection:"控方：跟進計劃係求情轉介，唔證明無罪；醫療細節要遮蔽。",
@@ -15282,7 +15284,7 @@ function c4ReasoningBeat(){
  return {s:"dec",head:"裁決理由：點解咁判？",sub:"理由只可引用已呈堂證據；專家意圖結論、公憤唔入判詞。",
   opts:shuffle([
    {label:bestText,got:best,part:"verdict",subpart:"reasoning",act:"reasoning:best",fb:"逐項對照三元素同已呈堂證據。",attr:{prudence:1}},
-   {label:guilty?"主要靠母親感受同輿論，醫院應該負責":lesser?"主要靠雙胞胎健康，所以唔算大事":"主要靠被告研究目的良好，所以無罪",
+   {label:(guilty?"主要靠母親感受同輿論，醫院應該負責":lesser?"主要靠雙胞胎健康，所以唔算大事":"主要靠被告研究目的良好，所以無罪")+(lesser&&!(C4.ex.p4==="full"||C4.ex.p4==="limited")?"（基礎未呈堂）":""),
     /* 次佳基礎（案件四）：較輕次佳靠雙胞胎健康，P-4 未接納冇基礎，降到弱理由水平 */
     got:(lesser&&!(C4.ex.p4==="full"||C4.ex.p4==="limited"))?0.5:Math.min(3,best-1),
     part:"verdict",subpart:"reasoning",act:"reasoning:mid",fb:"感受、健康、目的都唔代替批准元素；父母同意係佐證，唔係獨立元素。"},
@@ -15455,7 +15457,7 @@ function c4AppealBeats(){
   grounds.push({text:"定罪證據不足：批准同意只靠輿論推論，冇排除合理疑點",serious:true});
  else if(wrong&&C4.verdict!=="guilty"&&gDirNames4.length)
   grounds.push({text:"裁決與已呈堂證據不符："+gDirNames4.join("、")
-   +"互相印證（只引用已呈堂證物，唔引用已拒絕內容）",serious:true});
+   +(gDirNames4.length===1?"支持上訴方講法":"互相印證")+"（只引用已呈堂證物，唔引用已拒絕內容）",serious:true});
  /* 較輕上訴按呈堂方向同受害方（案件四），唔讀真相。 */
  var lesserPros4=C4.verdict==="lesser"
   &&(C4.ex.p1==="full"||C4.ex.p1==="limited")&&c4ExDirection("p1")==="guilty"
