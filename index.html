@@ -15475,9 +15475,11 @@ function c4SentenceTotalInfo(parts){parts=parts||c4SentenceDraft();
  var target=(C4.verdict==="lesser"?9:c4SentenceStart())+3;
  var total=c4SentenceUnits(parts),ratio=target?total/target:0;
  /* 過輕門檻校準（案件四逐裁決）：主罪最佳監禁 ratio 約
-    0.86、較輕最佳 9 個月 ratio 0.75、上限 12 個月 ratio 1，
-    門檻 0.7 兩裁決都唔誤觸，維持 0.7。 */
- return {total:total,target:target,ratio:ratio,label:ratio<0.7?"輕":ratio<=1.3?"中等":ratio<=1.8?"重":"可能過重",warn:ratio>1.8,heavy:ratio>1.3,tooLight:ratio<0.7,tooLightThreshold:0.7}}
+    0.86，門檻 0.7；較輕最佳 9 個月 ratio 0.75、監禁上限
+    12 個月 ratio 1、服務上限 160 小時 ratio 0.667，較輕
+    門檻 0.6 先唔誤觸上限刑罰。 */
+ var tl4=C4.verdict==="lesser"?0.6:0.7;
+ return {total:total,target:target,ratio:ratio,label:ratio<0.7?"輕":ratio<=1.3?"中等":ratio<=1.8?"重":"可能過重",warn:ratio>1.8,heavy:ratio>1.3,tooLight:ratio<tl4,tooLightThreshold:tl4}}
 function c4SentenceBaseScore(parts){
  var lesser=C4.verdict==="lesser";
  if(parts.prison!=null){
@@ -15613,7 +15615,7 @@ function c4AppealBeats(){
  if(C4.flags.exReasonWrong)grounds.push({text:"關鍵證物拒絕／有限度裁定理由唔對應證物性質，判詞基礎受質疑",serious:false,side:C4.verdict==="innocent"?"pros":"def",kind:"minor",valid:true});
  if(C4.flags.sentenceExcessive)grounds.push({text:"量刑明顯過重："+(C4.sentence||"")+"，總量同求情不合比例",serious:true,side:"def",kind:"sentence",valid:true});
  /* 控方過輕（案件四獨立）：主罪／較輕都只按已判刑罰比例，
-    ratio<0.7（校準門檻）先生成；只改刑，唔推翻定罪。
+    ratio 低過校準門檻（主罪 0.7／較輕 0.6）先生成；只改刑，唔推翻定罪。
     量化數據存 metadata，文案量化交代待批准包。 */
  if((C4.verdict==="guilty"||C4.verdict==="lesser")&&C4.sentenceParts
    &&!C4.flags.sentenceExcessive&&c4SentenceTotalInfo(C4.sentenceParts).tooLight){
