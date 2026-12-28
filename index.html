@@ -3000,7 +3000,7 @@ function showBookshelf(){
  function layer(caseId,cls,plain){
   var cs=(caseId==="case3"||caseId==="case4")?combos.concat([
    {truth:"guilty",verdict:"lesser",title:"低估主罪",sub:"真相有罪"},
-   {truth:"innocent",verdict:"lesser",title:"失職冤判",sub:"真相無罪"}]):combos;
+   {truth:"innocent",verdict:"lesser",title:caseId==="case4"?"正確落點":"失職冤判",sub:"真相無罪"}]):combos;
   var books=cs.map(function(c,i){
    var rec=st[caseId][endingKey(c.truth,c.verdict)];
    if(!rec)return '<button type="button" class="spine locked" style="height:'+heights[i%heights.length]+'%" onclick="showGallery()" aria-label="'+plain+'結局未解鎖，生死冊封存，點按翻睇結局圖鑑">'
@@ -3017,7 +3017,7 @@ function showBookshelf(){
   +'</div>'
   +'<p class="shelf-caption">上層：案件一《深夜便利店的收銀機》（盜竊案）<br>中層：案件二《網紅假慈善》（詐騙案）<br>下層：案件三《消失的求助紙條》（過失案）<br>案件四《被改寫的出生》（倫理案）</p>'
   +'<div class="home-actions"><button class="btn brass" onclick="showGallery()">翻睇結局圖鑑（'+endingsCount()+'／20）</button></div>')}
-function showGallery(filter){try{if(!filter)filter=localStorage.getItem('judgeGalleryFilter')||'all';if(['all','case1','case2','case3'].indexOf(filter)<0)filter='all';localStorage.setItem('judgeGalleryFilter',filter)}catch(e){filter=filter||'all'}
+function showGallery(filter){try{if(!filter)filter=localStorage.getItem('judgeGalleryFilter')||'all';if(['all','case1','case2','case3','case4'].indexOf(filter)<0)filter='all';localStorage.setItem('judgeGalleryFilter',filter)}catch(e){filter=filter||'all'}
  filter=["case1","case2","case3","case4"].indexOf(filter)>=0?filter:"all";
  var st=endingsState();
  var combos=[["guilty","guilty"],["innocent","not"],["innocent","guilty"],["guilty","not"]];
@@ -8340,7 +8340,7 @@ function c2AppealBeats(){
  serious=grounds.some(function(g){return g.serious});
  var bestChoice=c2AppealBest(grounds);
  C2.appealSerious=serious;C2.c2AppealBest=bestChoice;
- C2.appealSentenceOnly=bestChoice==="approve"&&grounds.some(function(g){return g.kind==="sentence"&&g.valid})&&!grounds.some(function(g){return g.kind==="substantive"&&g.valid});
+ C2.appealSentenceOnly=bestChoice==="approve"&&grounds.some(function(g){return g.kind==="sentence"&&g.valid})&&!grounds.some(function(g){return (g.kind==="substantive"||g.kind==="procedural")&&g.valid});
  return [{s:"sys",text:"判決後，上訴申請提出。上訴由另一位法官（上訴庭）覆核，原審法官唔參與。你而家以上訴庭法官身分，只按審訊紀錄、律師理由同已呈堂證據判斷，唔聽新證供。"},
   {s:"speech",who:lawyerName(appellant),role:"上訴理由",cls:appellant==="def"?"def-side":"",
    text:"法官閣下，我方申請上訴許可。理由唔係一句「證據不足」，而係逐項指出邊項裁定、邊件證據、邊個矛盾出問題，列點如下，請法庭按已呈堂證據衡量。"},
@@ -13984,7 +13984,7 @@ function c4ResultHTML(){
      ?"審訊時未看內容，證明範圍不列出；上文真相屬賽後揭示，唔係當時判案依據"
      :"證明到："+esc(ex.proves)+"證明唔到："+esc(ex.notProves))+'</span></li>'}).join("");
  var confMap={very:"好肯定",fair:"幾肯定",unsure:"有啲猶豫",guess:"近乎估"};
- var correct=(C4.verdict==="guilty")===g&&C4.verdict!=="lesser";
+ var correct=(g&&C4.verdict==="guilty")||(!g&&C4.verdict==="lesser");
  var outcomeTitle=C4.verdict==="lesser"
   ?(g?"較輕罪名：低估主罪，批准同意證據其實齊備":"較輕罪名正確：申報遲誤屬實，主罪唔成立")
   :g?(C4.verdict==="guilty"?"裁決正確：三元素齊備":"誤判無罪：真相偽造批准瞞騙父母")
@@ -14858,7 +14858,7 @@ function c4AppealBeats(){
  var wrong=(C4.verdict==="guilty")!==c4G()&&C4.verdict!=="lesser";
  if(wrong)grounds.push({text:C4.verdict==="guilty"?"定罪證據不足：批准同意只靠輿論推論，冇排除合理疑點":"裁決與已呈堂證據不符：批准、同意、metadata交叉印證（只引用已呈堂證物）",serious:true});
  if(C4.verdict==="lesser")grounds.push({text:"辯方指較輕罪名申報遲誤元素亦未排除合理疑點，要求推翻較輕定罪",serious:false,lesserValid:false,side:"def"});
- if(C4.verdict==="innocent"&&!c4G())grounds.push({text:"控方指完全無罪無視申報遲誤屬實，較輕罪名應成立",serious:true,side:"pros"});
+ if(C4.verdict==="innocent"&&!c4G())grounds.push({text:"控方指完全無罪無視申報遲誤屬實，較輕罪名應成立",serious:true,side:"pros",lesserValid:true});
  if(!grounds.length)grounds.push({text:"上訴方指裁決冇充分考慮輿論同公眾感受，要求重審",serious:false});
  else grounds.push({text:"上訴方另指判詞語氣太嚴厲、公眾感受未獲考慮；未指出邊項裁定出錯",serious:false});
  var appellant=C4.verdict==="innocent"?"pros":"def";
@@ -15017,7 +15017,7 @@ function c4ExpertCompareHTML(){
   +'<p class="hint">'+esc(basis)+'</p>'
   +'<p class="hint">點睇：同意＝兩邊都明言；分歧／側重＝講法或著重點不同；未明言＝庭上冇講，唔等於反對。'
   +(both?"":" 兩位未齊作供，完整同意／分歧標籤待齊先作準。")+'</p>'
-  +(!pCalled&&!dCalled?'<p class="hint">兩位專家未作供，對照內容未顯示。</p>':rows.filter(function(r,i){return !(p4==="reject"||p4==="pending")||i>=5}).map(function(r){
+  +(!pCalled&&!dCalled?'<p class="hint">兩位專家未作供，對照內容未顯示。</p>':rows.filter(function(r,i){return !(p4==="reject"||p4==="pending")||i>=7}).map(function(r){
     return '<div class="ec-row"><b>'+esc(r[0])+'</b> <span class="ec-tag">'+esc(both?r[1]:"待齊作供")+'</span>'
      +'<div class="ec-cols"><div><b>唐博士（控方）</b>'+col(pCalled,r[2],r[4])+'</div>'
      +'<div><b>葉博士（辯方）</b>'+col(dCalled,r[3],r[4])+'</div></div></div>'}).join(""))
