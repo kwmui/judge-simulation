@@ -2895,7 +2895,7 @@ function endingsState(){
  return meta.endings}
 function endingKey(truth,verdict){return truth+"-"+(verdict==="lesser"?"lesser":verdict==="guilty"?"guilty":"not")}
 function endingLabel(truth,verdict){
- if(verdict==="lesser")return truth==="guilty"?"真相有罪 · 判較輕罪名失職":"真相無罪 · 判較輕罪名失職";
+ if(verdict==="lesser")return truth==="guilty"?"真相有罪 · 判較輕罪名失職（低估主罪）":"真相無罪 · 判較輕罪名失職（失職冤判）";
  return truth==="guilty"?(verdict==="guilty"?"真相有罪 · 判有罪":"真相有罪 · 誤判無罪（縱放）")
   :(verdict==="guilty"?"真相無罪 · 誤判有罪（冤判）":"真相無罪 · 判無罪")}
 function recordEnding(caseId,truth,verdict,grade,overall){
@@ -2930,8 +2930,8 @@ function showBookshelf(){
  var heights=[100,98,100,99];
  function layer(caseId,cls,plain){
   var cs=caseId==="case3"?combos.concat([
-   {truth:"guilty",verdict:"lesser",title:"判較輕",sub:"真相有罪"},
-   {truth:"innocent",verdict:"lesser",title:"判較輕",sub:"真相無罪"}]):combos;
+   {truth:"guilty",verdict:"lesser",title:"低估主罪",sub:"真相有罪"},
+   {truth:"innocent",verdict:"lesser",title:"失職冤判",sub:"真相無罪"}]):combos;
   var books=cs.map(function(c,i){
    var rec=st[caseId][endingKey(c.truth,c.verdict)];
    if(!rec)return '<button type="button" class="spine locked" style="height:'+heights[i%heights.length]+'%" onclick="showGallery()" aria-label="'+plain+'結局未解鎖，生死冊封存，點按翻睇結局圖鑑">'
@@ -7687,17 +7687,17 @@ function c2ClosingBeats(){var g=c2G();
  if(g){var pp=[],doc2=[ok2("p4"),ok2("p1"),ok2("p3")].filter(Boolean).length;
   if(ok2("p4"))pp.push("訊息提舊相");
   if(ok2("p1"))pp.push("原稿批註加強煽情");
-  pp.push("剪輯師親耳聽到佢知相片來歷");
+  pp.push("剪輯師親耳聽到林小晴講相片唔係阿樂近照嘅證供");
   if(ok2("p3"))pp.push("400,000元分紅");
   if(ok2("p3"))pp.push("問會計幾時入帳");
   /* 結案按呈堂收斂（案件二，第9項）：核心文件全拒絕只剩剪輯師
      證供時，控辯都要承認文件未呈堂、只靠證供，立場不變；
      只呈堂一項唔講「互相印證／講晒」。 */
   if(doc2===0){
-   pros2="法官閣下，核心文件證物未獲接納，控方唔引用未呈堂內容；現只靠剪輯師親耳聽到佢知相片來歷嘅證供。請法庭按呢項已作供證供，衡量係咪足以排除合理疑點證明林小晴知情。控方立場不變，請判罪名成立。";
+   pros2="法官閣下，核心文件證物未獲接納，控方唔引用未呈堂內容；現只靠剪輯師親耳聽到嘅證供——佢作供話，林小晴講過相片唔係阿樂近照。請法庭按呢項已作供證供，衡量係咪足以排除合理疑點證明林小晴知情。控方立場不變，請判罪名成立。";
    def2="法官閣下，核心文件證物未獲接納，控方只剩剪輯師一項證供；何偉強另案被控，證供不可靠。單一證供要證明到排除合理疑點，唔可以靠推測補文件缺口。請判罪名不成立。";
   }else if(doc2===1){
-   pros2="法官閣下，"+pp.join("、")+"——已呈堂核心文件只有一項，連同剪輯師證供，指向林小晴知情"+(ok2("p3")?"，仲分咗錢":"")+"。控方只按已呈堂材料陳詞，唔引用未呈堂內容。請判罪名成立。";
+   pros2="法官閣下，"+pp.filter(function(x){return x.indexOf("剪輯師")<0}).join("、")+"——已呈堂核心文件只有一項，連同剪輯師親耳聽到林小晴講相片唔係阿樂近照嘅證供，指向林小晴知情"+(ok2("p3")?"，仲分咗錢":"")+"。控方只按已呈堂材料陳詞，唔引用未呈堂內容。請判罪名成立。";
    def2="法官閣下，已呈堂核心文件只有一項；何偉強另案被控，證供不可靠"+(ok2("p3")?"；400,000元林小晴以為係獎金":"")+"。控方要證明到排除合理疑點，唔可以靠推測補齊未呈堂部分。請判罪名不成立。";
   }else{
    pros2="法官閣下，"+pp.join("、")+"——證據指向同一結論：林小晴知情"+(ok2("p3")?"，仲分咗錢":"")+"。何偉強證供有動機，但唔使靠佢，已呈堂文件同證供互相印證。請判罪名成立。";
@@ -8853,12 +8853,18 @@ function epilogueHTML(caseId,truth,verdict,ctx){
     "重審未有結果之前，佢知唔知情、要唔要退錢，唔下定論。",
     "3,800名捐款人等嘅，係一個按已呈堂證據講得清嘅交代。"];
    else lines[0]="原判發還重審、未即時生效期間，"+rest6;}
-  else if(vg)
-   lines[0]=(ctx.rawVerdict==="lesser"?"較輕罪名失職成立，":"")+done6+"，"
-    +(ctx.rawVerdict==="lesser"&&!tg?"教職冇咗，「冷血班主任」個名跟住佢，主罪明明未成立。":rest6);
+  else if(vg){
+   if(ctx.rawVerdict==="lesser"&&caseId==="case3")
+    lines=tg?["較輕罪名失職成立之後，陳淑芬離開班主任崗位，接受紀律處分。",
+     "投訴同紙條被壓低處理嘅事實，冇因為主罪未判而消失。",
+     "學校改制度：投訴即日入系統，求助紙條專人跟進。"]
+    :["較輕罪名失職成立之後，陳淑芬背住失職紀錄轉做行政。",
+     "佢明明按程序跟進，紙條從未到手，但紀錄上仍留低一筆。",
+     "佢推動求助信箱同專人跟進，唔俾訊號斷喺一個人手上。"];
+   else lines[0]=done6+"，"+rest6;}
  }
  label=(ctx&&ctx.rawVerdict==="lesser")
-  ?(tg?"真相有罪 · 判較輕罪名失職（主罪未判）":"真相無罪 · 判較輕罪名失職（主罪不成立）")
+  ?(tg?"真相有罪 · 判較輕罪名失職（低估主罪）":"真相無罪 · 判較輕罪名失職（失職冤判）")
   :tg?(vg?"真相有罪 · 判有罪":"真相有罪 · 誤判無罪（縱放）")
          :(vg?"真相無罪 · 誤判有罪（冤判）":"真相無罪 · 判無罪");
  /* 已批統一風格判後人生圖：八張完整 16:9 顯示，唔裁切、唔疊字遮圖，
@@ -8885,7 +8891,7 @@ function epilogueHTML(caseId,truth,verdict,ctx){
   ?"原判判後人生圖（"+label+"）；上訴後文字："+lines.join("")
   :"判後人生圖（"+label+"）："+lines.join("");
  var c2Lines=caseId==="case2"
-  ?'<div class="epi-lines">'+(c2AppealText?'<p class="epi-line" style="color:#e5c374;font-weight:900">上圖係原判判後人生圖；以下係上訴後文字，唔好混淆。</p>':"")
+  ?'<div class="epi-lines">'+(c2AppealText?'<p class="epi-line" style="color:#e5c374;font-weight:900">上圖係原判判後人生圖；以下文字按上訴處置寫，唔好混淆。</p>':"")
    +lines.map(function(l,i){
      return '<p class="epi-line" style="animation-delay:'+((i+(c2AppealText?1:0))*0.55)+'s">'+esc(l)+'</p>'}).join("")+'</div>'
   :"";
@@ -9457,6 +9463,7 @@ function c2ResultHTML(){
      :C2.appeal==="remand"
      ?(C2.appealSerious?"發還重審，糾正程序／證據處理缺陷。":"發還重審，但理由唔成立，只會拖延正確判決。")
      :(C2.appealSerious?"拒絕上訴許可，但有實質錯誤，上訴庭好可能推翻原判。":"拒絕上訴許可，維持原判。"))+'</li>'
+  +'<li><b>上訴處置定義</b>：上訴處置：推翻原判／發還重審／維持原判（量刑過重只改刑罰，唔推翻定罪）。推翻原判係撤銷原判，唔等於即時改判相反裁決，之後按上訴庭指示處理；發還重審係程序缺陷令原審唔可靠，返原審法院重審，原判未即時生效；維持原判係上訴理由不足，原判生效；量刑過重只改刑罰，定罪維持、刑罰減輕。</li>'
   +'<li><b>裁決理由</b>：'+esc(C2.verdictReason||"未作選擇")+'（理由分 '+c2FmtScore(C2.reasoningScore||0)+'／7，依據證物勾選 '+(C2.evidenceTickScore==null?"—":c2FmtScore(C2.evidenceTickScore))+'／1，裁決正確分另計）</li>'
   +'<li><b>異議裁定</b>：正確 '+(C2.objRight||0)+'／'+(C2.objTotal||0)+' 處'+((C2.lawyerWarned&&(C2.lawyerWarned.pros||C2.lawyerWarned.def))?'；曾警告律師（'+[C2.lawyerWarned.pros?"控方黃敏儀":null,C2.lawyerWarned.def?"辯方劉家俊":null].filter(Boolean).join("、")+'，警告記錄在案）':"")+'；證物拒絕／有限度裁定已逐件講明理由。</li>'
   +(c2MitigationText()?'<li><b>求情逐項裁定</b>：'+esc(c2MitigationText())+'宣判前經確認，刑罰同賠償安排一致先正式宣判。</li>':"")
