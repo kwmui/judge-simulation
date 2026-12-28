@@ -533,7 +533,11 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradi
 .shelf-layer{position:absolute;left:5%;width:90%;height:19%;display:flex;align-items:flex-end;gap:5.5%}
 .shelf-layer.top{bottom:67%}
 .shelf-layer.mid{bottom:44.5%}
-.shelf-layer.bottom{bottom:22%}
+.shelf-layer.bottom{bottom:22%;gap:2%}
+.shelf-layer.bottom .spine{flex-basis:15%;padding:7px 2px 6px}
+.shelf-layer.bottom .spine .spine-title{font-size:.72rem;padding:5px 2px}
+.shelf-layer.bottom .spine .spine-sub{font-size:.54rem;margin-left:2px}
+.shelf-layer.bottom .spine .spine-grade{right:2px;padding:0 3px;font-size:.66rem}
 .spine{position:relative;flex:0 0 20.8%;min-width:0;border:1.5px solid #241708;border-radius:3px 5px 2px 2px;color:#f3e7c8;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;padding:7px 4px 6px;box-shadow:inset 3px 0 0 rgba(255,255,255,.13),inset -6px 0 0 rgba(0,0,0,.34),inset 0 10px 14px rgba(0,0,0,.3),0 7px 10px rgba(0,0,0,.55);transition:transform .18s ease;cursor:pointer;font:inherit;overflow:hidden}
 .spine::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(0,0,0,.11) 0 1px,transparent 1px 3px),linear-gradient(90deg,rgba(255,255,255,.15),transparent 24%,transparent 76%,rgba(0,0,0,.38));pointer-events:none}
 .spine::after{content:"";position:absolute;top:7px;bottom:7px;right:5px;border-right:1.5px dashed rgba(240,220,170,.6);pointer-events:none}
@@ -936,6 +940,7 @@ body{line-height:1.6}
 @media (max-width:560px){.gallery-grid{grid-template-columns:1fr}}
 .ending-card{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px}
 .ending-card img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px}
+.ending-card img.contain{object-fit:contain;background:#171106}
 .ending-locked{display:flex;align-items:center;justify-content:center;aspect-ratio:16/9;border-radius:10px;background:var(--navy);color:#cbbd97;font-weight:900;letter-spacing:.2em;text-align:center;padding:12px}
 </style>
 </head>
@@ -2898,14 +2903,20 @@ function endingLabel(truth,verdict){
  if(verdict==="lesser")return truth==="guilty"?"真相有罪 · 判較輕罪名失職（低估主罪）":"真相無罪 · 判較輕罪名失職（失職冤判）";
  return truth==="guilty"?(verdict==="guilty"?"真相有罪 · 判有罪":"真相有罪 · 誤判無罪（縱放）")
   :(verdict==="guilty"?"真相無罪 · 誤判有罪（冤判）":"真相無罪 · 判無罪")}
-function recordEnding(caseId,truth,verdict,grade,overall){
- var st=endingsState(),key=endingKey(truth,verdict),prev=st[caseId][key];
- var isNew=!prev;
+var VALID_ENDING_KEYS={case1:["guilty-guilty","guilty-not","innocent-guilty","innocent-not"],
+ case2:["guilty-guilty","guilty-not","innocent-guilty","innocent-not"],
+ case3:["guilty-guilty","guilty-not","innocent-guilty","innocent-not","guilty-lesser","innocent-lesser"]};
+function endingAppealLabel(a){return a==="allow"||a==="approve"?"上訴推翻原判":a==="remand"?"發還重審":a==="uphold"?"維持原判":""}
+function recordEnding(caseId,truth,verdict,grade,overall,appeal){
+ var st=endingsState(),key=endingKey(truth,verdict);
+ if(!VALID_ENDING_KEYS[caseId]||VALID_ENDING_KEYS[caseId].indexOf(key)<0)return false;
+ var prev=st[caseId][key],isNew=!prev;
  if(!prev||overall>prev.overall)
-  st[caseId][key]={date:new Date().toISOString().slice(0,10),grade:grade,overall:overall};
+  st[caseId][key]={date:new Date().toISOString().slice(0,10),grade:grade,overall:overall,
+   appeal:["allow","approve","remand","uphold"].indexOf(appeal)>=0?appeal:null};
  saveMeta();return isNew}
 function endingsCount(){var st=endingsState(),n=0;
- ["case1","case2","case3"].forEach(function(c){n+=Object.keys(st[c]).length});return n}
+ ["case1","case2","case3"].forEach(function(c){VALID_ENDING_KEYS[c].forEach(function(k){if(st[c][k])n++})});return n}
 function endingNoteHTML(caseId){
  var isNew=caseId===3?(typeof C3!=="undefined"&&C3&&C3.endingNew):caseId===2?(typeof C2!=="undefined"&&C2&&C2.endingNew):(S&&S.endingNew);
  return '<div class="note"><b>結局圖鑑</b><p style="margin:4px 0 8px">'
@@ -2926,7 +2937,7 @@ function showBookshelf(){
  var palettes={
   case1:["linear-gradient(180deg,#31445f,#1f2d42)","linear-gradient(180deg,#33544a,#20382f)","linear-gradient(180deg,#743c31,#4e261f)","linear-gradient(180deg,#6d5836,#46371f)"],
   case2:["linear-gradient(180deg,#56384f,#382436)","linear-gradient(180deg,#33525e,#20363f)","linear-gradient(180deg,#7a4030,#52281d)","linear-gradient(180deg,#3d4a63,#273248)"],
-  case3:["linear-gradient(180deg,#2e4a3a,#1c3126)","linear-gradient(180deg,#4a3a5e,#31263f)","linear-gradient(180deg,#6e3a2e,#4a261e)","linear-gradient(180deg,#33525e,#20363f)"]};
+  case3:["linear-gradient(180deg,#2e4a3a,#1c3126)","linear-gradient(180deg,#4a3a5e,#31263f)","linear-gradient(180deg,#6e3a2e,#4a261e)","linear-gradient(180deg,#33525e,#20363f)","linear-gradient(180deg,#71552e,#4c381e)","linear-gradient(180deg,#5e3049,#3f1f30)"]};
  var heights=[100,98,100,99];
  function layer(caseId,cls,plain){
   var cs=caseId==="case3"?combos.concat([
@@ -2957,9 +2968,9 @@ function showGallery(){
    +cs.map(function(c){
     var key=endingKey(c[0],c[1]),rec=st[caseId][key],label=endingLabel(c[0],c[1]);
     if(!rec)return '<div class="ending-card"><div class="ending-locked">生死冊封存<br>未解鎖</div>'
-     +'<p style="margin:8px 0 0"><b>'+label+'</b><br><span class="hint">打出呢個真相×裁決組合，先會解鎖判後人生。</span></p></div>';
-    return '<div class="ending-card"><img src="'+(EPILOGUE_SRC[caseId+'-'+key]||EPILOGUE_SRC[caseId+'-'+c[0]+'-guilty'])+'" alt="判後人生圖（'+label+'）" loading="lazy" decoding="async">'
-     +'<p style="margin:8px 0"><b>'+label+'</b><br><span class="hint">最佳紀錄：評級 '+esc(rec.grade)+'（'+rec.overall+' 分）· '+esc(rec.date)+'</span></p>'
+     +'<p style="margin:8px 0 0"><span class="hint">完成案件解鎖判後人生，封存期間唔顯示組合。</span></p></div>';
+    return '<div class="ending-card"><img'+(c[1]==="lesser"?' class="contain"':"")+' src="'+(EPILOGUE_SRC[caseId+'-'+key]||EPILOGUE_SRC[caseId+'-'+c[0]+'-guilty'])+'" alt="判後人生圖（'+label+'）" loading="lazy" decoding="async">'
+     +'<p style="margin:8px 0"><b>'+label+'</b><br><span class="hint">最佳紀錄：評級 '+esc(rec.grade)+'（'+rec.overall+' 分）· '+esc(rec.date)+(endingAppealLabel(rec.appeal)?' · '+endingAppealLabel(rec.appeal):"")+'</span></p>'
      +'<button type="button" class="btn" onclick="showEnding(\''+caseId+'\',\''+c[0]+'\',\''+c[1]+'\')">睇判後人生</button></div>'}).join("")
    +'</div>'}
  openSheet(sheetHead("結局圖鑑（已解鎖 "+endingsCount()+"／14）")
@@ -2968,9 +2979,13 @@ function showGallery(){
   +section("case2","案件二《網紅假慈善》")
   +section("case3","案件三《消失的求助紙條》"))}
 function showEnding(caseId,truth,verdict){
- var rec=endingsState()[caseId][endingKey(truth,verdict)];
+ var key=endingKey(truth,verdict);
+ var rec=VALID_ENDING_KEYS[caseId]&&VALID_ENDING_KEYS[caseId].indexOf(key)>=0?endingsState()[caseId][key]:null;
+ if(!rec){openSheet(sheetHead("結局 · 生死冊封存")
+  +'<p class="hint">呢個結局未解鎖，封存期間唔顯示判後人生。</p>'
+  +'<div class="home-actions"><button type="button" class="btn brass" onclick="showBookshelf()">返回生死冊書架</button><button type="button" class="btn" onclick="showGallery()">返回結局圖鑑</button></div>');return}
  openSheet(sheetHead("結局 · "+endingLabel(truth,verdict))
-  +(rec?'<p class="hint">'+(caseId==="case1"?"案件一":caseId==="case3"?"案件三":"案件二")+' · 最佳紀錄：評級 '+esc(rec.grade)+'（'+rec.overall+' 分）· '+esc(rec.date)+'</p>':"")
+  +'<p class="hint">'+(caseId==="case1"?"案件一":caseId==="case3"?"案件三":"案件二")+' · 最佳紀錄：評級 '+esc(rec.grade)+'（'+rec.overall+' 分）· '+esc(rec.date)+(endingAppealLabel(rec.appeal)?' · '+endingAppealLabel(rec.appeal):"")+'</p>'
   +epilogueHTML(caseId,truth,verdict==="lesser"?"guilty":verdict,verdict==="lesser"?{rawVerdict:"lesser"}:null)
   +'<div class="home-actions"><button type="button" class="btn brass" onclick="showBookshelf()">返回生死冊書架</button><button type="button" class="btn" onclick="showGallery()">返回結局圖鑑</button></div>')}
 
@@ -5381,7 +5396,7 @@ function applyResultOnce(r){
   confidence:S.confidence||null,silent:!!S.silent,keyScheme:2,
   sentenceDuration:S.sentence?chosenSentence1Duration(S.sentence):null,sentenceText:S.sentence?sentence1PartsText():null,sentenceReason:S.sentenceReason||null,sentence1Reasons:sentence1Reasons(),easyPerfect:!!r.easyPerfect});
  if(meta.history.length>12)meta.history=meta.history.slice(-12);
- S.endingNew=recordEnding("case1",S.truth,S.verdict,r.grade,r.overall);
+ S.endingNew=recordEnding("case1",S.truth,S.verdict,r.grade,r.overall,S.appealChoice);
  saveMeta();clearSave();
 }
 
@@ -8762,7 +8777,7 @@ function c2Finish(){
   partsSum:partsSum2,capDeduct:Math.round((partsSum2-raw)*10)/10,
   preCapTotal:preCapTotal2,displayDeduct:Math.round((preCapTotal2-total)*10)/10,
   grade:grade,isBest:isBest,prev:prev?prev.overall:null};
- C2.endingNew=recordEnding("case2",C2.truth,C2.verdict,grade,total);
+ C2.endingNew=recordEnding("case2",C2.truth,C2.verdict,grade,total,C2.appeal);
  render();window.scrollTo(0,0)}
 function c2StepMarks(){
  /* 處理標記 beat：afterwit / appealmark / resultmark，唔需要玩家按掣 */
@@ -8869,12 +8884,14 @@ function epilogueHTML(caseId,truth,verdict,ctx){
     其後批三新圖（無罪誤判有罪）、四新圖（有罪誤判無罪）；
     四個判後人生全部圖連文字描述。 */
  if(caseId==="case3"){
-  var epiLines='<div class="epi-lines">'+lines.map(function(l,i){
-      return '<p class="epi-line" style="animation-delay:'+(i*0.55)+'s">'+esc(l)+'</p>'}).join("")+'</div>';
+  var c3AppealText=ctx&&(ctx.appeal==="approve"||ctx.appeal==="allow"||ctx.appeal==="remand");
+  var epiLines='<div class="epi-lines">'+(c3AppealText?'<p class="epi-line" style="color:#e5c374;font-weight:900">上圖係原判判後人生圖；以下文字按上訴處置寫，唔好混淆。</p>':"")
+   +lines.map(function(l,i){
+      return '<p class="epi-line" style="animation-delay:'+((i+(c3AppealText?1:0))*0.55)+'s">'+esc(l)+'</p>'}).join("")+'</div>';
   var img3=(ctx&&ctx.rawVerdict==="lesser"&&EPILOGUE_SRC["case3-"+truth+"-lesser"])||EPILOGUE_SRC["case3-"+truth+"-"+(vg?"guilty":"not")]||EPILOGUE_SRC["case3-"+truth+"-guilty"];
-  return '<figure class="epi play'+(tg===vg?"":" wrong")+'" aria-label="判後人生（'+label+'）">'
+  return '<figure class="epi play'+(tg===vg?"":" wrong")+'" aria-label="判後人生（'+label+(c3AppealText?(ctx.appeal==="remand"?"，發還重審":"，上訴推翻原判"):"")+'）">'
    +'<figcaption class="epi-head"><h3 class="serif">判後人生 <span class="epi-label">'+label+'</span></h3></figcaption>'
-   +'<div class="epi-scene"><img src="'+img3+'" alt="'+esc("判後人生圖（"+label+"）："+lines.join(""))+'" loading="lazy" decoding="async"></div>'
+   +'<div class="epi-scene"><img src="'+img3+'" alt="'+esc((c3AppealText?"原判判後人生圖（"+label+"）；上訴後文字：":"判後人生圖（"+label+"）：")+lines.join(""))+'" loading="lazy" decoding="async"></div>'
    +epiLines
    +'<button type="button" class="btn epi-replay" onclick="var e=this.closest(\'.epi\');e.classList.remove(\'play\');void e.offsetWidth;e.classList.add(\'play\')">重播一幕</button>'
    +'</figure>'}
@@ -11833,7 +11850,7 @@ function c3Finish(){
   partsSum:partsSum3,capDeduct:Math.round((partsSum3-raw)*10)/10,
   preCapTotal:preCapTotal3,displayDeduct:Math.round((preCapTotal3-total)*10)/10,
   grade:grade,isBest:isBest,prev:prev?prev.overall:null};
- C3.endingNew=recordEnding("case3",C3.truth,C3.verdict==="innocent"?"not":C3.verdict,grade,total);
+ C3.endingNew=recordEnding("case3",C3.truth,C3.verdict==="innocent"?"not":C3.verdict,grade,total,C3.appeal);
  render();window.scrollTo(0,0)}
 function c3StepMarks(){
  /* 處理標記 beat：afterwit / appealmark / resultmark，唔需要玩家按掣 */
