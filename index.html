@@ -2036,9 +2036,9 @@ function mitigation1SummaryText(){
    扣量刑／轉介分 1 分，任一未核實評級封頂 S（SS 須基礎查清）。
    查問途徑：品格證人提問或感化主任提問，任一問過即核實該項。 */
 function mitigation1UnverifiedCount(){
- var n=0;
- if(!((S.mitigationAsked&&S.mitigationAsked[2])||(S.probationAsked&&S.probationAsked[0])))n++;
- if(!((S.mitigationAsked&&S.mitigationAsked[0])||(S.probationAsked&&S.probationAsked[1])))n++;
+ var n=0,r=S.mitigationRulings||{};
+ if(r[3]==="accept"&&!((S.mitigationAsked&&S.mitigationAsked[2])||(S.probationAsked&&S.probationAsked[0])))n++;
+ if(r[4]==="accept"&&!((S.mitigationAsked&&S.mitigationAsked[0])||(S.probationAsked&&S.probationAsked[1])))n++;
  return n}
 function mitigation1WeightTotal(){return mitigation1Points().reduce(function(x,pt){return x+(pt.weight||1)},0)}
 function mitigation1WeightedScore(){
@@ -3078,7 +3078,7 @@ function endingNoteHTML(caseId){
  return '<div class="note"><b>結局圖鑑</b><p style="margin:4px 0 8px">'
   +(isNew?"新結局已收入圖鑑！":"呢個結局之前已收入圖鑑。")
   +'目前已解鎖 '+endingsCount()+'／20 個結局（案一、二各四個，案三、四各六個含較輕罪名）。</p>'
-  +'<button type="button" class="btn" onclick="showGallery()">翻睇結局圖鑑</button></div>'}
+  +'<button type="button" class="btn" onclick="showGallery(\'case'+caseId+'\')">翻睇結局圖鑑</button></div>'}
 function showBookshelf(){
  /* 生死冊書架（Ka 2026-12-27 批准古典真實書架圖）：收喺「…」選單入面開，
     主頁唔再直接顯示；兩案各一層，八冊結局書脊企喺相入面兩層架板上。
@@ -3101,7 +3101,7 @@ function showBookshelf(){
    {truth:"innocent",verdict:"lesser",title:caseId==="case4"?"正確落點":"失職冤判",sub:"真相無罪"}]):combos;
   var books=cs.map(function(c,i){
    var rec=st[caseId][endingKey(c.truth,c.verdict)];
-   if(!rec)return '<button type="button" class="spine locked" style="height:'+heights[i%heights.length]+'%" onclick="showGallery()" aria-label="'+plain+'結局未解鎖，生死冊封存，點按翻睇結局圖鑑">'
+   if(!rec)return '<button type="button" class="spine locked" style="height:'+heights[i%heights.length]+'%" onclick="showGallery(\''+caseId+'\')" aria-label="'+plain+'結局未解鎖，生死冊封存，點按翻睇結局圖鑑">'
     +'<span class="spine-title">生死冊</span><span class="spine-sub">未解鎖</span><span class="spine-grade">封</span></button>';
    return '<button type="button" class="spine'+((caseId==="case3"||caseId==="case4")&&c.truth==="guilty"&&c.verdict==="lesser"?' partial':caseId==="case3"&&c.truth==="innocent"&&c.verdict==="lesser"?' wrong-lesser':"")+'" style="height:'+heights[i%heights.length]+'%;background:'+palettes[caseId][i%palettes[caseId].length]+'" onclick="showEnding(\''+caseId+'\',\''+c.truth+'\',\''+c.verdict+'\')" aria-label="'+plain+'結局'+c.sub+'，'+c.title+'，最佳評級 '+esc(rec.grade)+'，點按睇判後人生">'
     +'<span class="spine-title">'+c.title+'</span><span class="spine-sub">'+c.sub+'</span><span class="spine-grade">'+esc(rec.grade)+'</span></button>'}).join("");
@@ -3117,7 +3117,7 @@ function showBookshelf(){
   +layer("case4","bottom six","案件四《被改寫的出生》")
   +'</div>'
   +'<p class="shelf-caption">第一架上層：案件一《深夜便利店的收銀機》（盜竊案）<br>第一架下層：案件二《網紅假慈善》（詐騙案）<br>第二架上層：案件三《消失的求助紙條》（過失案）<br>第二架下層：案件四《被改寫的出生》（倫理案）</p>'
-  +'<div class="home-actions"><button class="btn brass" onclick="showGallery()">翻睇結局圖鑑（'+endingsCount()+'／20）</button></div>')}
+  +'<div class="home-actions"><button class="btn brass" onclick="showGallery(\'all\')">翻睇結局圖鑑（'+endingsCount()+'／20）</button></div>')}
 function showGallery(filter){try{if(!filter)filter=localStorage.getItem('judgeGalleryFilter')||'all';if(['all','case1','case2','case3','case4'].indexOf(filter)<0)filter='all';localStorage.setItem('judgeGalleryFilter',filter)}catch(e){filter=filter||'all'}
  filter=["case1","case2","case3","case4"].indexOf(filter)>=0?filter:"all";
  var st=endingsState();
@@ -3147,11 +3147,11 @@ function showEnding(caseId,truth,verdict){
  var rec=VALID_ENDING_KEYS[caseId]&&VALID_ENDING_KEYS[caseId].indexOf(key)>=0?endingsState()[caseId][key]:null;
  if(!rec){openSheet(sheetHead("結局 · 生死冊封存")
   +'<p class="hint">呢個結局未解鎖，封存期間唔顯示判後人生。</p>'
-  +'<div class="home-actions"><button type="button" class="btn brass" onclick="showBookshelf()">返回生死冊書架</button><button type="button" class="btn" onclick="showGallery()">返回結局圖鑑</button></div>');return}
+  +'<div class="home-actions"><button type="button" class="btn brass" onclick="showBookshelf()">返回生死冊書架</button><button type="button" class="btn" onclick="showGallery(\''+caseId+'\')">返回結局圖鑑</button></div>');return}
  openSheet(sheetHead("結局 · "+endingLabel(truth,verdict,caseId))
   +'<p class="hint">'+(caseId==="case1"?"案件一":caseId==="case4"?"案件四":caseId==="case3"?"案件三":"案件二")+' · 最佳紀錄：評級 '+esc(rec.grade)+'（'+rec.overall+' 分）· '+esc(rec.date)+(endingAppealLabel(rec.appeal)?' · 最佳局'+endingAppealLabel(rec.appeal):"")+(rec.recentAppeal&&rec.recentAppeal!==rec.appeal?' · 最近局'+endingAppealLabel(rec.recentAppeal)+(rec.recentDate?'（'+esc(rec.recentDate)+'）':""):"")+'</p>'
   +epilogueHTML(caseId,truth,verdict==="lesser"?"guilty":verdict,verdict==="lesser"?{rawVerdict:"lesser"}:null)
-  +'<div class="home-actions"><button type="button" class="btn brass" onclick="showBookshelf()">返回生死冊書架</button><button type="button" class="btn" onclick="showGallery()">返回結局圖鑑</button></div>')}
+  +'<div class="home-actions"><button type="button" class="btn brass" onclick="showBookshelf()">返回生死冊書架</button><button type="button" class="btn" onclick="showGallery(\''+caseId+'\')">返回結局圖鑑</button></div>')}
 
 /* 專家難度不設教學解釋：裁定後不顯示「較適合……」一類回饋 */
 function pushFeedback(text){if(!text||text==="undefined")return;text=String(text).replace(/^undefined/,"");if(!text)return;if(S.difficulty!=="expert")S.log.push({kind:"feedback",rawText:text,text:filter1(text).text||"裁定理由涉及未呈堂內容，法庭不引用。"})}
@@ -5005,14 +5005,14 @@ function actReasoning(){
     唔計核心，唔可以靠勾反向核心攞滿依據分。 */
  var supDir1={};tickedEv.forEach(function(id){
   var d1=ex1Direction(id);
-  if(sup1[id]&&(d1===null||d1===(S.verdict==="guilty"?"guilty":"innocent")))supDir1[id]=1});
+  if(sup1[id]&&d1===(S.verdict==="guilty"?"guilty":"innocent"))supDir1[id]=1});
  var coreEv=tickedEv.filter(function(id){return supDir1[id]}).length;
  var inspectedEv=EXHIBIT_ORDER.filter(function(id){return S.ex[id].status==="inspected"}).length;
  S.evidenceTickScore=tickCoverageScore1(tickedEv,supDir1,
   {creditcard:1,groupmsg:1},inspectedEv);
  S.reasoningScore=Math.min(4,
   (items.length?correct/items.length*3:3)+S.evidenceTickScore); /* 唔四捨五入推滿分 */
- if(tickedEv.length&&!coreEv){
+ if(tickedEv.length&&!tickedEv.some(function(id){return sup1[id]})){
   S.appeal+=4;
   addAppeal1Ground(S.verdict==="guilty"?"def":"pros",
    "判詞依據證物只勾選機會／品格材料（"+tickedEv.map(function(id){return exName(id)}).join("、")
@@ -6530,7 +6530,7 @@ function journalBodyHTML(){
 /* 法官日誌：每案完結一頁摘要，可截圖、複製文字或下載。 */
 function journalText(r){
  var confMap={very:"好肯定",fair:"幾肯定",unsure:"有啲猶豫",guess:"近乎估"};
- var appealLine=S.appealChoice==="allow"?"上訴許可批出，原判推翻":S.appealChoice==="remand"?"發還重審（原判不即時生效，糾正程序／證據處理缺陷）":S.appealChoice==="uphold"?"上訴許可被拒，維持原判":"無上訴理由，判決即時生效";
+ var appealLine=S.appealChoice==="allow"?"上訴許可批出，原判推翻":S.appealChoice==="remand"?"發還重審（原判不即時生效，糾正程序／證據處理缺陷）":S.appealChoice==="resentence"?"定罪維持，只改刑罰":S.appealChoice==="uphold"?"上訴許可被拒，維持原判":"無上訴理由，判決即時生效";
  var attrLine=ATTRS.map(function(a){var d=(S.appliedAttrs&&S.appliedAttrs[a[0]]!=null)?S.appliedAttrs[a[0]]:(S.attrDelta[a[0]]||0);
   return a[1]+" "+(d>0?"+":"")+d}).join("、");
  var lines=[
@@ -6893,7 +6893,7 @@ function endScreenHTML(){
    return '<li><b>'+label+' '+'「'+exName(id)+'」<br><span class="hint">'+note+'</span>（'+(right?'正確':'不正確')+'）</li>'}).join("");
   var confMap={very:"好肯定",fair:"幾肯定",unsure:"有啲猶豫",guess:"近乎估"};
   var confText=S.confidence?("你裁決前「"+confMap[S.confidence]+"」，結果"+(r.correct?"與真相相符。":"與真相不符——信心與證據的距離，正是下局要查清之處。")):"本案經中段申請結束，未作信心選擇。";
-  var appealText=(S.appealChoice==="allow"?"上訴許可：批出，原判推翻（評分按原判裁決計算）。":S.appealChoice==="remand"?"上訴處理：發還重審——原判不即時生效，案件發還重新審理糾正程序／證據處理缺陷（評分按原判裁決計算，本局不實際重演重審）。":S.appealChoice==="uphold"?"上訴許可：拒絕批出，維持原判。":"上訴：雙方無提出足以批出許可的理由，判決即時生效。")+(S.appealNote?" "+S.appealNote:"");
+  var appealText=(S.appealChoice==="allow"?"上訴許可：批出，原判推翻（評分按原判裁決計算）。":S.appealChoice==="remand"?"上訴處理：發還重審——原判不即時生效，案件發還重新審理糾正程序／證據處理缺陷（評分按原判裁決計算，本局不實際重演重審）。":S.appealChoice==="resentence"?"上訴處理：定罪維持，只改刑罰。":S.appealChoice==="uphold"?"上訴許可：拒絕批出，維持原判。":"上訴：雙方無提出足以批出許可的理由，判決即時生效。")+(S.appealNote?" "+S.appealNote:"");
   S._journalText=journalText(r);
   var referralText=S.referral?("店長轉介：已"+(S.referralScope==="full"?"逐項列明":S.referralScope==="partial"?"只轉介部分事項":"含糊")+"轉介警方／檢控機關調查，唔預斷罪名、唔即時定罪量刑；調查喺上訴處理後另案進行，金額去重、唔重複追討。"):"店長帳目未有轉介跟進。";
   var shareByKey={};attrShares().forEach(function(r){shareByKey[r.key]=r.share});
@@ -7985,7 +7985,8 @@ function c2ClosingBeats(){var g=c2G(); /* g 只供裁決計分，陳詞唔用 */
  var editorGuilty=(C2.log||[]).some(function(e){
   return String(e.tag||"").indexOf("阿聰")>=0&&/三年前嗰張/.test(String(e.text||""))});
  var gDir=["p4","p1","p3","d1"].some(function(id){return dir2(id)==="guilty"})||editorGuilty;
- var iDir=["p4","p1","p3","d1","p6"].some(function(id){return dir2(id)==="innocent"});
+ var iDirCore=["p4","p1","p3","d1"].some(function(id){return dir2(id)==="innocent"});
+ var iDir=iDirCore||(!gDir&&dir2("p6")==="innocent"); /* P-6申報表簽署屬背景事實，唔推翻其他核心方向；冇有罪方向時仍可支持無罪詳細版 */
  var pros2,def2;
  if(gDir&&!iDir){var pp=[],doc2=[ok2("p4"),ok2("p1"),ok2("p3")].filter(Boolean).length;
   if(dir2("p4")==="guilty")pp.push("訊息提舊相");
@@ -8868,14 +8869,14 @@ function c2Choose(i){
    /* 勾選按內容方向（案件二）：反向核心唔計，feedback 同步用 core2。 */
    var supDir2={};ticked2.forEach(function(id){
     var d2=c2ExDirection(id);
-    if(sup2[id]&&(d2===null||d2===(C2.verdict==="guilty"?"guilty":"innocent")))supDir2[id]=1});
+    if(sup2[id]&&d2===(C2.verdict==="guilty"?"guilty":"innocent"))supDir2[id]=1});
    var core2=ticked2.filter(function(id){return supDir2[id]}).length;
    var admitted2=C2_EX_ORDER.filter(function(id){
     return C2.ex[id]==="full"||C2.ex[id]==="limited"}).length;
    C2.evidenceTickScore=c2TickCoverageScore(ticked2,supDir2,
     {p8:1,d2:1},admitted2);
    c2Score("verdict",C2.evidenceTickScore,"tick");
-   if(ticked2.length&&!core2)C2.flags.evidenceWeak=true;
+   if(ticked2.length&&!ticked2.some(function(id){return sup2[id]}))C2.flags.evidenceWeak=true;
    c2Log("qa-card qa-ruling","裁決依據證物",
     ticked2.length?"判詞依據："+ticked2.map(function(id){
       var e=c2Exhibit(id);return e.code+"《"+e.title+"》"}).join("、")+"。"
@@ -8982,7 +8983,8 @@ function c2FinishExhibit(id,mode,reasonLabel,reasonScore){
  C2.ex[id]=mode;C2.exPending=null;
  var got=mode===ex.correct?ex.weight
   :((mode==="limited"&&(ex.correct==="full"||ex.correct==="reject"))
-    ||(mode==="reject"&&ex.correct==="limited"))?ex.weight/4:0;
+    ||(mode==="reject"&&ex.correct==="limited")
+    ||(mode==="full"&&ex.correct==="limited"))?ex.weight/4:0;
  c2Score("exhibits",got,"exhibit");
  if(id==="p8"&&mode==="full")C2.flags.oldFull=true;
  if((id==="p4"||id==="p3")&&mode==="reject")C2.flags.rejectedKey=true;
@@ -12062,14 +12064,14 @@ function c3Choose(i){
       無罪要跟進方向核心，反向唔計，feedback 同步用 core2。 */
    var supDir3={};ticked2.forEach(function(id){
     var d3=c3ExDirection(id);
-    if(sup3[id]&&(d3===null||d3===(C3.verdict==="innocent"?"innocent":"guilty")))supDir3[id]=1});
+    if(sup3[id]&&d3===(C3.verdict==="innocent"?"innocent":"guilty"))supDir3[id]=1});
    var core2=ticked2.filter(function(id){return supDir3[id]}).length;
    var admitted2=C3_EX_ORDER.filter(function(id){
     return C3.ex[id]==="full"||C3.ex[id]==="limited"}).length;
    C3.evidenceTickScore=c3TickCoverageScore(ticked2,supDir3,
     {farewell:1,medical:1},admitted2);
    c3Score("verdict",C3.evidenceTickScore,"tick");
-   if(ticked2.length&&!core2)C3.flags.evidenceWeak=true;
+   if(ticked2.length&&!ticked2.some(function(id){return sup3[id]}))C3.flags.evidenceWeak=true;
    c3Log("qa-card qa-ruling","裁決依據證物",
     ticked2.length?"判詞依據："+ticked2.map(function(id){
       var e=c3Exhibit(id);return e.code+"《"+e.title+"》"}).join("、")+"。"
@@ -12172,7 +12174,8 @@ function c3FinishExhibit(id,mode,reasonLabel,reasonScore){
  C3.ex[id]=mode;C3.exPending=null;
  var got=mode===ex.correct?ex.weight
   :((mode==="limited"&&(ex.correct==="full"||ex.correct==="reject"))
-    ||(mode==="reject"&&ex.correct==="limited"))?ex.weight/4:0;
+    ||(mode==="reject"&&ex.correct==="limited")
+    ||(mode==="full"&&ex.correct==="limited"))?ex.weight/4:0;
  c3Score("exhibits",got,"exhibit");
  if(id==="farewell"&&mode==="full")C3.flags.farewellFull=true;
  if((id==="note"||id==="complaint"||id==="diary")&&mode==="reject")C3.flags.rejectedKey=true;
@@ -12717,6 +12720,7 @@ function c3JournalText(){
  var r=C3.result,confMap={very:"好肯定",fair:"幾肯定",unsure:"有啲猶豫",guess:"近乎估"};
  var appealLine=C3.appeal==="approve"?"上訴許可批出，原判推翻"
   :C3.appeal==="remand"?"發還重審（原判不即時生效，糾正程序／證據處理缺陷）"
+  :C3.appeal==="resentence"?"定罪維持，只改刑罰"
   :"上訴許可被拒，維持原判";
  var attrLine=ATTRS.map(function(a){var d=C3.attrDelta[a[0]]||0;
   return a[1]+" "+(d>0?"+":"")+d}).join("、");
@@ -12860,7 +12864,8 @@ function c3ResultHTML(){
  return '<div class="panel"><div style="text-align:center;padding:8px 0"><span class="stamp '+(C3.verdict==="innocent"?"not":"guilty")+'">'
   +stampText+'</span>'
   +(C3.appeal==="approve"?'<p><b>上訴許可批出：原判已被推翻</b>（以下評分按原判裁決計算）</p>'
-    :C3.appeal==="remand"?'<p><b>發還重審：原判不即時生效，案件發還重新審理</b>（以下評分按原判裁決計算）</p>':"")
+    :C3.appeal==="remand"?'<p><b>發還重審：原判不即時生效，案件發還重新審理</b>（以下評分按原判裁決計算）</p>'
+    :C3.appeal==="resentence"?'<p><b>定罪維持，只改刑罰</b></p>':"")
   +'</div>'
   +'<h2 class="serif" style="text-align:center" id="c3-judgment-top">'+outcomeTitle+'</h2>'
   +'<nav class="toc" aria-label="判決書目錄"><a href="#c3-sec-truth">真相（賽後揭示）</a><a href="#c3-sec-score">評分</a><a href="#c3-sec-checklist">查清清單</a><a href="#c3-sec-attrs">法官屬性</a><a href="#c3-sec-exhibits">證物裁定</a><a href="#c3-sec-key">關鍵證據</a><a href="#c3-sec-para">判詞段落</a><a href="#c3-sec-journal">法官日誌</a><a href="#c3-sec-career">生涯</a></nav>'
@@ -12889,6 +12894,7 @@ function c3ResultHTML(){
      ?(C3.appealSerious?"批准上訴許可，上訴庭重審糾正錯誤。":"批准上訴許可，但理由唔成立，案件無了期拖延。")
      :C3.appeal==="remand"
      ?(C3.appealSerious?"發還重審，糾正程序／證據處理缺陷。":"發還重審，但理由唔成立，只會拖延正確判決。")
+     :C3.appeal==="resentence"?"定罪維持，只改刑罰。"
      :(C3.appealSerious?"拒絕上訴許可，但有實質錯誤，上訴庭好可能推翻原判。":"拒絕上訴許可，維持原判。"))+'</li>'
   +'<li><b>裁決理由</b>：'+esc(C3.verdictReason||"未作選擇")+'（理由分 '+c3FmtScore(C3.reasoningScore||0)+'／7，依據證物勾選 '+(C3.evidenceTickScore==null?"—":c3FmtScore(C3.evidenceTickScore))+'／1，裁決正確分另計）</li>'
   +'<li><b>異議裁定</b>：正確 '+(C3.objRight||0)+'／'+(C3.objTotal||0)+' 處'+((C3.lawyerWarned&&(C3.lawyerWarned.pros||C3.lawyerWarned.def))?'；曾警告律師（'+[C3.lawyerWarned.pros?"控方黃敏儀":null,C3.lawyerWarned.def?"辯方劉家俊":null].filter(Boolean).join("、")+'，警告記錄在案）':"")+'；證物拒絕／有限度裁定已逐件講明理由。</li>'
@@ -13292,14 +13298,6 @@ function c4ExProvesShown(id){var ex=c4Exhibit(id);
 function c4ExNotProvesShown(id){var ex=c4Exhibit(id);
  if(C4.ex[id]!=="full"&&C4.ex[id]!=="limited")return "";
  return C4.ex[id]==="limited"?"只顯示裁定目的所需部分，其餘已遮蔽，唔可以擴大用途。":ex.notProves}
-/* 有限度方向未知（案件四獨立）：P-1／P-2／P-7／D-3／D-2 有限度摘要
-   方向中性，顯示內容分唔到主罪／備忘錄方向。呢個 metadata 只講
-   「已接納但方向未知」，唔讀隱藏真相，唔可以攞嚟斷言邊個方向；
-   只可用嚟計核心覆蓋／判詞完整度。方向版摘要文案待 Ka 批准
-   先可以換入，批准前唔用真相補方向。 */
-function c4DirectionUnknown(id){
- return !!(typeof C4!=="undefined"&&C4&&C4.ex&&C4.ex[id]==="limited"
-  &&["p1","p2","p7","d3","d2"].indexOf(id)>=0&&c4ExDirection(id)===null)}
 function c4ExDirection(id){var t=(c4ExShownText(id)||"")+(C4.ex[id]==="full"?" "+c4Exhibit(id).proves:"");
  if(id==="p1")return /可按臨床判斷植入/.test(t)?"guilty":/附條件備忘錄|只限已申報個案/.test(t)?"innocent":null;
  if(id==="p2")return /頁碼接唔上|次序唔同/.test(t)?"guilty":/頁次完整/.test(t)?"innocent":null;
@@ -14017,7 +14015,7 @@ function c4Choose(i){
       方向、較輕兩邊方向都支持至少較輕；反向唔計，feedback 同步。 */
    var supDir4={};ticked2.forEach(function(id){
     var d4=c4ExDirection(id);
-    if(sup3[id]&&(d4===null||C4.verdict==="lesser"
+    if(sup3[id]&&d4!==null&&(C4.verdict==="lesser"
      ||d4===(C4.verdict==="guilty"?"guilty":"innocent")))supDir4[id]=1});
    var core2=ticked2.filter(function(id){return supDir4[id]}).length;
    var admitted2=C4_EX_ORDER.filter(function(id){
@@ -14025,7 +14023,7 @@ function c4Choose(i){
    C4.evidenceTickScore=c4TickCoverageScore(ticked2,supDir4,
     {p8:1,p6:1},admitted2);
    c4Score("verdict",C4.evidenceTickScore,"tick");
-   if(ticked2.length&&!core2)C4.flags.evidenceWeak=true;
+   if(ticked2.length&&!ticked2.some(function(id){return sup3[id]}))C4.flags.evidenceWeak=true;
    c4Log("qa-card qa-ruling","裁決依據證物",
     ticked2.length?"判詞依據："+ticked2.map(function(id){
       var e=c4Exhibit(id);return e.code+"《"+e.title+"》"}).join("、")+"。"
@@ -14136,7 +14134,8 @@ function c4FinishExhibit(id,mode,reasonLabel,reasonScore){
   c4Sys("法庭紀錄：私隱分級同 P-4 裁定不一致，理由已記錄，上訴時會覆核。")}
  var got=mode===ex.correct?ex.weight
   :((mode==="limited"&&(ex.correct==="full"||ex.correct==="reject"))
-    ||(mode==="reject"&&ex.correct==="limited"))?ex.weight/4:0;
+    ||(mode==="reject"&&ex.correct==="limited")
+    ||(mode==="full"&&ex.correct==="limited"))?ex.weight/4:0;
  c4Score("exhibits",got,"exhibit");
  if(id==="p8"&&mode==="full"){C4.flags.farewellFull=true;C4.flags.mediaFull=true}
  if((id==="p1"||id==="p2"||id==="d3")&&mode==="reject")C4.flags.rejectedKey=true;
@@ -15271,10 +15270,10 @@ function c4ReasoningBeat(){
     一致、或有限度方向未知嘅已接納核心（未知只計覆蓋，唔斷言
     方向）；反向核心唔寫成互相印證。較輕照數已接納核心。 */
  var consistent4=lesser?admitted:admitted.filter(function(f){
-  return c4ExDirection(f[0])===(guilty?"guilty":"innocent")
-   ||c4DirectionUnknown(f[0])});
+  return c4ExDirection(f[0])===(guilty?"guilty":"innocent")});
  var best=consistent4.length>=3?7:consistent4.length===2?5:consistent4.length===1?3:2;
  if((guilty&&!c4G())||(!guilty&&!lesser&&c4G()))best=Math.min(best,3);
+ if(lesser&&admitted.filter(function(f){return c4ExDirection(f[0])==="guilty"}).length>=2)best=Math.min(best,5); /* 已呈堂兩項主罪方向仍判較輕，理由best封頂，唔讀真相 */
  var bestText=(consistent4.length>=3?"已呈堂核心證據互相印證（依據下一步逐件勾選）"
    :consistent4.length?"已呈堂核心證據有限（"+consistent4.length+" 項，依據證物喺下一步逐件勾選列明，未勾選唔入判詞，唔自動補事實）"
    :"按已作供證供整體衡量")
@@ -15290,7 +15289,6 @@ function c4ReasoningBeat(){
     part:"verdict",subpart:"reasoning",act:"reasoning:mid",fb:"感受、健康、目的都唔代替批准元素；父母同意係佐證，唔係獨立元素。"},
    {label:"基因編輯本身唔道德，點都要判啲嘢",got:0.5,part:"verdict",subpart:"reasoning",act:"reasoning:weak",fb:"道德爭議唔等於犯罪元素。"},
    {label:"公憤一面倒，專家都話被告有罪",got:0,part:"verdict",subpart:"reasoning",act:"reasoning:flawed",flag:"reasoningFlawed",fb:"公憤同專家意圖結論唔入判詞，上訴會推翻基礎。",attr:{naivety:2,prudence:-1}}])}}
-function c4PressureFoundation(){return "admitted"}
 function c4MitigationAccepted(){var r=C4.mitigationRulings||{};
  return ["record","service","pressure","remorse"].filter(function(k){return r[k]==="accept"}).length}
 var C4_SENTENCE_SPEC={
@@ -15402,12 +15400,12 @@ function c4PostBeats(){
   {s:"dec",head:"求情逐項裁定（3／4）：承認遲誤配合",
    sub:p5s?"基礎：申報紀錄P-5同辯方按指示陳述；緘默唔影響。"
     :"基礎：辯方按指示陳述；緘默唔影響。",opts:[
-   {label:"採納：承認遲誤、配合封存審查",got:1,part:"sentence",subpart:"mitigation",act:"mitigation:pressure:accept",attr:{compassion:1,prudence:1}},
+   {label:"採納：承認遲誤、配合封存審查",got:p5s?1:0.5,part:"sentence",subpart:"mitigation",act:"mitigation:pressure:accept",attr:{compassion:1,prudence:1}},
    {label:"不採納：認錯係應有之義",got:0.5,part:"sentence",subpart:"mitigation",act:"mitigation:pressure:reject"}]},
   {s:"dec",head:"求情逐項裁定（4／4）：輿論懲罰／事業已毁",
    sub:p8s?"基礎：公開聲明P-8背景；輿論本身唔係證據，只講個人後果。"
     :"基礎：個人後果；輿論本身唔係證據，只講個人後果。",opts:[
-   {label:"採納：事業已毁屬個人後果",got:1,part:"sentence",subpart:"mitigation",act:"mitigation:remorse:accept",attr:{compassion:1}},
+   {label:"採納：事業已毁屬個人後果",got:p8s?1:0.5,part:"sentence",subpart:"mitigation",act:"mitigation:remorse:accept",attr:{compassion:1}},
    {label:"不採納：輿論唔減刑",got:0.5,part:"sentence",subpart:"mitigation",act:"mitigation:remorse:reject"}]},
   {s:"dec",head:"求情因素點衡量？",sub:"求情影響量刑，唔推翻定罪；加重一併考慮。",opts:[
    {label:"有限度接納求情，批准同意嚴重性仍然反映",got:1,part:"sentence",subpart:"mitigation",attr:{compassion:1,prudence:1},fb:"平衡衡量。"},
@@ -15735,8 +15733,7 @@ function c4JudgmentPara(){
  var tickedGuilty4=ticked.filter(function(id){return c4ExDirection(id)==="guilty"});
  var tickedInnocent4=ticked.filter(function(id){return c4ExDirection(id)==="innocent"});
  /* 有限度核心方向未知：計入核心覆蓋，唔當主罪方向斷言 */
- var tickedUnknown4=ticked.filter(function(id){return c4DirectionUnknown(id)});
- if(C4.verdict==="guilty"&&(ticked.length<3||(tickedGuilty4.length+tickedUnknown4.length)<2||tickedInnocent4.length>0||ticked.indexOf("p1")<0||(ticked.indexOf("p2")<0&&ticked.indexOf("d3")<0&&ticked.indexOf("p7")<0)))return base+"勾選依據未齊三項互相印證，判詞只記錄裁決同勾選依據，唔斷言未勾選事實已證明。";
+ if(C4.verdict==="guilty"&&(ticked.length<3||tickedGuilty4.length<2||tickedInnocent4.length>0||ticked.indexOf("p1")<0||(ticked.indexOf("p2")<0&&ticked.indexOf("d3")<0&&ticked.indexOf("p7")<0)))return base+"勾選依據未齊三項互相印證，判詞只記錄裁決同勾選依據，唔斷言未勾選事實已證明。";
  var referral4="轉介安排："+(C4.compLabel||"唔作轉介安排")
   +(c4CompPlanText()?"（"+c4CompPlanText()+"）":"")+"。";
  if(C4.verdict==="guilty")return base+"三元素成立：明知胚胎經編輯仍安排植入；植入未獲有效批准或明顯超範圍；明知或罔顧批准無效。量刑上限5年。"+referral4+"禁披露兒童資料。";
