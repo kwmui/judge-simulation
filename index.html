@@ -2893,8 +2893,9 @@ function endingsState(){
  ["case1","case2","case3"].forEach(function(c){
   if(!meta.endings[c]||typeof meta.endings[c]!=="object")meta.endings[c]={}});
  return meta.endings}
-function endingKey(truth,verdict){return truth+"-"+(verdict==="guilty"?"guilty":"not")}
+function endingKey(truth,verdict){return truth+"-"+(verdict==="lesser"?"lesser":verdict==="guilty"?"guilty":"not")}
 function endingLabel(truth,verdict){
+ if(verdict==="lesser")return truth==="guilty"?"真相有罪 · 判較輕罪名失職":"真相無罪 · 判較輕罪名失職";
  return truth==="guilty"?(verdict==="guilty"?"真相有罪 · 判有罪":"真相有罪 · 誤判無罪（縱放）")
   :(verdict==="guilty"?"真相無罪 · 誤判有罪（冤判）":"真相無罪 · 判無罪")}
 function recordEnding(caseId,truth,verdict,grade,overall){
@@ -2909,7 +2910,7 @@ function endingNoteHTML(caseId){
  var isNew=caseId===3?(typeof C3!=="undefined"&&C3&&C3.endingNew):caseId===2?(typeof C2!=="undefined"&&C2&&C2.endingNew):(S&&S.endingNew);
  return '<div class="note"><b>結局圖鑑</b><p style="margin:4px 0 8px">'
   +(isNew?"新結局已收入圖鑑！":"呢個結局之前已收入圖鑑。")
-  +'目前已解鎖 '+endingsCount()+'／12 個結局（三案各四個真相×裁決組合）。</p>'
+  +'目前已解鎖 '+endingsCount()+'／14 個結局（案一、二各四個，案三六個含較輕罪名）。</p>'
   +'<button type="button" class="btn" onclick="showGallery()">翻睇結局圖鑑</button></div>'}
 function showBookshelf(){
  /* 生死冊書架（Ka 2026-12-27 批准古典真實書架圖）：收喺「…」選單入面開，
@@ -2928,37 +2929,41 @@ function showBookshelf(){
   case3:["linear-gradient(180deg,#2e4a3a,#1c3126)","linear-gradient(180deg,#4a3a5e,#31263f)","linear-gradient(180deg,#6e3a2e,#4a261e)","linear-gradient(180deg,#33525e,#20363f)"]};
  var heights=[100,98,100,99];
  function layer(caseId,cls,plain){
-  var books=combos.map(function(c,i){
+  var cs=caseId==="case3"?combos.concat([
+   {truth:"guilty",verdict:"lesser",title:"判較輕",sub:"真相有罪"},
+   {truth:"innocent",verdict:"lesser",title:"判較輕",sub:"真相無罪"}]):combos;
+  var books=cs.map(function(c,i){
    var rec=st[caseId][endingKey(c.truth,c.verdict)];
-   if(!rec)return '<button type="button" class="spine locked" style="height:'+heights[i]+'%" onclick="showGallery()" aria-label="'+plain+'結局未解鎖，生死冊封存，點按翻睇結局圖鑑">'
+   if(!rec)return '<button type="button" class="spine locked" style="height:'+heights[i%heights.length]+'%" onclick="showGallery()" aria-label="'+plain+'結局未解鎖，生死冊封存，點按翻睇結局圖鑑">'
     +'<span class="spine-title">生死冊</span><span class="spine-sub">未解鎖</span><span class="spine-grade">封</span></button>';
-   return '<button type="button" class="spine" style="height:'+heights[i]+'%;background:'+palettes[caseId][i]+'" onclick="showEnding(\''+caseId+'\',\''+c.truth+'\',\''+c.verdict+'\')" aria-label="'+plain+'結局'+c.sub+'，'+c.title+'，最佳評級 '+esc(rec.grade)+'，點按睇判後人生">'
+   return '<button type="button" class="spine" style="height:'+heights[i%heights.length]+'%;background:'+palettes[caseId][i%palettes[caseId].length]+'" onclick="showEnding(\''+caseId+'\',\''+c.truth+'\',\''+c.verdict+'\')" aria-label="'+plain+'結局'+c.sub+'，'+c.title+'，最佳評級 '+esc(rec.grade)+'，點按睇判後人生">'
     +'<span class="spine-title">'+c.title+'</span><span class="spine-sub">'+c.sub+'</span><span class="spine-grade">'+esc(rec.grade)+'</span></button>'}).join("");
   return '<div class="shelf-layer '+cls+'">'+books+'</div>'}
- openSheet(sheetHead("生死冊書架（已解鎖 "+endingsCount()+"／12 冊）")
-  +'<p class="hint">三案各四個結局（真相有罪／無罪 × 判有罪／無罪），每個結局一冊放上書架。點已解鎖書脊睇判後人生；未解鎖嘅封存喺生死冊入面，唔會劇透。案件三四個判後人生都有圖連文字。</p>'
-  +'<div class="bookshelf" role="group" aria-label="生死冊書架，已解鎖 '+endingsCount()+'／12 冊">'
+ openSheet(sheetHead("生死冊書架（已解鎖 "+endingsCount()+"／14 冊）")
+  +'<p class="hint">案一、二各四個結局，案三六個（加較輕罪名失職兩格），每個結局一冊放上書架。點已解鎖書脊睇判後人生；未解鎖封存唔劇透。</p>'
+  +'<div class="bookshelf" role="group" aria-label="生死冊書架，已解鎖 '+endingsCount()+'／14 冊">'
   +layer("case1","top","案件一《深夜便利店的收銀機》")
   +layer("case2","mid","案件二《網紅假慈善》")
   +layer("case3","bottom","案件三《消失的求助紙條》")
   +'</div>'
   +'<p class="shelf-caption">上層：案件一《深夜便利店的收銀機》（盜竊案）<br>中層：案件二《網紅假慈善》（詐騙案）<br>下層：案件三《消失的求助紙條》（過失案）</p>'
-  +'<div class="home-actions"><button class="btn brass" onclick="showGallery()">翻睇結局圖鑑（'+endingsCount()+'／12）</button></div>')}
+  +'<div class="home-actions"><button class="btn brass" onclick="showGallery()">翻睇結局圖鑑（'+endingsCount()+'／14）</button></div>')}
 function showGallery(){
  var st=endingsState();
  var combos=[["guilty","guilty"],["innocent","not"],["innocent","guilty"],["guilty","not"]];
  function section(caseId,title){
+  var cs=caseId==="case3"?combos.concat([["guilty","lesser"],["innocent","lesser"]]):combos;
   return '<h3 class="sec-title serif">'+title+'</h3><div class="gallery-grid">'
-   +combos.map(function(c){
+   +cs.map(function(c){
     var key=endingKey(c[0],c[1]),rec=st[caseId][key],label=endingLabel(c[0],c[1]);
     if(!rec)return '<div class="ending-card"><div class="ending-locked">生死冊封存<br>未解鎖</div>'
      +'<p style="margin:8px 0 0"><b>'+label+'</b><br><span class="hint">打出呢個真相×裁決組合，先會解鎖判後人生。</span></p></div>';
-    return '<div class="ending-card"><img src="'+EPILOGUE_SRC[caseId+'-'+key]+'" alt="判後人生圖（'+label+'）" loading="lazy" decoding="async">'
+    return '<div class="ending-card"><img src="'+(EPILOGUE_SRC[caseId+'-'+key]||EPILOGUE_SRC[caseId+'-'+c[0]+'-guilty'])+'" alt="判後人生圖（'+label+'）" loading="lazy" decoding="async">'
      +'<p style="margin:8px 0"><b>'+label+'</b><br><span class="hint">最佳紀錄：評級 '+esc(rec.grade)+'（'+rec.overall+' 分）· '+esc(rec.date)+'</span></p>'
      +'<button type="button" class="btn" onclick="showEnding(\''+caseId+'\',\''+c[0]+'\',\''+c[1]+'\')">睇判後人生</button></div>'}).join("")
    +'</div>'}
- openSheet(sheetHead("結局圖鑑（已解鎖 "+endingsCount()+"／12）")
-  +'<p class="hint">每案四個結局按真相×裁決分；判啱同判錯嘅判後人生完全唔同。圖鑑只記最佳評級嗰次。</p>'
+ openSheet(sheetHead("結局圖鑑（已解鎖 "+endingsCount()+"／14）")
+  +'<p class="hint">結局按真相×裁決分，案三較輕罪名獨立兩格；判啱同判錯判後人生唔同。圖鑑只記最佳評級嗰次，舊存檔保留。</p>'
   +section("case1","案件一《深夜便利店的收銀機》")
   +section("case2","案件二《網紅假慈善》")
   +section("case3","案件三《消失的求助紙條》"))}
@@ -2966,7 +2971,7 @@ function showEnding(caseId,truth,verdict){
  var rec=endingsState()[caseId][endingKey(truth,verdict)];
  openSheet(sheetHead("結局 · "+endingLabel(truth,verdict))
   +(rec?'<p class="hint">'+(caseId==="case1"?"案件一":caseId==="case3"?"案件三":"案件二")+' · 最佳紀錄：評級 '+esc(rec.grade)+'（'+rec.overall+' 分）· '+esc(rec.date)+'</p>':"")
-  +epilogueHTML(caseId,truth,verdict)
+  +epilogueHTML(caseId,truth,verdict==="lesser"?"guilty":verdict,verdict==="lesser"?{rawVerdict:"lesser"}:null)
   +'<div class="home-actions"><button type="button" class="btn brass" onclick="showBookshelf()">返回生死冊書架</button><button type="button" class="btn" onclick="showGallery()">返回結局圖鑑</button></div>')}
 
 /* 專家難度不設教學解釋：裁定後不顯示「較適合……」一類回饋 */
@@ -3287,9 +3292,18 @@ function judgment1EditIssues(text){
     自動判詞唔再自我封鎖；直接斷言店長偷竊仍然封鎖。 */
  var mgrText=text.replace(/未證明或未能證明至所需標準的事項：[^。]*。/g,"")
   .replace(/(未證明|未能證明|唔可以定|不可以定)[^。；]{0,40}(店長|經理)[^。；]{0,14}(偷|盜竊|真兇|罪名成立|取走|攞咗|扣起)/g,"")
-  .replace(/不以此等事項作為裁決依據|只判被告有冇偷|唔喺本案定其他人嘅罪/g,"");
+  .replace(/不以此等事項作為裁決依據|只判被告有冇偷|唔喺本案定其他人嘅罪/g,"")
+  .replace(/(店長|經理)[^。；]{0,14}(冇|無|未|並無|唔曾)[^。；]{0,6}(偷|盜竊|取走|攞咗|扣起)/g,"")
+  .replace(/(冇|無|未|並非|唔係)[^。；]{0,10}(店長|經理)[^。；]{0,14}(偷|盜竊|取走|攞咗|扣起)/g,"")
+  .replace(/證明被告冇取走[^。；]*/g,"");
  if(/(店長|經理)[^。；]{0,14}(偷|盜竊|真兇|罪名成立|取走|攞咗|扣起)/.test(mgrText))
-  issues.block.push("判詞超出本案裁決範圍：主審只判被告有冇偷，唔可以喺判詞定店長／其他人嘅罪");
+  issues.block.push("判詞超出本案裁決範圍：主審只判被告有冇偷，唔可以喺判詞定店長／其他人嘅罪（如係自動段落列出嘅理由，請取消勾選該項，唔使改字）");
+ if(/賠償[^。；]{0,10}16,000/.test(nt))
+  issues.block.push("判詞賠償金額錯誤：賠償只計已證明短少 5,500 元，16,000 元含舊差額 3,200 元，唔係賠償金額");
+ if(/應存[^。；]{0,8}7,300|實存[^。；]{0,8}12,800/.test(nt))
+  issues.block.push("判詞金額對調：應存 12,800 元、銀行實存 7,300 元、差額 5,500 元，請改返");
+ if(/緘默[^。；]{0,12}(不利推論|推論有罪|等於承認)/.test(nt.replace(/不作不利推論|唔作不利推論|不可作不利推論|唔可以作不利推論/g,"")))
+  issues.block.push("判詞推論錯誤：被告緘默唔可以作不利推論，唔等於承認");
  if(text.trim().length<20)issues.block.push("判詞段落太短，未交代理由，唔可以確認");
  /* 裁決矛盾封鎖（案件一獨立）：先剔走未證明段同否定語境，
     明確相反結論封鎖確認；含糊字眼（未能排除合理疑點）維持警告。
@@ -5156,7 +5170,7 @@ function computeResult1(){
  var verdictScore=correct?35:0;
  var wordingScore=(S.wording==null?0:Math.round(WORDINGS[S.verdict][S.wording].score/10*6))+(S.reasoningScore==null?2:S.reasoningScore);
  var objScore=S.objTotal?Math.round(12*S.objRight/S.objTotal):12;
- var exScore=S.exTotal?Math.round(13*S.exRight/S.exTotal):13;
+ var exScore=(S.verdictViaMid&&S.midCorrect&&!((S.ex.repayment&&S.ex.repayment.status==="rejected")||(S.ex.alley&&S.ex.alley.status==="rejected")))?(S.exTotal?Math.round(13*S.exRight/S.exTotal):13):Math.round(13*S.exRight/5);
  var midScore=(S.midCorrect!=null?S.midCorrect:S.midEvidence?((S.midChoice==="dismiss")===!!S.midEvidence.established):S.midChoice==="dismiss")?5:0;
  var inspected=EXHIBIT_ORDER.filter(function(id){return S.ex[id].status==="inspected"}).length;
  /* 查清 14／15（緘默 12／13）即全面仔細滿分：唔使靠休庭重置疲勞
@@ -5628,7 +5642,7 @@ function renderHome(){
  var menu=ui.menu?'<div class="menu-pop" role="menu">'+
   '<button onclick="menuAction(\'help\')">玩法<span class="val">›</span></button>'+
   '<button onclick="menuAction(\'sources\')">來源庫<span class="val">虛構聲明 ›</span></button>'+
-  '<button onclick="menuAction(\'bookshelf\')">生死冊書架<span class="val">已解鎖 '+endingsCount()+'／12 ›</span></button>'+
+  '<button onclick="menuAction(\'bookshelf\')">生死冊書架<span class="val">已解鎖 '+endingsCount()+'／14 ›</span></button>'+
   '<button onclick="menuAction(\'avatar\')">法官名稱同形象<span class="val">›</span></button>'+
   '<button onclick="menuAction(\'font\')">字體大小<span class="val">'+(meta.fontLarge?"大字":"標準")+'</span></button>'+
   '<button onclick="menuAction(\'sound\')">生死冊法槌聲<span class="val">'+(meta.sound?"開啟":"關閉")+'</span></button>'+
@@ -5775,7 +5789,7 @@ function trialHeader(){
  var menu=ui.menu?'<div class="menu-pop" role="menu">'+
   '<button onclick="menuAction(\'help\')">玩法<span class="val">›</span></button>'+
   '<button onclick="menuAction(\'sources\')">來源庫<span class="val">虛構聲明 ›</span></button>'+
-  '<button onclick="menuAction(\'bookshelf\')">生死冊書架<span class="val">已解鎖 '+endingsCount()+'／12 ›</span></button>'+
+  '<button onclick="menuAction(\'bookshelf\')">生死冊書架<span class="val">已解鎖 '+endingsCount()+'／14 ›</span></button>'+
   '<button onclick="menuAction(\'avatar\')">法官名稱同形象<span class="val">›</span></button>'+
   '<button onclick="menuAction(\'font\')">字體大小<span class="val">'+(meta.fontLarge?"大字":"標準")+'</span></button>'+
   '<button onclick="menuAction(\'sound\')">生死冊法槌聲<span class="val">'+(meta.sound?"開啟":"關閉")+'</span></button>'+
@@ -6659,7 +6673,7 @@ function endScreenHTML(){
   '<li><b>信心校準回顧</b>：'+esc(confidenceReviewText(r))+confidenceDotsHTML()+'</li>'+
   '<li><b>判詞寫法與理由對照</b> <span class="pts">'+r.wordingScore+' / 10 分</span>：判詞寫法 '+(r.wordingScore-(S.reasoningScore==null?2:S.reasoningScore))+' / 6 分；理由逐項對照＋依據證物勾選 '+(S.reasoningScore==null?2:S.reasoningScore)+' / 4 分（事實對照佔 3 分、依據證物佔 1 分'+(S.evidenceTickScore==null?'':'，今局依據證物 '+fmtScore1(S.evidenceTickScore)+'／1 分')+'）'+(S.reasoningCorrect==null?'（未做對照）':'（'+S.reasoningCorrect+'／'+((S.reasoningItems||[]).length)+' 項正確）')+'。</li>'+
   '<li><b>反對與律師手法</b> <span class="pts">'+r.objScore+' / 12 分</span>：'+S.objRight+'／'+S.objTotal+' 項裁決正確。</li>'+
-  '<li><b>證物裁定</b> <span class="pts">'+r.exScore+' / 13 分</span>：有爭議證物裁定得分 '+S.exRight+'／'+S.exTotal+'（有限度接納等次佳裁定計半分）。</li>'+
+  '<li><b>證物裁定</b> <span class="pts">'+r.exScore+' / 13 分</span>：有爭議證物裁定得分 '+S.exRight+'／5（分母固定，中段正確完局按實際呈交）（有限度接納等次佳裁定計半分）。</li>'+
   '<li><b>全面仔細程度</b> <span class="pts">'+r.thorough+' / 12 分</span>：查清關鍵疑點 '+keyCluesDone()+'／'+maxKeyClues()+' 個'+(S.silent?'（緘默局分母已調整）':'')+'；已檢視證物 '+r.inspected+' 件；法官提問 '+S.questionsAsked+' 條（無關 '+S.irrelevantAsked+' 條），重召提問 '+S.recallCount+' 條。'+(r.midExempt?'中段正確判無罪，全面仔細保底 9 分。':keyCluesDone()>=maxKeyClues()-1?'查清達 '+(maxKeyClues()-1)+'／'+maxKeyClues()+'，全面仔細滿分（疲勞扣分另計）。':'查清 '+(maxKeyClues()-1)+'／'+maxKeyClues()+' 全面仔細滿分。')+'</li>'+
   '<li><b>中段陳詞裁定</b> <span class="pts">'+r.midScore+' / 5 分</span>：'+(S.midChoice==="dismiss"?(r.midScore?'駁回無須答辯申請——表面證據成立，聽完整個辯方案情。':'駁回無須答辯申請——但表面證據不成立，屬程序錯誤。'):(r.midScore?'接納中段申請即時判無罪——表面證據不成立，正確裁定。':'接納中段申請即時判無罪——但表面證據已成立，未聽辯方案情，屬程序錯誤。'))+'中段當刻證據鏈：'+esc(midEvidenceText())+'；評分跟當刻已呈堂檢視嘅關鍵一環，之後先取得嘅證物唔回溯改變中段分數。</li>'+
   '<li><b>'+(S.verdict==="guilty"?'量刑與轉介':'轉介處理')+'</b> <span class="pts">'+fmtScore1(r.endScore)+' / 10 分</span>：'+(S.verdict==="guilty"?'量刑拆解：種類／時數／理由 '+fmtScore1(r.sentence1KindScore)+' / 5 分、賠償分期 '+fmtScore1(r.sentence1PlanScore)+' / 1 分（合共 '+fmtScore1(r.sentenceScore)+' / 6 分）；':'判無罪不入求情量刑；')+esc(referralText)+(S.referral?' 轉介調查完整度 '+r.referralScore+' / 4 分。':'')+(probation1CompareText()?' '+esc(probation1CompareText()):'')+'</li>'+
@@ -8738,17 +8752,12 @@ function c2Finish(){
  var isBest=!prev||total>prev.overall;
  if(isBest){
   /* 每案只取最高分一次：新最高分取代舊局屬性／信任變化，唔累積刷分 */
-  var prevDelta=(prev&&prev.attrDelta)||{},prevTrust=(prev&&prev.trustDelta)||0;
   var trustDelta=(C2.verdict==="guilty")===c2G()?3:-5;
-  ATTRS.forEach(function(a){var k=a[0];
-   meta.attrs[k]=Math.max(0,Math.min(100,(meta.attrs[k]||50)-(prevDelta[k]||0)+(C2.attrDelta[k]||0)))});
-  meta.trust=Math.max(0,Math.min(100,meta.trust-prevTrust+trustDelta));
-  if(!prev)meta.casesDone=(meta.casesDone||0)+1;
   if(!meta.bestGrade||GRADE_ORDER2.indexOf(grade)>GRADE_ORDER2.indexOf(meta.bestGrade))meta.bestGrade=grade;
   meta.caseBest=meta.caseBest||{};
   var deltaCopy={};ATTRS.forEach(function(a){deltaCopy[a[0]]=C2.attrDelta[a[0]]||0});
-  meta.caseBest.case2={overall:total,grade:grade,difficulty:C2.diff,attrDelta:deltaCopy,trustDelta:trustDelta};
-  saveMeta()}
+  meta.caseBest.case2={overall:total,grade:grade,difficulty:C2.diff,date:new Date().toISOString().slice(0,10),attrDelta:deltaCopy,trustDelta:trustDelta};
+  recomputeCareer();saveMeta()}
  C2.result={total:total,raw:raw,penalty:penalty,capNote:capNote,easyPerfect:(C2.diff==="easy"&&raw>=100),
   partsSum:partsSum2,capDeduct:Math.round((partsSum2-raw)*10)/10,
   preCapTotal:preCapTotal2,displayDeduct:Math.round((preCapTotal2-total)*10)/10,
@@ -8861,7 +8870,7 @@ function epilogueHTML(caseId,truth,verdict,ctx){
  if(caseId==="case3"){
   var epiLines='<div class="epi-lines">'+lines.map(function(l,i){
       return '<p class="epi-line" style="animation-delay:'+(i*0.55)+'s">'+esc(l)+'</p>'}).join("")+'</div>';
-  var img3=EPILOGUE_SRC["case3-"+truth+"-"+(vg?"guilty":"not")];
+  var img3=EPILOGUE_SRC["case3-"+truth+"-"+(vg?"guilty":"not")]||EPILOGUE_SRC["case3-"+truth+"-guilty"];
   return '<figure class="epi play'+(tg===vg?"":" wrong")+'" aria-label="判後人生（'+label+'）">'
    +'<figcaption class="epi-head"><h3 class="serif">判後人生 <span class="epi-label">'+label+'</span></h3></figcaption>'
    +'<div class="epi-scene"><img src="'+img3+'" alt="'+esc("判後人生圖（"+label+"）："+lines.join(""))+'" loading="lazy" decoding="async"></div>'
@@ -8875,10 +8884,10 @@ function epilogueHTML(caseId,truth,verdict,ctx){
  var alt=c2AppealText
   ?"原判判後人生圖（"+label+"）；上訴後文字："+lines.join("")
   :"判後人生圖（"+label+"）："+lines.join("");
- var c2Lines=c2AppealText
-  ?'<div class="epi-lines"><p class="epi-line" style="color:#e5c374;font-weight:900">上圖係原判判後人生圖；以下係上訴後文字，唔好混淆。</p>'
+ var c2Lines=caseId==="case2"
+  ?'<div class="epi-lines">'+(c2AppealText?'<p class="epi-line" style="color:#e5c374;font-weight:900">上圖係原判判後人生圖；以下係上訴後文字，唔好混淆。</p>':"")
    +lines.map(function(l,i){
-     return '<p class="epi-line" style="animation-delay:'+((i+1)*0.55)+'s">'+esc(l)+'</p>'}).join("")+'</div>'
+     return '<p class="epi-line" style="animation-delay:'+((i+(c2AppealText?1:0))*0.55)+'s">'+esc(l)+'</p>'}).join("")+'</div>'
   :"";
  return '<figure class="epi play'+(tg===vg?"":" wrong")+'" aria-label="判後人生（'+label+(c2AppealText?(ctx.appeal==="remand"?"，發還重審":"，上訴推翻原判"):"")+'）">'
   +'<figcaption class="epi-head"><h3 class="serif">判後人生 <span class="epi-label">'+label+'</span></h3></figcaption>'
@@ -9565,7 +9574,7 @@ function c2HeaderHTML(){
  var menu=ui.menu?'<div class="menu-pop" role="menu">'+
   '<button onclick="c2MenuAction(\'help\')">玩法<span class="val">›</span></button>'+
   '<button onclick="menuAction(\'sources\')">來源庫<span class="val">虛構聲明 ›</span></button>'+
-  '<button onclick="menuAction(\'bookshelf\')">生死冊書架<span class="val">已解鎖 '+endingsCount()+'／12 ›</span></button>'+
+  '<button onclick="menuAction(\'bookshelf\')">生死冊書架<span class="val">已解鎖 '+endingsCount()+'／14 ›</span></button>'+
   '<button onclick="menuAction(\'avatar\')">法官名稱同形象<span class="val">›</span></button>'+
   '<button onclick="menuAction(\'font\')">字體大小<span class="val">'+(meta.fontLarge?"大字":"標準")+'</span></button>'+
   '<button onclick="menuAction(\'sound\')">生死冊法槌聲<span class="val">'+(meta.sound?"開啟":"關閉")+'</span></button>'+
@@ -9777,7 +9786,7 @@ var C3_PARTS={verdict:["裁決與裁決理由",40],exhibits:["證物、異議與
 var DIFFS3={
  easy:{name:"入門",cap:"A",mult:0.95,desc:"有原則提示 · 線索提示 · 評級上限 A（原始滿分標「入門滿分」）",thresholds:{SS:99,S:92,A:76,B:60,C:45}},
  normal:{name:"標準",cap:"S",mult:1.0,desc:"無原則提示（裁定後有解釋）· 評級上限 S",thresholds:{SS:99,S:88,A:76,B:62,C:48}},
- expert:{name:"專家",cap:"SS",mult:1.25,desc:"多五條專家追問 · 無教學解釋 · 錯誤扣分更重 · 上限 SS（SS 另須原始分至少 95，乘數托唔起）",thresholds:{SS:96,S:90,A:80,B:66,C:52}}
+ expert:{name:"專家",cap:"SS",mult:1.25,desc:"多四條專家追問 · 無教學解釋 · 錯誤扣分更重 · 上限 SS（SS 另須原始分至少 95，乘數托唔起）",thresholds:{SS:96,S:90,A:80,B:66,C:52}}
 };
 var GRADE_ORDER3=["D","C","B","A","S","SS"];
 function c3FmtMoney(v){return Number(v).toLocaleString("en-US")}
@@ -11770,6 +11779,8 @@ function c3Finish(){
   cap3("A",80,"拒絕兩件或以上關鍵文件（投訴／紙條／日誌），原始總分封頂 80 分、評級封頂 A——證據基礎唔完整唔可以攞 S；評分封頂反映受害方上訴理由，唔係敗訴方用幫自己嘅錯誤上訴");
  if(C3.verdict!=="innocent"&&!["complaint","note","cctv","diary","socialrep"].some(function(id){return C3.ex[id]==="full"||C3.ex[id]==="limited"}))
   cap3("B",65,"定罪欠缺已呈堂核心證據支持，原始總分封頂 65 分、評級封頂 B");
+ if(C3.verdict==="guilty"&&!(C3.sentenceParts&&C3.sentenceParts.prison!=null))
+  cap3("A",null,"主罪成立但非監禁刑罰，偏離量刑起點，評級封頂 A（較輕罪名唔受此限）");
  if(C3.flags&&C3.flags.sentenceExcessive)
   cap3("A",80,"極端量刑（監禁 18 個月起或混合刑罰總量過重），原始總分封頂 80 分、評級封頂 A，上訴量刑過重理由成立");
  if((C3.flags&&C3.flags.reasoningFlawed)||C3.reasoningScore===0)
@@ -11810,22 +11821,17 @@ function c3Finish(){
  var isBest=!prev||total>prev.overall;
  if(isBest){
   /* 每案只取最高分一次：新最高分取代舊局屬性／信任變化，唔累積刷分 */
-  var prevDelta=(prev&&prev.attrDelta)||{},prevTrust=(prev&&prev.trustDelta)||0;
   var trustDelta=C3.verdict==="lesser"?0:((C3.verdict==="guilty")===c3G()?3:-5);
-  ATTRS.forEach(function(a){var k=a[0];
-   meta.attrs[k]=Math.max(0,Math.min(100,(meta.attrs[k]||50)-(prevDelta[k]||0)+(C3.attrDelta[k]||0)))});
-  meta.trust=Math.max(0,Math.min(100,meta.trust-prevTrust+trustDelta));
-  if(!prev)meta.casesDone=(meta.casesDone||0)+1;
   if(!meta.bestGrade||GRADE_ORDER3.indexOf(grade)>GRADE_ORDER3.indexOf(meta.bestGrade))meta.bestGrade=grade;
   meta.caseBest=meta.caseBest||{};
   var deltaCopy={};ATTRS.forEach(function(a){deltaCopy[a[0]]=C3.attrDelta[a[0]]||0});
-  meta.caseBest.case3={overall:total,grade:grade,difficulty:C3.diff,attrDelta:deltaCopy,trustDelta:trustDelta};
-  saveMeta()}
+  meta.caseBest.case3={overall:total,grade:grade,difficulty:C3.diff,date:new Date().toISOString().slice(0,10),attrDelta:deltaCopy,trustDelta:trustDelta};
+  recomputeCareer();saveMeta()}
  C3.result={total:total,raw:raw,penalty:penalty,capNote:capNote,easyPerfect:(C3.diff==="easy"&&raw>=100),
   partsSum:partsSum3,capDeduct:Math.round((partsSum3-raw)*10)/10,
   preCapTotal:preCapTotal3,displayDeduct:Math.round((preCapTotal3-total)*10)/10,
   grade:grade,isBest:isBest,prev:prev?prev.overall:null};
- C3.endingNew=recordEnding("case3",C3.truth,C3.verdict==="innocent"?"not":"guilty",grade,total);
+ C3.endingNew=recordEnding("case3",C3.truth,C3.verdict==="innocent"?"not":C3.verdict,grade,total);
  render();window.scrollTo(0,0)}
 function c3StepMarks(){
  /* 處理標記 beat：afterwit / appealmark / resultmark，唔需要玩家按掣 */
@@ -12505,7 +12511,7 @@ function c3HeaderHTML(){
  var menu=ui.menu?'<div class="menu-pop" role="menu">'+
   '<button onclick="c3MenuAction(\'help\')">玩法<span class="val">›</span></button>'+
   '<button onclick="menuAction(\'sources\')">來源庫<span class="val">虛構聲明 ›</span></button>'+
-  '<button onclick="menuAction(\'bookshelf\')">生死冊書架<span class="val">已解鎖 '+endingsCount()+'／12 ›</span></button>'+
+  '<button onclick="menuAction(\'bookshelf\')">生死冊書架<span class="val">已解鎖 '+endingsCount()+'／14 ›</span></button>'+
   '<button onclick="menuAction(\'avatar\')">法官名稱同形象<span class="val">›</span></button>'+
   '<button onclick="menuAction(\'font\')">字體大小<span class="val">'+(meta.fontLarge?"大字":"標準")+'</span></button>'+
   '<button onclick="menuAction(\'sound\')">生死冊法槌聲<span class="val">'+(meta.sound?"開啟":"關閉")+'</span></button>'+
