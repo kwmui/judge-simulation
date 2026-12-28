@@ -430,7 +430,7 @@ h1,h2,h3,.serif{font-family:"Noto Serif TC","Songti TC",serif;line-height:1.3}
 .hybrid-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .hybrid-art svg.overlay{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 /* 法庭背景：全頁低對比底圖，內容卡保持實底確保易讀 */
-body::before{content:"";position:fixed;inset:0;z-index:-2;background:url(assets/courtroom.svg) center 18%/cover no-repeat;opacity:.07;filter:blur(2.5px) saturate(.55) contrast(.88);transform:scale(1.03);pointer-events:none}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:url(assets/courtroom.webp) center 18%/cover no-repeat;opacity:.07;filter:blur(2.5px) saturate(.55) contrast(.88);transform:scale(1.03);pointer-events:none}
 body::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 90%,transparent),color-mix(in srgb,var(--bg2) 97%,transparent));pointer-events:none}
 @media (prefers-color-scheme:dark){body::before{opacity:.05}}
 /* 人物身份色：名牌、對話標籤、簡介與回顧共用同一隻色 */
@@ -528,7 +528,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradi
    八冊結局書脊企喺相入面兩層架板上；結局書架收喺「…」選單。
    書跟返書架古典風（Ka 2026-12-27）：布面線裝書皮、直排米色題籤、
    右邊線裝針腳、沉色布面，唔用鮮色現代書脊。主頁案件書同一套語言。 */
-.bookshelf{position:relative;margin:14px auto 4px;max-width:540px;aspect-ratio:.82;border:2px solid #5d4310;border-radius:14px;overflow:hidden;background:#171106 url(assets/bookshelf.svg) 53% 42%/cover no-repeat;box-shadow:inset 0 0 0 4px rgba(0,0,0,.35),0 18px 34px rgba(0,0,0,.45)}
+.bookshelf{position:relative;margin:14px auto 4px;max-width:540px;aspect-ratio:.82;border:2px solid #5d4310;border-radius:14px;overflow:hidden;background:#171106 url(assets/bookshelf.webp) 53% 42%/cover no-repeat;box-shadow:inset 0 0 0 4px rgba(0,0,0,.35),0 18px 34px rgba(0,0,0,.45)}
 /* 排版執勻：四冊平均分佈成層闊度，書身闊啲易撳，唔再逼埋左邊 */
 .shelf-layer{position:absolute;left:5%;width:90%;height:19%;display:flex;align-items:flex-end;gap:5.5%}
 .shelf-layer.top{bottom:67%}
@@ -564,9 +564,9 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradi
 /* 架板前緣中央銅牌，古典字寫「案卷」 */
 .shelf-plate{position:absolute;left:50%;bottom:clamp(3px,1vw,5px);transform:translateX(-50%);z-index:2;padding:0 12px 1px;border:1px solid #8a6a35;border-radius:3px;background:linear-gradient(180deg,#e5c374,#b98d3e);color:#33200b;font-family:"LXGW WenKai TC","Noto Serif TC",serif;font-weight:700;font-size:.82rem;letter-spacing:.42em;text-indent:.42em;line-height:1.4;box-shadow:0 2px 6px rgba(0,0,0,.55),inset 0 0 0 2px rgba(90,64,20,.3);pointer-events:none}
 .case-book-btn{position:relative;aspect-ratio:544/820;min-height:44px;border:0;border-radius:8px 4px 4px 8px;padding:0;cursor:pointer;font:inherit;overflow:hidden;background-size:cover;background-position:center;box-shadow:0 14px 26px rgba(0,0,0,.55),inset 0 0 0 1px rgba(0,0,0,.45);transition:transform .18s ease,box-shadow .18s ease;container-type:inline-size}
-.case-book-btn.case1{background-image:url(assets/case-book-1.svg)}
-.case-book-btn.case2{background-image:url(assets/case-book-2.svg)}
-.case-book-btn.case3{background-image:url(assets/case-book-3.svg)}
+.case-book-btn.case1{background-image:url(assets/case-book-1.webp)}
+.case-book-btn.case2{background-image:url(assets/case-book-2.webp)}
+.case-book-btn.case3{background-image:url(assets/case-book-3.webp)}
 .case-book-btn{width:100%}
 /* 書冊上方案件類別（Ka 2026-12-27）：古典文體字，跟書架木框同銅牌風格 */
 .case-book-wrap{display:flex;flex-direction:column;gap:7px;min-width:0}
@@ -1267,7 +1267,7 @@ function codedExhibitTitle(title){title=String(title||"");
    玩家揀邊個組合就顯示邊張，唔用程式疊加眼鏡、唔用程式改法袍色
    （之前疊加同改色整爛頭髮同法袍，全部拎走）。
    組合：男／女 × 髮型 3 × 眼鏡 3（無／圓框／方框）× 法袍 2（深藍／酒紅）
-   = 每邊 18 張完整圖（assets/portraits/judge-{m|f}-h{0-2}-g{0-2}-r{0-1}.svg，
+   = 每邊 18 張完整圖（assets/portraits/judge-{m|f}-h{0-2}-g{0-2}-r{0-1}.webp，
    已去背）。背景係純色、唔鮮艷、對比明顯，人物後面就係揀嘅顏色。
    男法官（2026-12-25 Ka 定）：半身構圖，頭身比例跟女法官一致，
    中年正氣威嚴樣（約48歲、鬢角微白），唔用後生大頭特寫。 */
@@ -1321,7 +1321,7 @@ function rollJudgeName(btn){
  setJudgeName(name);
  if(btn){btn.classList.remove("rolling");void btn.offsetWidth;btn.classList.add("rolling")}}
 /* ===== 人物圖像：兩樣合拼（2026-12-25） =====
-   底圖：生成圖片（assets/portraits/*.svg），每人獨立原創造型，服裝跟職業
+   底圖：生成圖片（assets/portraits/*.webp），每人獨立原創造型，服裝跟職業
    （法官真法袍連白領帶、收銀員制服連掃描器、店長、警員制服、律師西裝、
    銀行職員、送貨員、前職員、早班員工、感化主任、書記員、社工），頭大而清晰。
    疊加：程式繪製 SVG —— 證人表情（眉／眼／嘴 + 面色／汗滴，入門標準明顯、
@@ -1408,7 +1408,7 @@ var EPILOGUE_SRC={
  "case1-guilty-guilty":"assets/epilogue/case1-guilty-guilty.svg","case1-guilty-not":"assets/epilogue/case1-guilty-not.svg","case1-innocent-guilty":"assets/epilogue/case1-innocent-guilty.svg",
  "case1-innocent-not":"assets/epilogue/case1-innocent-not.svg","case2-guilty-guilty":"assets/epilogue/case2-guilty-guilty.svg","case2-guilty-not":"assets/epilogue/case2-guilty-not.svg",
  "case2-innocent-guilty":"assets/epilogue/case2-innocent-guilty.svg","case2-innocent-not":"assets/epilogue/case2-innocent-not.svg","case3-guilty-guilty":"assets/epilogue/case3-guilty-guilty.svg",
- "case3-guilty-not":"assets/epilogue/case3-guilty-not.svg","case3-innocent-guilty":"assets/epilogue/case3-innocent-guilty.svg","case3-innocent-not":"assets/epilogue/case3-innocent-not.svg"};
+ "case3-guilty-not":"assets/epilogue/case3-guilty-not.svg","case3-innocent-guilty":"assets/epilogue/case3-innocent-guilty.svg","case3-innocent-not":"assets/epilogue/case3-innocent-not.svg","case3-guilty-lesser":"assets/epilogue/case3-guilty-lesser.svg","case3-innocent-lesser":"assets/epilogue/case3-innocent-lesser.svg"};
 function judgeAvatarSVG(av){
  var a=normalizeAvatar(av||judgeAvatar());
  return hybridArtHTML(JUDGE_SRC[(a.gender?"f":"m")+
@@ -8855,12 +8855,7 @@ function epilogueHTML(caseId,truth,verdict,ctx){
    else lines[0]="原判發還重審、未即時生效期間，"+rest6;}
   else if(vg){
    if(ctx.rawVerdict==="lesser"&&caseId==="case3")
-    lines=tg?["較輕罪名失職成立之後，陳淑芬離開班主任崗位，接受紀律處分。",
-     "投訴同紙條被壓低處理嘅事實，冇因為主罪未判而消失。",
-     "學校改制度：投訴即日入系統，求助紙條專人跟進。"]
-    :["較輕罪名失職成立之後，陳淑芬背住失職紀錄轉做行政。",
-     "佢明明按程序跟進，紙條從未到手，但紀錄上仍留低一筆。",
-     "佢推動求助信箱同專人跟進，唔俾訊號斷喺一個人手上。"];
+    lines=tg?["陳淑芬離開班主任崗位。","投訴即日入系統，紙條專人跟進。"]:["陳淑芬背住失職紀錄轉行政。","佢推動求助信箱，唔俾訊號再斷。"];
    else lines[0]=done6+"，"+rest6;}
  }
  label=(ctx&&ctx.rawVerdict==="lesser")
@@ -8876,7 +8871,7 @@ function epilogueHTML(caseId,truth,verdict,ctx){
  if(caseId==="case3"){
   var epiLines='<div class="epi-lines">'+lines.map(function(l,i){
       return '<p class="epi-line" style="animation-delay:'+(i*0.55)+'s">'+esc(l)+'</p>'}).join("")+'</div>';
-  var img3=EPILOGUE_SRC["case3-"+truth+"-"+(vg?"guilty":"not")]||EPILOGUE_SRC["case3-"+truth+"-guilty"];
+  var img3=(ctx&&ctx.rawVerdict==="lesser"&&EPILOGUE_SRC["case3-"+truth+"-lesser"])||EPILOGUE_SRC["case3-"+truth+"-"+(vg?"guilty":"not")]||EPILOGUE_SRC["case3-"+truth+"-guilty"];
   return '<figure class="epi play'+(tg===vg?"":" wrong")+'" aria-label="判後人生（'+label+'）">'
    +'<figcaption class="epi-head"><h3 class="serif">判後人生 <span class="epi-label">'+label+'</span></h3></figcaption>'
    +'<div class="epi-scene"><img src="'+img3+'" alt="'+esc("判後人生圖（"+label+"）："+lines.join(""))+'" loading="lazy" decoding="async"></div>'
