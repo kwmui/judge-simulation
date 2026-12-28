@@ -9562,7 +9562,9 @@ function c2ResultHTML(){
   +(r.penalty?'，再扣專家錯誤扣分 '+r.penalty+' 分（失分愈多扣愈重）':'')
   +(r.displayDeduct>0?' = '+r.preCapTotal+' 分，評級封頂扣減 '+r.displayDeduct+' 分 = '+r.total+' 分。':' = '+r.total+' 分。')+'計算次序：原始分乘難度乘數、扣專家錯誤扣分後封頂 100 分（原始 100 分乘 1.25 唔會變 125 分），評級封頂再另行扣減顯示分。'+DIFFS2[C2.diff].name+'難度評級上限 '+DIFFS2[C2.diff].cap
   +(r.easyPerfect?'；原始總分 100／100，入門乘數後 95 分封頂 A，係入門滿分，唔係失分，想攞 S／SS 要升難度':'')+(r.capNote?'；'+r.capNote:'')+'。</li>'
-  +'<li><b>上訴結果</b>：'+(C2.appealItemResult?"理由逐項裁定 "+C2.appealItemResult.correct+"／"+C2.appealItemResult.total+" 項正確（逐項分 "+c2FmtScore(C2.appealItemResult.score)+"／3 分）；":"")+(C2.appeal==="approve"
+  +'<li><b>上訴結果</b>：'+(C2.appealItemResult?"理由逐項裁定 "+C2.appealItemResult.correct+"／"+C2.appealItemResult.total+" 項正確（逐項分 "+c2FmtScore(C2.appealItemResult.score)+"／3 分）；":"")+(C2.appeal==="resentence"
+     ?"批准上訴許可，定罪維持、只改刑罰，唔推翻定罪。"
+     :C2.appeal==="approve"
      ?(C2.appealSerious?"批准上訴許可，上訴庭重審糾正錯誤。":"批准上訴許可，但理由唔成立，案件無了期拖延。")
      :C2.appeal==="remand"
      ?(C2.appealSerious?"發還重審，糾正程序／證據處理缺陷。":"發還重審，但理由唔成立，只會拖延正確判決。")
