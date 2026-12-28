@@ -3291,17 +3291,24 @@ function judgment1EditIssues(text){
  if(/(店長|經理)[^。；]{0,14}(偷|盜竊|真兇|罪名成立|取走|攞咗|扣起)/.test(mgrText))
   issues.block.push("判詞超出本案裁決範圍：主審只判被告有冇偷，唔可以喺判詞定店長／其他人嘅罪");
  if(text.trim().length<20)issues.block.push("判詞段落太短，未交代理由，唔可以確認");
- if(S.verdict==="guilty"&&/罪名不成立|未能排除合理疑點|罪名不成立。/.test(text))
-  warn.push("段落寫法同「罪名成立」裁決矛盾（出現無罪結論字眼），請核對");
- if(S.verdict==="not"&&/盜竊罪名成立|罪名成立。/.test(text.replace(/罪名不成立/g,"")))
-  warn.push("段落寫法同「罪名不成立」裁決矛盾（出現有罪結論字眼），請核對");
+ /* 裁決矛盾封鎖（案件一獨立）：先剔走未證明段同否定語境，
+    明確相反結論封鎖確認；含糊字眼（未能排除合理疑點）維持警告。
+    自動判詞未證明清單入面嘅被否定命題唔觸發假警告。 */
+ var coreText1=text.replace(/未證明或未能證明至所需標準的事項：[^。]*。/g,"")
+  .replace(/(唔係|不是|並非|唔可以話|不可以說|唔可以講|不可以講)[^。；，]{0,8}(罪名不成立|罪名成立|被告無罪|被告有罪)/g,"");
+ if(S.verdict==="guilty"&&/罪名不成立|裁定無罪|被告無罪|判被告無罪/.test(coreText1))
+  issues.block.push("判詞結論同「罪名成立」裁決矛盾：判詞寫咗無罪結論，唔可以確認，請改返同裁決一致");
+ else if(S.verdict==="guilty"&&/未能排除合理疑點/.test(coreText1))
+  warn.push("段落寫法同「罪名成立」裁決可能矛盾（出現未能排除合理疑點字眼），請核對");
+ if(S.verdict==="not"&&/盜竊罪名成立|罪名成立|裁定有罪|被告有罪|判被告有罪/.test(coreText1.replace(/罪名不成立/g,"")))
+  issues.block.push("判詞結論同「罪名不成立」裁決矛盾：判詞寫咗有罪結論，唔可以確認，請改返同裁決一致");
  var items=S.reasoningItems||[],sel=S.reasoningSelected||{};
  var provedCount=items.filter(function(it,i){return !!sel[i]}).length;
  if(items.length&&provedCount>0&&/未有任何事實|無一項事實已證明|全部事實均未證明/.test(text))
   warn.push("段落同理由對照矛盾：你已標示 "+provedCount+" 項事實已證明，但段落寫成全部未證明");
  if(items.length&&provedCount===0&&/已證明的事實：/.test(text)&&text.indexOf("已證明的事實：無")<0)
   warn.push("段落同理由對照矛盾：你未標示任何事實已證明，但段落列出已證明事實");
- if(S.ex.deposit.status==="inspected"&&/短少\s*0|如數存款|並無短少|冇唔見錢/.test(text))
+ if(S.ex.deposit.status==="inspected"&&/短少\s*0|如數存款|並無短少|冇唔見錢/.test(coreText1))
   warn.push("段落同已呈堂 D-2 矛盾：D-2 顯示短少 5,500 元屬實，段落卻寫短少 0／如數存款");
  return issues}
 function judgment1IssuesHTML(text){
@@ -3536,10 +3543,13 @@ function sentence1RemarksIssues(text){
  text=String(text||"");var block=[],warn=[];
  var parts=sentence1Parts();
  if(text.trim().length<20)block.push("量刑判詞太短，未交代理由，唔可以確認");
- if(parts.prison==null&&/即時監禁|入獄服刑/.test(text))block.push("判詞寫咗即時監禁，但你冇揀監禁組成");
- if(parts.probation==null&&/感化令|感化條件/.test(text))block.push("判詞寫咗感化令／感化條件，但你冇揀感化組成");
- if(parts.service==null&&/社會服務/.test(text))block.push("判詞寫咗社會服務，但你冇揀社會服務組成");
- if(parts.fine==null&&/罰款\s*[\d,]+\s*元/.test(text))block.push("判詞寫咗罰款金額，但你冇揀罰款組成");
+ /* 否定句唔誤封（案件一獨立）：「唔判即時監禁」係交代唔揀，
+    先剔走緊貼刑罰名詞嘅否定分句，先檢查真寫咗冇判嘅刑罰。 */
+ var sentText1=text.replace(/(唔判|不判|唔會判|不會判|唔揀|不選|唔係|不是|無須|毋須|唔使|不用|不作|唔作)[^。；，]{0,10}(即時監禁|入獄服刑|感化令|感化條件|社會服務|罰款)/g,"");
+ if(parts.prison==null&&/即時監禁|入獄服刑/.test(sentText1))block.push("判詞寫咗即時監禁，但你冇揀監禁組成");
+ if(parts.probation==null&&/感化令|感化條件/.test(sentText1))block.push("判詞寫咗感化令／感化條件，但你冇揀感化組成");
+ if(parts.service==null&&/社會服務/.test(sentText1))block.push("判詞寫咗社會服務，但你冇揀社會服務組成");
+ if(parts.fine==null&&/罰款\s*[\d,]+\s*元/.test(sentText1))block.push("判詞寫咗罰款金額，但你冇揀罰款組成");
  if(/賠償\s*16,000|賠償\s*3,200|16,000元賠償|3,200元賠償/.test(normAmtText1(text)))block.push("賠償金額寫錯：只計已核實短少 5,500 元，16,000 元含舊差額、3,200 元舊差額不計");
  var allowed={};
  EXHIBIT_ORDER.forEach(function(id){if(S.ex[id].status==="inspected")allowed[EXHIBITS[id].code]=true});
@@ -7891,9 +7901,19 @@ function c2SentenceRemarksAuto(){
  var t="本庭考慮案情嚴重性、求情逐項裁定同加重／減輕因素。量刑理由勾選："
   +c2SentenceReasonsText()+"。判處："+c2SentenceText(parts)+"。";
  if(parts.probation!=null)t+="感化條件："+c2ProbationConditionsText()+"；唔遵守條件，感化主任可向法庭報告，法庭可重新處理。";
- if(C2.pendingComp==="best")t+="賠償（退回捐款）另外計俾捐款人"+(parts.fine!=null?"，罰款俾政府，兩者分開計":"")+"。";
- else if(C2.pendingComp==="mid")t+="本庭只記錄轉交凍結款項，被告退回款未作安排"+(parts.fine!=null?"；罰款俾政府":"")+"。";
- else if(C2.pendingComp==="none")t+="本庭不作賠償安排"+(parts.fine!=null?"；罰款俾政府":"")+"。";
+ /* 量刑判詞賠償同步（案件二獨立）：金額分期按已呈堂依據寫明，
+    未核實寫待核實；罰款俾政府、賠償俾捐款人分開計。 */
+ var basisR2=c2CompBasis(),planR2=(typeof c2CompPlanText==="function")?c2CompPlanText():"";
+ if(C2.pendingComp==="best")t+=(basisR2
+   ?"賠償（退回捐款）：命令將已呈堂證物核實嘅"+basisR2.label+"入賠償基金"+(planR2?"，"+planR2:"")+"，另外計俾捐款人"
+   :"賠償（退回捐款）金額未經已呈堂證物核實，待核實後另行處理")
+  +(parts.fine!=null?"，罰款俾政府，兩者分開計":"")+"。";
+ else if(C2.pendingComp==="mid")t+="本庭只記錄轉交凍結款項，"
+  +(basisR2?"已呈堂證物核實被告收到"+basisR2.label+"，該筆未作退回安排":"被告退回款金額未經已呈堂證物核實，未作安排，待核實後另行處理")
+  +(parts.fine!=null?"；罰款俾政府":"")+"。";
+ else if(C2.pendingComp==="none")t+="本庭不作賠償安排"
+  +(basisR2?"，已呈堂證物核實被告收到"+basisR2.label+"，該筆未有退回安排":"，被告退回款金額未經已呈堂證物核實，待核實後另行處理")
+  +(parts.fine!=null?"；罰款俾政府":"")+"。";
  return t}
 function c2SentenceRemarksIssues(text){
  text=String(text||"");var block=[],warn=[];
@@ -9149,7 +9169,13 @@ function c2JudgmentPara(){
  var weakTicked=ticked.filter(function(id){return id==="p8"||id==="d2"});
  var auxTicked=ticked.filter(function(id){return !core2[id]&&id!=="p8"&&id!=="d2"});
  var coreTicked=ticked.filter(function(id){return core2[id]}).length;
- if(C2.flags&&C2.flags.reasoningFlawed)
+ /* 方向不一致先定（案件二獨立）：勾選核心內容方向同裁決相反，
+    理由句換中性記錄，唔原文引用所選理由，避免同下一句打架。 */
+ var coreDir2=coreTicked>=1?(c2G()?"guilty":"innocent"):null;
+ var dirMismatch2=coreDir2&&((C2.verdict==="guilty")!==(coreDir2==="guilty"));
+ if(dirMismatch2)
+  reason="裁決理由：所選理由方向同勾選核心依據不一致，判詞只記錄裁決同勾選依據，唔原文引用所選理由。";
+ else if(C2.flags&&C2.flags.reasoningFlawed)
   reason="裁決理由：原選理由以輿論／品格／未定罪舊投訴為據，該等材料不作定罪依據，判詞只按勾選核心證物同已作供證供交代，基礎有限。";
  else if(coreTicked<3)reason="裁決理由：勾選依據核心證物未足三項互相印證，判詞基礎有限，唔自動補未勾選事實。";
  var factText=(facts.length?"勾選核心依據逐項："+facts.join("；")+"。":"")
@@ -9161,14 +9187,21 @@ function c2JudgmentPara(){
  /* 錯判判詞唔斷言相反方向（案件二獨立）：勾選核心證物嘅已呈堂
     內容方向同裁決相反時，判詞只記錄裁決同不一致，唔自動寫
     「已排除合理疑點證明知情」／「未證明知情」同勾選事實打架。 */
- var coreDir2=coreTicked>=1?(c2G()?"guilty":"innocent"):null;
- var dirMismatch2=coreDir2&&((C2.verdict==="guilty")!==(coreDir2==="guilty"));
  if(C2.verdict==="guilty"){
+  /* 賠償句寫明金額分期（案件二獨立）：只按已呈堂依據，
+     有依據寫金額同分期，未核實寫待核實，唔讀隱藏真相。 */
+  var basisJ2=c2CompBasis(),planJ2=c2CompPlanText();
   var comp=C2.pendingComp==="best"
-   ?"被告退回款按已確認賠償安排處理；凍結款項本庭只記錄並轉交，分配等何偉強另案／沒收或民事程序裁定後，先按平台紀錄比例退還。"
+   ?(basisJ2
+     ?"被告退回款：命令將已呈堂證物核實嘅"+basisJ2.label+"入賠償基金"+(planJ2?"，"+planJ2:"")+"；凍結款項本庭只記錄並轉交，分配等何偉強另案／沒收或民事程序裁定後，先按平台紀錄比例退還，兩筆分開計。"
+     :"被告退回款金額未經已呈堂證物核實，待核實後另行處理；凍結款項本庭只記錄並轉交，分配等何偉強另案／沒收或民事程序裁定後，先按平台紀錄比例退還。")
    :C2.pendingComp==="mid"
-    ?"本庭只記錄並轉交凍結款項，分配等何偉強另案／沒收或民事程序裁定；被告退回款未作安排。"
-    :C2.pendingComp==="none"?"本庭不作賠償安排，捐款人須自行追討。":"";
+    ?"本庭只記錄並轉交凍結款項，分配等何偉強另案／沒收或民事程序裁定；"
+     +(basisJ2?"已呈堂證物核實被告收到"+basisJ2.label+"，該筆未作退回安排。":"被告退回款金額未經已呈堂證物核實，未作安排，待核實後另行處理。")
+    :C2.pendingComp==="none"
+     ?"本庭不作賠償安排，捐款人須自行追討；"
+      +(basisJ2?"已呈堂證物核實被告收到"+basisJ2.label+"，該筆未有退回安排。":"被告退回款金額未經已呈堂證物核實，待核實後另行處理。")
+     :"";
   return base+(dirMismatch2
    ?"勾選核心依據嘅已呈堂內容方向同裁決不一致，判詞只記錄裁決同勾選依據，唔斷言知情已證明；呢個不一致上訴會逐項審視。"
    :coreTicked>=3
@@ -9735,7 +9768,11 @@ function c3NormAmtText(t){
  t=t.replace(/[,，\s]/g,"");
  t=t.replace(/(\d+(?:\.\d+)?)萬/g,function(m,n){return String(Math.round(Number(n)*10000))});
  t=t.replace(/(\d+(?:\.\d+)?)千/g,function(m,n){return String(Math.round(Number(n)*1000))});
- var cn={};
+ /* 中文數字歸一（案件三獨立）：常見賠償金額講法換返數字，
+    換格式唔可以繞過個人賠償／未呈堂封鎖。 */
+ var cn={"一百萬":"1000000","五十萬":"500000","四十萬":"400000","三十萬":"300000",
+  "二十萬":"200000","十五萬":"150000","十萬":"100000","五萬":"50000","三萬":"30000",
+  "二萬":"20000","一萬":"10000","五千":"5000"};
  for(var k in cn)t=t.split(k).join(cn[k]);
  t=t.replace(/\d{4,}/g,function(n){return Number(n).toLocaleString("en-US")});
  return t}
@@ -9761,7 +9798,8 @@ function c3SentenceDurationLabel(id,val){
  if(id==="fine")return c3FmtMoney(val)+" 元";
  return (labels[id]&&labels[id][val])||(val+" "+(C3_SENTENCE_SPEC[id]?C3_SENTENCE_SPEC[id].unit:""))}
 function c3SentenceAmountBand(id,val){
- var spec=C3_SENTENCE_SPEC[id];if(!spec)return "";
+ var spec=(typeof c3SentenceSpecFor==="function")?c3SentenceSpecFor(id):C3_SENTENCE_SPEC[id];
+ if(!spec)return "";
  var r=(Number(val)-spec.min)/(spec.max-spec.min);
  return r<1/3?"輕":r<=2/3?"中":"重"}
 function c3SentenceBarHTML(segs,target,targetLabel){
@@ -9798,7 +9836,7 @@ var UNADMITTED3=[
  /* 結案／證供按呈堂（案件三獨立）：證人親身所知（何欣親眼見
     拎紙入櫃桶、病假、放紙上枱）保留，唔因證物被拒而消失；
     轉述文件結論（搵到位置、片段內容、日誌／社工紀錄結論）先封存。 */
- ["note",/櫃桶入面搵到|作業簿夾頁搵到|紙條寫：「|求助紙條寫明|紙條正本喺|正本夾喺/],
+ ["note",/櫃桶入面搵到|櫃桶搵到|作業簿夾頁搵到|作業簿入面搵到|書包[^。；]{0,12}搵到|紙條喺[^。；]{0,16}搵到|正本喺[^。；]{0,16}搵到|紙條寫：「|求助紙條寫明|紙條正本喺|正本夾喺|正本喺被告|紙條最後喺/],
  ["cctv",/閉路電視影到|閉路電視證明|片段顯示|片段摘要/],
  ["complaint",/處理欄空白|處理欄記|兩次具體投訴|投訴[^。；]{0,12}排擠推撞|具體投訴/],
  ["diary",/日誌10月|日誌只有|日誌記錄咗|日誌寫「|日誌空白|投訴存檔|日誌、社工報告|日誌同社工紀錄顯示|日誌[^。；]{0,12}冇轉介/],
@@ -9811,6 +9849,20 @@ var UNADMITTED3=[
  ["parentmsg",/家長訊息紀錄顯示|訊息回覆「會處理」|回覆「會處理」|回覆「會留意」/]];
 function exAdmitted3(id){return !!(typeof C3!=="undefined"&&C3&&C3.ex&&(C3.ex[id]==="full"||C3.ex[id]==="limited"))}
 function filter3(text){return c3FilterUnadmittedText(text,UNADMITTED3,exAdmitted3)}
+/* 判詞編輯封鎖同義講法（案件三獨立，只用喺編輯檢查，唔擴大
+   證供過濾以免斬親身證供）：未呈堂事實換講法寫入量刑判詞
+   一樣封鎖。常見講法為限，追唔完所有同義句。 */
+var UNADMITTED3_EDIT=UNADMITTED3.concat([
+ ["note",/紙條[^。；]{0,14}(櫃桶|作業簿|書包)|櫃桶入面有紙條|作業簿夾住紙條|紙條夾喺|求助紙條到手|紙條到手/],
+ ["cctv",/片段影到|錄影片段|閉路電視[^。；]{0,10}(拎起|放入櫃桶|病假)/],
+ ["complaint",/投訴[^。；]{0,14}(處理欄|冇處理|未處理|空白)|兩次投訴|投訴過兩次/],
+ ["diary",/日誌[^。；]{0,14}(空白|冇記錄|未記錄|乜都冇寫|只有已回覆)|工作日誌[^。；]{0,10}空白/],
+ ["socialrep",/社工[^。；]{0,14}(12月|十二月|冇收到|未收到|先介入|先知)|轉介[^。；]{0,10}(12月|十二月|冇上報|未上報)/],
+ ["group",/班群[^。；]{0,14}(貼圖|改相|欺凌升級)|改相做貼圖/],
+ ["guideline",/指引[^。；]{0,14}(即日|24小時|二十四小時|上報|記錄|轉介)|即日上報|即日記錄/],
+ ["parentmsg",/家長訊息[^。；]{0,14}(會處理|會留意|回覆)|訊息回覆/],
+ ["attend",/考勤[^。；]{0,14}(遲到|缺席|轉差)|遲到缺席增加/],
+ ["grades",/成績[^。；]{0,14}(下跌|跌到|轉差)|排名[^。；]{0,10}跌/]]);
 var C3_SENTENCE_REFERENCE={title:"量刑參考（遊戲虛構指引）· 案件三 疏忽／失職",
   lines:["主罪起點監禁 12 個月，求情採納 3 項或以上起點降至 9 個月（計分最佳同此對齊）；範圍社會服務 40 至 240 小時至監禁 24 個月，主罪唔可以只判罰款；較輕罪名失職上限低過主罪：監禁最多 6 個月、社會服務最多 160 小時、感化最多 12 個月、罰款最多 30,000 元；主罪感化令 6 至 24 個月、罰款 5,000 至 100,000 元只可混合。",
    "加重：具體求助被壓低、後果嚴重。減輕：初犯、悔意、校方施壓同制度因素。監禁 18 個月起超出合比例範圍（起點 12 個月、求情後 9 個月），上訴量刑過重理由成立、評級封頂 A；24 個月係法例上限，唔係合比例範圍。家屬賠償轉介民事索償／學校保險，唔係刑事法庭命令被告個人賠償；制度改善另行建議。"],
@@ -10716,6 +10768,20 @@ var C3_SENTENCE_SPEC={
  probation:{title:"感化令",unit:"個月",min:6,max:24,step:6,def:12,note:"6 至 24 個月，接受監督同輔導，唔再任教職務期間受監管"},
  fine:{title:"罰款",unit:"元",min:5000,max:100000,step:5000,def:30000,note:"5,000 至 100,000 元，起點 30,000 元，俾政府；家屬賠償唔喺刑事法庭判，轉介民事／學校保險"},
  prison:{title:"即時監禁",unit:"個月",min:3,max:24,step:3,def:12,note:"3 至 24 個月，起點 12 個月；唔同社區刑罰同時執行"}};
+/* 較輕罪名控件上限（案件三獨立）：拉桿／輸入 max 按裁決俾，
+   較輕監禁 6、服務 160、感化 12、罰款 30,000，唔再顯示主罪
+   範圍之後提交靜默縮減；舊草稿超上限由 c3SentenceDraft 夾返
+   上限並喺控件顯示實際值。 */
+function c3SentenceSpecFor(id){
+ var spec=C3_SENTENCE_SPEC[id];if(!spec)return spec;
+ if(!C3||C3.verdict!=="lesser")return spec;
+ var cap={prison:6,service:160,probation:12,fine:30000}[id];
+ var note={prison:"較輕罪名上限：監禁最多 6 個月，每 3 個月一格；唔同社區刑罰同時執行",
+  service:"較輕罪名上限：社會服務最多 160 小時，每 10 小時一格",
+  probation:"較輕罪名上限：感化最多 12 個月，每 6 個月一格",
+  fine:"較輕罪名上限：罰款最多 30,000 元，俾政府；家屬賠償轉介民事／學校保險"}[id];
+ var out={};for(var k in spec)out[k]=spec[k];
+ out.max=cap;out.note=note;return out}
 function c3SentenceDraft(){
  if(!C3.sentenceDraft||typeof C3.sentenceDraft!=="object")
   C3.sentenceDraft={prison:C3.verdict==="lesser"?6:12}; /* 較輕預設合規：唔超上限 6 個月 */
@@ -10870,10 +10936,17 @@ function c3SentenceRemarksIssues(text){
  if(parts.fine==null&&/罰款\s*[\d,]+\s*元/.test(text))block.push("判詞寫咗罰款金額，但你冇揀罰款組成");
  /* 否定句唔誤封（案件三獨立）：「唔係命令被告個人賠償」係正確
     講法，先剔走否定片語再檢查真命令／金額。 */
- var textNoNeg3=text.replace(/唔係命令被告個人賠償|唔命令被告個人賠償|不是命令被告個人賠償|唔係命令被告賠償/g,"");
- if(/命令被告[^。]{0,12}賠償|被告個人賠償\s*[\d,]|賠償家屬\s*[\d,]+\s*元/.test(textNoNeg3))block.push("刑事法庭唔命令被告個人賠償家屬；賠償轉介民事索償／學校保險，唔好喺量刑判詞寫賠償金額");
+ var textNoNeg3=c3NormAmtText(text
+  .replace(/唔係命令被告個人賠償|唔命令被告個人賠償|不是命令被告個人賠償|唔係命令被告賠償/g,"")
+  .replace(/(唔係|唔會|唔判|唔命令|不命令|不判|無須|毋須|唔使|不用|唔需要|不需要)[^。；，]{0,16}(賠償|賠款)[^。；，]{0,12}/g,"")
+  .replace(/家屬賠償唔喺本庭判處|家屬賠償不喺本庭判處|賠償轉介[^。；，]{0,20}(民事|保險)|賠償意願/g,""));
+ /* 個人賠償同義封鎖（案件三獨立）：被告／陳淑芬加賠償／賠款、
+    支付賠償金、向家屬賠償等常見講法都封鎖；合法轉介句
+    （轉介民事索償／學校保險、唔係命令被告個人賠償）唔誤封。 */
+ if(/(命令|判令|責令|要求)(被告|陳淑芬)[^。；]{0,16}(賠償|賠款|支付)|被告個人賠償|陳淑芬個人賠償|個人賠償\s*[\d,]|(被告|陳淑芬)[^。；，]{0,14}(賠償|賠款|賠俾|賠給|支付賠償|俾賠償|畀賠償)|支付賠償金|賠償金[^。；，]{0,12}(俾|畀|給)(家屬|林朗家人|父母)|向(家屬|林朗家人|父母)[^。；，]{0,10}(賠償|賠款)|賠償(家屬|林朗家人|父母)|賠俾(家屬|林朗家人|父母)/.test(textNoNeg3))
+  block.push("刑事法庭唔命令被告個人賠償家屬；賠償轉介民事索償／學校保險，唔好喺量刑判詞寫個人賠償或賠償金額");
  if(c3SentenceReasons().length&&text.indexOf("量刑理由")<0)warn.push("判詞未提量刑理由勾選，建議交代取捨");
- if(c3UnadmittedEditHit(text,UNADMITTED3,exAdmitted3))
+ if(c3UnadmittedEditHit(text,UNADMITTED3_EDIT,exAdmitted3))
   block.push("引用了未呈堂／已拒絕證物嘅事實（同義講法都計），量刑判詞只可引用已呈堂事實");
  if(/(趙子軒|吳校長|校長)[^。；]{0,14}(罪名成立|係真兇|定罪|害死)/.test(text))
   block.push("唔可以喺本案判詞定其他人嘅罪");
@@ -10914,7 +10987,7 @@ function c3SentenceToggle(id){
 function c3SentenceAmount(id,val,typing){
  if(!C3||!C3_SENTENCE_SPEC[id])return;
  var parts=c3SentenceDraft();if(parts[id]==null)return;
- var spec=C3_SENTENCE_SPEC[id],num=Number(val);
+ var spec=c3SentenceSpecFor(id),num=Number(val);
  if(typing&&(!isFinite(num)||val===""))return;
  if(!isFinite(num))num=spec.def;
  num=Math.max(spec.min,Math.min(spec.max,Math.round(num/spec.step)*spec.step));
@@ -10955,14 +11028,14 @@ function c3SentenceUIHTML(pend){
  if(pend&&pend.sub)pend.sub=pend.sub.replace(/採納 \d+／4 項/,"採納 "+c3MitigationAccepted()+"／4 項");
  var parts=c3SentenceDraft(),ids=c3SentencePartIds(parts);
  var toggles=C3_SENTENCE_ORDER.map(function(id){
-  var spec=C3_SENTENCE_SPEC[id],on=parts[id]!=null;
+  var spec=c3SentenceSpecFor(id),on=parts[id]!=null;
   return '<button class="dz-btn'+(on?" on":"")+'" aria-pressed="'+on+'" onclick="c3SentenceToggle(\''+id+'\')">'
    +(on?"✓ 已揀：":"")+spec.title+(on?"（"+c3SentenceDurationLabel(id,parts[id])+"）":"")
    +'<small>'+esc(spec.note)
    +(id==="prison"?"；可另加罰款。":id==="fine"?"；可同監禁／社區刑罰混合。":"；可另加罰款混合判處。")
    +'</small></button>'}).join("");
  var controls=ids.map(function(id){
-  return c3SentencePartControlHTML("c3",id,parts[id],C3_SENTENCE_SPEC[id],"c3SentenceAmount","c3Save")}).join("");
+  return c3SentencePartControlHTML("c3",id,parts[id],c3SentenceSpecFor(id),"c3SentenceAmount","c3Save")}).join("");
  var selReasons=c3SentenceReasons();
  var reasonBtns=Object.keys(C3_SENTENCE_REASONS).map(function(key){
   var rr=C3_SENTENCE_REASONS[key],sel=selReasons.indexOf(key)>=0;
@@ -11679,7 +11752,13 @@ function c3Finish(){
   var next3=GRADE_ORDER3[GRADE_ORDER3.indexOf(grade)+1];
   var bandMax3=next3?d.thresholds[next3]-0.1:100;
   if(total>bandMax3){total=bandMax3;
-   capNote+=(capNote?"；":"")+"評級封頂 "+grade+"，顯示分一併封頂 "+bandMax3+" 分"}}
+   capNote+=(capNote?"；":"")+"評級封頂 "+grade+"，顯示分一併封頂 "+bandMax3+" 分";
+   /* 匿名扣分唔俾顯示封頂吸收（案件三獨立）：顯示分俾 band
+      壓平嗰陣，匿名 -3 喺封頂之後再扣，啱錯有分數差；
+      未俾 band 壓平嗰陣 raw -3 已反映，唔重複扣。 */
+   if(C3.flags&&(C3.flags.anonRefused||C3.flags.anonNoCross)){
+    total=Math.max(0,Math.round((total-3)*10)/10);
+    capNote+="；匿名裁定錯誤另扣 3 分喺顯示封頂之後扣除，唔俾封頂吸收"}}}
  var prev=meta.caseBest&&meta.caseBest.case3;
  var isBest=!prev||total>prev.overall;
  if(isBest){
