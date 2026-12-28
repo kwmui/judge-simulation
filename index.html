@@ -7670,23 +7670,39 @@ function c2ClosingBeats(){var g=c2G();
     內容唔引用、唔換講法引用。 */
  function ok2(id){return C2.ex[id]==="full"||C2.ex[id]==="limited"}
  var pros2,def2;
- if(g){var pp=[];
+ if(g){var pp=[],doc2=[ok2("p4"),ok2("p1"),ok2("p3")].filter(Boolean).length;
   if(ok2("p4"))pp.push("訊息提舊相");
   if(ok2("p1"))pp.push("原稿批註加強煽情");
   pp.push("剪輯師親耳聽到佢知相片來歷");
   if(ok2("p3"))pp.push("400,000元分紅");
   if(ok2("p3"))pp.push("問會計幾時入帳");
-  pros2="法官閣下，"+pp.join("、")+"——證據指向同一結論：林小晴知情"+(ok2("p3")?"，仲分咗錢":"")+"。何偉強證供有動機，但唔使靠佢，已呈堂文件同證供已經講晒。請判罪名成立。";
-  def2="法官閣下，何偉強另案被控，證供不可靠"+(ok2("p3")?"；400,000元林小晴以為係獎金":"")+"。控方要證明到排除合理疑點，唔可以靠推測。請判罪名不成立。";
+  /* 結案按呈堂收斂（案件二，第9項）：核心文件全拒絕只剩剪輯師
+     證供時，控辯都要承認文件未呈堂、只靠證供，立場不變；
+     只呈堂一項唔講「互相印證／講晒」。 */
+  if(doc2===0){
+   pros2="法官閣下，核心文件證物未獲接納，控方唔引用未呈堂內容；現只靠剪輯師親耳聽到佢知相片來歷嘅證供。請法庭按呢項已作供證供，衡量係咪足以排除合理疑點證明林小晴知情。控方立場不變，請判罪名成立。";
+   def2="法官閣下，核心文件證物未獲接納，控方只剩剪輯師一項證供；何偉強另案被控，證供不可靠。單一證供要證明到排除合理疑點，唔可以靠推測補文件缺口。請判罪名不成立。";
+  }else if(doc2===1){
+   pros2="法官閣下，"+pp.join("、")+"——已呈堂核心文件只有一項，連同剪輯師證供，指向林小晴知情"+(ok2("p3")?"，仲分咗錢":"")+"。控方只按已呈堂材料陳詞，唔引用未呈堂內容。請判罪名成立。";
+   def2="法官閣下，已呈堂核心文件只有一項；何偉強另案被控，證供不可靠"+(ok2("p3")?"；400,000元林小晴以為係獎金":"")+"。控方要證明到排除合理疑點，唔可以靠推測補齊未呈堂部分。請判罪名不成立。";
+  }else{
+   pros2="法官閣下，"+pp.join("、")+"——證據指向同一結論：林小晴知情"+(ok2("p3")?"，仲分咗錢":"")+"。何偉強證供有動機，但唔使靠佢，已呈堂文件同證供互相印證。請判罪名成立。";
+   def2="法官閣下，何偉強另案被控，證供不可靠"+(ok2("p3")?"；400,000元林小晴以為係獎金":"")+"。控方要證明到排除合理疑點，唔可以靠推測。請判罪名不成立。";
+  }
  }else{
-  pros2="法官閣下，林小晴係主播，冇佢出面冇人捐款。故事假到咁，佢唔可能完全唔知。請法庭推論佢知情，判罪名成立。";
-  var dd=[];
+  var dd=[],doc2b=[ok2("p6"),ok2("p3"),ok2("d1"),ok2("p4")].filter(Boolean).length;
   if(ok2("p6"))dd.push("申報表何偉強簽，假證明何偉強整");
   dd.push("剪輯師證明素材全部何偉強俾"+(ok2("p4")?"、林小晴問過真假":""));
   if(ok2("p3"))dd.push("1,860,000元入何偉強戶口，公司留300,000元");
   if(ok2("d1"))dd.push("林小晴只收30,000元固定出場費，直播前由公司營運戶口支付，唔喺捐款入面");
   if(ok2("d1"))dd.push("事後退錢交手機");
-  def2="法官閣下，"+dd.join("，")+"。控方得「應該估到」四個字，唔係證據。請判罪名不成立。";
+  if(doc2b===0){
+   pros2="法官閣下，核心文件證物未獲接納，控方唔引用未呈堂內容；林小晴係主播，冇佢出面冇人捐款，故事假到咁，佢唔可能完全唔知。請法庭按已作供證供推論佢知情，判罪名成立。";
+   def2="法官閣下，核心文件證物未獲接納，辯方唔引用未呈堂內容；現只靠剪輯師證明素材全部何偉強俾。控方得「應該估到」四個字，唔係證據，知情未排除合理疑點。請判罪名不成立。";
+  }else{
+   pros2="法官閣下，已呈堂材料控方有睇；但林小晴係主播，冇佢出面冇人捐款。故事假到咁，佢唔可能完全唔知。請法庭推論佢知情，判罪名成立。";
+   def2="法官閣下，按已呈堂文件同證供："+dd.join("，")+"。控方得「應該估到」四個字，唔係證據。請判罪名不成立。";
+  }
  }
  return [
  {s:"speech",who:"控方律師 黃敏儀",role:"結案陳詞",cls:"",text:pros2},
@@ -8799,6 +8815,23 @@ function epilogueHTML(caseId,truth,verdict,ctx){
      "學校先改制度：求助信箱、專人跟進、投訴同時通知訓導同社工。",
      "邊個責任幾大，要等重審按證據再定，唔靠輿論。"];
     if(ctx.rawVerdict==="lesser")lines[0]="上訴推翻較輕罪名失職原判之後，"+lines[0].replace(/^上訴推翻原判之後，/,"");
+   }else if(caseId==="case2"){
+    /* 判後人生按上訴結果全段生成（案件二獨立，第4項）：推翻後
+       唔保留原判結局後續行——誤判無罪推翻唔再寫法庭冇判到佢
+       有罪、繼續直播；誤判有罪推翻唔再寫刑期完結、個名跟住佢。
+       圖仍係原判四張，渲染時標明原判圖加上訴後文字。 */
+    if(tg&&!vg)lines=["上訴推翻誤判無罪之後，林小晴知情詐騙嘅責任重新被法庭認定，唔再以無罪身分繼續直播。",
+     "佢要面對刑罰同退回400,000元分紅嘅安排，3,800名捐款人嘅退款跟住程序處理。",
+     "陳太嗰50,000元積蓄唔再係冇下文——原判縱放嘅後果，俾上訴糾正返。"];
+    else if(!tg&&vg)lines=["上訴推翻誤判有罪之後，林小晴洗脫知情詐騙罪名，唔使再背「呃病童錢」個名服刑。",
+     "佢一早退回30,000元出場費嘅事實重新俾人睇見，廣告同直播嘅門慢慢開返。",
+     "佢退出直播圈做義工團，宣傳慈善之前第一句仍然問：「資料核實咗未？」"];
+    else if(tg&&vg)lines=["上訴推翻原判之後，林小晴嘅刑罰唔再生效，但知情分紅400,000元嘅事實仍要面對。",
+     "佢冇再開直播，退回分紅嘅安排跟住上訴結果重新處理。",
+     "程序推翻唔等於事情冇發生過，捐款人仍等一個完整交代。"];
+    else lines=["上訴推翻原判之後，林小晴嘅清白裁決被推翻，佢暫停直播等候重審結果。",
+     "佢退回30,000元出場費同交出手機嘅事實，仍係重審要衡量嘅材料。",
+     "邊個責任幾大，要等重審按證據再定，唔靠輿論。"];
    }else{
     lines[0]=(ctx.appeal==="allow"?"上訴許可批出、原判推翻之後":"上訴推翻原判之後")
      +(ctx.rawVerdict==="lesser"?"（原判較輕罪名失職）":"")+"，"+rest6;
@@ -8807,6 +8840,9 @@ function epilogueHTML(caseId,truth,verdict,ctx){
    if(caseId==="case3")lines=["原判發還重審、未即時生效期間，陳淑芬暫停班主任職務，學校先改投訴即日入系統、專人跟進求助。",
     "重審未有結果之前，邊個責任幾大唔下定論。",
     "林朗屋企人等嘅，係一個按證據講得清嘅交代。"];
+   else if(caseId==="case2")lines=["原判發還重審、未即時生效期間，林小晴暫停直播，等候案件重新審理。",
+    "重審未有結果之前，佢知唔知情、要唔要退錢，唔下定論。",
+    "3,800名捐款人等嘅，係一個按已呈堂證據講得清嘅交代。"];
    else lines[0]="原判發還重審、未即時生效期間，"+rest6;}
   else if(vg)
    lines[0]=(ctx.rawVerdict==="lesser"?"較輕罪名失職成立，":"")+done6+"，"
@@ -8833,10 +8869,21 @@ function epilogueHTML(caseId,truth,verdict,ctx){
    +'<button type="button" class="btn epi-replay" onclick="var e=this.closest(\'.epi\');e.classList.remove(\'play\');void e.offsetWidth;e.classList.add(\'play\')">重播一幕</button>'
    +'</figure>'}
  var img=EPILOGUE_SRC[caseId+"-"+truth+"-"+(vg?"guilty":"not")];
- var alt="判後人生圖（"+label+"）："+lines.join("");
- return '<figure class="epi play'+(tg===vg?"":" wrong")+'" aria-label="判後人生（'+label+'）">'
+ /* 案件二上訴／發還（第4項）：圖係原判判後人生圖，文字係上訴後
+    版本，兩者標明唔好混淆；alt 同可見文字一致。 */
+ var c2AppealText=caseId==="case2"&&ctx&&(ctx.appeal==="approve"||ctx.appeal==="remand");
+ var alt=c2AppealText
+  ?"原判判後人生圖（"+label+"）；上訴後文字："+lines.join("")
+  :"判後人生圖（"+label+"）："+lines.join("");
+ var c2Lines=c2AppealText
+  ?'<div class="epi-lines"><p class="epi-line" style="color:#e5c374;font-weight:900">上圖係原判判後人生圖；以下係上訴後文字，唔好混淆。</p>'
+   +lines.map(function(l,i){
+     return '<p class="epi-line" style="animation-delay:'+((i+1)*0.55)+'s">'+esc(l)+'</p>'}).join("")+'</div>'
+  :"";
+ return '<figure class="epi play'+(tg===vg?"":" wrong")+'" aria-label="判後人生（'+label+(c2AppealText?(ctx.appeal==="remand"?"，發還重審":"，上訴推翻原判"):"")+'）">'
   +'<figcaption class="epi-head"><h3 class="serif">判後人生 <span class="epi-label">'+label+'</span></h3></figcaption>'
   +'<div class="epi-scene"><img src="'+img+'" alt="'+esc(alt)+'" loading="lazy" decoding="async"></div>'
+  +c2Lines
   +'<button type="button" class="btn epi-replay" onclick="var e=this.closest(\'.epi\');e.classList.remove(\'play\');void e.offsetWidth;e.classList.add(\'play\')">重播一幕</button>'
   +'</figure>'}
 
