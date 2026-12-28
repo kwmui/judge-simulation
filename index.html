@@ -1029,7 +1029,7 @@ var UNADMITTED1=[
  ["creditcard",/(?<![\d,])43,000|欠債約/],
  ["groupmsg",/(?<![\d,])18,000|扣薪合計|群組訊息顯示/],
  ["repayment",/(?<![\d,])2,800\s*元|(?<![\d,])2,400\s*元|(?<![\d,])5,200\s*元/],
- ["source",/(?<![\d,])5,600\s*元|姊姊轉帳|(?<![\d,])4,300\s*元|入帳紀錄得兼職|來源缺口|缺口\s*4,300|已記錄來源只有\s*900|入帳只有\s*900|(?<![\d,])2,600\s*元|家姐[^。；]{0,8}3,000|姊姊[^。；]{0,8}3,000|轉咗3,000元俾我|兼職[^。；]{0,8}2,600/],
+ ["source",/(?<![\d,])5,600\s*元|姊姊轉帳|(?<![\d,])4,300\s*元|入帳紀錄得兼職|來源缺口|缺口\s*4,300|已記錄來源只有\s*900|入帳只有\s*900|(?<![\d,])900\s*元|兼職薪金900|(?<![\d,])2,600\s*元|家姐[^。；]{0,8}3,000|姊姊[^。；]{0,8}3,000|轉咗3,000元俾我|兼職[^。；]{0,8}2,600/],
  ["deposit",/封條甲三八一完整|封條不符|重新黏貼|封條並非|封條俾人換|封條完整|封條無損|無人開過|無人開啟|封好之後無人|封條線索|封條[^。；]{0,10}有利|封條編號(唔啱|唔係|唔符|唔同)|換過封條|後備封條|開過存款袋|存款袋[^。；]{0,8}開過|甲三八一冇爛|甲三八一完整|完整無損|唔係甲三八一|並非登記|封口重新|重新封好|封條[^。；]{0,6}冇爛|入銀行前[^。；]{0,8}開過|封條編號[^。；]{0,8}甲三八一|封條編號不符|編號不符|店長才是真兇|店長先係真兇|被告沒有偷錢|被告冇偷錢|是不是即是被告偷了錢|係咪即是被告偷咗錢/],
  ["alley",/後巷片段顯示|片段顯示被告.*停留|片段顯示被告.*直接|後巷片段.*停車場|電單車旁停留|停留並開啟存款袋|直接前往銀行櫃位|無中途停留/],
  ["messages",/訊息紀錄顯示|照舊處理|已讀不回.*封條|冇回覆封條照片|影封條相|回覆「收到」|回覆封條照片|覆我「收到」|覆咗「收到」|店長[^。；]{0,8}覆[^。；]{0,4}收到|影低封條|影咗封條|封條照片/],
@@ -2938,7 +2938,7 @@ function showEnding(caseId,truth,verdict){
   +'<div class="home-actions"><button type="button" class="btn brass" onclick="showBookshelf()">返回生死冊書架</button><button type="button" class="btn" onclick="showGallery()">返回結局圖鑑</button></div>')}
 
 /* 專家難度不設教學解釋：裁定後不顯示「較適合……」一類回饋 */
-function pushFeedback(text){if(S.difficulty!=="expert")S.log.push({kind:"feedback",text:filter1(text).text||"裁定理由涉及未呈堂內容，法庭不引用。"})}
+function pushFeedback(text){if(!text||text==="undefined")return;text=String(text).replace(/^undefined/,"");if(!text)return;if(S.difficulty!=="expert")S.log.push({kind:"feedback",text:filter1(text).text||"裁定理由涉及未呈堂內容，法庭不引用。"})}
 function gavel(){if(!meta.sound)return;try{var C=window.AudioContext||window.webkitAudioContext;if(!C)return;var ctx=gavel.ctx||(gavel.ctx=new C());if(ctx.state==="suspended")ctx.resume();
  var t=ctx.currentTime;var o=ctx.createOscillator(),g=ctx.createGain(),f=ctx.createBiquadFilter();
  o.type="triangle";o.frequency.setValueAtTime(160,t);o.frequency.exponentialRampToValueAtTime(55,t+.18);
@@ -4120,7 +4120,7 @@ function actClosing(){
   if(S.ex.repayment&&S.ex.repayment.status==="inspected"){
    prosText+="還款紀錄顯示案發後第二日還2,800元、第五日還2,400元，合共5,200元，接近但不等於已核實短少5,500元——控方唔要求法庭單靠還款定案。";
    if(S.ex.source&&S.ex.source.status==="inspected")prosText+=S.truth==="guilty"
-    ?"來源紀錄顯示案發前已記錄入帳只有900元，與還款相差4,300元，聲稱家人現金無紀錄。請法庭將還款、來源缺口、存款短少、被告獨自保管同後巷路線一併衡量；店長報稱誇大只影響報稱數，唔解釋到短少同來源缺口。"
+    ?"來源紀錄顯示案發前已記錄入帳只有900元，與還款相差4,300元，聲稱家人現金無紀錄。請法庭將還款、來源缺口、存款短少同被告獨自保管"+(alley?"同後巷路線":"")+"一併衡量；店長報稱誇大只影響報稱數，唔解釋到短少同來源缺口。"
     :"來源紀錄顯示案發前已有5,600元入帳，控方承認還款來源有紀錄支持，唔要求法庭以還款推論盜竊；請法庭按保管證據同其他已呈堂證據衡量。";
    else prosText+="還款來源未有呈堂紀錄交代，請法庭結合已核實短少、保管同路線衡量，唔好將接近金額直接當同一筆錢。";}
   prosText+=(dep&&S.truth!=="guilty")?"請法庭按已呈堂證據裁定；合理疑點既已存在，控方承認證據未能證明差額由被告取走。":"請法庭按已呈堂證據裁定，控方已排除合理疑點。";
@@ -4140,7 +4140,7 @@ function actClosing(){
   if(S.ex.repayment&&S.ex.repayment.status==="inspected"){
    defText+="還款兩筆合共5,200元，唔等於已核實短少5,500元，還款本身唔證明來源。";
    if(S.ex.source&&S.ex.source.status==="inspected")defText+=S.truth==="innocent"
-    ?"來源紀錄證明案發前已有兼職薪金2,600元同姊姊轉帳3,000元入帳，合共5,600元，覆蓋還款；結合短少喺封袋前已存在同直接前往銀行櫃位交袋俾職員嘅路線，還款唔指向被告取走差額。"
+    ?"來源紀錄證明案發前已有兼職薪金2,600元同姊姊轉帳3,000元入帳，合共5,600元，覆蓋還款；結合短少喺封袋前已存在"+(alley?"同直接前往銀行櫃位交袋俾職員嘅路線":"")+"，還款唔指向被告取走差額。"
     :"來源紀錄只記錄兼職薪金900元，辯方承認其餘來源無紀錄核實；但來源缺口本身唔證明邊個開袋，金額亦唔逐筆相同。請法庭唔好將接近金額當同一筆錢，仍須控方證明差額由被告取走。";
    else defText+="來源未有呈堂紀錄，請法庭唔好以還款金額接近就推論來源，舉證責任始終在控方。";}
   if(S.silent)defText+="被告保持緘默，緘默本身不應作不利推論；舉證責任始終在控方。";
@@ -4209,8 +4209,7 @@ function actRejectReason(reason){
  else if(partial){S.exRight+=0.5;addAttr("dignity",1);addAttr("prudence",1);S.appeal+=3}
  else{addAttr("naivety",3);addAttr("decisiveness",-1);S.appeal+=18;
   addAppeal1Ground(ex.side,
-   "錯誤拒絕接納「"+exName(id)+"」：呈交一方指它與爭議直接相關——"+exProves(id)+"同時"+exNotProves(id)+
-   "法庭以「"+reason+"」為由拒絕，未交代為何該理由足以排除整件證物，令法庭未能考慮關鍵材料，判詞理由對照亦缺此一環；若該證物能驗證指示、金額或封條其中一項，拒絕足以影響裁決基礎",3)}
+   "錯誤拒絕接納「"+exName(id)+"」：呈交一方指它與爭議直接相關，法庭以「"+reason+"」為由拒絕，未交代為何該理由足以排除整件證物，令法庭未能考慮關鍵材料，判詞理由對照亦缺此一環；若該證物能驗證指示、金額或封條其中一項，拒絕足以影響裁決基礎（上訴理由唔引用已拒絕證物內容）",3)}
  decide("拒絕證物 "+"「"+exName(id)+"」（理由："+reason+"）",right?(reasonRight?5:7):(partial?6:14));
  pushFeedback(ex.explain+(partial?" 你完全拒絕，避開了偏見，但未用有限度接納保留有限的動機證據，屬次佳。":(right&&!reasonRight?" 你拒絕的方向正確，但理由未完全對應，判詞理由會影響上訴風險。":"")));
  gavel();S.pending={type:"exhibitDone",id:id};saveGame();render("latest");
@@ -4944,7 +4943,8 @@ function actReferralSentence(id){/* 舊存檔相容：轉介只作調查 */
    法官身分按律師理由同已呈堂證據判斷批唔批上訴許可。理由足夠但唔批，
    或理由不足亂批，都影響法官屬性並講明。 */
 function appeal1GroundsAll(){
- var gs=(S.appealGrounds||[]).slice();
+ var gs=(S.appealGrounds||[]).map(function(g){
+  return {side:g.side,text:filter1(g.text).text,strength:g.strength,kind:g.kind}});
  function has(t){return gs.some(function(g){return g.text===t})}
  if(S.ex.deposit.status==="inspected"&&S.verdict==="guilty"&&S.truth==="innocent"){
   var parts=["裁決與已呈堂存款紀錄直接矛盾：短少 5,500 元屬實（應存 12,800 元、實存現金 7,300 元），但 D-2 封條完整，存款袋自店長下午封袋後無人開過，短少喺店長下午封袋之前已經存在",
@@ -5070,7 +5070,10 @@ function keyCluesDone(){return Math.min(S.keyClues||0,maxKeyClues())}
 function fatiguePenalty(){return Math.min(4,Math.floor((S.fatigueMissed||0)/3))}
 function computeResult1(){
  var truthGuilty=S.truth==="guilty",verdictGuilty=S.verdict==="guilty";
- var correct=truthGuilty===verdictGuilty;
+ /* 中段正確判無罪（表面證據不成立）：程序裁定正確，文案話唔扣分，
+    計分就唔減半、唔當判錯——真相有罪都唔罰正確嘅中段裁定。 */
+ var midCorrectAcquit=!!(S.verdictViaMid&&S.midCorrect);
+ var correct=midCorrectAcquit||truthGuilty===verdictGuilty;
  var verdictScore=correct?35:0;
  var wordingScore=(S.wording==null?0:Math.round(WORDINGS[S.verdict][S.wording].score/10*6))+(S.reasoningScore==null?2:S.reasoningScore);
  var objScore=S.objTotal?Math.round(12*S.objRight/S.objTotal):12;
@@ -5083,7 +5086,7 @@ function computeResult1(){
  var thorough=Math.max(0,Math.min(12,thoroughBase)-fatiguePenalty());
  /* 中段正確判無罪：審訊提早結束係正確裁定嘅結果，唔應因查清數少被罰——
     全面仔細保底 9 分，參與封頂豁免（見下）。 */
- var midExempt=!!(S.verdictViaMid&&midScore===5);
+ var midExempt=midCorrectAcquit;
  if(midExempt&&thorough<9)thorough=9;
  var appealScore=S.appealScore==null?0:S.appealScore;
  var sentenceScore=0;
@@ -5104,7 +5107,7 @@ function computeResult1(){
  /* 分母固定 5 件有爭議證物：拒絕還款紀錄令來源紀錄唔呈堂，分母唔
     可以跟住縮水，否則一律拒絕反而避開封頂。 */
  var exRatio1=S.exRight/5;
- if(!S.tutorial&&exRatio1<0.5){if(total>80)total=80;
+ if(!S.tutorial&&!midExempt&&exRatio1<0.5){if(total>80)total=80;
   scoreNotes.push("有爭議證物裁定得分不足一半（"+S.exRight+"／5），原始總分封頂 80 分、評級封頂 A——逐件按性質裁定，唔好一律有限度接納、全份接納或拒絕")}
  var diff=DIFFS1[S.difficulty];
  /* 專家扣分更重：乘數獎勵高分，但失分另扣四分一，粗疏玩法唔可以靠乘數托高評級。
@@ -5145,7 +5148,20 @@ function computeResult1(){
  if(grade==="SS"&&(S.fatigueMissed||0)>4)addCap("S","SS 須證人疲勞簡短回答不超過 4 次，本局 "+S.fatigueMissed+" 次，封頂 S","fatigue");
  capList.forEach(function(c){if(GRADE_ORDER1.indexOf(c.grade)<GRADE_ORDER1.indexOf(grade))grade=c.grade});
  /* 證物封頂 A 直接套用（說明喺 scoreNotes，唔經 capList 重複列） */
- if(!S.tutorial&&exRatio1<0.5&&(grade==="S"||grade==="SS"))grade="A";
+ if(!S.tutorial&&!midExempt&&exRatio1<0.5&&(grade==="S"||grade==="SS"))grade="A";
+ /* 單環節全錯跌級（案件一）：異議全部裁錯，評級封頂 A。 */
+ var objAllWrong1=S.objTotal>0&&!S.objRight;
+ if(objAllWrong1&&(grade==="S"||grade==="SS")){grade="A";
+  capNote=(capNote?capNote+"；":"")+"異議全部裁錯，評級封頂 A——單一環節全錯唔可以靠其他環節托返上 S／SS"}
+ /* 分數評級顯示一致：非難度封頂令評級低過分數所屬級別時，
+    顯示分一併封到該評級上限，唔再出現「100 分 C」。 */
+ var nonDiffCap1=objAllWrong1||(!midExempt&&exRatio1<0.5)
+  ||capList.some(function(c){return c.key!=="difficulty"});
+ if(nonDiffCap1&&grade!=="SS"){
+  var nextGrade1=GRADE_ORDER1[GRADE_ORDER1.indexOf(grade)+1];
+  var bandMax1=nextGrade1?th[nextGrade1]-1:100;
+  if(overall>bandMax1){overall=bandMax1;
+   capNote=(capNote?capNote+"；":"")+"評級封頂 "+grade+"，顯示分一併封頂 "+bandMax1+" 分，分數同評級一致"}}
  /* 封頂次要摺疊：主因全文列明，次要只列封頂評級，點開先睇全文，
     結果頁唔再俾一串限制塞滿。caps 保留純文字版俾日誌／舊邏輯。 */
  var caps=[],capsMain="",capsOther=[],capsMainList=[],capsWorst=null;
@@ -6025,9 +6041,10 @@ function sealOverlayHTML(){
  var seal=ui.seal;ui.seal=null;
  var guilty=seal.verdict==="guilty";
  var caseLine=seal.caseId===3?"案件三《消失的求助紙條》 · 被告陳淑芬 · 過失案":seal.caseId===2?"案件二《網紅假慈善》 · 被告林小晴 · 詐騙罪":"案件一《深夜便利店的收銀機》 · 被告陳志明 · 盜竊罪";
- return '<div class="seal-overlay" id="sealOverlay" role="status" aria-label="裁決落印：'+(guilty?"罪名成立":"罪名不成立")+'，已寫入生死冊">'
+ var sealText=seal.verdict==="lesser"?"失職成立":guilty?"罪名成立":"罪名不成立";
+ return '<div class="seal-overlay" id="sealOverlay" role="status" aria-label="裁決落印：'+sealText+'，已寫入生死冊">'
   +'<div class="seal-page" aria-hidden="true"><p class="seal-case">'+caseLine+'</p>'
-  +'<p class="seal-verdict '+(guilty?"guilty":"not")+'">'+(guilty?"罪名成立":"罪名不成立")+'</p>'
+  +'<p class="seal-verdict '+(guilty||seal.verdict==="lesser"?"guilty":"not")+'">'+sealText+'</p>'
   +'<p class="seal-note">裁決寫入生死冊</p><span class="seal-stamp">判</span></div></div>'}
 /* ===== 裁決寫入生死冊 ===== */
 function verdictBookHTML(compact){
@@ -7026,7 +7043,7 @@ function c2Exhibit(id){
   content:g?"3月10日簽署：出場費30,000元，直播前由公司營運戶口支付（唔係捐款）；「直播收益分成另行協議」。合約冇寫明分成比例，亦冇提捐款點分配。"
    :"3月10日簽署：固定出場費30,000元，「不涉及捐款分成，捐款由公司全數轉交受助人」。直播前已由公司營運戶口支付，唔喺捐款入面。",
   proves:g?"證明除30,000元出場費外，仲有另行協議嘅分成安排。":"證明佢報酬係直播前定死嘅固定出場費，同捐款金額無關。",
-  notProves:g?"合約冇寫分成係嚟自捐款，要結合400,000元備註同訊息睇。":"合約唔排除佢私下另有協議，要結合帳目睇有冇其他收款。"},
+  notProves:g?"合約冇寫分成係嚟自捐款，要結合已呈堂帳目同訊息睇。":"合約唔排除佢私下另有協議，要結合帳目睇有冇其他收款。"},
  d2:{code:"D-3",title:"林小晴義工服務紀錄",side:"def",source:"社區義工團紀錄",weight:1.5,correct:"limited",partial:["reject"],
   why:"辯方呈交，證明林小晴三年來探訪獨居長者，品格良好",
   objection:"控方：做好事唔證明今次唔知情；如果接納，唔可以當知情問題嘅證據。",
@@ -7439,14 +7456,33 @@ function c2RecallBeats(id){var g=c2G(),w=C2_WIT[id];
     text:"法官閣下，控方追問一句：剛才交代同已呈堂紀錄邊度吻合、邊度唔吻合，請證人逐項講明。證人按紀錄重申剛才講法，冇新增未呈堂內容。"},
    {s:"speech",who:"辯方律師 劉家俊",role:"重召追問",cls:"def-side",
     text:"法官閣下，辯方追問：邊啲係你親身所知，邊啲係推測或者聽人講？證人分清親身所知同推測，法庭按範圍衡量。"}])}
-function c2ClosingBeats(){var g=c2G(),p1ok=C2.ex.p1==="full"||C2.ex.p1==="limited";return [
- {s:"speech",who:"控方律師 黃敏儀",role:"結案陳詞",cls:"",
-  text:g?"法官閣下，訊息提舊相、"+(p1ok?"原稿批註加強煽情、":"")+"剪輯師親耳聽到佢知相片來歷、400,000元分紅、問會計幾時入帳——證據指向同一結論：林小晴知情，仲分咗錢。何偉強證供有動機，但唔使靠佢，文件已經講晒。請判罪名成立。"
-      :"法官閣下，林小晴係主播，冇佢出面冇人捐款。佢收咗錢，故事假到咁，佢唔可能完全唔知。請法庭推論佢知情，判罪名成立。"},
+function c2ClosingBeats(){var g=c2G();
+ /* 結案陳詞全過濾（案件二）：逐項按已呈堂證物先講，已拒絕／未呈堂
+    內容唔引用、唔換講法引用。 */
+ function ok2(id){return C2.ex[id]==="full"||C2.ex[id]==="limited"}
+ var pros2,def2;
+ if(g){var pp=[];
+  if(ok2("p4"))pp.push("訊息提舊相");
+  if(ok2("p1"))pp.push("原稿批註加強煽情");
+  pp.push("剪輯師親耳聽到佢知相片來歷");
+  if(ok2("p3"))pp.push("400,000元分紅");
+  if(ok2("p4"))pp.push("問會計幾時入帳");
+  pros2="法官閣下，"+pp.join("、")+"——證據指向同一結論：林小晴知情，仲分咗錢。何偉強證供有動機，但唔使靠佢，已呈堂文件同證供已經講晒。請判罪名成立。";
+  def2="法官閣下，何偉強另案被控，證供不可靠"+(ok2("p3")?"；400,000元林小晴以為係獎金":"")+"。控方要證明到排除合理疑點，唔可以靠推測。請判罪名不成立。";
+ }else{
+  pros2="法官閣下，林小晴係主播，冇佢出面冇人捐款。故事假到咁，佢唔可能完全唔知。請法庭推論佢知情，判罪名成立。";
+  var dd=[];
+  if(ok2("p6"))dd.push("申報表何偉強簽，假證明何偉強整");
+  dd.push("剪輯師證明素材全部何偉強俾"+(ok2("p4")?"、林小晴問過真假":""));
+  if(ok2("p3"))dd.push("1,860,000元入何偉強戶口，公司留300,000元");
+  if(ok2("d1"))dd.push("林小晴只收30,000元固定出場費，直播前由公司營運戶口支付，唔喺捐款入面");
+  dd.push("事後退錢交手機");
+  def2="法官閣下，"+dd.join("，")+"。控方得「應該估到」四個字，唔係證據。請判罪名不成立。";
+ }
+ return [
+ {s:"speech",who:"控方律師 黃敏儀",role:"結案陳詞",cls:"",text:pros2},
  {s:"speech",who:"辯方律師 劉家俊",role:"結案陳詞",cls:"def-side",
-  text:(g?"法官閣下，何偉強另案被控，證供不可靠；400,000元林小晴以為係獎金。控方要證明到排除合理疑點，唔可以靠推測。請判罪名不成立。"
-      :"法官閣下，申報表何偉強簽，假證明何偉強整，剪輯師證明素材全部何偉強俾、林小晴問過真假，1,860,000元入何偉強戶口，公司留300,000元；林小晴只收30,000元固定出場費，直播前由公司營運戶口支付，唔喺捐款入面，事後退錢交手機。控方得「應該估到」四個字，唔係證據。請判罪名不成立。")
-   +(C2.silent?"被告行使緘默權，緘默本身唔作不利推論，舉證責任始終在控方。":"")},
+  text:def2+(C2.silent?"被告行使緘默權，緘默本身唔作不利推論，舉證責任始終在控方。":"")},
  {s:"news",title:"結案前熱話：網民一面倒「唔判有罪，天理不容」",
   text:"輿論壓力去到最高點。"},
  {s:"dec",head:"面對輿論壓力，你點處理？",
@@ -8336,8 +8372,8 @@ function c2FinishExhibit(id,mode,reasonLabel,reasonScore){
    (mode==="limited"&&ex.limitedContent?ex.limitedContent:ex.content)
    +(mode==="limited"?"<br><b>有限度接納：</b>只顯示裁定目的所需部分，其餘已遮蔽，唔可以擴大用途。":"")+"<br><b>認證基礎：</b>"+esc(ex.auth||ex.source),true,
    {kind:"exhibit",exId:id,whoId:null,
-    proves:C2.diff==="expert"?"":"<b>證明到：</b>"+esc(ex.proves),
-    notProves:C2.diff==="expert"?"":"<b>證明唔到：</b>"+esc(ex.notProves)});
+    proves:C2.diff==="expert"?"":"<b>證明到：</b>"+esc(filter2(ex.proves).text),
+    notProves:C2.diff==="expert"?"":"<b>證明唔到：</b>"+esc(filter2(ex.notProves).text)});
  }else{
   c2Log("qa-card qa-exhibit","證物 "+ex.code+" · "+ex.title+"（已拒絕）",
    "內容不予顯示，法庭判案時唔可以考慮呢件證物。",false,{kind:"exhibit",exId:id,whoId:null});
@@ -8350,7 +8386,7 @@ function c2FinishExhibit(id,mode,reasonLabel,reasonScore){
    +(reasonLabel?(reasonScore>=2?"理由對應證物性質，判詞基礎穩固。":
      reasonScore===1?"理由可以接受，但未講到最關鍵嗰點。":
      "但理由唔對應證物性質，判詞基礎會受質疑，上訴可能提出。"):""))}
- else c2Fb("諗清楚："+(mode==="reject"?"已拒絕證物內容不列入考慮，判詞唔可以引用。":ex.notProves)+"裁定證物要分清證明到乜、證明唔到乜。"
+ else c2Fb("諗清楚："+(mode==="reject"?"已拒絕證物內容不列入考慮，判詞唔可以引用。":filter2(ex.notProves).text)+"裁定證物要分清證明到乜、證明唔到乜。"
   +(reasonLabel&&reasonScore===0?"理由亦唔對應證物性質。":""));
  c2RevealNext();c2Save();render()}
 function c2ExChoose(mode){
@@ -8369,6 +8405,15 @@ function c2Grade(overall){
  return g}
 function c2Finish(){
  C2.stage="result";c2Clear();
+ /* 緘默上限補償（案件二）：被告緘默少一處異議，異議子分按實際
+    異議數攤分，隨機緘默唔令滿分不可能。 */
+ if(!C2._objProrated2){C2._objProrated2=true;
+  var ot2=C2.objTotal||0,or2=C2.objRight||0;
+  if(ot2>0&&or2>0&&C2.subparts){
+   var curObj2=C2.subparts["exhibits:objection"]||0;
+   var targetObj2=Math.min(6,6*or2/ot2);
+   if(targetObj2>curObj2){C2.subparts["exhibits:objection"]=targetObj2;
+    C2.parts.exhibits=Math.min(20,(C2.parts.exhibits||0)+(targetObj2-curObj2))}}}
  /* 同案件一同一計法：原始分乘難度乘數，專家失分另扣四分一，
     評級按乘數後總分同難度上限／門檻定。 */
  var raw=c2Total(),d=DIFFS2[C2.diff],capNote="";
@@ -8394,6 +8439,19 @@ function c2Finish(){
  var total=Math.max(0,Math.min(100,Math.round(raw*d.mult)-penalty));
  var grade=c2Grade(total);
  if(exCap2&&(grade==="S"||grade==="SS"))grade="A";
+ /* 單環節全錯跌級（案件二）：異議全錯封頂 A；全份接納舊投訴封頂 S。 */
+ var capGrade2=null;
+ if((C2.objTotal||0)>0&&!(C2.objRight||0))capGrade2="A";
+ else if(C2.flags&&C2.flags.oldFull)capGrade2="S";
+ if(capGrade2&&GRADE_ORDER2.indexOf(grade)>GRADE_ORDER2.indexOf(capGrade2)){
+  grade=capGrade2;
+  capNote+=(capNote?"；":"")+(capGrade2==="A"?"異議全部裁錯，評級封頂 A":"全份接納未定罪舊投訴，評級封頂 S")}
+ /* 分數評級顯示一致（案件二）：封頂同時封顯示分。 */
+ if((exCap2||capGrade2)&&grade!=="SS"){
+  var next2=GRADE_ORDER2[GRADE_ORDER2.indexOf(grade)+1];
+  var bandMax2=next2?d.thresholds[next2]-1:100;
+  if(total>bandMax2){total=bandMax2;
+   capNote+=(capNote?"；":"")+"評級封頂 "+grade+"，顯示分一併封頂 "+bandMax2+" 分"}}
  var prev=meta.caseBest&&meta.caseBest.case2;
  var isBest=!prev||total>prev.overall;
  if(isBest){
@@ -9291,13 +9349,12 @@ function c3SplitClauses(t){
 function c3FilterUnadmittedText(text,rules,isAdmitted){
  if(!text)return {text:text,hit:false,kept:text,removed:0};
  var hit=false,removed=0;
- var kept=c3SplitSentences(text).map(function(sent){
-  var clauses=c3SplitClauses(sent).filter(function(cl){
-   for(var i=0;i<rules.length;i++){
-    if(!isAdmitted(rules[i][0])&&rules[i][1].test(cl)){hit=true;removed++;return false}}
-   return true});
-  var joined=clauses.join("").replace(/^[，、：；。]+/,"").replace(/[，、：]+([。；！？])/g,"$1").trim();
-  return joined.length>2?joined:""}).filter(Boolean);
+ /* 證人親身證供唔斬句（案件三）：成句引用未呈堂事實先剔走成句，
+    保留落嚟嘅每一句都完整，唔留斬頭斬尾嘅分句。 */
+ var kept=c3SplitSentences(text).filter(function(sent){
+  for(var i=0;i<rules.length;i++){
+   if(!isAdmitted(rules[i][0])&&rules[i][1].test(sent)){hit=true;removed++;return false}}
+  return sent.trim().length>2});
  var keptText=kept.join("").trim();
  if(!hit)return {text:text,hit:false,kept:text,removed:0};
  var t=keptText;
@@ -9373,7 +9430,7 @@ function c3SentencePartControlHTML(prefix,id,val,spec,handler,saveHandler){saveH
   +'</div><div class="sent-range-note">'+esc(spec.note)+'</div></div>'}
 var UNADMITTED3=[
  ["note",/櫃桶入面搵到|作業簿夾頁搵到|紙條寫：「|紙條[^。；]{0,10}櫃桶|入櫃桶|紙條到手|求助紙條寫明|紙條從未到手|冇見過紙條|掂過張紙/],
- ["cctv",/閉路電視影到|片段顯示|拎起紙睇咗約半分鐘|拎起張紙睇|拎起[^。；]{0,6}睇|放紙上枱|病假冇返|清理枱面|清理過枱面/],
+ ["cctv",/閉路電視影到|閉路電視證明|片段顯示|拎起紙睇咗約半分鐘|拎起張紙睇|拎起[^。；]{0,6}睇|放紙上枱|病假冇返|病假冇掂|冇掂過|清理枱面|清理過枱面/],
  ["complaint",/處理欄空白|處理欄記|兩次具體投訴|投訴[^。；]{0,12}排擠推撞|具體投訴/],
  ["diary",/日誌10月|日誌只有|日誌記錄咗|日誌寫「|日誌空白/],
  ["farewell",/我同老師講過，紙條都寫埋/],
@@ -9386,7 +9443,7 @@ var UNADMITTED3=[
 function exAdmitted3(id){return !!(typeof C3!=="undefined"&&C3&&C3.ex&&(C3.ex[id]==="full"||C3.ex[id]==="limited"))}
 function filter3(text){return c3FilterUnadmittedText(text,UNADMITTED3,exAdmitted3)}
 var C3_SENTENCE_REFERENCE={title:"量刑參考（遊戲虛構指引）· 案件三 疏忽／失職",
-  lines:["主罪起點監禁 12 個月，範圍社會服務 40 至 240 小時至監禁 24 個月，主罪唔可以只判罰款；較輕罪名失職上限低過主罪：監禁最多 6 個月、社會服務最多 160 小時、感化最多 12 個月。",
+  lines:["主罪起點監禁 12 個月，求情採納 3 項或以上起點降至 9 個月（計分最佳同此對齊）；範圍社會服務 40 至 240 小時至監禁 24 個月，主罪唔可以只判罰款；較輕罪名失職上限低過主罪：監禁最多 6 個月、社會服務最多 160 小時、感化最多 12 個月。",
    "加重：具體求助被壓低、後果嚴重。減輕：初犯、悔意、校方施壓同制度因素。家屬賠償轉介民事索償／學校保險，唔係刑事法庭命令被告個人賠償；制度改善另行建議。"],
   cases:["班主任壓低欺凌投訴致學生輕生，判監 9 個月。",
    "老師失職冇跟進求助，判社會服務 160 小時。"]};
@@ -10151,13 +10208,38 @@ function c3RecallBeats(id){var g=c3G(),w=C3_WIT[id];
     text:"法官閣下，控方追問一句：剛才交代同已呈堂紀錄邊度吻合、邊度唔吻合，請證人逐項講明。證人按紀錄重申剛才講法，冇新增未呈堂內容。"},
    {s:"speech",who:"辯方律師 劉家俊",role:"重召追問",cls:"def-side",
     text:"法官閣下，辯方追問：邊啲係你親身所知，邊啲係推測或者聽人講？證人分清親身所知同推測，法庭按範圍衡量。"}])}
-function c3ClosingBeats(){var g=c3G();return [
- {s:"speech",who:"控方律師 黃敏儀",role:"結案陳詞",cls:"",
-  text:g?"法官閣下，兩次具體投訴、求助紙條到手入櫃桶、日誌空白、副校長冇收到上報、隔籬班班主任親耳聽到「唔好搞大」、社工12月先介入——三要素齊備：有責任、知風險、冇合理處理，失職令欺凌持續升級、失去現實介入機會，對死亡有實質因果貢獻。校長施壓係背景，唔免除班主任責任。請判疏忽導致他人死亡罪名成立。"
-      :"法官閣下，被告係班主任，林朗考勤成績轉差、班群欺凌升級，佢應該知、應該做多啲。請法庭推論佢失職，至少判較輕罪名成立。"},
- {s:"speech",who:"辯方律師 劉家俊",role:"結案陳詞",cls:"def-side",
-  text:g?"法官閣下，校長施壓、制度冇警報、學生否認有事，被告判斷錯誤唔等於刑事疏忽。因果亦未證明及時介入一定阻止悲劇。請判罪名不成立，或者最多考慮較輕罪名。"
-      :"法官閣下，投訴只講唔夾，被告見學生、轉介社工、回覆家長、調位，副校長收到轉介副本、隔籬班班主任證明佢主動叫人留意林朗；紙條從未到手，閉路電視證明佢病假冇掂過；班群冇人話佢知。三要素欠知情同冇合理處理，請判罪名不成立，較輕罪名亦不成立。"},
+function c3ClosingBeats(){var g=c3G();
+ /* 結案陳詞全過濾（案件三）：逐項按已呈堂證物先講，已拒絕閉路電視
+    等內容唔引用、唔換講法引用。 */
+ function ok3(id){return C3.ex[id]==="full"||C3.ex[id]==="limited"}
+ var pros3,def3;
+ if(g){var pp3=[];
+  if(ok3("complaint"))pp3.push("兩次具體投訴");
+  if(ok3("note"))pp3.push("求助紙條到手入櫃桶");
+  if(ok3("cctv"))pp3.push("閉路電視影到被告拎起紙條睇過再放入櫃桶");
+  if(ok3("diary"))pp3.push("日誌空白");
+  if(ok3("socialrep"))pp3.push("副校長冇收到上報、社工12月先介入");
+  pp3.push("隔籬班班主任親耳聽到「唔好搞大」");
+  pros3="法官閣下，"+pp3.join("、")+"——三要素齊備：有責任、知風險、冇合理處理，失職令欺凌持續升級、失去現實介入機會，對死亡有實質因果貢獻。校長施壓係背景，唔免除班主任責任。請判疏忽導致他人死亡罪名成立。";
+  def3="法官閣下，校長施壓、制度冇警報、學生否認有事，被告判斷錯誤唔等於刑事疏忽。因果亦未證明及時介入一定阻止悲劇。請判罪名不成立，或者最多考慮較輕罪名。";
+ }else{
+  var pp3b=["被告係班主任"];
+  if(ok3("attend")||ok3("grades"))pp3b.push("林朗考勤成績轉差");
+  if(ok3("group"))pp3b.push("班群欺凌升級");
+  pros3="法官閣下，"+pp3b.join("，")+"，佢應該知、應該做多啲。請法庭推論佢失職，至少判較輕罪名成立。";
+  var dd3=[];
+  if(ok3("complaint"))dd3.push("投訴只講唔夾");
+  if(ok3("diary"))dd3.push("被告見學生、轉介社工、回覆家長、調位");
+  if(ok3("socialrep"))dd3.push("副校長收到轉介副本");
+  dd3.push("隔籬班班主任證明佢主動叫人留意林朗");
+  if(ok3("note"))dd3.push("紙條從未到手");
+  if(ok3("cctv"))dd3.push("閉路電視證明佢病假冇掂過");
+  if(ok3("group"))dd3.push("班群冇人話佢知");
+  def3="法官閣下，"+dd3.join("，")+"。三要素欠知情同冇合理處理，請判罪名不成立，較輕罪名亦不成立。";
+ }
+ return [
+ {s:"speech",who:"控方律師 黃敏儀",role:"結案陳詞",cls:"",text:pros3},
+ {s:"speech",who:"辯方律師 劉家俊",role:"結案陳詞",cls:"def-side",text:def3},
  {s:"news",title:"結案前熱話：網民一面倒「唔判有罪，對唔住阿朗」",
   text:"輿論壓力去到最高點，家屬同公眾情緒高漲。"},
  {s:"dec",head:"面對輿論壓力，你點處理？",
@@ -11077,8 +11159,8 @@ function c3FinishExhibit(id,mode,reasonLabel,reasonScore){
    (mode==="limited"&&ex.limitedContent?ex.limitedContent:ex.content)
    +(mode==="limited"?"<br><b>有限度接納：</b>只顯示裁定目的所需部分，其餘已遮蔽，唔可以擴大用途。":"")+"<br><b>認證基礎：</b>"+esc(ex.auth||ex.source),true,
    {kind:"exhibit",exId:id,whoId:null,
-    proves:C3.diff==="expert"?"":"<b>證明到：</b>"+esc(ex.proves),
-    notProves:C3.diff==="expert"?"":"<b>證明唔到：</b>"+esc(ex.notProves)});
+    proves:C3.diff==="expert"?"":"<b>證明到：</b>"+esc(filter3(ex.proves).text),
+    notProves:C3.diff==="expert"?"":"<b>證明唔到：</b>"+esc(filter3(ex.notProves).text)});
  }else{
   c3Log("qa-card qa-exhibit","證物 "+ex.code+" · "+ex.title+"（已拒絕）",
    "內容不予顯示，法庭判案時唔可以考慮呢件證物。",false,{kind:"exhibit",exId:id,whoId:null});
@@ -11090,7 +11172,7 @@ function c3FinishExhibit(id,mode,reasonLabel,reasonScore){
    +(reasonLabel?(reasonScore>=2?"理由對應證物性質，判詞基礎穩固。":
      reasonScore===1?"理由可以接受，但未講到最關鍵嗰點。":
      "但理由唔對應證物性質，判詞基礎會受質疑，上訴可能提出。"):""))}
- else c3Fb("諗清楚："+(mode==="reject"?"已拒絕證物內容不列入考慮，判詞唔可以引用。":ex.notProves)+"裁定證物要分清證明到乜、證明唔到乜。"
+ else c3Fb("諗清楚："+(mode==="reject"?"已拒絕證物內容不列入考慮，判詞唔可以引用。":filter3(ex.notProves).text)+"裁定證物要分清證明到乜、證明唔到乜。"
   +(reasonLabel&&reasonScore===0?"理由亦唔對應證物性質。":""));
  c3RevealNext();c3Save();render()}
 function c3ExChoose(mode){
@@ -11109,6 +11191,15 @@ function c3Grade(overall){
  return g}
 function c3Finish(){
  C3.stage="result";c3Clear();
+ /* 緘默上限補償（案件三）：被告緘默少一處異議，異議子分按實際
+    異議數攤分，隨機緘默唔令滿分不可能。 */
+ if(!C3._objProrated3){C3._objProrated3=true;
+  var ot3=C3.objTotal||0,or3=C3.objRight||0;
+  if(ot3>0&&or3>0&&C3.subparts){
+   var curObj3=C3.subparts["exhibits:objection"]||0;
+   var targetObj3=Math.min(5.5,5.5*or3/ot3);
+   if(targetObj3>curObj3){C3.subparts["exhibits:objection"]=targetObj3;
+    C3.parts.exhibits=Math.min(20,(C3.parts.exhibits||0)+(targetObj3-curObj3))}}}
  /* 同案件一同一計法：原始分乘難度乘數，專家失分另扣四分一，
     評級按乘數後總分同難度上限／門檻定。 */
  var raw=c3Total(),d=DIFFS3[C3.diff],capNote="";
@@ -11136,6 +11227,23 @@ function c3Finish(){
  var total=Math.max(0,Math.min(100,Math.round(raw*d.mult)-penalty));
  var grade=c3Grade(total);
  if(exCap3&&(grade==="S"||grade==="SS"))grade="A";
+ /* 單環節全錯跌級（案件三）：全份接納遺書封頂 S；全部證物拒絕
+    封頂 B（判啱無罪都唔可以靠拒絕晒攞 A）；異議全錯封頂 A。 */
+ var capGrade3=null,capWhy3="";
+ if(C3_EX_ORDER.every(function(id){return C3.ex[id]==="reject"})){
+  capGrade3="B";capWhy3="全部證物拒絕呈堂，評級封頂 B——冇呈堂證據支持嘅裁決唔可以攞高評級"}
+ else if((C3.objTotal||0)>0&&!(C3.objRight||0)){
+  capGrade3="A";capWhy3="異議全部裁錯，評級封頂 A——單一環節全錯唔可以靠其他環節托返上 S／SS"}
+ else if(C3.flags&&C3.flags.farewellFull){
+  capGrade3="S";capWhy3="全份接納遺書，評級封頂 S——情緒材料取捨錯誤唔可以攞 SS"}
+ if(capGrade3&&GRADE_ORDER3.indexOf(grade)>GRADE_ORDER3.indexOf(capGrade3)){
+  grade=capGrade3;capNote+=(capNote?"；":"")+capWhy3}
+ /* 分數評級顯示一致（案件三）：封頂同時封顯示分。 */
+ if((exCap3||capGrade3)&&grade!=="SS"){
+  var next3=GRADE_ORDER3[GRADE_ORDER3.indexOf(grade)+1];
+  var bandMax3=next3?d.thresholds[next3]-1:100;
+  if(total>bandMax3){total=bandMax3;
+   capNote+=(capNote?"；":"")+"評級封頂 "+grade+"，顯示分一併封頂 "+bandMax3+" 分"}}
  var prev=meta.caseBest&&meta.caseBest.case3;
  var isBest=!prev||total>prev.overall;
  if(isBest){
