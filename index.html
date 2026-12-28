@@ -4051,23 +4051,28 @@ function nextWitnessStep(){
 function witnessSummary(witId){
  var w=WITNESSES[witId];
  var points=[];
+ /* 小結只可寫庭上已聽到／已檢視證物嘅內容：訊息紀錄未呈堂檢視
+    （未呈交或已被拒絕）之前，小結唔可以寫出訊息內容（指示字眼、
+    影封條照片要求等），只按證人口供小結；最後再經 filter1 過濾，
+    同對白事實級過濾一致，唔畀未呈堂內容經小結入庭。 */
+ var msgSeen=!!(S.ex.messages&&S.ex.messages.status==="inspected");
  if(witId==="manager"){
   points.push("最初報稱 16,000 元 = 當日應存 12,800 元 + 舊差額 3,200 元，係報大咗；已核實短少 5,500 元係應存減銀行實存 7,300 元，兩者分開");
   var flaws=[];
   var credLabels=(S.credLog||[]).filter(function(e){return e.wit==="manager"}).map(function(e){return e.label});
-  if(credLabels.indexOf("「照舊處理」的解釋與訊息字眼待核對")>=0)flaws.push("佢解釋「照舊處理」只係將存款袋留喺保險箱，同訊息要求影封條照片、交存款袋俾銀行職員嘅程序對唔上，解釋未完整");
+  if(credLabels.indexOf("「照舊處理」的解釋與訊息字眼待核對")>=0)flaws.push(msgSeen?"佢解釋「照舊處理」只係將存款袋留喺保險箱，同訊息要求影封條照片、交存款袋俾銀行職員嘅程序對唔上，解釋未完整":"佢解釋當晚指示只係將存款袋留喺保險箱，解釋未完整");
   if(S.clueIds.indexOf("usual")>=0)flaws.push("佢其後承認以往「照舊」包括拎存款袋去銀行交俾職員，同先前解釋不一致");
   if(credLabels.indexOf("承認扣薪帳目無人核對")>=0)flaws.push("扣薪同店內帳目由佢一人處理、冇第二個人核對");
   if(credLabels.indexOf("承認報案金額包含舊差額")>=0)flaws.push("報案金額混入與被告無關嘅舊差額");
   if(flaws.length)points.push("可信度瑕疵（要同其他證據對照，唔可以單靠佢講法定案）："+flaws.join("；"));
  }
- if(witId==="morning")points.push("翌晨保險箱空置"+(S.clueIds.indexOf("procedure")>=0?"；存款程序須影封條照片":""));
+ if(witId==="morning")points.push("翌晨保險箱空置"+(msgSeen&&S.clueIds.indexOf("procedure")>=0?"；存款程序須影封條照片":""));
  if(witId==="driver"){points.push("目擊被告提袋離開後門（方向細節按庭上證供衡量）");if(S.clueIds.indexOf("emptyhands")>=0)points.push("被告空手返回")}
  if(witId==="police")points.push("接報到場封鎖現場、檢取閉路電視／指紋／存款紀錄並交代保存鏈；調查初期未即時核實報稱金額、未逐條點算封條存貨");
- if(witId==="former")points.push("交存款袋俾銀行職員是既定做法，「照舊處理」含義清楚");
+ if(witId==="former")points.push(msgSeen?"交存款袋俾銀行職員是既定做法，「照舊處理」含義清楚":"交存款袋俾銀行職員是既定做法");
  if(witId==="technician")points.push("封條與存款紀錄的技術含義已解釋");
  if(witId==="defendant")points.push("被告承認開保險箱與提袋離開，否認扣起現金");
- var txt=points.map(function(p){return T(p)}).join("；")+"。目前可信度 "+S.cred[witId]+"／100，冷靜度 "+S.composure[witId]+"／100。";
+ var txt=filter1(points.map(function(p){return T(p)}).join("；")+"。目前可信度 "+S.cred[witId]+"／100，冷靜度 "+S.composure[witId]+"／100。").text;
  S.log.push({kind:"summary",title:w.name+"證供小結",text:txt});
 }
 function finishWitness(){
@@ -5666,7 +5671,7 @@ function logHTML(){
    return qaCardHTML("qa-object"+nc,last+dl,_def?"defLawyer":"prosLawyer",'<span class="tag">'+lawyerName(_def?"def":"pros")+' · 反對理由</span><p>'+esc(objectionReasonText(e.text))+'</p>')}
   if(e.kind==="ruling")return qaCardHTML("qa-ruling"+nc,last+dl,"judge",'<span class="tag">法官裁定</span><p>'+esc(e.text)+'</p>');
   if(e.kind==="feedback"){if(S.difficulty==="expert")return "";return '<div class="qa-card qa-feedback'+nc+'"'+last+dl+'><span class="tag">裁定解釋</span><p>'+esc(e.text)+'</p></div>'}
-  if(e.kind==="summary")return '<div class="qa-card qa-summary'+nc+'"'+last+dl+'><span class="tag">小結 · '+esc(e.title)+'</span><p>'+esc(e.text)+'</p>'+(e.title.indexOf("鄭文浩")>=0?chainOfCustodyHTML():"")+'</div>';
+  if(e.kind==="summary")return '<div class="qa-card qa-summary'+nc+'"'+last+dl+'><span class="tag">小結 · '+esc(e.title)+'</span><p>'+esc(filter1(e.text).text)+'</p>'+(e.title.indexOf("鄭文浩")>=0?chainOfCustodyHTML():"")+'</div>'; /* 渲染再過濾：舊存檔小結若寫有未呈堂／被拒訊息內容，唔再顯示 */
   if(e.kind==="exhibit"){var exId=e.exId||exhibitIdFromTitle(e.title);
    return '<div class="qa-card qa-exhibit'+nc+'"'+(e.focus?' id="exhibit-view"':last)+dl+'><span class="tag">呈堂證物 · '+esc(codedExhibitTitle(e.title))+'</span>'+(exId?exhibitArtHTML(exId):"")+'<p>'+esc(e.text)+'</p>'+(e.proves&&S.difficulty!=="expert"?'<p style="margin-top:8px"><b>'+esc(e.proves)+'</b><br>'+esc(e.notProves)+'</p>':"")+'</div>'}
   if(e.kind==="clue"){if(!hintsOn())return "";return '<div class="clue-flag'+nc+'"'+last+dl+'><b>線索提示</b>　'+esc(e.text)+'</div>'}
