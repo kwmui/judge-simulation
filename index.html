@@ -938,6 +938,8 @@ body{line-height:1.6}
 .cmp-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
 .cmp-grid .ev-card{margin:0}
 @media (max-width:640px){.cmp-grid{grid-template-columns:1fr}}
+.gallery-filter{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.gallery-filter .btn{padding-left:4px;padding-right:4px}
 .gallery-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}
 @media (max-width:560px){.gallery-grid{grid-template-columns:1fr}}
 .ending-card{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px}
@@ -2965,7 +2967,8 @@ function showBookshelf(){
   +'</div>'
   +'<p class="shelf-caption">上層：案件一《深夜便利店的收銀機》（盜竊案）<br>中層：案件二《網紅假慈善》（詐騙案）<br>下層：案件三《消失的求助紙條》（過失案）</p>'
   +'<div class="home-actions"><button class="btn brass" onclick="showGallery()">翻睇結局圖鑑（'+endingsCount()+'／14）</button></div>')}
-function showGallery(){
+function showGallery(filter){
+ filter=["case1","case2","case3"].indexOf(filter)>=0?filter:"all";
  var st=endingsState();
  var combos=[["guilty","guilty"],["innocent","not"],["innocent","guilty"],["guilty","not"]];
  function section(caseId,title){
@@ -2981,9 +2984,13 @@ function showGallery(){
    +'</div>'}
  openSheet(sheetHead("結局圖鑑（已解鎖 "+endingsCount()+"／14）")
   +'<p class="hint">結局按真相×裁決分，案三較輕罪名獨立兩格；判啱同判錯判後人生唔同。圖鑑只記最佳評級嗰次，舊存檔保留。</p>'
-  +section("case1","案件一《深夜便利店的收銀機》")
-  +section("case2","案件二《網紅假慈善》")
-  +section("case3","案件三《消失的求助紙條》"))}
+  +'<div class="gallery-filter" role="group" aria-label="圖鑑按案篩選">'
+  +[["all","全部"],["case1","案件一"],["case2","案件二"],["case3","案件三"]].map(function(f){
+     return '<button type="button" class="btn'+(filter===f[0]?" brass":"")+'" aria-pressed="'+(filter===f[0])+'" onclick="showGallery(\''+f[0]+'\')">'+f[1]+'</button>'}).join("")
+  +'</div>'
+  +(filter==="all"||filter==="case1"?section("case1","案件一《深夜便利店的收銀機》"):"")
+  +(filter==="all"||filter==="case2"?section("case2","案件二《網紅假慈善》"):"")
+  +(filter==="all"||filter==="case3"?section("case3","案件三《消失的求助紙條》"):""))}
 function showEnding(caseId,truth,verdict){
  var key=endingKey(truth,verdict);
  var rec=VALID_ENDING_KEYS[caseId]&&VALID_ENDING_KEYS[caseId].indexOf(key)>=0?endingsState()[caseId][key]:null;
@@ -8870,7 +8877,12 @@ function epilogueHTML(caseId,truth,verdict,ctx){
      +(ctx.rawVerdict==="lesser"?"（原判較輕罪名失職）":"")+"，"+rest6;
     lines=lines.slice(0,1).concat(["原判推翻後，之後嘅人生按推翻結果重新開始，唔再跟原判結局行。"])}}
   else if(ctx.appeal==="remand"){
-   if(caseId==="case3")lines=["原判發還重審、未即時生效期間，陳淑芬暫停班主任職務，學校先改投訴即日入系統、專人跟進求助。",
+   if(caseId==="case3"&&ctx.rawVerdict==="lesser")lines=tg?["較輕罪名失職原判發還重審、未即時生效期間，陳淑芬暫停班主任職務，學校先改投訴即日入系統、專人跟進求助。",
+    "重審要再定嘅，係主罪疏忽致死定較輕失職，唔靠輿論。",
+    "林朗屋企人等嘅，係一個按證據講得清嘅交代。"]:["較輕罪名失職原判發還重審、未即時生效期間，陳淑芬嘅失職紀錄暫緩生效，佢轉做行政等候結果。",
+    "重審未有結果之前，佢係咪失職唔下定論。",
+    "學校先改制度：求助信箱、專人跟進、投訴同時通知訓導同社工。"];
+   else if(caseId==="case3")lines=["原判發還重審、未即時生效期間，陳淑芬暫停班主任職務，學校先改投訴即日入系統、專人跟進求助。",
     "重審未有結果之前，邊個責任幾大唔下定論。",
     "林朗屋企人等嘅，係一個按證據講得清嘅交代。"];
    else if(caseId==="case2")lines=["原判發還重審、未即時生效期間，林小晴暫停直播，等候案件重新審理。",
