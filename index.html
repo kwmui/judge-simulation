@@ -2809,7 +2809,18 @@ function noteSearchInput(el,caseId){ui.noteSearch=el.value;
  if(box)box.innerHTML=noteSearchResults(caseId,el.value)}
 function noteSearchCorpus(caseId){
  var out=[];
- if(caseId===3){
+ if(caseId===4){
+  if(!C4)return out;
+  (C4.log||[]).forEach(function(e){
+   var t=String(e.text||"").replace(/<[^>]+>/g," ");
+   if(t.trim())out.push({src:e.tag||"法庭紀錄",text:t})});
+  C4_EX_ORDER.forEach(function(id){
+   if(C4.ex[id]==="full"||C4.ex[id]==="limited"){var ex=c4Exhibit(id);
+    out.push({src:"證物 "+ex.code+" · "+ex.title,
+     text:(C4.ex[id]==="limited"&&ex.limitedContent?ex.limitedContent:ex.content)
+      +(C4.diff!=="expert"&&C4.ex[id]==="full"?" "+ex.proves+" "+ex.notProves:"")})}});
+  if(C4.note)out.push({src:"我的筆記",text:C4.note});
+ }else if(caseId===3){
   (C3.log||[]).forEach(function(e){
    var t=String(e.text||"").replace(/<[^>]+>/g," ");
    if(t.trim())out.push({src:e.tag||"法庭紀錄",text:t})});
@@ -2949,13 +2960,13 @@ function endingLabel(truth,verdict,caseId){
 var VALID_ENDING_KEYS={case1:["guilty-guilty","guilty-not","innocent-guilty","innocent-not"],
  case2:["guilty-guilty","guilty-not","innocent-guilty","innocent-not"],
  case3:["guilty-guilty","guilty-not","innocent-guilty","innocent-not","guilty-lesser","innocent-lesser"],case4:["guilty-guilty","guilty-not","innocent-guilty","innocent-not","guilty-lesser","innocent-lesser"]};
-function endingAppealLabel(a){return a==="allow"||a==="approve"?"上訴推翻原判":a==="remand"?"發還重審":a==="uphold"?"維持原判":""}
-function endingAppealShort(a){return a==="allow"||a==="approve"?"推翻":a==="remand"?"發還":a==="uphold"?"維持":""}
+function endingAppealLabel(a){return a==="resentence"?"上訴改刑罰":a==="allow"||a==="approve"?"上訴推翻原判":a==="remand"?"發還重審":a==="uphold"?"維持原判":""}
+function endingAppealShort(a){return a==="resentence"?"改刑":a==="allow"||a==="approve"?"推翻":a==="remand"?"發還":a==="uphold"?"維持":""}
 function recordEnding(caseId,truth,verdict,grade,overall,appeal){
  var st=endingsState(),key=endingKey(truth,verdict);
  if(!VALID_ENDING_KEYS[caseId]||VALID_ENDING_KEYS[caseId].indexOf(key)<0)return false;
  var prev=st[caseId][key],isNew=!prev;
- var ap=["allow","approve","remand","uphold"].indexOf(appeal)>=0?appeal:null;
+ var ap=["allow","approve","remand","uphold","resentence"].indexOf(appeal)>=0?appeal:null;
  if(!prev||overall>prev.overall)
   st[caseId][key]={date:new Date().toISOString().slice(0,10),grade:grade,overall:overall,appeal:ap,
    recentAppeal:ap,recentDate:new Date().toISOString().slice(0,10)};
@@ -3376,6 +3387,8 @@ function judgment1EditIssues(text){
     自動判詞未證明清單入面嘅被否定命題唔觸發假警告。 */
  var coreText1=text.replace(/未證明或未能證明至所需標準的事項：[^。]*。/g,"")
   .replace(/(唔係|不是|並非|唔可以話|不可以說|唔可以講|不可以講)[^。；，]{0,8}(罪名不成立|罪名成立|被告無罪|被告有罪)/g,"");
+ if(S.verdict==="guilty"&&/(封條完整|封袋後無人開過|短少[^。；]{0,12}封袋之前已經存在)/.test(coreText1))
+  issues.block.push("判詞自相矛盾：已認定封條完整、短少喺封袋之前已經存在，即差額唔係被告拎袋途中取走，唔可以同時話控方已證明至排除合理疑點；請取消勾選該項事實或改判詞，唔好兩邊都寫");
  if(S.verdict==="guilty"&&/罪名不成立|裁定無罪|被告無罪|判被告無罪/.test(coreText1))
   issues.block.push("判詞結論同「罪名成立」裁決矛盾：判詞寫咗無罪結論，唔可以確認，請改返同裁決一致");
  else if(S.verdict==="guilty"&&/未能排除合理疑點/.test(coreText1))
@@ -5619,13 +5632,15 @@ function diffMismatchHTML(caseLabel,newK,oldK){
 function diffMismatchNew(){var p=pendingDiff;pendingDiff=null;closeSheet();if(!p)return;
  if(p.caseId===1){ui.diff=p.k;meta.difficulty=p.k;saveMeta();clearSave();newGame(p.k,false)}
  else if(p.caseId===3){meta.difficulty3=p.k;saveMeta();c3Clear();c3Start(p.k)}
+ else if(p.caseId===4){meta.difficulty4=p.k;saveMeta();c4Clear();c4Start(p.k)}
  else{meta.difficulty2=p.k;saveMeta();c2Clear();c2Start(p.k)}}
 function diffMismatchContinue(){var p=pendingDiff;pendingDiff=null;closeSheet();if(!p)return;
  if(p.caseId===1){ui.diff=p.old;meta.difficulty=p.old;saveMeta();resumeGame()}
  else if(p.caseId===3){meta.difficulty3=p.old;saveMeta();c3Resume()}
+ else if(p.caseId===4){meta.difficulty4=p.old;saveMeta();c4Resume()}
  else{meta.difficulty2=p.old;saveMeta();c2Resume()}}
 function diffMismatchCancel(){var p=pendingDiff;pendingDiff=null;closeSheet();if(!p)return;
- if(p.caseId===1){ui.diff=p.old;meta.difficulty=p.old}else if(p.caseId===3){meta.difficulty3=p.old}else{meta.difficulty2=p.old}
+ if(p.caseId===1){ui.diff=p.old;meta.difficulty=p.old}else if(p.caseId===3){meta.difficulty3=p.old}else if(p.caseId===4){meta.difficulty4=p.old}else{meta.difficulty2=p.old}
  saveMeta();render()}
 function setDiff(k){
  var save=loadSave();
@@ -8270,7 +8285,8 @@ function c2PostBeats(){var g=c2G();
 /* 案件二上訴分類（獨立）：只認本案理由講法，唔再同案件三共用 regex。 */
 function c2AppealClassify(grounds,appellant){
  grounds.forEach(function(g){
-  if(/定罪證據不足|裁決與已呈堂證據不符|定罪欠缺已呈堂核心證據|量刑明顯過重|混合刑罰總量明顯過重/.test(g.text)){
+  if(/量刑明顯過重|混合刑罰總量明顯過重/.test(g.text)){g.kind="sentence";g.valid=true;g.serious=true}
+  else if(/定罪證據不足|裁決與已呈堂證據不符|定罪欠缺已呈堂核心證據/.test(g.text)){
    g.kind="substantive";g.valid=true;g.serious=true}
   else if(/一處律師異議|理由唔對應|依據證物只勾選/.test(g.text)){
    g.kind="minor";g.valid=true;g.serious=false}
@@ -8283,7 +8299,7 @@ function c2AppealClassify(grounds,appellant){
   else g.side=appellant});
  return grounds.filter(function(g){return g.side===appellant})}
 function c2AppealBest(grounds){
- if(grounds.some(function(g){return g.kind==="substantive"&&g.valid}))return "approve";
+ if(grounds.some(function(g){return (g.kind==="substantive"||g.kind==="sentence")&&g.valid}))return "approve";
  if(grounds.some(function(g){return g.kind==="procedural"&&g.valid}))return "remand";
  return "reject"}
 function c2AppealOverallGot(best,choice){
@@ -8323,6 +8339,7 @@ function c2AppealBeats(){
  serious=grounds.some(function(g){return g.serious});
  var bestChoice=c2AppealBest(grounds);
  C2.appealSerious=serious;C2.c2AppealBest=bestChoice;
+ C2.appealSentenceOnly=bestChoice==="approve"&&grounds.some(function(g){return g.kind==="sentence"&&g.valid})&&!grounds.some(function(g){return g.kind==="substantive"&&g.valid});
  return [{s:"sys",text:"判決後，上訴申請提出。上訴由另一位法官（上訴庭）覆核，原審法官唔參與。你而家以上訴庭法官身分，只按審訊紀錄、律師理由同已呈堂證據判斷，唔聽新證供。"},
   {s:"speech",who:lawyerName(appellant),role:"上訴理由",cls:appellant==="def"?"def-side":"",
    text:"法官閣下，我方申請上訴許可。理由唔係一句「證據不足」，而係逐項指出邊項裁定、邊件證據、邊個矛盾出問題，列點如下，請法庭按已呈堂證據衡量。"},
@@ -8667,7 +8684,7 @@ function c2Choose(i){
    }
   }
   else if(p[0]==="appeal"){
-   C2.appeal=p[1];
+   C2.appeal=(p[1]==="approve"&&C2.appealSentenceOnly)?"resentence":p[1];
    var itemRes=c2AppealItemScore(b);
    C2.appealItemResult=itemRes;
    c2Score("appeal",itemRes.score,"items");
@@ -9380,7 +9397,7 @@ function c2MitigationText(){
   return names[k]+(C2.mitigationRulings[k]==="accept"?"採納":"不採納")}).join("、")+"。"}
 function c2JournalText(){
  var r=C2.result,confMap={very:"好肯定",fair:"幾肯定",unsure:"有啲猶豫",guess:"近乎估"};
- var appealLine=C2.appeal==="approve"?"上訴許可批出，原判推翻"
+ var appealLine=C2.appeal==="resentence"?"上訴許可批出，定罪維持、只改刑罰":C2.appeal==="approve"?"上訴許可批出，原判推翻"
   :C2.appeal==="remand"?"發還重審（原判不即時生效，糾正程序／證據處理缺陷）"
   :"上訴許可被拒，維持原判";
  var attrLine=ATTRS.map(function(a){var d=C2.attrDelta[a[0]]||0;
@@ -10132,14 +10149,14 @@ function c3HintHTML(pend){
  if(!C3||C3.diff!=="easy"||!pend)return "";
  var t="";
  if(pend.s==="ex")t="原則：裁定證物要分清「證明到乜」同「證明唔到乜」。涉及私隱、情緒衝擊大嘅材料要遮蔽或有限度接納；事實基礎材料接納後要結合其他證據，單件唔定案。";
- else if(pend.s==="pick")t="原則：證人次序由你揀，冇絕對啱錯；先聽邊個，影響你幾早對照到投訴、紙條同紀錄。三要素要逐項查：照顧責任、知／應知風險、冇合理處理且對死亡有實質因果貢獻。";
+ else if(pend.s==="pick")t="原則：證人次序由你揀，冇絕對啱錯；先聽邊個，影響你幾早對照到投訴、紙條同紀錄。三元素要逐項查：照顧責任、知／應知風險、冇合理處理且對死亡有實質因果貢獻。";
  else if(pend.s==="dec"){
   var h=pend.head||"";
   if(h.indexOf("輿論")>=0||h.indexOf("媒體")>=0)t="原則：標題同留言可以證明公眾關注，唔可以代替證據證明被告知情或失職。洩露嘅節錄未經呈堂，唔可以當證據用。";
   else if(h.indexOf("匿名")>=0)t="原則：匿名證人要保護身份，同時辯方要有機會盤問內容；匿名唔等於唔可信，亦唔等於自動可信，要同其他證據對照。";
   else if(h.indexOf("校長")>=0||h.indexOf("施壓")>=0)t="原則：校方施壓如果屬實，可以係背景同求情因素，但唔自動免除班主任本身嘅照顧責任；先查清講過乜、邊個講。";
-  else if(h.indexOf("裁決理由")>=0)t="原則：理由要逐項對照三要素同已呈堂證據；靠同情、輿論、品格或者「做老師就應該知」嘅推論，理由都企唔穩。";
-  else if(h.indexOf("裁決")>=0)t="原則：主罪要三要素齊備並排除合理疑點——照顧責任、知／應知風險、冇合理處理且對死亡有實質因果貢獻，欠一就唔成立；有失職但未到主罪，可以考慮較輕罪名；同情唔係證據。";
+  else if(h.indexOf("裁決理由")>=0)t="原則：理由要逐項對照三元素同已呈堂證據；靠同情、輿論、品格或者「做老師就應該知」嘅推論，理由都企唔穩。";
+  else if(h.indexOf("裁決")>=0)t="原則：主罪要三元素齊備並排除合理疑點——照顧責任、知／應知風險、冇合理處理且對死亡有實質因果貢獻，欠一就唔成立；有失職但未到主罪，可以考慮較輕罪名；同情唔係證據。";
   else if(h.indexOf("重召")>=0)t="原則：重召係對質機會，揀邊個就睇邊度仲有矛盾未解——紙條去向、投訴內容、紀錄有冇跟進。";
   else if(h.indexOf("法官提問")>=0)t="原則：追問幫你查清細節，唔問唔會即時扣分，但查證分要靠提問查清先攞到，完全唔問會失查證分；問邊條，就睇你仲有邊個疑點未解。";
   else if(h.indexOf("求情")>=0)t="原則：求情只影響量刑，唔推翻定罪；校方施壓、資源不足同個人責任要一併衡量。";
@@ -10625,10 +10642,10 @@ function c3WitBeats(id){
  if(id==="defendant3"&&C3.silent){
   B=[];
   sp("法官","被告作供權利","陳淑芬，你有權不作供，不作供本身唔可以作不利推論；如果選擇作供，就要接受控方盤問，唔可以只答有利問題。決定由你自己經律師表明，法庭唔會替你決定。","judge");
-  sp(D,"被告決定","法官閣下，被告經考慮後行使緘默權，不作供。辯方以已呈堂紀錄同其他證人證供提出案情，並由辯方呈交班務日誌同家長訊息紀錄，請法庭按證據衡量三要素，唔好因緘默作不利推論。","def-side");
+  sp(D,"被告決定","法官閣下，被告經考慮後行使緘默權，不作供。辯方以已呈堂紀錄同其他證人證供提出案情，並由辯方呈交班務日誌同家長訊息紀錄，請法庭按證據衡量三元素，唔好因緘默作不利推論。","def-side");
   B=B.concat(c3Tender("diary"));
   B=B.concat(c3Tender("parentmsg"));
-  sp("法官","緘默裁定","被告保持緘默，不作供。緘默本身不應作不利推論；控方仍須證明三要素至排除合理疑點，審訊按現有證據繼續。","judge");
+  sp("法官","緘默裁定","被告保持緘默，不作供。緘默本身不應作不利推論；控方仍須證明三元素至排除合理疑點，審訊按現有證據繼續。","judge");
  }
  else if(id==="defendant3"){
   sp("法官","被告作供權利","陳淑芬，你有權不作供，不作供本身唔可以作不利推論；如果選擇作供，就要接受控方盤問，唔可以只答有利問題。辯方律師表明：被告經考慮後自願選擇作供。爭議係佢知唔知風險、有冇合理處理。","judge");
@@ -10750,10 +10767,10 @@ function c3IntroBeats(){return [
   text:"被告陳淑芬，你被控於去年9月至今年1月擔任育才中學班主任期間，疏忽照顧學生林朗，導致他人死亡；另有較輕罪名失職供法庭考慮。你認罪還是不認罪？"},
  {s:"speech",who:"陳淑芬",role:"答辯",cls:"defendant",text:"不認罪。我冇害阿朗，我……我以為自己跟進緊。"},
  {s:"speech",who:"控方律師 黃敏儀",role:"開案陳詞",cls:"",
-  text:"法官閣下，林朗14歲，長期被排擠欺凌，1月輕生。控方會證明三要素：被告係班主任，有照顧責任；家長投訴同求助紙條令佢知或者應該知風險；佢冇合理處理，壓低投訴、冇轉介，令欺凌持續升級、失去現實介入機會，對死亡有實質因果貢獻。因果標準唔係只證明「可能有幫助」：控方須排除合理疑點證明，及時合理處理有實質機會制止升級或大幅降低風險，且冇獨立原因切斷因果。爭議係紙條到唔到佢手、投訴講到幾具體、佢有冇跟程序。"},
+  text:"法官閣下，林朗14歲，長期被排擠欺凌，1月輕生。控方會證明三元素：被告係班主任，有照顧責任；家長投訴同求助紙條令佢知或者應該知風險；佢冇合理處理，壓低投訴、冇轉介，令欺凌持續升級、失去現實介入機會，對死亡有實質因果貢獻。因果標準唔係只證明「可能有幫助」：控方須排除合理疑點證明，及時合理處理有實質機會制止升級或大幅降低風險，且冇獨立原因切斷因果。爭議係紙條到唔到佢手、投訴講到幾具體、佢有冇跟程序。"},
  {s:"speech",who:"辯方律師 劉家俊",role:"開案陳詞",cls:"def-side",
   text:"法官閣下，悲劇唔等於犯罪。被告指示係：佢收到嘅只係「同同學唔夾」查詢，佢見學生、轉介社工、回覆家長、調位；求助紙條從未到佢手，12月網上欺凌冇人話佢知。呢啲係辯方案情，要按呈堂證據驗證。副校長同隔籬班班主任係控方傳召嘅事實證人，辯方會盤問佢哋；辯方另傳召心理學家講事後偏差。事後睇訊號好明顯，但要按當時資料判斷，唔好俾同情同標題牽住走。"},
- {s:"sys",text:"控方證人由你揀傳召次序（包括副校長、隔籬班班主任兩位控方事實證人）；辯方專家之後傳召，被告最後可選擇作供或不作供。主罪三要素：照顧責任、知／應知具體風險、冇合理處理且對死亡有實質因果貢獻，欠一主罪不成立，最高監禁24個月、唔可以只判罰款。較輕罪名失職元素：有照顧責任、處理投訴／求助未達合理標準，但主罪知情或因果未排除合理疑點；上限監禁6個月、社會服務160小時、感化12個月、罰款30,000元。"},
+ {s:"sys",text:"控方證人由你揀傳召次序（包括副校長、隔籬班班主任兩位控方事實證人）；辯方專家之後傳召，被告最後可選擇作供或不作供。主罪三元素：照顧責任、知／應知具體風險、冇合理處理且對死亡有實質因果貢獻，欠一主罪不成立，最高監禁24個月、唔可以只判罰款。較輕罪名失職元素：有照顧責任、處理投訴／求助未達合理標準，但主罪知情或因果未排除合理疑點；上限監禁6個月、社會服務160小時、感化12個月、罰款30,000元。"},
  {s:"pick",side:"pros"}]}
 function c3RecallBeats(id){var g=c3G(),w=C3_WIT[id];
  var R={
@@ -10794,7 +10811,7 @@ function c3ClosingBeats(){var g=c3G();
   if(ok3("diary"))pp3.push("日誌空白");
   if(ok3("socialrep"))pp3.push("副校長冇收到上報、社工12月先介入");
   pp3.push("隔籬班班主任親耳聽到「唔好搞大」");
-  pros3="法官閣下，"+pp3.join("、")+"——三要素齊備：有責任、知風險、冇合理處理，失職令欺凌持續升級、失去現實介入機會，對死亡有實質因果貢獻。校長施壓係背景，唔免除班主任責任。請判疏忽導致他人死亡罪名成立。";
+  pros3="法官閣下，"+pp3.join("、")+"——三元素齊備：有責任、知風險、冇合理處理，失職令欺凌持續升級、失去現實介入機會，對死亡有實質因果貢獻。校長施壓係背景，唔免除班主任責任。請判疏忽導致他人死亡罪名成立。";
   def3="法官閣下，校長施壓、制度冇警報、學生否認有事，被告判斷錯誤唔等於刑事疏忽。因果亦未證明及時介入一定阻止悲劇。請判罪名不成立，或者最多考慮較輕罪名。";
  }else{
   var pp3b=["被告係班主任"];
@@ -10809,7 +10826,7 @@ function c3ClosingBeats(){var g=c3G();
   if(ok3("note"))dd3.push("紙條從未到手");
   if(ok3("cctv"))dd3.push("閉路電視證明佢病假冇掂過");
   if(ok3("group"))dd3.push("班群冇人話佢知");
-  def3="法官閣下，"+dd3.join("，")+"。三要素欠知情同冇合理處理，請判罪名不成立，較輕罪名亦不成立。";
+  def3="法官閣下，"+dd3.join("，")+"。三元素欠知情同冇合理處理，請判罪名不成立，較輕罪名亦不成立。";
  }
  return [
  {s:"speech",who:"控方律師 黃敏儀",role:"結案陳詞",cls:"",text:pros3},
@@ -10819,8 +10836,8 @@ function c3ClosingBeats(){var g=c3G();
  {s:"dec",head:"面對輿論壓力，你點處理？",
   sub:C3.diff==="expert"?"呢一步唔影響證據本身，只影響你判案嘅心態。":"新聞同留言唔係證據。呢一步唔影響證據本身，只影響你判案嘅心態。",
   opts:[
-   {label:"提醒自己：只按呈堂證據判三要素，輿論唔入判詞理由",got:0.5,part:"procedure",subpart:"rulings",attr:{prudence:2,dignity:1},
-    fb:"正確。同情同輿論可以理解，唔可以代替三要素證據。"},
+   {label:"提醒自己：只按呈堂證據判三元素，輿論唔入判詞理由",got:0.5,part:"procedure",subpart:"rulings",attr:{prudence:2,dignity:1},
+    fb:"正確。同情同輿論可以理解，唔可以代替三元素證據。"},
    {label:"加快裁決，順應公眾期望，免得社會不滿",got:0,part:"procedure",attr:{naivety:2,prudence:-2},
     fb:"法庭唔係民意調查。跟輿論判案，判錯就要上訴推翻。"}]},
  {s:"dec",head:"你對裁決有多肯定？",
@@ -10831,11 +10848,11 @@ function c3ClosingBeats(){var g=c3G();
    {label:"有啲猶豫",sub:"仍有疑點未完全查清。",act:"confidence:unsure"},
    {label:"近乎估",sub:"關鍵證據未查清，只能按現有材料判斷。",act:"confidence:guess"}]},
  {s:"dec",head:"裁決：陳淑芬疏忽導致他人死亡，罪名成立定不成立？",
-  sub:"三要素要齊備：照顧責任、知／應知風險、冇合理處理且對死亡有實質因果貢獻，欠一主罪不成立。有失職但未到主罪，可以判較輕罪名失職；跟程序處理、紙條未到手，就判無罪。",
+  sub:"三元素要齊備：照顧責任、知／應知風險、冇合理處理且對死亡有實質因果貢獻，欠一主罪不成立。有失職但未到主罪，可以判較輕罪名失職；跟程序處理、紙條未到手，就判無罪。",
   opts:[
-   {label:"主罪成立：疏忽導致他人死亡",sub:"三要素齊備，排除合理疑點",act:"verdict:guilty",
+   {label:"主罪成立：疏忽導致他人死亡",sub:"三元素齊備，排除合理疑點",act:"verdict:guilty",
     got:g?32:0,part:"verdict",subpart:"verdict",attr:g?{prudence:3,decisiveness:2}:{naivety:4,prudence:-3}},
-   {label:"較輕罪名成立：失職",sub:"有失職，但主罪三要素未齊或因果未排除疑點",act:"verdict:lesser",
+   {label:"較輕罪名成立：失職",sub:"有失職，但主罪三元素未齊或因果未排除疑點",act:"verdict:lesser",
     got:g?16:10,part:"verdict",subpart:"verdict",attr:g?{prudence:1,compassion:1}:{prudence:0,compassion:1}},
    {label:"罪名不成立",sub:"知情或冇合理處理未證明，或者已按程序跟進",act:"verdict:innocent",
     got:g?0:32,part:"verdict",subpart:"verdict",attr:g?{naivety:3,prudence:-2}:{prudence:3,decisiveness:2}}]}]}
@@ -10853,31 +10870,31 @@ function c3ReasoningBeat(){
  var bestText=admitted.length
   ?(admitted.length>=3?"已呈堂核心證據互相印證（依據證物喺下一步逐件勾選列明，未勾選唔入判詞）"
     :"已呈堂核心證據有限（"+admitted.length+" 項，依據證物喺下一步逐件勾選列明，未勾選唔入判詞，唔自動補事實）")
-   +(guilty?"，三要素齊備，排除合理疑點":lesser?"，有失職但主罪三要素未齊":"，知情／冇合理處理未排除合理疑點")
-  :(guilty?"按已作供證供整體衡量，三要素排除合理疑點"
+   +(guilty?"，三元素齊備，排除合理疑點":lesser?"，有失職但主罪三元素未齊":"，知情／冇合理處理未排除合理疑點")
+  :(guilty?"按已作供證供整體衡量，三元素排除合理疑點"
           :lesser?"按已作供證供整體衡量，有失職但主罪未齊"
           :"按已作供證供整體衡量，知情／冇合理處理未排除合理疑點");
  var midScore=Math.min(3,bestScore-1),weakScore=Math.min(1,midScore-0.5);
  var opts=[
   {label:bestText,got:bestScore,part:"verdict",subpart:"reasoning",act:"reasoning:best",
-   fb:"理由逐項對照三要素同已呈堂證據，判詞基礎穩固。",attr:{prudence:1}},
+   fb:"理由逐項對照三元素同已呈堂證據，判詞基礎穩固。",attr:{prudence:1}},
   {label:guilty?"主要靠林太同輿論感受，學校應該負責"
                :lesser?"主要靠考勤成績轉差，老師應該做多啲"
                :(C3.silent?"主要靠多年教學品格（被告緘默，唔作不利推論）":"主要靠陳老師自己否認，同佢多年教學品格"),
    got:midScore,part:"verdict",subpart:"reasoning",act:"reasoning:mid",
-   fb:guilty?"感受同輿論唔證明三要素，要文件同紀錄印證。"
+   fb:guilty?"感受同輿論唔證明三元素，要文件同紀錄印證。"
             :lesser?"考勤成績係警號之一，要結合投訴、紙條同轉介紀錄先定失職程度。"
             :(C3.silent?"品格唔係知情證據，緘默亦唔作不利推論；要對照紀錄同紙條去向。":"被告否認同品格都唔係知情證據，要對照紀錄同紙條去向。")},
   {label:guilty?"做班主任就應該知學生有事，唔知就係疏忽"
                :lesser?"結果咁嚴重，點都要判啲嘢先對得住家屬"
                :"陳老師睇落唔似冷血，應該係制度問題",
    got:weakScore,part:"verdict",subpart:"reasoning",act:"reasoning:weak",
-   fb:"呢個係推論跳躍／印象判斷，冇逐項對照三要素，判詞理由薄弱。"},
+   fb:"呢個係推論跳躍／印象判斷，冇逐項對照三元素，判詞理由薄弱。"},
   {label:guilty?"輿論一面倒，遺書節錄證明老師見死不救"
                :lesser?"輿論要求交代，判較輕罪名平衡各方"
                :"無案底又多年教學，所以一定冇失職；校長一個人孭晒就夠",
    got:0,part:"verdict",subpart:"reasoning",act:"reasoning:flawed",flag:"reasoningFlawed",
-   fb:"輿論、遺書感受、品格都唔代替三要素。用呢啲做裁決理由，上訴會推翻判詞基礎。",
+   fb:"輿論、遺書感受、品格都唔代替三元素。用呢啲做裁決理由，上訴會推翻判詞基礎。",
    attr:{naivety:2,prudence:-1}}];
  return {s:"dec",head:"裁決理由：點解咁判？",
   sub:"裁決已定，而家揀寫入判詞嘅主要理由。理由只可引用已呈堂證據；理由企唔穩，上訴會提出。",
@@ -11330,7 +11347,7 @@ function c3AppealClassify(grounds,appellant){
   else g.side=appellant});
  return grounds.filter(function(g){return g.side===appellant})}
 function c3AppealBest(grounds){
- if(grounds.some(function(g){return g.kind==="substantive"&&g.valid}))return "approve";
+ if(grounds.some(function(g){return (g.kind==="substantive"||g.kind==="sentence")&&g.valid}))return "approve";
  if(grounds.some(function(g){return g.kind==="procedural"&&g.valid}))return "remand";
  return "reject"}
 function c3AppealOverallGot(best,choice){
@@ -11347,7 +11364,7 @@ function c3AppealBeats(){
   var rkPros=(C3.ex.note==="reject"||C3.ex.complaint==="reject"),rkDef=(C3.ex.diary==="reject");
   grounds.push({text:"法庭拒絕關鍵文件證據（紙條／投訴／日誌），裁決基礎唔完整",serious:true,
    side:(rkPros&&!rkDef)?"pros":(rkDef&&!rkPros)?"def":undefined});serious=true}
- if(C3.flags.reasoningFlawed){grounds.push({text:"判詞裁決理由以輿論／品格／遺書感受代替三要素逐項對照，理由唔成立",serious:true});serious=true}
+ if(C3.flags.reasoningFlawed){grounds.push({text:"判詞裁決理由以輿論／品格／遺書感受代替三元素逐項對照，理由唔成立",serious:true});serious=true}
  if(C3.flags.oldQuestion){grounds.push({text:"法庭容許盤問未裁定舊投訴，偏見入庭污染衡量",serious:true,side:"def"});serious=true}
  if(C3.flags.anonRefused){grounds.push({text:"法庭拒絕匿名保護，學生證人身份公開，證供受影響",serious:true,side:"pros"});serious=true}
  if(C3.flags.anonNoCross){grounds.push({text:"法庭批准匿名又唔俾辯方盤問，程序不公，證供未經核實",serious:true,side:"def"});serious=true}
@@ -11355,7 +11372,7 @@ function c3AppealBeats(){
  if((C3.objWrong||0)>=2){grounds.push({text:"律師異議裁定錯誤 "+C3.objWrong+" 處（猜測／複合問題／專家結論分際未分清），證供取捨受影響",serious:true});serious=true}
  else if((C3.objWrong||0)===1)grounds.push({text:"一處律師異議裁定有爭議，但未足以推翻裁決基礎",serious:false});
  if(C3.flags.exReasonWrong)grounds.push({text:"關鍵證物拒絕／有限度裁定理由唔對應證物性質，判詞基礎受質疑",serious:false,side:"pros"});
- if(C3.flags.evidenceWeak)grounds.push({text:"判詞依據證物只勾選輿論／品格／情緒材料，未勾選核心文件交代三要素，判詞基礎份量不足",serious:false});
+ if(C3.flags.evidenceWeak)grounds.push({text:"判詞依據證物只勾選輿論／品格／情緒材料，未勾選核心文件交代三元素，判詞基礎份量不足",serious:false});
  if(C3.flags.sentenceExcessive){var mixed3=C3.sentenceParts&&c3SentencePartIds(C3.sentenceParts).length>1;
   grounds.push({text:"量刑明顯過重："+(C3.sentence||"")+(mixed3?"，混合刑罰每個組成都要計入總量，法庭未交代點解要兩樣一齊加到咁重":"，單一刑罰本身已超出合比例範圍")
    +"，總刑罰同求情裁定不合比例",serious:true,side:"def"});serious=true}
@@ -11368,7 +11385,7 @@ function c3AppealBeats(){
      +"互相印證知情同冇跟進（只引用已呈堂證物，唔引用已拒絕內容）",serious:true});serious=true}
  if(C3.verdict!=="innocent"&&(["complaint","note","diary"].filter(function(id){return C3.ex[id]==="reject"}).length>=2
    ||!["complaint","note","cctv","diary","socialrep"].some(function(id){return C3.ex[id]==="full"||C3.ex[id]==="limited"})))
-  grounds.push({text:"定罪欠缺已呈堂核心證據支持：關鍵文件多件被拒絕或核心文件全部未接納，判詞基礎不足，三要素未能排除合理疑點",serious:true,side:"def"});
+  grounds.push({text:"定罪欠缺已呈堂核心證據支持：關鍵文件多件被拒絕或核心文件全部未接納，判詞基礎不足，三元素未能排除合理疑點",serious:true,side:"def"});
  if(C3.verdict==="lesser")grounds.push({text:"辯方指較輕罪名失職元素亦未排除合理疑點，要求推翻較輕罪名定罪",serious:!c3G(),lesserValid:!c3G(),side:"def"});
  if(!grounds.length)grounds.push({text:"上訴方指裁決冇充分考慮輿論同家屬感受，要求重審",serious:false});
  else grounds.push({text:"上訴方另指判詞語氣太嚴厲、公眾感受未獲考慮，要求重審；未有指出邊項裁定或證據衡量出錯",serious:false});
@@ -11383,7 +11400,7 @@ function c3AppealBeats(){
   {s:"loghtml",cls:"qa-card qa-object",tag:"上訴理由",
    text:"<ul class='point-list'>"+grounds.map(function(x){return "<li>"+esc(x.text)+"</li>"}).join("")+"</ul>"},
   {s:"speech",who:lawyerName(appellant==="def"?"pros":"def"),role:"回應上訴",cls:appellant==="def"?"":"def-side",
-   text:"法官閣下，我方回應列點如下：原判理由已交代三要素證據衡量，唔應只因上訴方重述爭議就推翻；請法庭逐項衡量每項理由嘅性質同份量，唔好只睇上訴方嘅標籤。"},
+   text:"法官閣下，我方回應列點如下：原判理由已交代三元素證據衡量，唔應只因上訴方重述爭議就推翻；請法庭逐項衡量每項理由嘅性質同份量，唔好只睇上訴方嘅標籤。"},
   {s:"dec",appealUI:true,appealGrounds:grounds,head:"上訴許可裁定",
    sub:C3.diff==="expert"?"按上訴理由同審訊紀錄裁定。":"三個層次：證據直接推翻裁決基礎先推翻原判；程序／證據處理有缺陷但未足以直接改判，發還重審最合比例；理由不足維持原判。唔好俾輿論推翻正確判決。",
    opts:[
@@ -11486,7 +11503,7 @@ function c3AfterWitness(id){
      {label:"全份接納洩露節錄，公眾已經知晒，證明被告見死不救",got:0,part:"procedure",flag:"mediaFull",attr:{prudence:-3,naivety:3},
       fb:"危險：未呈堂材料唔可以當證據。跟洩露同標題判案，係上訴推翻嘅理由。"},
      {label:"加快審訊順應輿論，唔好再拖",got:0,part:"procedure",attr:{naivety:2,prudence:-1},
-      fb:"加快唔解決證據問題，只會俾輿論推住走，查清三要素先係法庭責任。"}]});
+      fb:"加快唔解決證據問題，只會俾輿論推住走，查清三元素先係法庭責任。"}]});
    C3.queue.push({s:"pick",side:"pros"});
   }
   else if(C3.pool.length)C3.queue.push({s:"pick",side:"pros"});
@@ -11761,7 +11778,7 @@ function c3ExReasonBeat(id,mode){
  var ex=c3Exhibit(id),pair=(ex.reasons&&ex.reasons[mode])||["偏見大於證明價值","與本案爭議無關"];
  var pool=mode==="reject"
   ?["來源未經核實，唔可信","遲交披露，對方無時間核實","證物內容太長，唔想逐頁睇","呈交一方講得唔夠清楚"]
-  :["只證明輿論反應，唔證明三要素","來源未經核實，只可睇一半","遲交披露，只可有限度考慮","內容太長，遮一半先公平"];
+  :["只證明輿論反應，唔證明三元素","來源未經核實，只可睇一半","遲交披露，只可有限度考慮","內容太長，遮一半先公平"];
  var idx=C3_EX_ORDER.indexOf(id);
  var distract=[pool[idx%pool.length],pool[(idx+2)%pool.length]];
  var raw=[{label:pair[0],score:2},{label:pair[1],score:1},
@@ -12062,12 +12079,12 @@ function c3BriefHTML(){
  +'<div class="case-meta"><span class="complexity cx-hard">案件複雜度 <b>複雜</b><span class="cx-dots" aria-hidden="true">●●●</span></span><span class="diff-label">難度 <span class="stars" role="img" aria-label="難度'+({easy:1,normal:2,expert:3}[C3.diff]||1)+'星">'+c3Stars(C3.diff)+'</span></span><span class="hint">臨海市法院 · 案件三（進階版 · 過失案）</span></div>'
  +'<h3>案情摘要</h3><p>林朗，14歲，育才中學中二學生，長期被同學排擠欺凌，1月輕生。班主任陳淑芬，36歲，教書12年，無案底，被控疏忽導致他人死亡，另有較輕罪名失職供法庭考慮。</p>'
  +'<p>家長指老師收到投訴同求助紙條冇處理；老師話投訴只講同學唔夾、紙條從未到手、已按程序跟進，12月網上欺凌佢唔知。邊個講法屬實，要睇投訴紀錄、紙條去向、閉路電視、日誌同社工報告互相對照。</p>'
- +'<div class="note"><b>三要素先分清</b><ul class="point-list">'
+ +'<div class="note"><b>三元素先分清</b><ul class="point-list">'
  +'<li><b>照顧責任：</b>班主任對學生有照顧責任，呢點冇爭議。</li>'
  +'<li><b>知／應知風險：</b>投訴講到幾具體、紙條到唔到手，決定佢知唔知。</li>'
  +'<li><b>冇合理處理且對死亡有實質因果貢獻：</b>有冇記錄、見學生、轉介訓導同社工、回覆家長；欠一要素，主罪不成立。</li>'
  +'<li><b>較輕罪名：</b>有失職但主罪未齊，可以判失職；跟程序處理就判無罪。</li>'
- +'<li><b>同情唔係證據：</b>輿論標題、遺書感受、品格紀錄，都唔代替三要素。</li></ul></div>'
+ +'<li><b>同情唔係證據：</b>輿論標題、遺書感受、品格紀錄，都唔代替三元素。</li></ul></div>'
  +c3AmountChartHTML()
  +c3PeopleHTML()
  +'<h3>爭議問題</h3><ul class="brief-issues">'
@@ -12193,7 +12210,7 @@ function c3NotesHTML(){
   +'<div class="bar" style="display:block;margin:6px 0"><i style="width:'+pct+'%;background:#c08a2d"></i></div>'
   +'<p style="margin:0">法官提問 '+(C3.judgeQCount||0)+' 條 · 重召 '+Object.keys(C3.recalled||{}).length+' 位證人'
   +(C3.fatigueMissed?' · 疲勞簡短回答 '+C3.fatigueMissed+' 次':'')
-  +'。判案原則：三要素逐項查——照顧責任、知／應知風險、冇合理處理且對死亡有實質因果貢獻，欠一主罪不成立；有失職可判較輕罪名。同情、輿論、品格唔代替證據。</p></div>';
+  +'。判案原則：三元素逐項查——照顧責任、知／應知風險、冇合理處理且對死亡有實質因果貢獻，欠一主罪不成立；有失職可判較輕罪名。同情、輿論、品格唔代替證據。</p></div>';
  if(f==="all"||f==="people")html+=c3PeopleHTML();
  if(f==="all"||f==="clue"){
   var admitted=C3_EX_ORDER.filter(function(id){return C3.ex[id]==="full"||C3.ex[id]==="limited"});
@@ -12290,14 +12307,14 @@ function c3JudgmentPara(){
  var noBasis3=(weak3.length||reason.indexOf("不作定罪依據")>=0)?"":"輿論同道德爭議不作定罪依據。";
  if(C3.verdict==="guilty")
   return base+(coreTicked3>=3
-   ?"被告陳淑芬作為班主任有照顧責任；按勾選依據證物，佢知悉具體風險而冇按指引記錄、轉介同回覆，失職令欺凌持續升級、失去現實介入機會，對死亡有實質因果貢獻，三要素齊備，排除合理疑點。"
-   :"勾選依據未齊三要素互相印證，判詞只記錄裁決同勾選依據，唔斷言未勾選事實已證明。")
+   ?"被告陳淑芬作為班主任有照顧責任；按勾選依據證物，佢知悉具體風險而冇按指引記錄、轉介同回覆，失職令欺凌持續升級、失去現實介入機會，對死亡有實質因果貢獻，三元素齊備，排除合理疑點。"
+   :"勾選依據未齊三元素互相印證，判詞只記錄裁決同勾選依據，唔斷言未勾選事實已證明。")
    +noBasis3+reason+"裁定疏忽導致他人死亡罪名成立"
    +(C3.sentence?"，判處"+C3.sentence:"")+"。"+tail;
  if(C3.verdict==="lesser")
   return base+(coreTicked3>=3&&ticked.indexOf("complaint")>=0
-   ?"被告陳淑芬處理投訴同求助有失職，未完全按指引跟進；惟主罪三要素（包括實質因果貢獻）未全部排除合理疑點。"
-   :"勾選核心依據未足三項互相印證，判詞只記錄較輕罪名裁決同勾選依據，唔斷言未勾選事實已證明失職；主罪三要素（包括實質因果貢獻）未全部排除合理疑點。")
+   ?"被告陳淑芬處理投訴同求助有失職，未完全按指引跟進；惟主罪三元素（包括實質因果貢獻）未全部排除合理疑點。"
+   :"勾選核心依據未足三項互相印證，判詞只記錄較輕罪名裁決同勾選依據，唔斷言未勾選事實已證明失職；主罪三元素（包括實質因果貢獻）未全部排除合理疑點。")
    +noBasis3+reason+"裁定較輕罪名失職成立"
    +(C3.sentence?"，判處"+C3.sentence:"")+"。"+tail;
  return base+"控方證據未排除合理疑點證明被告陳淑芬知悉具體風險、冇合理處理，或失職對死亡有實質因果貢獻；事後偏差唔可以代替當時標準。"+noBasis3+reason+"裁定罪名不成立，被告當庭釋放。"+tail}
@@ -12427,13 +12444,11 @@ function c3ResultHTML(){
   return '<li><b>'+C3_PARTS[k][0]+'</b> <span class="pts">'+c3FmtScore(Math.min(C3.parts[k]||0,C3_PARTS[k][1]))+' / '+C3_PARTS[k][1]+' 分</span></li>'}).join("");
  var truth=g
   ?'<ul class="point-list"><li>陳淑芬<b>知情壓低處理</b>：家長兩次具體投訴排擠推撞，佢回覆「會留意／會處理」，冇記錄、冇轉介。</li>'
-   +'<li>里程碑3,000,000同獎金池600,000掛鈎首例宣傳，延遲申報意外改變，直播未講清兒童資料。</li>'
-   +'<li>父母只同意篩查；隱瞞未獲批准，雙簽同意亦無效。</li>'
-   +'<li>三元素齊備：明知編輯植入、未獲有效批准、明知或罔顧無效。</li></ul>'
+   +'<li>求助紙條到過陳淑芬手上，佢壓低處理，保住班級評級。</li>'
+   +'<li>投訴同紙條訊號累積，合理介入機會失去，構成實質因果貢獻。</li></ul>'
   :'<ul class="point-list"><li>陳淑芬<b>按程序跟進</b>：家長查詢只講「唔夾」，佢同日見學生、通知社工、回覆家長、調位。</li>'
-   +'<li>父母兩次輔導後分頁雙簽編輯頁，知長遠風險未知；母親記憶受壓力媒體影響，唔係講大話定論。</li>'
-   +'<li>版本差異源於行政格式／系統遷移；直播係匿名簡報並已取消；投資壓力無指示繞批。</li>'
-   +'<li>主罪唔成立，但申報遲誤屬實，較輕罪名先係正確落點；完全無罪扣8分。</li></ul>';
+   +'<li>求助紙條從未到陳淑芬手上；網上排擠佢唔知情。</li>'
+   +'<li>佢按程序跟進，主罪同較輕失職都唔成立。</li></ul>';
  var shareByKey={};attrShares().forEach(function(x){shareByKey[x.key]=x.share});
  var attrRows=ATTRS.map(function(a){var d=C3.attrDelta[a[0]]||0;
   return '<span class="dot" style="background:'+a[2]+'"></span>'+a[1]+' 本局 '+(d>0?"+":"")+d
@@ -12448,9 +12463,9 @@ function c3ResultHTML(){
  var confMap={very:"好肯定",fair:"幾肯定",unsure:"有啲猶豫",guess:"近乎估"};
  var correct=(C3.verdict==="guilty")===g&&C3.verdict!=="lesser";
  var outcomeTitle=C3.verdict==="lesser"
-  ?(g?"較輕罪名：低估主罪，批准同意證據其實齊備":"較輕罪名正確：申報遲誤屬實，主罪唔成立")
-  :g?(C3.verdict==="guilty"?"裁決正確：三元素齊備":"誤判無罪：真相偽造批准瞞騙父母")
-  :(C3.verdict==="guilty"?"誤判有罪：合理相信備忘錄者被定罪主罪":"完全無罪：主罪唔成立，但申報遲誤被無視");
+  ?(g?"較輕罪名：低估主罪，疏忽致死證據其實齊備":"誤判較輕：陳淑芬按程序跟進，失職唔成立")
+  :g?(C3.verdict==="guilty"?"裁決正確：知情壓低處理，實質因果成立":"誤判無罪：真相知情壓低處理")
+  :(C3.verdict==="guilty"?"誤判有罪：按程序跟進嘅老師被定罪":"裁決正確：紙條未到手，責任唔成立");
  var confText=C3.confidence?("你裁決前「"+confMap[C3.confidence]+"」，結果"+(correct?"與真相相符。":"與真相不符——信心與證據的距離，正是下局要查清之處。")):"未作信心選擇。";
  var stampText=C3.verdict==="guilty"?"罪名成立":C3.verdict==="lesser"?"較輕成立":"罪名不成立";
  return '<div class="panel"><div style="text-align:center;padding:8px 0"><span class="stamp '+(C3.verdict==="innocent"?"not":"guilty")+'">'
@@ -12464,10 +12479,10 @@ function c3ResultHTML(){
   +'<p class="ink-line">宣判完成，裁決已寫入生死冊。</p>'
   +'<div class="book-sign">'+judgeAvatarHTML(48)+'<span>判詞落款 · 主審法官<br><span class="sign-name">'+esc(judgeName()||"未命名法官")+'</span><small>臨海市法院</small></span></div></section>'
   +(correct?"":'<div class="qa-card qa-system"><span class="tag">系統提示</span><p>'+(C3.verdict==="lesser"
-   ?(g?"較輕罪名低估咗主罪證據：三元素其實齊備，扣8分封頂S。較輕罪名本身唔係上訴推翻嘅理由，上訴按理由逐項衡量，唔會自動改判主罪。"
-      :"較輕罪名正確落點：申報遲誤屬實，程序違規要有後果。")
-   :(C3.c3AppealBest==="approve"?"判錯方向，實質上訴理由成立，上訴庭會推翻原判；判案只按呈堂證據三元素，唔跟輿論。"
-      :"判錯方向；上訴按理由性質衡量，程序缺陷發還重審、理由不足維持，唔會自動推翻。判案只按呈堂證據三元素，唔跟輿論。"))+'</p></div>')
+   ?(g?"較輕罪名低估咗主罪證據：知情壓低處理同實質因果其實齊備。較輕罪名本身唔係上訴推翻嘅理由，上訴按理由逐項衡量，唔會自動改判主罪。"
+      :"誤判較輕：真相按程序跟進，失職唔成立。")
+   :(C3.c3AppealBest==="approve"?"判錯方向，實質上訴理由成立，上訴庭會推翻原判；判案只按呈堂證據，唔跟輿論。"
+      :"判錯方向；上訴按理由性質衡量，程序缺陷發還重審、理由不足維持，唔會自動推翻。判案只按呈堂證據，唔跟輿論。"))+'</p></div>')
   +'<div class="truth" id="c3-sec-truth"><h3 class="serif">真相（賽後揭示）</h3><p class="hint" style="margin:0 0 6px">以下係完案後先揭示嘅真相，審訊期間法庭冇呢啲資料；你嘅裁決只可以按已呈堂證據判斷，揭示唔係當時判案依據。未呈堂／已拒絕證物嘅內容唔會喺下面逐件公開。</p>'+truth+'</div>'
   +epilogueHTML("case3",C3.truth,C3.verdict==="innocent"?"not":"guilty",{parts:C3.sentenceParts,appeal:C3.appeal,rawVerdict:C3.verdict})+endingNoteHTML(3)
   +'<div class="result-head" id="c3-sec-score">'+judgeAvatarHTML(72)+'<div class="grade">'+r.grade+'</div><div><b>總分 '+r.total+'</b>'
@@ -12493,7 +12508,7 @@ function c3ResultHTML(){
    +((C3.sentenceParts&&C3.sentenceParts.probation!=null)?"感化條件勾選："+esc(c3ProbationConditionsText())+"。":"")
    +(c3CompPlanText()?"賠償轉介跟進："+esc(c3CompPlanText())+"。":"")
    +(C3.sentenceRemarks?"量刑判詞："+esc(C3.sentenceRemarks):"")
-   :"判無罪不入求情量刑；監察基金、父母輔導、資料封存審查轉介跟進，申報遲誤轉監管，禁披露兒童資料。")+'</li>'
+   :"判無罪不入求情量刑；家屬賠償經民事索償／學校責任保險轉介，制度改善另行建議。")+'</li>'
   +'<li><b>本案最高分</b> <span class="pts">'+(r.isBest?r.total:(r.prev!=null?r.prev:r.total))+' 分</span>：每案只取最高分一次，重玩唔累積。'+(r.isBest?(r.prev==null?"本局係案件三第一個最高分紀錄，法官屬性、公眾信任同已審結宗數按本局計入。":"本局超越舊最高分 "+r.prev+" 分，成為案件三新最高分；屬性同信任按本局取代舊紀錄。"):"本局未超越案件三最高分，生涯數值維持最高分嗰局。")+'</li>'
   +'<li><b>補充紀錄</b>：法官提問 '+(C3.judgeQCount||0)+' 條 · 重召 '+Object.keys(C3.recalled||{}).length+' 位證人'
   +(C3.adjourned?' · 曾休庭休息':'')
@@ -12527,7 +12542,7 @@ function c3ResultHTML(){
   +'<p class="hint" id="c3-journal-msg" role="status"></p>'
   +'<h3 class="sec-title serif" id="c3-sec-career">生涯</h3><p>'+meta.rank+' · 公眾信任 '+meta.trust+'／100 · 已審結 '+meta.casesDone+' 宗（每案只計一次）· 案件三最高分 '+(meta.caseBest&&meta.caseBest.case3?meta.caseBest.case3.overall+" 分（評級 "+meta.caseBest.case3.grade+"）":"未有紀錄")+' · 最佳評級 '+(meta.bestGrade||"—")+'</p>'
   +'<p class="hint">職級同晉升按已審結嘅唔同案件同公眾信任計，重玩同一案唔會刷到晉升。</p>'
-  +'<p class="hint">新聞：'+(correct?"臨海市法院裁決獲公眾肯定，法官分清道德爭議、輿論同三元素證據，判詞嚴謹。":"臨海市法院裁決引起爭議，公眾關注批准、同意同輿論處理是否查清。")+'</p>'
+  +'<p class="hint">新聞：'+(correct?"臨海市法院裁決獲公眾肯定，法官分清同情、輿論同證據，判詞嚴謹。":"臨海市法院裁決引起爭議，公眾關注投訴、紙條同跟進紀錄是否查清。")+'</p>'
   +'<div class="home-actions"><button class="btn brass" onclick="c3Start(C3.diff)">再審一次（真相每局不同）</button>'
   +'<button class="btn" onclick="C3=null;render()">返回主頁</button></div></div>'}
 function c3StageLabel(){
@@ -12629,8 +12644,8 @@ function c3AskLeave(){
 function c3MenuAction(a){
  if(a==="help"){ui.menu=false;render();
   openSheet(sheetHead("玩法 · 案件三《消失的求助紙條》")+
-  '<div class="help-sec"><h3>《生死冊 - 模擬法官》</h3><p>你係臨海市法院法官，聽證供、裁定證物、匿名證人、媒體洩露同校長施壓，查清三要素再裁決。人物圖、身份色、頂欄名牌、決定區、分頁同結果頁同案件一同一套介面。開庭生死冊翻頁動畫約六秒、每次開新案自動播，案件元素（求助紙條、投訴紀錄、班群訊息、閉路電視、輿論標題）會逐一出現，最後案件名寫入冊，可點「跳過動畫」即時開庭，亦可喺主頁「…」選單關閉；生死冊法槌聲亦可喺同一選單開關。重玩玩家可喺「…」選單開快速模式。</p></div>'+
-  '<div class="help-sec"><h3>三步上手</h3><ol><li><b>聽證供</b>：每個人有固定身份色同人物圖，頂欄名牌、對話標籤、案情簡介同問答回顧用同一隻色；證人首次出庭有身份牌，頂欄證人列有「傳召原因」「冷靜度」兩粒掣。</li><li><b>作裁定</b>：所有選擇都在金色決定區，編號按鈕一按即定，亦可用鍵盤數字鍵 1–9。</li><li><b>查三要素後裁決</b>：照顧責任、知／應知風險、冇合理處理且對死亡有實質因果貢獻，欠一主罪不成立；有失職可判較輕罪名；同情同輿論唔係證據。</li></ol></div>'+
+  '<div class="help-sec"><h3>《生死冊 - 模擬法官》</h3><p>你係臨海市法院法官，聽證供、裁定證物、匿名證人、媒體洩露同校長施壓，查清三元素再裁決。人物圖、身份色、頂欄名牌、決定區、分頁同結果頁同案件一同一套介面。開庭生死冊翻頁動畫約六秒、每次開新案自動播，案件元素（求助紙條、投訴紀錄、班群訊息、閉路電視、輿論標題）會逐一出現，最後案件名寫入冊，可點「跳過動畫」即時開庭，亦可喺主頁「…」選單關閉；生死冊法槌聲亦可喺同一選單開關。重玩玩家可喺「…」選單開快速模式。</p></div>'+
+  '<div class="help-sec"><h3>三步上手</h3><ol><li><b>聽證供</b>：每個人有固定身份色同人物圖，頂欄名牌、對話標籤、案情簡介同問答回顧用同一隻色；證人首次出庭有身份牌，頂欄證人列有「傳召原因」「冷靜度」兩粒掣。</li><li><b>作裁定</b>：所有選擇都在金色決定區，編號按鈕一按即定，亦可用鍵盤數字鍵 1–9。</li><li><b>查三元素後裁決</b>：照顧責任、知／應知風險、冇合理處理且對死亡有實質因果貢獻，欠一主罪不成立；有失職可判較輕罪名；同情同輿論唔係證據。</li></ol></div>'+
   '<div class="help-sec"><h3>傳召、提問、疲勞、重召、休庭</h3><ul><li>控方證人次序由你揀（包括羅副校長、譚老師兩位控方事實證人，辯方盤問），辯方專家鄭博士之後傳召，被告最後作供。每位證人經主問、盤問、覆問，再到法官提問，可逐條追問。匿名未成年證人裁定真生效（拒絕匿名證人撤回；唔俾盤問證供未經核實），媒體洩露同校長施壓會中途出現，由你裁定。</li><li>證人疲勞只計法官提問／重召提問：首三條答案完整，第四條起答案變簡短、冷靜度下降；休庭安撫／休息可回復。</li><li>結案陳詞之前可逐位重召核心證人對質、批准休庭休息，或直接結案陳詞。已拒絕證物唔可以靠休庭取回內容。</li></ul></div>'+
   '<div class="help-sec"><h3>證物、求情、上訴、判詞日誌</h3><ul><li>證物逐件呈交：律師講明原因、對方回應，你未睇內容先裁定；拒絕／有限度要再揀裁定理由。裁定前只顯示封面，接納後先顯示證物圖片同內容，有限度接納遮蔽細節，拒絕永遠唔顯示。律師異議由你裁定；無理異議／提問不當累計兩次可警告律師。法官筆記可搜尋，證物頁可對照兩件已接納證物。裁定本身錯誤，理由分唔計，有限度接納錯嗰陣唔可以靠理由分高過全份接納正確；證物裁定得分不足一半，原始總分封頂 80 分、評級封頂 A，一律有限度接納唔著數。裁決與真相不符，非裁決分（證物／程序／量刑善後／上訴）只計一半（較輕罪名計四分三），程序做得好唔可以抵銷判錯。</li><li>判有罪或較輕罪名先入求情：逐項裁定、量刑、賠償轉介（民事索償／學校保險，唔係命令被告個人賠償）同制度改善建議分開處理、宣判確認。刑罰可以混合，總刑罰提示即時顯示；量刑理由勾選可多選，感化條件要勾選，量刑判詞可微調。判無罪處理善後同制度檢討。裁決後揀裁決理由，再勾選依據證物。完案結局收入結局圖鑑，未解鎖封存唔劇透。</li><li>上訴先逐項裁定每項理由，再揀整體處理：推翻原判、發還重審、維持原判。完案有判詞段落同法官日誌，可複製／下載文字或 PNG。</li></ul></div>')}}
 function c3DecisionHTML(){
@@ -12785,7 +12800,7 @@ function case3CardHTML(){
  return '<div class="case-card" style="margin-top:16px"><div class="no">案件三 · 進階版 · 過失案</div>'
   +'<h2 class="serif">消失的求助紙條 <span class="charge">疏忽導致他人死亡</span></h2>'
   +'<div class="case-meta"><span class="complexity cx-hard">案件複雜度 <b>複雜</b><span class="cx-dots" aria-hidden="true">●●●</span></span><span class="diff-label">難度 <span class="stars" role="img" aria-label="難度'+({easy:1,normal:2,expert:3}[sel]||1)+'星">'+c3Stars(sel)+'</span></span><span class="hint">11位證人加被告 · 12件證物 · 匿名證人、專家對決、媒體洩露</span></div>'
-  +'<p>中學生林朗長期被排擠欺凌後輕生。家長指班主任陳淑芬收到投訴同求助紙條冇處理；老師話投訴只講同學唔夾、紙條從未到手、已按程序跟進。法官要分開同情同證據，逐項查三要素：照顧責任、知／應知風險、冇合理處理且對死亡有實質因果貢獻。欠一主罪不成立，有失職可判較輕罪名。被告每局可能作供或保持緘默，緘默唔作不利推論。</p>'
+  +'<p>中學生林朗長期被排擠欺凌後輕生。家長指班主任陳淑芬收到投訴同求助紙條冇處理；老師話投訴只講同學唔夾、紙條從未到手、已按程序跟進。法官要分開同情同證據，逐項查三元素：照顧責任、知／應知風險、冇合理處理且對死亡有實質因果貢獻。欠一主罪不成立，有失職可判較輕罪名。被告每局可能作供或保持緘默，緘默唔作不利推論。</p>'
   +(best?'<p class="hint">案件三最高分 '+best.overall+' 分（評級 '+best.grade+(best.difficulty?' · '+DIFFS3[best.difficulty].name+'難度':'')+'）</p>':'')
   +c3DiffRowHTML()
   +(save&&save.diff&&DIFFS3[save.diff]&&save.diff!==sel
@@ -13294,7 +13309,7 @@ function c4SentenceUIHTML(pend){
       +'</small></button>'))}
 /* 案件四上訴逐項（獨立）：逐項裁定完先揀整體處理。 */
 function c4AppealBest(grounds){
- if(grounds.some(function(g){return g.kind==="substantive"&&g.valid}))return "approve";
+ if(grounds.some(function(g){return (g.kind==="substantive"||g.kind==="sentence")&&g.valid}))return "approve";
  if(grounds.some(function(g){return g.kind==="procedural"&&g.valid}))return "remand";
  return "reject"}
 function c4AppealOverallGot(best,choice){
@@ -13403,6 +13418,15 @@ function c4Choose(i){
  if(o.fb)c4Fb(o.fb);
  if(o.act){
   var p=o.act.split(":");
+  if(p[0]==="public"||p[0]==="privacy"||p[0]==="live"){
+   var fx4={"public:warn":[-10,8,0],"public:adjourn15":[-10,-2,0],"public:clear":[-20,-12,0],"public:clear2":[-20,-12,0],"public:ignore":[15,0,-10],"public:reasons":[-10,8,0],
+    "privacy:balanced":[5,0,0],"privacy:summary":[0,-4,0],"privacy:expertfull":[0,-4,0],"privacy:rejectall":[10,-8,0],
+    "live:opening-judgment":[3,3,0],"live:delayed":[-5,-3,0],"live:ban":[5,-8,0],"live:full":[15,10,-5]}[o.act]||[0,0,0];
+   C4.publicPressure=Math.max(0,Math.min(100,(C4.publicPressure==null?45:C4.publicPressure)+fx4[0]));
+   C4.courtTrust=Math.max(0,Math.min(100,(C4.courtTrust==null?60:C4.courtTrust)+fx4[1]));
+   C4.judgeDignity=Math.max(0,Math.min(100,(C4.judgeDignity==null?60:C4.judgeDignity)+fx4[2]));
+   if(C4.publicPressure>75)c4Sys("輿論爆發：旁聽席騷動中斷聆訊，法庭須先處理秩序；輿論唔影響真相、證物證明力同正確方向。");
+  }
   if(p[0]==="judgeQ"){
    var asked=p[3]?p[3].split(",").map(Number):[];
    if(asked.length<2)C4.queue.unshift(c4JudgeQ(p[1],asked));
@@ -13605,7 +13629,7 @@ function c4ExReasonBeat(id,mode){
  var ex=c4Exhibit(id),pair=(ex.reasons&&ex.reasons[mode])||["偏見大於證明價值","與本案爭議無關"];
  var pool=mode==="reject"
   ?["來源未經核實，唔可信","遲交披露，對方無時間核實","證物內容太長，唔想逐頁睇","呈交一方講得唔夠清楚"]
-  :["只證明輿論反應，唔證明三要素","來源未經核實，只可睇一半","遲交披露，只可有限度考慮","內容太長，遮一半先公平"];
+  :["只證明輿論反應，唔證明三元素","來源未經核實，只可睇一半","遲交披露，只可有限度考慮","內容太長，遮一半先公平"];
  var idx=C4_EX_ORDER.indexOf(id);
  var distract=[pool[idx%pool.length],pool[(idx+2)%pool.length]];
  var raw=[{label:pair[0],score:2},{label:pair[1],score:1},
@@ -14718,14 +14742,14 @@ function c4SentenceSpecFor(id){var spec=C4_SENTENCE_SPEC[id];if(!spec)return spe
  out.note="較輕罪名上限顯示："+spec.title+"最多"+cap+spec.unit+"，唔靜默縮減";return out}
 function c4SentenceDraft(){
  if(!C4.sentenceDraft||typeof C4.sentenceDraft!=="object")
-  C4.sentenceDraft={prison:C4.verdict==="lesser"?6:24};
+  C4.sentenceDraft={prison:C4.verdict==="lesser"?9:24};
  var out={};C4_SENTENCE_ORDER.forEach(function(id){
   if(C4.sentenceDraft[id]!=null){var spec=C4_SENTENCE_SPEC[id];
    var cap=C4.verdict==="lesser"?{prison:12,service:160,probation:18,fine:50000}[id]:spec.max;
    out[id]=Math.max(spec.min,Math.min(cap,Math.round(Number(C4.sentenceDraft[id])/spec.step)*spec.step))}});
  C4.sentenceDraft=out;return out}
 function c4SentenceTotalInfo(parts){parts=parts||c4SentenceDraft();
- var target=(C4.verdict==="lesser"?6:(c4MitigationAccepted()>=3?18:24))+3;
+ var target=(C4.verdict==="lesser"?9:(c4MitigationAccepted()>=3?18:24))+3;
  var total=c4SentenceUnits(parts),ratio=target?total/target:0;
  return {total:total,target:target,ratio:ratio,label:ratio<0.7?"輕":ratio<=1.3?"中等":ratio<=1.8?"重":"可能過重",warn:ratio>1.8,heavy:ratio>1.3}}
 function c4SentenceBaseScore(parts){
@@ -14956,7 +14980,7 @@ function c4BriefHTML(){
  return '<div class="brief-doc"><h2 class="serif">被改寫的出生 <span class="charge">未經批准植入基因編輯胚胎</span></h2>'
   +'<div class="case-meta"><span class="complexity cx-hard">案件複雜度 <b>複雜</b><span class="cx-dots">●●●</span></span><span class="diff-label">難度 <span class="stars">'+c4Stars(C4.diff)+'</span></span><span class="hint">臨海市法院 · 案件四（倫理案）</span></div>'
   +'<h3>案情摘要</h3><p>周敏同梁志遠因遺傳性血液病風險做試管，胚胎經基因編輯並植入，雙胞胎出生目前健康，甲需密切長期跟進。母親指只同意篩查；父親指輔導聽過基因修正。倫理批准有兩個版本。被告陳以諾，42歲生殖遺傳科醫生，被控未經批准植入，另有較輕罪名未按規定申報研究變更。道德爭議唔等於犯罪，輿論唔係證據。</p>'
-  +c4AmountChartHTML()+c4PeopleHTML()
+  +c4PeopleHTML()
   +'<h3>三元素</h3><p>①明知胚胎經編輯仍安排植入；②未獲有效批准或明顯超範圍；③明知或罔顧批准無效。欠一主罪不成立。申報遲誤屬實，較輕罪名上限監禁12個月、服務160小時、感化18個月、罰款50,000。</p></div>'}
 
 function c4ExpertCompareHTML(){
@@ -14984,10 +15008,10 @@ function c4ExpertCompareHTML(){
   +'<p class="hint">'+esc(basis)+'</p>'
   +'<p class="hint">點睇：同意＝兩邊都明言；分歧／側重＝講法或著重點不同；未明言＝庭上冇講，唔等於反對。'
   +(both?"":" 兩位未齊作供，完整同意／分歧標籤待齊先作準。")+'</p>'
-  +rows.map(function(r){
+  +(!pCalled&&!dCalled?'<p class="hint">兩位專家未作供，對照內容未顯示。</p>':rows.filter(function(r,i){return !(p4==="reject"||p4==="pending")||i>=5}).map(function(r){
     return '<div class="ec-row"><b>'+esc(r[0])+'</b> <span class="ec-tag">'+esc(both?r[1]:"待齊作供")+'</span>'
      +'<div class="ec-cols"><div><b>唐博士（控方）</b>'+col(pCalled,r[2],r[4])+'</div>'
-     +'<div><b>葉博士（辯方）</b>'+col(dCalled,r[3],r[4])+'</div></div></div>'}).join("")
+     +'<div><b>葉博士（辯方）</b>'+col(dCalled,r[3],r[4])+'</div></div></div>'}).join(""))
   +'<div class="note"><b>兩位都冇判斷</b><p>被告意圖、被告有冇罪、倫理批准係咪有效、父母係咪知情同意。科學風險高低唔自動等於明知違法；風險低亦唔令批准變有效。</p></div></div>'}
 function c4ShowExpertCompare(){openSheet(sheetHead("專家對照")+c4ExpertCompareHTML()
  +'<div class="home-actions"><button class="btn brass" onclick="closeSheet()">返回</button></div>')}
@@ -15016,6 +15040,7 @@ function c4JudgmentPara(){
  var ticked=c4EvidenceTicked();
  var codes=ticked.map(function(id){return c4Exhibit(id).code});
  var base="本庭只按已接納並列作依據嘅證物（"+(codes.join("、")||"無勾選")+"）同已作供證供判斷，未呈堂／已拒絕內容不列入。道德爭議同公憤唔係定罪理由。";
+ if(C4.verdict==="guilty"&&ticked.length<3)return base+"勾選依據未齊三項互相印證，判詞只記錄裁決同勾選依據，唔斷言未勾選事實已證明。";
  if(C4.verdict==="guilty")return base+"三元素成立：明知胚胎經編輯仍安排植入；植入未獲有效批准或明顯超範圍；明知或罔顧批准無效。量刑上限5年。轉介牌照、監察基金1,200,000建議、封存審查，禁披露兒童資料。";
  if(C4.verdict==="lesser")return base+"主罪元素未全證，唔用道德爭議補證據。申報遲誤屬實，未按規定申報研究變更成立，上限監禁12個月、服務160小時、感化18個月、罰款50,000。程序違規要有後果，完全無罪會無視遲誤。";
  return base+"主罪元素缺失，唔用輿論補證據。雙胞胎健康唔等於冇編輯，健康亦唔證明批准有效。兒童資料繼續受保護，申報遲誤轉監管跟進。"}
@@ -15122,9 +15147,9 @@ function c4SentenceReferenceHTML(){var r=C4_SENTENCE_REFERENCE;
 function c4HintHTML(){
  if(!C4||C4.diff!=="easy"||!C4.queue.length)return "";
  var pend=C4.queue[0],h=(pend.head||"")+(pend.sub||""),t="";
- if(pend.s==="pick")t="原則：證人次序由你揀；三要素逐項查——知悉編輯並安排植入、批准無效或超範圍、知悉或罔顧批准無效。道德爭議唔等於刑事罪行。";
+ if(pend.s==="pick")t="原則：證人次序由你揀；三元素逐項查——知悉編輯並安排植入、批准無效或超範圍、知悉或罔顧批准無效。道德爭議唔等於刑事罪行。";
  else if(/輿論|媒體|直播/.test(h))t="原則：公眾憤怒唔係證據；直播同私隱決定要一致同講理由，唔好披露兒童身份醫療資料。";
- else if(/裁決/.test(h))t="原則：主罪三要素齊備先成立；只證明遲報研究變更，係較輕罪名；完全無罪要連較輕都唔成立。";
+ else if(/裁決/.test(h))t="原則：主罪三元素齊備先成立；只證明遲報研究變更，係較輕罪名；完全無罪要連較輕都唔成立。";
  else if(/量刑/.test(h))t="原則：量刑合比例；牌照、基金、封存、輔導係轉介，唔好用公眾憤怒加重刑罰。";
  else if(/轉介/.test(h))t="原則：刑事法庭判刑罰；基金、牌照紀律、資料封存、父母輔導分開轉介，唔命令任意個人賠償。";
  else if(pend.s==="dec")t="原則：先分清證明到乜、證明唔到乜；專家講科學，唔判定意圖。";
@@ -15162,7 +15187,7 @@ function c4SentenceConfirmBeat(){
    {label:"確認宣判",sub:"按上面刑罰同轉介安排正式宣判。",got:0,part:"sentence",act:"sentenceConfirm:yes",plain:true},
    {label:"返回重新考慮量刑／轉介",sub:"未宣判、未計分，可重新揀。",got:0,part:"sentence",act:"sentenceConfirm:redo"}]}}
 function c4MitigationText(){
- var names={record:"無案底",service:"研究紀錄",pressure:"資金／時間壓力",remorse:"悔意與配合意願"};
+ var names={record:"無案底",service:"目的避免遺傳病、跟進已安排",pressure:"承認遲誤、配合封存審查",remorse:"事業已毁屬個人後果"};
  var keys=Object.keys(names).filter(function(k){return C4.mitigationRulings&&C4.mitigationRulings[k]});
  if(!keys.length)return "";
  return "求情逐項裁定："+keys.map(function(k){
