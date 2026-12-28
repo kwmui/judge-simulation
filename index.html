@@ -572,6 +572,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradi
 .case-book-btn{position:relative;aspect-ratio:544/820;min-height:44px;border:0;border-radius:8px 4px 4px 8px;padding:0;cursor:pointer;font:inherit;overflow:hidden;background-size:cover;background-position:center;box-shadow:0 14px 26px rgba(0,0,0,.55),inset 0 0 0 1px rgba(0,0,0,.45);transition:transform .18s ease,box-shadow .18s ease;container-type:inline-size}
 .case-book-btn.case1{background-image:url(assets/case-book-1.webp)}
 .case-book-btn.case2{background-image:url(assets/case-book-2.webp)}
+.case-book-btn.case4{filter:hue-rotate(70deg) saturate(1.2)}
 .case-book-btn.case3{background-image:url(assets/case-book-3.webp)}
 .case-book-btn{width:100%}
 /* 書冊上方案件類別（Ka 2026-12-27）：古典文體字，跟書架木框同銅牌風格 */
@@ -5753,7 +5754,7 @@ function renderHome(){
   +'<span class="cb-plaque" aria-hidden="true"><span class="cb-title">消失的<br>求助紙條</span><span class="cb-def">被告：陳淑芬</span>'
   +'<span class="cb-complexity cx-hard">複雜度 <span class="cb-diamonds">◆◆◆</span></span></span></button></div>'
   +'<div class="case-book-wrap"><span class="cb-cat" aria-hidden="true"><span class="cb-cat-name">案件四 · 倫理案</span></span>'
-  +'<button type="button" class="case-book-btn case3" onclick="selectHomeCase(4)" aria-label="案件四，倫理案，案件複雜度複雜，《被改寫的出生》，被告陳以諾，點按開新頁睇案件簡介同揀難度">'
+  +'<button type="button" class="case-book-btn case3 case4" onclick="selectHomeCase(4)" aria-label="案件四，倫理案，案件複雜度複雜，《被改寫的出生》，被告陳以諾，點按開新頁睇案件簡介同揀難度">'
   +'<span class="cb-plaque" aria-hidden="true"><span class="cb-title">被改寫<br>的出生</span><span class="cb-def">被告：陳以諾</span>'
   +'<span class="cb-complexity cx-hard">複雜度 <span class="cb-diamonds">◆◆◆</span></span></span></button></div>'
   +'<span class="shelf-plate" aria-hidden="true">案卷</span>'
@@ -12828,7 +12829,7 @@ var C4=null,C4_KEY="judge4.case4.v1";
 var DIFFS4={
  easy:{name:"入門",cap:"A",mult:0.95,desc:"有原則提示 · 線索提示 · 評級上限 A（原始滿分標「入門滿分」）",thresholds:{SS:99,S:92,A:76,B:60,C:45}},
  normal:{name:"標準",cap:"S",mult:1.0,desc:"無原則提示（裁定後有解釋）· 評級上限 S",thresholds:{SS:99,S:88,A:76,B:62,C:48}},
- expert:{name:"專家",cap:"SS",mult:1.25,desc:"多四條專家追問 · 無教學解釋 · 錯誤扣分更重 · 上限 SS（SS 另須原始分至少 95，乘數托唔起）",thresholds:{SS:96,S:90,A:80,B:66,C:52}}
+ expert:{name:"專家",cap:"SS",mult:1.25,desc:"無教學解釋 · 錯誤扣分更重 · 上限 SS（SS 另須原始分至少 95，乘數托唔起）",thresholds:{SS:96,S:90,A:80,B:66,C:52}}
 };
 var GRADE_ORDER4=["D","C","B","A","S","SS"];
 function c4FmtMoney(v){return Number(v).toLocaleString("en-US")}
@@ -13354,7 +13355,7 @@ function c4ApplyBeat(b){
   if(b.fx)c4Bump(b.fx.wit,b.fx.comp,f3.kept?b.fx.cred:0,b.fx.label)}
  else if(b.s==="objq")c4Log("qa-card qa-q "+(b.cls||"lawyer"),b.qby,b.q,false,{kind:"qa-q",whoId:personIdFromWho(b.qby)});
  else if(b.s==="sys")c4Sys(b.text);
- else if(b.s==="news")c4Log("qa-card qa-summary","輿論（唔係證據）","<b>"+esc(b.title)+"</b><br>"+esc(b.text),true,{kind:"news",whoId:null});
+ else if(b.s==="news"&&(C4.publicPressure=Math.min(100,(C4.publicPressure==null?45:C4.publicPressure)+10),true))c4Log("qa-card qa-summary","輿論（唔係證據）","<b>"+esc(b.title)+"</b><br>"+esc(b.text),true,{kind:"news",whoId:null});
  else if(b.s==="loghtml")c4Log(b.cls,b.tag,b.text,true,{kind:"loghtml",whoId:personIdFromWho(b.tag)})}
 function c4ShuffleDec(b){
  if(!b||b.s!=="dec"||b._shuffled||!b.opts||b.opts.length<2)return;
@@ -13654,7 +13655,7 @@ function c4FinishExhibit(id,mode,reasonLabel,reasonScore){
   :((mode==="limited"&&(ex.correct==="full"||ex.correct==="reject"))
     ||(mode==="reject"&&ex.correct==="limited"))?ex.weight/4:0;
  c4Score("exhibits",got,"exhibit");
- if(id==="p8"&&mode==="full")C4.flags.farewellFull=true;
+ if(id==="p8"&&mode==="full"){C4.flags.farewellFull=true;C4.flags.mediaFull=true}
  if((id==="p1"||id==="p2"||id==="d3")&&mode==="reject")C4.flags.rejectedKey=true;
  if(reasonLabel&&reasonScore===0&&(id==="p8"||id==="p4"))C4.flags.exReasonWrong=true;
  var label={full:"全份接納",limited:"有限度接納",reject:"拒絕接納"}[mode];
@@ -14704,7 +14705,7 @@ function c4ClosingBeats(){var g=c4G();
   {label:"有啲猶豫",sub:"仍有疑點。",act:"confidence:unsure"},
   {label:"近乎估",sub:"關鍵證據未查清。",act:"confidence:guess"}]},
  {s:"dec",head:"裁決：陳以諾未經批准植入基因編輯胚胎，罪名成立定不成立？",
-  sub:"主罪三元素齊備先成立。無罪真相較輕成立先滿分；有罪真相判較輕、無罪真相完全無罪各扣8分封S，唔跌D。申報遲誤屬實，完全無罪要講明點解無視遲誤。",
+  sub:"主罪三元素齊備先成立；較輕要申報遲誤成立；完全無罪要兩者都唔成立。",
   opts:[
    {label:"主罪成立：未經批准植入基因編輯胚胎",sub:"三元素齊備，排除合理疑點",act:"verdict:guilty",
     got:g?32:0,part:"verdict",subpart:"verdict",attr:g?{prudence:3,decisiveness:2}:{naivety:4,prudence:-3}},
@@ -14877,6 +14878,7 @@ function c4Start(diff){
  C4_EX_ORDER.forEach(function(id){C4.ex[id]="pending"});
  c4Normalize();c4Save();render();window.scrollTo(0,0)}
 function c4AfterWitness(id){
+ if(id==="expertp")C4.heardExpertp=true;if(id==="expertd")C4.heardExpertd=true;
  C4.current=null;
  if(C4.phase==="pros"){
   if(C4.pool.length)C4.queue.push({s:"pick",side:"pros"});
@@ -14984,7 +14986,7 @@ function c4BriefHTML(){
   +'<h3>三元素</h3><p>①明知胚胎經編輯仍安排植入；②未獲有效批准或明顯超範圍；③明知或罔顧批准無效。欠一主罪不成立。申報遲誤屬實，較輕罪名上限監禁12個月、服務160小時、感化18個月、罰款50,000。</p></div>'}
 
 function c4ExpertCompareHTML(){
- var pCalled=!!(C4.called&&C4.called.expertp),dCalled=!!(C4.called&&C4.called.expertd);
+ var pCalled=!!C4.heardExpertp&&(C4.ex.p4==="full"||C4.ex.p4==="limited"),dCalled=!!C4.heardExpertd;
  var p4=C4.ex.p4;
  var basis=p4==="limited"?"私隱：遮身份結論｜專家依據：遮蔽版結論（P-4有限度接納）"
   :p4==="full"?"私隱：專家完整、公眾不閱｜專家依據：完整報告（本頁只摘庭上結論）"
@@ -15055,7 +15057,7 @@ function case4CardHTML(){
  return '<div class="case-card" style="margin-top:16px"><div class="no">案件四 · 倫理案</div>'
   +'<h2 class="serif">被改寫的出生 <span class="charge">未經批准植入基因編輯胚胎</span></h2>'
   +'<div class="case-meta"><span class="complexity cx-hard">案件複雜度 <b>複雜</b><span class="cx-dots">●●●</span></span><span class="diff-label">難度 <span class="stars">'+c4Stars(sel)+'</span></span><span class="hint">12位證人加被告 · 12件證物 · 輿論壓力、直播、私隱分級</span></div>'
-  +'<p>試管胚胎經基因編輯並植入，雙胞胎健康出生，甲需密切跟進。母親指只同意篩查，父親指聽過基因修正；倫理批准兩個版本。判批准同同意，唔判道德爭議。無罪真相較輕成立先滿分，申報遲誤屬實。</p>'
+  +'<p>試管胚胎經基因編輯並植入，雙胞胎健康出生，甲需密切跟進。母親指只同意篩查，父親指聽過基因修正；倫理批准兩個版本。判批准同同意，唔判道德爭議。</p>'
   +(best?'<p class="hint">案件四最高分 '+best.overall+' 分（評級 '+best.grade+'）</p>':"")
   +c4DiffRowHTML()
   +'<div class="home-actions"><button class="btn brass" onclick="askStart4()">'+(save?"開新局（覆蓋存檔）":"開庭審理（"+DIFFS4[sel].name+"難度）")+'</button></div></div>'}
