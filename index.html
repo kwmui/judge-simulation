@@ -441,18 +441,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradi
 .qa-card.has-portrait .person-portrait,.qa-card.has-portrait .judge-avatar{box-shadow:0 0 0 2.5px var(--person-color,var(--line))}
 .name-chip{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--person-color,var(--line));background:color-mix(in srgb,var(--person-color,var(--panel2)) 11%,var(--panel2));border-radius:999px;padding:1px 10px;font-weight:900;line-height:1.55}
 .name-chip .dot{margin-right:0}
-/* 證物圖放大 */
 .exhibit-art{position:relative}
-.exhibit-zoom-btn{position:absolute;right:10px;top:10px;z-index:2;border:1.5px solid var(--brass2);background:color-mix(in srgb,var(--panel2) 92%,transparent);color:var(--ink);border-radius:999px;padding:5px 13px;font-weight:900;box-shadow:0 6px 18px rgba(29,37,49,.18)}
-.exhibit-zoom-btn:hover{border-color:var(--brass)}
-.zoom-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
-.zoom-tools .btn{min-height:40px;padding:6px 14px}
-.zoom-stage{overflow:auto;max-height:68dvh;border:2px solid var(--qa-exhibit);border-radius:14px;background:#f3ead2;-webkit-overflow-scrolling:touch;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
-.zoom-stage.dragging{cursor:grabbing}
-.zoom-stage svg{pointer-events:none}
-.zoom-stage .zoom-inner{transform-origin:top left}
-.zoom-stage svg{display:block;width:100%;height:auto}
-.zoom-stage figcaption{padding:9px 12px;background:var(--qa-exhibit-bg);font-weight:700}
 /* 警方證物保存鏈圖 */
 .chain-card{border:1.5px solid #334155;background:color-mix(in srgb,#334155 7%,var(--panel2));border-radius:16px;padding:16px;margin:12px 0}
 .chain-card h3{margin:0 0 4px}
@@ -1871,57 +1860,7 @@ function exhibitArtHTML(id,force){
  if(!tutorialDemo&&!exShown1(id))return "";
  var limited=S&&S.ex[id]&&S.ex[id].mode==="limited";
  return '<figure class="exhibit-art" role="img" aria-label="證物圖片：'+esc(EXHIBIT_ART_LABEL[id]||exName(id))+(limited?"（有限度接納，無關明細已遮蔽）":"")+'">'+
- '<button type="button" class="exhibit-zoom-btn" onclick="showExhibitZoom(\''+id+'\')" aria-label="放大查看'+esc(exName(id))+'證物圖">放大查看</button>'+
- exhibitArtSVG(id)+'<figcaption>證物圖片 · '+esc(exName(id))+(limited?"（有限度接納：無關明細已遮蔽，只顯示摘要）":"")+' · 點按「放大查看」可放大細節</figcaption></figure>'}
-/* 證物圖放大：只限已檢視（或試玩示範）證物；未裁定／已拒絕永遠唔開圖。 */
-function showExhibitZoom(id){
- var tutorialDemo=S&&S.screen==="tutorial"&&id==="deposit";
- if(!tutorialDemo&&!exShown1(id))return;
- if(ui.exhibitZoomId!==id){ui.exhibitZoomId=id;ui.exhibitZoom=1}
- var z=ui.exhibitZoom||1,limited=S&&S.ex[id]&&S.ex[id].mode==="limited";
- openSheet(sheetHead("放大查看 · "+exName(id))+
- '<div class="zoom-tools" role="group" aria-label="證物圖縮放">'+
- '<button type="button" class="btn" onclick="setExhibitZoom(\''+id+'\',0.75)" '+(z<=0.76?"disabled":"")+'>縮小</button>'+
- '<button type="button" class="btn" onclick="setExhibitZoom(\''+id+'\',1)" '+(z===1?"disabled":"")+'>原始大小</button>'+
- '<button type="button" class="btn" onclick="setExhibitZoom(\''+id+'\',1.5)" '+(z>=1.5?"disabled":"")+'>放大</button>'+
- '<button type="button" class="btn" onclick="setExhibitZoom(\''+id+'\',2.25)" '+(z>=2.25?"disabled":"")+'>再放大</button>'+
- '<span class="hint">目前 '+Math.round(z*100)+'% · 放大後按住圖片拖動查看細節</span></div>'+
- '<figure class="zoom-stage" id="zoomStage" role="img" aria-label="放大證物圖片：'+esc(EXHIBIT_ART_LABEL[id]||exName(id))+(limited?"（有限度接納，無關明細已遮蔽）":"")+'，可拖動查看">'+
- '<div class="zoom-inner" style="width:'+(z*100)+'%">'+exhibitArtSVG(id)+'</div>'+
- '<figcaption>'+esc(EXHIBIT_ART_LABEL[id]||exName(id))+(limited?"（有限度接納：無關明細已遮蔽）":"")+'</figcaption></figure>'+
- '<div class="home-actions"><button type="button" class="btn brass" onclick="closeSheet()">返回審訊</button></div>');
- initExhibitZoomDrag();
- if(ui.zoomScrollRatio){
-  var stage=document.getElementById("zoomStage");
-  if(stage){stage.scrollLeft=ui.zoomScrollRatio.x*Math.max(0,stage.scrollWidth-stage.clientWidth);
-   stage.scrollTop=ui.zoomScrollRatio.y*Math.max(0,stage.scrollHeight-stage.clientHeight)}
-  ui.zoomScrollRatio=null}}
-/* 證物放大拖動：滑鼠／觸控按住拖動平移，唔使靠捲軸 */
-function initExhibitZoomDrag(){
- var stage=document.getElementById("zoomStage");
- if(!stage||stage.dataset.dragReady)return;
- stage.dataset.dragReady="1";
- var drag=null;
- stage.addEventListener("pointerdown",function(e){
-  drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:stage.scrollLeft,top:stage.scrollTop};
-  stage.classList.add("dragging");
-  try{stage.setPointerCapture(e.pointerId)}catch(err){}
-  e.preventDefault()});
- stage.addEventListener("pointermove",function(e){
-  if(!drag||e.pointerId!==drag.id)return;
-  stage.scrollLeft=drag.left-(e.clientX-drag.x);
-  stage.scrollTop=drag.top-(e.clientY-drag.y);
-  e.preventDefault()});
- function end(e){
-  if(drag&&e.pointerId===drag.id){drag=null;stage.classList.remove("dragging")}}
- stage.addEventListener("pointerup",end);
- stage.addEventListener("pointercancel",end)}
-function setExhibitZoom(id,z){
- var stage=document.getElementById("zoomStage");
- if(stage){
-  var maxX=Math.max(0,stage.scrollWidth-stage.clientWidth),maxY=Math.max(0,stage.scrollHeight-stage.clientHeight);
-  ui.zoomScrollRatio={x:maxX?stage.scrollLeft/maxX:0,y:maxY?stage.scrollTop/maxY:0}}
- ui.exhibitZoomId=id;ui.exhibitZoom=Math.max(0.75,Math.min(2.25,z));showExhibitZoom(id)}
+ exhibitArtSVG(id)+'<figcaption>證物圖片 · '+esc(exName(id))+(limited?"（有限度接納：無關明細已遮蔽，只顯示摘要）":"")+'</figcaption></figure>'}
 
 /* ===== 警方證物保存鏈圖 =====
    只按警方調查員已交代的檢取／保存步驟繪製；未聽到保存鏈證供前唔顯示，
@@ -2556,7 +2495,7 @@ var QUESTION_WHY={
  "兩筆還款點解分開還？合共5,200元，同已核實短少5,500元相差300元，你怎樣解釋？":"查還款分筆原因同 300 元差額，唔好將接近金額當同一筆錢",
  "還款來源有沒有紀錄可以核實？入帳日期同金額逐項講一次。":"重召逐項核實還款來源日期金額"};
 
-var meta=null,S=null,ui={menu:false,diff:"easy",homeCase:null,confirm:null,noteFilter:"all",credSel:null,cmpA:null,cmpB:null,evZoom:1,evPanX:0,evPanY:0,lastLogLen:null,exhibitZoom:1,exhibitZoomId:null,opening:false};
+var meta=null,S=null,ui={menu:false,diff:"easy",homeCase:null,confirm:null,noteFilter:"all",credSel:null,cmpA:null,cmpB:null,evZoom:1,evPanX:0,evPanY:0,lastLogLen:null,opening:false};
 /* 存檔健壯性：壞檔唔好令主頁爆，亦唔好靜靜覆蓋——原檔隔離去
    <key>.corrupt 保留，玩家／支援可查；欄位逐項驗證，壞欄位用預設，
    唔成份清零。寫入失敗（quota）清走隔離檔再試一次，交回成功與否。 */
@@ -5760,7 +5699,7 @@ function showHelp(){
  '<div class="help-sec"><h3>《生死冊 - 模擬法官》</h3><p>你係臨海市法院法官，聽證供、裁定證物同反對、查清矛盾，再裁決。新玩家可先點主頁書架案件一書本，再玩簡介入面「三分鐘試玩」。法官同人物係誇張動漫半身圖像：生成圖片做底圖（每人獨立原創造型，服裝跟職業——法官真法袍、收銀員制服、店長、警員制服、律師西裝等，頭大而清晰），程式繪製疊加證人表情；喺「…」選單揀「法官名稱同形象」可輸入法官名稱（旁邊骰仔掣隨機生成一個名）同自定圖像（揀男／女法官、髮型、眼鏡、法袍顏色同背景顏色），名稱會顯示喺審訊名牌、裁決記錄同法官日誌，儲存喺本機，唔使上傳相。<br>案情簡介同法官筆記有人物關係與證人簡介合拼一版，以被告為中心，一格睇晒關係、邊方傳召同傳召原因。<br>開庭生死冊翻頁動畫約六秒、每次開新案自動播，案件元素（便利店、收銀機、保險箱、封條、閉路電視）會逐一出現，最後案件名寫入冊，可點「跳過動畫」即時開庭，亦可喺主頁「…」選單關閉或重播；生死冊法槌聲亦可喺同一選單開關。<br>重玩玩家可喺「…」選單開快速模式：「繼續」一次過顯示到下一個決定（證物／反對／提問），對話照樣完整記錄，可向上捲回睇。</p></div>'+
  '<div class="help-sec"><h3>三步上手</h3><ol><li><b>聽證供</b>：每個人有固定身份色，頂欄名牌、對話標籤、案情簡介同問答回顧用同一隻色；證人圖像隨冷靜度／疲勞變表情：入門、標準眉眼嘴、面色同汗滴較明顯，專家模式收細；唔會用文字標示表情，表情只跟冷靜度／疲勞、唔跟真相——唔係測謊機，判斷可信度要睇證供同證據。</li><li><b>作裁定</b>：所有選擇都在金色決定區，編號按鈕一按即定，亦可用鍵盤數字鍵 1–9。</li><li><b>查疑點後裁決</b>：控方須證明至排除合理疑點。</li></ol></div>'+
  '<div class="help-sec"><h3>傳召與提問</h3><ul><li>按真實法庭次序：答辯 → 控方證人 → 中段陳詞 → 辯方證人（被告最後，可作供或緘默）→ 結案陳詞（控方先、辯方回應）→ 裁決 → 求情量刑。</li><li>同方證人由你揀傳召次序。每位證人經主問、盤問、覆問，再到法官提問；答案尾有「追問」按鈕。</li><li>律師用引導、複合、施壓等手法時，你可介入要求澄清重問、警告律師，或不介入。控方黃敏儀性格進取，手法較頻密；辯方劉家俊溫和細緻，手法較少但針對帳目程序；專家難度雙方頻率上升，控方仍較多。</li><li>證人疲勞：只計法官提問／追問／重召提問，律師主問盤問唔計。同一證人每次出庭首三條答案完整、唔會疲勞；第四條起答案變簡短、細節可能未有交代，冷靜度下降。<br>已答三條之後，決定區、頂欄冷靜度掣同重召名單先會顯示疲勞警告，唔會問一條就疲勞。休庭安撫／休息可回復疲勞。疲勞簡短回答每 3 次扣全面仔細 1 分（上限 4 分），SS 設疲勞上限 4 次；疲勞唔再封頂評級，但全面仔細扣分照扣，問晒所有問題仍會失分，提問要取捨。<br>頂欄分頁旁即時顯示查清進度（點按跳去法官筆記），筆記頂部亦顯示距離五成仲差幾多，提問取捨嗰刻唔使切頁都睇到；查清 14／15（緘默 12／13）全面仔細滿分，唔使靠隱藏技巧。<br>法庭管理選項要有觸發理由先解鎖，屬性門檻 55：訓示雙方律師要有律師手法、反對爭拗或秩序問題發生過，安排證人支援要證人冷靜度偏低或已答三條法官提問；無理由時會鎖定並講明未有需要，唔可以隨時用。每案最多用 2 次，掣面會寫明觸發理由同後果預覽，只影響管理同屬性，唔會鎖死正確裁定。</li><li>自然段落可重召任何已作供證人（包括對方證人，例如重召店長對質銀碼；名單按未解矛盾多少排序並列明理由）、批准休庭由警方索取全新證據——休庭係唯一取得後巷閉路電視片段（被告離開後實際路線）嘅機會，唔休庭就永遠冇呢段片段；已拒絕證物不能靠休庭取回內容。中段陳詞要睇表面證據仲成唔成立：控方指向扣起現金嘅關鍵一環（還款紀錄、後巷停留片段）被拒絕或未取得，只剩獨自在場同提袋離開，接納無須答辯申請可以係正確裁定，唔扣分；關鍵一環已呈堂就應聽完整個辯方案情。</li></ul></div>'+
- '<div class="help-sec"><h3>證物與反對</h3><ul><li>證物按控辯編號：控方證物 P-1、P-2……，辯方證物 D-1、D-2……，呈堂、檢視、筆記與判決書都以編號標示。律師先提出申請講明原因，新證據申請另交代來源；對方先講反對理由，呈交一方回應，聽完雙方你先裁定；你未看內容，只靠申請、來源、反對理由、回應與名稱裁定；裁定前只顯示證物封面（編號／名稱／來源），接納後撳檢視／查看先顯示簡單遊戲風證物圖片同內容，圖片可點「放大查看」放大，放大後按住拖動查看細節；拒絕就永遠唔顯示圖片，亦唔可以放大。<br>警方調查員交代證物保存鏈後，警方小結、法官筆記同證物頁會顯示保存鏈圖。有限度接納只顯示遮蔽版摘要圖。拒絕須選理由，理由是否對應會影響評分與上訴風險；理由未對應證物性質，確認前有一次修訂機會（唔會講邊個先啱）。<br>律師無理反對／提問不當／不當手法累計兩次，法庭會畀你警告該方律師，警告記錄在案後之後裁錯上訴風險加幅減半。<br>法官筆記頂部可搜尋關鍵字、金額同證物編號（只搜已記錄內容）；證物頁可將兩件已檢視證物加入對照模式並排睇證明範圍。呈交申請只講證物性質同爭議，具體金額要接納檢視先顯示，拒絕咗唔會知金額。</li><li>有爭議證物可全份接納或拒絕接納；部分證物另有有限度接納（遮蔽無關部分，只呈與爭議有關的摘要，並限制用途與份量）。偏見大於證明價值的部分應遮蔽或拒絕，有關部分不必一併排除。</li><li>每條律師問題之前，律師會先交代邊個在場、幾時發生等事實背景，唔會講提問流程；證物呈交按次序：律師先提出申請講明原因，新證據申請另交代來源，對方先講反對理由，呈交一方回應，聽完雙方先俾你裁定接唔接納；問題反對同樣由反對律師先講明理由、聽埋提問一方回應，先俾你裁決。證人首次出庭會先出身份牌，列明姓名、身份同傳召原因。唔會突然跳去問一件未交代嘅事。</li><li>傳聞要分清：「某人有沒有講過」是證人親耳所聞的事實；「所講是否屬實」不能靠轉述證明。答案可交代經過，但不能用來證明轉述內容屬實。</li><li>反對成立，問題剔除，證人無需回答，法庭不會知道猜測答案。入門、標準裁定後有解釋；專家不設教學解釋，裁定後直接繼續聆訊。</li><li>還款紀錄由律師呈堂、唔係警方證人提交：兩筆還款分開幾日、合共接近但不等於已核實短少，單一紀錄唔可以定案，要結合已核實短少、保管證據、後巷路線、還款來源同店長可信度先夠判斷；辯方可呈堂來源紀錄解釋，法庭判斷解釋合唔合理。法官筆記「證物關係」有真節點網絡圖（可放大／縮小／平移，點節點跳去證物頁）同矛盾／印證連線清單：兩件證物都檢視先出現連線，紅色矛盾張力、綠色互相印證、啡色虛線證明範圍限制。</li><li>入門難度有原則提示與線索提示：查到重要線索時，審訊記錄會直接寫出「線索提示」，講明要留意邊一點；標準、專家沒有。<br>專家另有追問同手法（保險箱故障確認、送貨員手錶誤差等）、評級門檻更高、錯誤扣分更重（失分另扣四分一，粗疏玩法唔可以靠乘數托高評級），頂欄亦不顯示難度。關鍵疑點分母 15 個（緘默局 13 個），參與封頂同全面仔細都要真係查清先過到；重玩對照入面舊制分母嘅舊局會按比例換算新制查清約數（舊制 13→15、緘默 11→13），標明約數、唔參與查清率排名同難度建議。<br>判詞理由最多 8 項，核心證據佔 3 個名額、錯誤推論硬上限 2 個（池唔夠填時總數可以少過 8，錯誤推論唔補位；事實池唔夠 6 項時補程序事實——傳召／呈堂次序、檢視件數——湊夠 6 項，免得每項權重過大；程序湊數會加入一項次序講錯嘅錯誤程序項，計入錯誤上限，唔再全部屬實免費分），事實跨局輪換抽取，出現少嘅優先。入門原始總分 100／100 會標「入門滿分」（乘數後 95 分封頂 A，唔係失分）；多個評級封頂原因同時出現時，結果頁最嚴封頂嘅主因逐項列點，次要限制只列封頂評級、點開先睇全文（同樣逐項列點）；同一來源嘅重疊限制會合併，唔喺主因同次要重複列。<br>結果頁查清清單一節合併列明查清率、矛盾逐項已查清／未查清、失分主因同升評級路徑；中段正確判無罪豁免參與封頂、全面仔細保底。</li></ul></div>'+
+ '<div class="help-sec"><h3>證物與反對</h3><ul><li>證物按控辯編號：控方證物 P-1、P-2……，辯方證物 D-1、D-2……，呈堂、檢視、筆記與判決書都以編號標示。律師先提出申請講明原因，新證據申請另交代來源；對方先講反對理由，呈交一方回應，聽完雙方你先裁定；你未看內容，只靠申請、來源、反對理由、回應與名稱裁定；裁定前只顯示證物封面（編號／名稱／來源），接納後撳檢視／查看先顯示簡單遊戲風證物圖片同內容，拒絕就永遠唔顯示圖片。<br>警方調查員交代證物保存鏈後，警方小結、法官筆記同證物頁會顯示保存鏈圖。有限度接納只顯示遮蔽版摘要圖。拒絕須選理由，理由是否對應會影響評分與上訴風險；理由未對應證物性質，確認前有一次修訂機會（唔會講邊個先啱）。<br>律師無理反對／提問不當／不當手法累計兩次，法庭會畀你警告該方律師，警告記錄在案後之後裁錯上訴風險加幅減半。<br>法官筆記頂部可搜尋關鍵字、金額同證物編號（只搜已記錄內容）；證物頁可將兩件已檢視證物加入對照模式並排睇證明範圍。呈交申請只講證物性質同爭議，具體金額要接納檢視先顯示，拒絕咗唔會知金額。</li><li>有爭議證物可全份接納或拒絕接納；部分證物另有有限度接納（遮蔽無關部分，只呈與爭議有關的摘要，並限制用途與份量）。偏見大於證明價值的部分應遮蔽或拒絕，有關部分不必一併排除。</li><li>每條律師問題之前，律師會先交代邊個在場、幾時發生等事實背景，唔會講提問流程；證物呈交按次序：律師先提出申請講明原因，新證據申請另交代來源，對方先講反對理由，呈交一方回應，聽完雙方先俾你裁定接唔接納；問題反對同樣由反對律師先講明理由、聽埋提問一方回應，先俾你裁決。證人首次出庭會先出身份牌，列明姓名、身份同傳召原因。唔會突然跳去問一件未交代嘅事。</li><li>傳聞要分清：「某人有沒有講過」是證人親耳所聞的事實；「所講是否屬實」不能靠轉述證明。答案可交代經過，但不能用來證明轉述內容屬實。</li><li>反對成立，問題剔除，證人無需回答，法庭不會知道猜測答案。入門、標準裁定後有解釋；專家不設教學解釋，裁定後直接繼續聆訊。</li><li>還款紀錄由律師呈堂、唔係警方證人提交：兩筆還款分開幾日、合共接近但不等於已核實短少，單一紀錄唔可以定案，要結合已核實短少、保管證據、後巷路線、還款來源同店長可信度先夠判斷；辯方可呈堂來源紀錄解釋，法庭判斷解釋合唔合理。法官筆記「證物關係」有真節點網絡圖（可放大／縮小／平移，點節點跳去證物頁）同矛盾／印證連線清單：兩件證物都檢視先出現連線，紅色矛盾張力、綠色互相印證、啡色虛線證明範圍限制。</li><li>入門難度有原則提示與線索提示：查到重要線索時，審訊記錄會直接寫出「線索提示」，講明要留意邊一點；標準、專家沒有。<br>專家另有追問同手法（保險箱故障確認、送貨員手錶誤差等）、評級門檻更高、錯誤扣分更重（失分另扣四分一，粗疏玩法唔可以靠乘數托高評級），頂欄亦不顯示難度。關鍵疑點分母 15 個（緘默局 13 個），參與封頂同全面仔細都要真係查清先過到；重玩對照入面舊制分母嘅舊局會按比例換算新制查清約數（舊制 13→15、緘默 11→13），標明約數、唔參與查清率排名同難度建議。<br>判詞理由最多 8 項，核心證據佔 3 個名額、錯誤推論硬上限 2 個（池唔夠填時總數可以少過 8，錯誤推論唔補位；事實池唔夠 6 項時補程序事實——傳召／呈堂次序、檢視件數——湊夠 6 項，免得每項權重過大；程序湊數會加入一項次序講錯嘅錯誤程序項，計入錯誤上限，唔再全部屬實免費分），事實跨局輪換抽取，出現少嘅優先。入門原始總分 100／100 會標「入門滿分」（乘數後 95 分封頂 A，唔係失分）；多個評級封頂原因同時出現時，結果頁最嚴封頂嘅主因逐項列點，次要限制只列封頂評級、點開先睇全文（同樣逐項列點）；同一來源嘅重疊限制會合併，唔喺主因同次要重複列。<br>結果頁查清清單一節合併列明查清率、矛盾逐項已查清／未查清、失分主因同升評級路徑；中段正確判無罪豁免參與封頂、全面仔細保底。</li></ul></div>'+
  '<div class="help-sec"><h3>裁決、量刑與生涯</h3><ul><li>裁決前選信心（不計分），結果頁有信心校準回顧同跨局信心色點圖（顯示全部最多 12 局，綠✓正確、紅✗不符、點大細代表信心、金圈係過度自信，過度自信／低估計數同色點同範圍），主頁同法官屬性頁亦會顯示色點圖，開局前一眼睇到校準習慣；宣判前請你確認。判有罪才入求情量刑（感化報告 → 刑罰種類 → 時數／期數細檔 → 量刑理由、賠償分期與預覽）；判無罪直接處理轉介。<br>判詞寫法之後要逐項對照證據：判斷每項事實係咪已由呈堂證據證明，再勾選裁決實際依據的已檢視證物（理由分 4 分：事實對照 3 分＋依據證物 1 分，只勾機會／品格材料份量不足），判錯影響判詞分數同上訴風險；裁決與真相不符，非裁決分（反對／證物／全面仔細／中段／量刑轉介／上訴）只計一半，程序做得好唔可以抵銷判錯；有爭議證物裁定得分不足一半，原始總分封頂 80 分、評級封頂 A，一律有限度接納或全份接納唔著數，要逐件按性質裁定。<br>完案結局（真相×裁決四個組合）會收入結局圖鑑（「…」選單嘅生死冊書架入面翻睇），未解鎖封存唔劇透；對照結果會即時自動拼成判詞段落，確認前可微調編輯，但只可引用已呈堂證物編號，引用未呈堂證物／金額會封鎖確認，改到同對照或裁決矛盾會即時提示。<br>感化報告入面有感化主任建議刑罰，建議只按罪責、求情裁定同已呈堂財務／家庭／風險資料，唔按玩家查清程度跳刑種；查清程度只作證據完整度提示。時數／感化期按求情加權漸進定（家庭負擔同賠償意願各計 2，總加權 8；加權每差 2 分移一細檔，唔再跳檔懸崖）：查過還款能力又採納賠償意願先排較短分期；查過家庭／工作又採納家庭負擔、或查過再犯風險又採納更生機會，建議輕一細檔；家庭同風險兩條都查清又採納，第二條改加三個月覆核條件、分期可排 6 期，每條提問都有後果；覆核跟唔跟（社區刑罰＋分 6 期先跟足）結果頁會交代覆核跟進並影響屬性，跟足只加審慎度、唔同提問獎勵疊加。求情採納有代價：採納家庭負擔後監禁分再降 0.5 分，採納賠償意願後一次過仍可揀但分期分扣 0.5 分、人情度同審慎度各 -1，逐項裁定要有取捨唔係全揀。<br>量刑先睇量刑參考（遊戲虛構起點、範圍、加重／減輕因素同相似案例），再揀刑罰組成——可以混合，例如社會服務令加罰款，罰款俾政府、賠償俾受害人分開計；即時監禁唔同社區刑罰同時執行。服務時數用拉桿、加減掣或直接輸入（40 至 240 小時、每 10 小時一格），感化 6／9／12／15／18 個月、罰款 1,000 至 10,000 元、監禁 1／2／3 個月，總刑罰提示即時顯示輕／中／重，兩樣都揀最重會警告可能過重，計分按總量衡量，唔可以雙重懲罰。總刑罰提示有視覺條：每段按組成份量分段，黑線係感化建議，條愈過黑線愈重。跟住量刑理由勾選（阻嚇失信／更生還款／家庭照顧，可多選至少一項）：偏離建議一至兩細檔但有成立理由補回 0.5 分（多個理由唔疊加），取捨靠判斷唔係抄建議；揀感化令要勾選感化條件（財務輔導同還款進度覆核係核心，缺核心扣 0.5 分）；量刑判詞按組成／理由／條件自動生成可微調編輯，寫冇判嘅刑罰或寫錯賠償金額會封鎖確認；賠償分期期數自己揀（一次過或分 3／6／9／12／18 期，每期金額列明，同建議期數相同攞足分期分、差 3 期內半分）；監禁期數有後果，一個月 2 分、兩個月 1.5 分、三個月 1 分，期數愈長屬性同上訴風險後果愈重，三個月另成上訴理由。<br>結果頁拆解種類／時數／理由勾選／感化條件同分期得分；量刑確認前會同你嘅選擇並排對照輕重（建議只按已呈堂材料）；量刑前感化主任會出庭，你可問還款能力、家庭／工作同再犯風險，答案只用已呈堂材料。可信度喺法官筆記有全證人疊加圖同逐位走勢圖，點按節點睇每次升跌原因；證據網絡圖點按節點跳去證物頁，之後一按返回。</li><li>轉介店長帳目只作調查：逐項列明事項、金額去重、收款人待查，唔預斷罪名、唔即時認罪量刑；調查喺本案上訴處理後另案進行，唔阻礙被告上訴，同一筆差額唔重複追討。</li><li>審訊節奏只影響法官屬性（威嚴度、人情度、審慎度、決斷度、懵懂度；公正／洞察併入審慎，耐心併入人情，權威即威嚴），不扣分。屬性變化完案後一次總結；主頁點按法官頭像開屬性頁，pie chart 每格按該屬性佔五項總和嘅比例繪製，結算後屬性改變，比例即刻跟住變，未結算變化唔會喺審訊中途提前顯示。</li><li>'+appealHelp+'<br>完案後有最關鍵證據對照、判詞段落、重玩對照（可自選任意兩已完成局並排比較，預設同真相上一局 vs 最新一局）同法官日誌（封面用你自定嘅法官圖像，可截圖、複製、下載文字或 PNG 圖片）；宣判一刻有落印動畫，裁決寫入生死冊頁面並留低印記；「…」選單入面嘅生死冊書架每案一層、每個結局一冊書脊，點已解鎖書脊睇判後人生；上一宗裁定會成為生涯先例，律師會引用具體證物裁定調整陳詞重點，反對頻率亦微調最多 ±1 項（唔會失衡），但唔預設本案結果。難度建議按最近兩局查清率同評級：查得清建議升一級、查清率低建議降一級，唔自動改，可拒絕或唔再提示。<br>生涯包括職級、公眾信任與晉升；每案只取最高分一次，屬性、公眾信任、已審結宗數同職級只按每案最高分嗰局計，重玩同一案唔累積、唔可以刷分升級，打得高過舊最高分先取代紀錄，同分保留先前紀錄。</li></ul></div>');
 }
 /* ===== 人物關係與證人簡介（合拼一版）：以被告為中心，
@@ -9664,38 +9603,9 @@ function c2ExhibitArtHTML(id){
  if(C2.ex[id]!=="full"&&C2.ex[id]!=="limited")
   return c2ExhibitCoverHTML(id,"已拒絕接納 · 圖片同內容永遠唔顯示");
  return '<figure class="exhibit-art" role="img" aria-label="證物圖片：'+ex.code+' '+esc(ex.title)+(limited?"（有限度接納，細節已遮蔽）":"")+'">'
-  +'<button type="button" class="exhibit-zoom-btn" onclick="c2ShowExhibitZoom(\''+id+'\')" aria-label="放大查看'+ex.code+'證物圖">放大查看</button>'
   +c2ExhibitArtSVG(id)
   +'<figcaption>證物圖片 · '+ex.code+' · '+esc(ex.title)
-  +(limited?"（有限度接納：只顯示摘要）":"")+' · 點按「放大查看」可放大細節</figcaption></figure>'}
-function c2ShowExhibitZoom(id){
- /* 放大查看同案件一同一版式：縮放掣、拖動、返回審訊 */
- var ex=c2Exhibit(id);
- if(ui.exhibitZoomId!=="c2:"+id){ui.exhibitZoomId="c2:"+id;ui.exhibitZoom=1}
- var z=ui.exhibitZoom||1,limited=C2.ex[id]==="limited";
- openSheet(sheetHead("放大查看 · "+ex.code+" · "+esc(ex.title))
-  +'<div class="zoom-tools" role="group" aria-label="證物圖縮放">'
-  +'<button type="button" class="btn" onclick="c2SetExhibitZoom(\''+id+'\',0.75)" '+(z<=0.76?"disabled":"")+'>縮小</button>'
-  +'<button type="button" class="btn" onclick="c2SetExhibitZoom(\''+id+'\',1)" '+(z===1?"disabled":"")+'>原始大小</button>'
-  +'<button type="button" class="btn" onclick="c2SetExhibitZoom(\''+id+'\',1.5)" '+(z>=1.5?"disabled":"")+'>放大</button>'
-  +'<button type="button" class="btn" onclick="c2SetExhibitZoom(\''+id+'\',2.25)" '+(z>=2.25?"disabled":"")+'>再放大</button>'
-  +'<span class="hint">目前 '+Math.round(z*100)+'% · 放大後按住圖片拖動查看細節</span></div>'
-  +'<figure class="zoom-stage" id="zoomStage" role="img" aria-label="放大證物圖片：'+ex.code+' '+esc(ex.title)+(limited?"（有限度接納，細節已遮蔽）":"")+'，可拖動查看">'
-  +'<div class="zoom-inner" style="width:'+(z*100)+'%">'+c2ExhibitArtSVG(id)+'</div>'
-  +'<figcaption>'+ex.code+' · '+esc(ex.title)+(limited?"（有限度接納：細節已遮蔽）":"")+' · 來源：'+esc(ex.source)+'</figcaption></figure>'
-  +'<div class="home-actions"><button type="button" class="btn brass" onclick="closeSheet()">返回審訊</button></div>');
- initExhibitZoomDrag();
- if(ui.zoomScrollRatio){
-  var stage=document.getElementById("zoomStage");
-  if(stage){stage.scrollLeft=ui.zoomScrollRatio.x*Math.max(0,stage.scrollWidth-stage.clientWidth);
-   stage.scrollTop=ui.zoomScrollRatio.y*Math.max(0,stage.scrollHeight-stage.clientHeight)}
-  ui.zoomScrollRatio=null}}
-function c2SetExhibitZoom(id,z){
- var stage=document.getElementById("zoomStage");
- if(stage&&stage.scrollWidth>stage.clientWidth)
-  ui.zoomScrollRatio={x:stage.scrollLeft/Math.max(1,stage.scrollWidth-stage.clientWidth),
-   y:stage.scrollTop/Math.max(1,stage.scrollHeight-stage.clientHeight)};
- ui.exhibitZoom=z;c2ShowExhibitZoom(id)}
+  +(limited?"（有限度接納：只顯示摘要）":"")+'</figcaption></figure>'}
 function c2PeopleHTML(){
  function witCard(id,relation){
   var w=C2_WIT[id];
@@ -12947,38 +12857,9 @@ function c3ExhibitArtHTML(id){
  if(C3.ex[id]!=="full"&&C3.ex[id]!=="limited")
   return c3ExhibitCoverHTML(id,"已拒絕接納 · 圖片同內容永遠唔顯示");
  return '<figure class="exhibit-art" role="img" aria-label="證物圖片：'+ex.code+' '+esc(ex.title)+(limited?"（有限度接納，細節已遮蔽）":"")+'">'
-  +'<button type="button" class="exhibit-zoom-btn" onclick="c3ShowExhibitZoom(\''+id+'\')" aria-label="放大查看'+ex.code+'證物圖">放大查看</button>'
   +c3ExhibitArtSVG(id)
   +'<figcaption>證物圖片 · '+ex.code+' · '+esc(ex.title)
-  +(limited?"（有限度接納：只顯示摘要）":"")+' · 點按「放大查看」可放大細節</figcaption></figure>'}
-function c3ShowExhibitZoom(id){
- /* 放大查看同案件一同一版式：縮放掣、拖動、返回審訊 */
- var ex=c3Exhibit(id);
- if(ui.exhibitZoomId!=="c3:"+id){ui.exhibitZoomId="c3:"+id;ui.exhibitZoom=1}
- var z=ui.exhibitZoom||1,limited=C3.ex[id]==="limited";
- openSheet(sheetHead("放大查看 · "+ex.code+" · "+esc(ex.title))
-  +'<div class="zoom-tools" role="group" aria-label="證物圖縮放">'
-  +'<button type="button" class="btn" onclick="c3SetExhibitZoom(\''+id+'\',0.75)" '+(z<=0.76?"disabled":"")+'>縮小</button>'
-  +'<button type="button" class="btn" onclick="c3SetExhibitZoom(\''+id+'\',1)" '+(z===1?"disabled":"")+'>原始大小</button>'
-  +'<button type="button" class="btn" onclick="c3SetExhibitZoom(\''+id+'\',1.5)" '+(z>=1.5?"disabled":"")+'>放大</button>'
-  +'<button type="button" class="btn" onclick="c3SetExhibitZoom(\''+id+'\',2.25)" '+(z>=2.25?"disabled":"")+'>再放大</button>'
-  +'<span class="hint">目前 '+Math.round(z*100)+'% · 放大後按住圖片拖動查看細節</span></div>'
-  +'<figure class="zoom-stage" id="zoomStage" role="img" aria-label="放大證物圖片：'+ex.code+' '+esc(ex.title)+(limited?"（有限度接納，細節已遮蔽）":"")+'，可拖動查看">'
-  +'<div class="zoom-inner" style="width:'+(z*100)+'%">'+c3ExhibitArtSVG(id)+'</div>'
-  +'<figcaption>'+ex.code+' · '+esc(ex.title)+(limited?"（有限度接納：細節已遮蔽）":"")+' · 來源：'+esc(ex.source)+'</figcaption></figure>'
-  +'<div class="home-actions"><button type="button" class="btn brass" onclick="closeSheet()">返回審訊</button></div>');
- initExhibitZoomDrag();
- if(ui.zoomScrollRatio){
-  var stage=document.getElementById("zoomStage");
-  if(stage){stage.scrollLeft=ui.zoomScrollRatio.x*Math.max(0,stage.scrollWidth-stage.clientWidth);
-   stage.scrollTop=ui.zoomScrollRatio.y*Math.max(0,stage.scrollHeight-stage.clientHeight)}
-  ui.zoomScrollRatio=null}}
-function c3SetExhibitZoom(id,z){
- var stage=document.getElementById("zoomStage");
- if(stage&&stage.scrollWidth>stage.clientWidth)
-  ui.zoomScrollRatio={x:stage.scrollLeft/Math.max(1,stage.scrollWidth-stage.clientWidth),
-   y:stage.scrollTop/Math.max(1,stage.scrollHeight-stage.clientHeight)};
- ui.exhibitZoom=z;c3ShowExhibitZoom(id)}
+  +(limited?"（有限度接納：只顯示摘要）":"")+'</figcaption></figure>'}
 function c3PeopleHTML(){
  function witCard(id,relation){
   var w=C3_WIT[id];
@@ -14934,45 +14815,9 @@ function c4ExhibitArtHTML(id){
  if(id==="p4"&&!(C4.privacyMode==="expertfull"&&C4.ex[id]==="full"))
   return c4ExhibitCoverHTML(id,"有限度接納 · 細節已遮蔽");
  return '<figure class="exhibit-art" role="img" aria-label="證物圖片：'+ex.code+' '+esc(ex.title)+(limited?"（有限度接納，細節已遮蔽）":"")+'">'
-  +'<button type="button" class="exhibit-zoom-btn" onclick="c4ShowExhibitZoom(\''+id+'\')" aria-label="放大查看'+ex.code+'證物圖">放大查看</button>'
   +c4ExhibitArtSVG(id)
   +'<figcaption>證物圖片 · '+ex.code+' · '+esc(ex.title)
-  +(limited?"（有限度接納：只顯示摘要）":"")+' · 點按「放大查看」可放大細節</figcaption></figure>'}
-function c4ShowExhibitZoom(id){
- /* 放大查看同案件一同一版式：縮放掣、拖動、返回審訊；
-    未接納／已拒絕永遠唔開圖。 */
- if(!c4ExShown(id))return;
- var ex=c4Exhibit(id);
- if(id==="p4"&&!(C4.privacyMode==="expertfull"&&C4.ex[id]==="full")){
-  openSheet(sheetHead("放大查看 · "+ex.code+" · "+esc(ex.title))
-   +c4ExhibitCoverHTML(id,"有限度接納 · 細節已遮蔽")
-   +'<div class="home-actions"><button type="button" class="btn brass" onclick="closeSheet()">返回審訊</button></div>');
-  return}
- if(ui.exhibitZoomId!=="c4:"+id){ui.exhibitZoomId="c4:"+id;ui.exhibitZoom=1}
- var z=ui.exhibitZoom||1,limited=C4.ex[id]==="limited";
- openSheet(sheetHead("放大查看 · "+ex.code+" · "+esc(ex.title))
-  +'<div class="zoom-tools" role="group" aria-label="證物圖縮放">'
-  +'<button type="button" class="btn" onclick="c4SetExhibitZoom(\''+id+'\',0.75)" '+(z<=0.76?"disabled":"")+'>縮小</button>'
-  +'<button type="button" class="btn" onclick="c4SetExhibitZoom(\''+id+'\',1)" '+(z===1?"disabled":"")+'>原始大小</button>'
-  +'<button type="button" class="btn" onclick="c4SetExhibitZoom(\''+id+'\',1.5)" '+(z>=1.5?"disabled":"")+'>放大</button>'
-  +'<button type="button" class="btn" onclick="c4SetExhibitZoom(\''+id+'\',2.25)" '+(z>=2.25?"disabled":"")+'>再放大</button>'
-  +'<span class="hint">目前 '+Math.round(z*100)+'% · 放大後按住圖片拖動查看細節</span></div>'
-  +'<figure class="zoom-stage" id="zoomStage" role="img" aria-label="放大證物圖片：'+ex.code+' '+esc(ex.title)+(limited?"（有限度接納，細節已遮蔽）":"")+'，可拖動查看">'
-  +'<div class="zoom-inner" style="width:'+(z*100)+'%">'+c4ExhibitArtSVG(id)+'</div>'
-  +'<figcaption>'+ex.code+' · '+esc(ex.title)+(limited?"（有限度接納：細節已遮蔽）":"")+' · 來源：'+esc(ex.source)+'</figcaption></figure>'
-  +'<div class="home-actions"><button type="button" class="btn brass" onclick="closeSheet()">返回審訊</button></div>');
- initExhibitZoomDrag();
- if(ui.zoomScrollRatio){
-  var stage=document.getElementById("zoomStage");
-  if(stage){stage.scrollLeft=ui.zoomScrollRatio.x*Math.max(0,stage.scrollWidth-stage.clientWidth);
-   stage.scrollTop=ui.zoomScrollRatio.y*Math.max(0,stage.scrollHeight-stage.clientHeight)}
-  ui.zoomScrollRatio=null}}
-function c4SetExhibitZoom(id,z){
- var stage=document.getElementById("zoomStage");
- if(stage&&stage.scrollWidth>stage.clientWidth)
-  ui.zoomScrollRatio={x:stage.scrollLeft/Math.max(1,stage.scrollWidth-stage.clientWidth),
-   y:stage.scrollTop/Math.max(1,stage.scrollHeight-stage.clientHeight)};
- ui.exhibitZoom=z;c4ShowExhibitZoom(id)}
+  +(limited?"（有限度接納：只顯示摘要）":"")+'</figcaption></figure>'}
 function c4WitnessCardHTML(id){
  var w=C4_WIT[id];if(!w)return "";
  return '<div class="witness-id-card" style="--person-color:'+w.color+'" role="group" aria-label="證人身份牌：'+esc(w.name)+'，'+esc(w.rel)+'">'+
