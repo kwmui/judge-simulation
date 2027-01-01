@@ -520,49 +520,51 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradi
    八冊結局書脊企喺相入面兩層架板上；結局書架收喺「…」選單。
    書跟返書架古典風（Ka 2026-12-27）：布面線裝書皮、直排米色題籤、
    右邊線裝針腳、沉色布面，唔用鮮色現代書脊。主頁案件書同一套語言。 */
-.bookshelf{position:relative;margin:14px auto 4px;max-width:540px;aspect-ratio:.82;border:2px solid #5d4310;border-radius:14px;overflow:hidden;background:#171106 url(assets/bookshelf.svg) 53% 42%/cover no-repeat;box-shadow:inset 0 0 0 4px rgba(0,0,0,.35),0 18px 34px rgba(0,0,0,.45)}
-/* 排版執勻：四冊平均分佈成層闊度，書身闊啲易撳，唔再逼埋左邊 */
-.shelf-layer{position:absolute;left:5%;width:90%;height:19%;display:flex;align-items:flex-end;gap:5.5%}
-.shelf-layer.top{bottom:67%}
-.shelf-layer.mid{bottom:44.5%}
-.shelf-layer.bottom{bottom:22%;gap:2%}
-.shelf-layer.bottom .spine{flex-basis:15%;padding:7px 2px 6px}
-.shelf-layer.bottom .spine .spine-title{font-size:.72rem;padding:5px 2px}
-.shelf-layer.bottom .spine .spine-sub{font-size:.54rem;margin-left:2px}
-.shelf-layer.bottom .spine .spine-grade{right:2px;padding:0 3px;font-size:.66rem}
-/* 結局書架四案版（待 Ka 批准版式先同步）：兩座書架，每座上下兩層；
-   案三／四六冊用 .six 窄書脊，案二四冊喺下層用 .four 還原闊書脊，
-   唔再案三案四共用同一 bottom 層重疊。 */
+/* 結局書架排版重做（Ka 2027-01-01 截圖批評）：唔再用相片背景對位，
+   純 CSS 木架，書企喺架板上，層高貼書高，冇浮空冇巨大空隙。 */
+.bookshelf{position:relative;margin:14px auto 4px;max-width:540px;border:3px solid #33200b;border-radius:10px;padding:16px 14px 6px;background:radial-gradient(ellipse at 50% 0%,rgba(229,195,116,.14),transparent 55%),repeating-linear-gradient(90deg,rgba(0,0,0,.3) 0 2px,transparent 2px 76px),linear-gradient(180deg,#2e1d0c,#1a1005 62%,#221606);box-shadow:inset 0 0 0 4px rgba(0,0,0,.35),inset 0 -14px 22px rgba(0,0,0,.5),0 18px 34px rgba(0,0,0,.45)}
 .bookshelf+.bookshelf{margin-top:14px}
-.shelf-layer.five{gap:3.75%}
-.shelf-layer.five .spine{flex-basis:17%;padding:7px 3px 6px}
-.shelf-layer.five .spine .spine-title{font-size:.8rem;padding:5px 3px}
-.shelf-layer.five .spine .spine-sub{font-size:.58rem;margin-left:3px}
-.shelf-layer.five .spine .spine-grade{right:3px;padding:0 4px;font-size:.7rem}
-.shelf-layer.six{gap:2%}
-.shelf-layer.six .spine{flex-basis:15%;padding:7px 2px 6px}
-.shelf-layer.six .spine .spine-title{font-size:.72rem;padding:5px 2px}
-.shelf-layer.six .spine .spine-sub{font-size:.54rem;margin-left:2px}
-.shelf-layer.six .spine .spine-grade{right:2px;padding:0 3px;font-size:.66rem}
-.shelf-layer.bottom.four{gap:5.5%}
-.shelf-layer.bottom.four .spine{flex-basis:20.8%;padding:7px 4px 6px}
-.shelf-layer.bottom.four .spine .spine-title{font-size:.84rem;padding:5px 3px}
-.shelf-layer.bottom.four .spine .spine-sub{font-size:.62rem;margin-left:5px}
-.shelf-layer.bottom.four .spine .spine-grade{right:5px;padding:0 5px;font-size:.74rem}
-.spine{position:relative;flex:0 0 20.8%;min-width:0;border:1.5px solid #241708;border-radius:3px 5px 2px 2px;color:#f3e7c8;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;padding:7px 4px 6px;box-shadow:inset 3px 0 0 rgba(255,255,255,.13),inset -6px 0 0 rgba(0,0,0,.34),inset 0 10px 14px rgba(0,0,0,.3),0 7px 10px rgba(0,0,0,.55);transition:transform .18s ease;cursor:pointer;font:inherit;overflow:hidden}
+.shelf-layer{position:relative;display:flex;align-items:flex-end;gap:8px;padding:4px 4px 0;margin-bottom:20px}
+.shelf-layer:last-child{margin-bottom:12px}
+/* 架板：書底貼住板面，板前緣木面喺書下面 */
+.shelf-layer::after{content:"";position:absolute;left:-6px;right:-6px;bottom:-13px;height:13px;border-radius:2px;background:linear-gradient(180deg,#8a5f2c 0,#6b4720 30%,#4a2f14 55%,#3a240d 100%);box-shadow:0 10px 16px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,226,170,.5);pointer-events:none}
+.spine{position:relative;flex:1 1 0;min-width:0;height:132px;border:1.5px solid #241708;border-radius:3px 5px 2px 2px;color:#f3e7c8;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;padding:8px 3px 26px;box-shadow:inset 3px 0 0 rgba(255,255,255,.13),inset -6px 0 0 rgba(0,0,0,.34),inset 0 10px 14px rgba(0,0,0,.3),0 5px 8px rgba(0,0,0,.5);transition:transform .18s ease;cursor:pointer;font:inherit;overflow:hidden}
 .spine::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(0,0,0,.11) 0 1px,transparent 1px 3px),linear-gradient(90deg,rgba(255,255,255,.15),transparent 24%,transparent 76%,rgba(0,0,0,.38));pointer-events:none}
-.spine::after{content:"";position:absolute;top:7px;bottom:7px;right:5px;border-right:1.5px dashed rgba(240,220,170,.6);pointer-events:none}
+.spine::after{content:"";position:absolute;top:7px;bottom:7px;right:4px;border-right:1.5px dashed rgba(240,220,170,.55);pointer-events:none}
 .spine>*{position:relative;z-index:1}
 .spine:hover{transform:translateY(-4px)}
 .spine:focus-visible{outline:3px solid #e5c374;outline-offset:2px}
 .spine .spine-title{writing-mode:vertical-rl;white-space:nowrap;flex:none;font-family:"Noto Serif TC",serif;font-weight:900;font-size:.84rem;letter-spacing:.1em;line-height:1.25;color:#2b2110;background:linear-gradient(180deg,#f3e7c8,#e2cd9e);border:1px solid #8a6a35;border-radius:2px;padding:5px 3px;box-shadow:0 1px 4px rgba(0,0,0,.5),inset 0 0 0 2px rgba(138,106,53,.28)}
-.spine .spine-sub{flex:none;align-self:flex-start;margin:auto 0 1px 5px;font-size:.62rem;font-weight:800;color:#e8d9b0;line-height:1.25;text-align:center;white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.8)}
-.spine .spine-grade{position:absolute;right:5px;bottom:6px;z-index:2;border:1.5px solid rgba(232,217,176,.85);border-radius:6px;padding:0 5px;font-family:"Noto Serif TC",serif;font-weight:900;font-size:.74rem;line-height:1.3;color:#f3e7c8;background:rgba(0,0,0,.3)}
+.spine .spine-sub{position:absolute;left:4px;bottom:6px;font-size:.6rem;font-weight:800;color:#e8d9b0;line-height:1.25;white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+.spine .spine-grade{position:absolute;right:4px;bottom:5px;z-index:2;border:1.5px solid rgba(232,217,176,.85);border-radius:6px;padding:0 4px;font-family:"Noto Serif TC",serif;font-weight:900;font-size:.7rem;line-height:1.3;color:#f3e7c8;background:rgba(0,0,0,.3)}
 .spine.locked{background:linear-gradient(180deg,#4a3a28,#2e2114);color:#e8d9b0;cursor:pointer}
-.spine.partial{border-color:#d99a2b;box-shadow:inset 0 0 0 2px #d99a2b,inset 3px 0 0 rgba(255,255,255,.13),inset -6px 0 0 rgba(0,0,0,.34),0 7px 10px rgba(0,0,0,.55)}
+.spine.partial{border-color:#d99a2b;box-shadow:inset 0 0 0 2px #d99a2b,inset 3px 0 0 rgba(255,255,255,.13),inset -6px 0 0 rgba(0,0,0,.34),0 5px 8px rgba(0,0,0,.5)}
 .spine.wrong-lesser{border-color:var(--red)}
 .spine.locked .spine-grade{background:#8e2f26;border-color:#c9a45c;color:#f7efdb}
+/* 案五下層四冊跟上層五冊同闊左對齊，唔拉闊唔置中 */
+.shelf-layer.case5row .spine{flex:0 0 calc((100% - 32px)/5)}
+/* 六冊層字細啲，標籤同評級唔重疊 */
+.shelf-layer.six .spine .spine-title{font-size:.74rem;padding:4px 2px}
+.shelf-layer.six .spine .spine-sub{font-size:.5rem;left:3px}
+.shelf-layer.six .spine .spine-grade{font-size:.62rem;padding:0 3px;right:3px}
+.shelf-layer.five .spine .spine-sub{font-size:.54rem}
+@media (max-width:480px){.bookshelf{padding:12px 10px 4px}.shelf-layer{gap:6px;margin-bottom:18px}.spine{height:118px;padding:7px 2px 24px}.shelf-layer.case5row .spine{flex-basis:calc((100% - 24px)/5)}}
 .shelf-caption{margin:10px 2px 0;color:var(--muted);font-weight:700;line-height:1.6}
+/* 結局書架改案件入口（Ka 2027-01-01）：分案件，撳入該案圖鑑，唔排29冊 */
+.case-entries{display:flex;flex-direction:column;gap:10px;margin:14px 0 4px}
+.case-entry{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:14px 16px;border:1.5px solid #5d4310;border-radius:12px;background:linear-gradient(180deg,rgba(229,195,116,.1),rgba(0,0,0,.18));color:inherit;font:inherit;cursor:pointer}
+.case-entry:hover,.case-entry:active{border-color:#c49a45}
+.case-entry:focus-visible{outline:3px solid #e5c374;outline-offset:2px}
+.case-entry .ce-book{flex:none;width:44px;height:64px;border-radius:3px 5px 2px 2px;border:1.5px solid #241708;display:grid;place-items:center;box-shadow:inset 3px 0 0 rgba(255,255,255,.13),inset -6px 0 0 rgba(0,0,0,.34),0 5px 8px rgba(0,0,0,.5)}
+.case-entry .ce-book span{writing-mode:vertical-rl;font-family:"Noto Serif TC",serif;font-weight:900;font-size:.72rem;letter-spacing:.12em;color:#2b2110;background:linear-gradient(180deg,#f3e7c8,#e2cd9e);border:1px solid #8a6a35;border-radius:2px;padding:4px 2px}
+.case-entry .ce-main{flex:1;min-width:0}
+.case-entry .ce-title{display:block;font-family:"Noto Serif TC",serif;font-weight:900;font-size:1.02rem;line-height:1.4}
+.case-entry .ce-sub{display:block;margin-top:2px;color:var(--muted);font-weight:700;font-size:.88rem}
+.case-entry .ce-bar{display:block;height:6px;margin-top:8px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden}
+.case-entry .ce-bar i{display:block;height:100%;background:linear-gradient(90deg,#b98d3e,#e5c374)}
+.case-entry .ce-count{flex:none;text-align:right;font-weight:900}
+.case-entry .ce-count small{display:block;color:var(--muted);font-weight:700}
+.case-entry .ce-arrow{flex:none;font-size:1.3rem;color:#c49a45}
 /* 主頁案件書（Ka 2026-12-27 批准古典真實線裝古書圖）：靛藍、赭紅兩冊
    布面線裝書分開企，案與案中間留空位；書脊（線裝針腳）喺左邊，
    右邊露少少米色書頁邊；案名橫向寫喺書面中間較上嘅米色橫牌，
@@ -573,7 +575,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradi
 .case-shelf-head{display:flex;align-items:baseline;justify-content:space-between;gap:6px 14px;flex-wrap:wrap;max-width:620px;margin:18px auto 9px;padding:0 2px}
 .case-shelf-head h2{margin:0;font-size:1.32rem}
 .case-shelf-head p{margin:0;color:var(--muted);font-weight:700;font-size:.92rem}
-.case-books{--cb-gap:clamp(10px,2.6vw,22px);position:relative;display:flex;flex-wrap:wrap;justify-content:center;column-gap:var(--cb-gap);row-gap:clamp(34px,7vw,40px);max-width:620px;margin:0 auto;padding:clamp(24px,5.5vw,30px) clamp(21px,5.5vw,36px) clamp(30px,7vw,38px);border:3px solid #33200b;border-radius:10px;background:radial-gradient(ellipse at 50% 0%,rgba(229,195,116,.16),transparent 55%),repeating-linear-gradient(90deg,rgba(0,0,0,.34) 0 2px,transparent 2px 76px),repeating-linear-gradient(90deg,rgba(255,220,160,.035) 0 1px,transparent 1px 5px),linear-gradient(180deg,#2e1d0c,#1a1005 62%,#221606);box-shadow:inset 0 0 0 4px rgba(0,0,0,.35),inset 0 -18px 24px rgba(0,0,0,.55),0 18px 34px rgba(0,0,0,.45)}
+.case-books{--cb-gap:clamp(10px,2.6vw,22px);position:relative;display:flex;flex-wrap:wrap;justify-content:flex-start;column-gap:var(--cb-gap);row-gap:clamp(34px,7vw,40px);max-width:620px;margin:0 auto;padding:clamp(24px,5.5vw,30px) clamp(21px,5.5vw,36px) clamp(30px,7vw,38px);border:3px solid #33200b;border-radius:10px;background:radial-gradient(ellipse at 50% 0%,rgba(229,195,116,.16),transparent 55%),repeating-linear-gradient(90deg,rgba(0,0,0,.34) 0 2px,transparent 2px 76px),repeating-linear-gradient(90deg,rgba(255,220,160,.035) 0 1px,transparent 1px 5px),linear-gradient(180deg,#2e1d0c,#1a1005 62%,#221606);box-shadow:inset 0 0 0 4px rgba(0,0,0,.35),inset 0 -18px 24px rgba(0,0,0,.55),0 18px 34px rgba(0,0,0,.45)}
 /* 手機一行三冊跟之前 size（Ka 2026-12-28）：390px 書架內寬約318、gap10、每冊約99px；第四冊第二行第一格。電腦一行五冊。平板三欄。 */
 @media (max-width:640px){.case-books{--cb-gap:10px;row-gap:36px;max-width:none;padding:24px 21px 32px}.case-shelf-head{max-width:none}.cb-cat{font-size:clamp(9px,2.6vw,12px)}.cb-cat-name{min-width:0;max-width:100%}}
 @media (min-width:1024px){.case-books{--cb-gap:24px;row-gap:40px;max-width:980px;padding:32px 44px 40px}.case-shelf-head{max-width:980px}}
@@ -3054,58 +3056,29 @@ function endingNoteHTML(caseId){
   +'目前已解鎖 '+endingsCount()+'／29 個結局（案一、二各四個，案三、四各六個，案五九個）。</p>'
   +'<button type="button" class="btn" onclick="showGallery(\'case'+caseId+'\')">翻睇結局圖鑑</button></div>'}
 function showBookshelf(){
- /* 生死冊書架（Ka 2026-12-27 批准古典真實書架圖）：收喺「…」選單入面開，
-    主頁唔再直接顯示；兩案各一層，八冊結局書脊企喺相入面兩層架板上。
-    已解鎖書脊點按睇判後人生，未解鎖封存書脊點按開圖鑑，唔劇透。 */
+ /* 結局書架（Ka 2027-01-01 改方向）：直接分案件，撳入該案圖鑑睇結局，
+    唔再排29冊書脊。每案顯示已解鎖／總數。 */
  var st=endingsState();
- var combos=[
-  {truth:"guilty",verdict:"guilty",title:"判有罪",sub:"真相有罪"},
-  {truth:"innocent",verdict:"not",title:"判無罪",sub:"真相無罪"},
-  {truth:"innocent",verdict:"guilty",title:"冤判",sub:"真相無罪"},
-  {truth:"guilty",verdict:"not",title:"縱放",sub:"真相有罪"}];
- /* 布面沉色，跟返古典書架：靛藍／墨綠／赭紅／土褐、絳紫／青灰／朱砂／黛藍 */
- var palettes={
-  case1:["linear-gradient(180deg,#31445f,#1f2d42)","linear-gradient(180deg,#33544a,#20382f)","linear-gradient(180deg,#743c31,#4e261f)","linear-gradient(180deg,#6d5836,#46371f)"],
-  case2:["linear-gradient(180deg,#56384f,#382436)","linear-gradient(180deg,#33525e,#20363f)","linear-gradient(180deg,#7a4030,#52281d)","linear-gradient(180deg,#3d4a63,#273248)"],
-  case3:["linear-gradient(180deg,#2e4a3a,#1c3126)","linear-gradient(180deg,#4a3a5e,#31263f)","linear-gradient(180deg,#6e3a2e,#4a261e)","linear-gradient(180deg,#33525e,#20363f)","linear-gradient(180deg,#71552e,#4c381e)","linear-gradient(180deg,#5e3049,#3f1f30)"],case4:["linear-gradient(180deg,#31445f,#1f2d42)","linear-gradient(180deg,#2e4a3a,#1c3126)","linear-gradient(180deg,#6e3a2e,#4a261e)","linear-gradient(180deg,#56384f,#382436)","linear-gradient(180deg,#71552e,#4c381e)","linear-gradient(180deg,#33525e,#20363f)"],case5:["linear-gradient(180deg,#334155,#1e293b)","linear-gradient(180deg,#3b4a5a,#24303d)","linear-gradient(180deg,#475569,#2b3644)","linear-gradient(180deg,#334155,#1e293b)","linear-gradient(180deg,#3b4a5a,#24303d)","linear-gradient(180deg,#475569,#2b3644)","linear-gradient(180deg,#334155,#1e293b)","linear-gradient(180deg,#3b4a5a,#24303d)","linear-gradient(180deg,#475569,#2b3644)"]};
- var heights=[100,100,100,100]; /* 書脊統一高度，唔再高矮不一 */
- function layer(caseId,cls,plain,from,to){
-  var cs=caseId==="case5"?[
-   {truth:"guilty",verdict:"guilty",title:"判主罪",sub:"真相主罪"},
-   {truth:"lesser",verdict:"lesser",title:"判較輕",sub:"真相較輕"},
-   {truth:"innocent",verdict:"innocent",title:"判無罪",sub:"真相無罪"},
-   {truth:"guilty",verdict:"lesser",title:"低估主罪",sub:"真相主罪"},
-   {truth:"guilty",verdict:"innocent",title:"誤放主罪",sub:"真相主罪"},
-   {truth:"lesser",verdict:"guilty",title:"過重定罪",sub:"真相較輕"},
-   {truth:"lesser",verdict:"innocent",title:"忽視遲申報",sub:"真相較輕"},
-   {truth:"innocent",verdict:"guilty",title:"誤判主罪",sub:"真相無罪"},
-   {truth:"innocent",verdict:"lesser",title:"誤判較輕",sub:"真相無罪"}]
-   :(caseId==="case3"||caseId==="case4")?combos.concat([
-   {truth:"guilty",verdict:"lesser",title:"低估主罪",sub:"真相有罪"},
-   {truth:"innocent",verdict:"lesser",title:caseId==="case4"?"正確落點":"失職冤判",sub:"真相無罪"}]):combos;
-  var books=cs.slice(from||0,to==null?cs.length:to).map(function(c,ii){var i=(from||0)+ii;
-   var rec=st[caseId][endingKey(c.truth,c.verdict,caseId)];
-   if(!rec)return '<button type="button" class="spine locked" style="height:'+heights[i%heights.length]+'%" onclick="showGallery(\''+caseId+'\')" aria-label="'+plain+'結局未解鎖，生死冊封存，點按翻睇結局圖鑑">'
-    +'<span class="spine-title">生死冊</span><span class="spine-sub">未解鎖</span><span class="spine-grade">封</span></button>';
-   return '<button type="button" class="spine'+((caseId==="case3"||caseId==="case4")&&c.truth==="guilty"&&c.verdict==="lesser"?' partial':caseId==="case3"&&c.truth==="innocent"&&c.verdict==="lesser"?' wrong-lesser':"")+'" style="height:'+heights[i%heights.length]+'%;background:'+palettes[caseId][i%palettes[caseId].length]+'" onclick="showEnding(\''+caseId+'\',\''+c.truth+'\',\''+c.verdict+'\')" aria-label="'+plain+'結局'+c.sub+'，'+c.title+'，最佳評級 '+esc(rec.grade)+'，點按睇判後人生">'
-    +'<span class="spine-title">'+c.title+'</span><span class="spine-sub">'+c.sub+'</span><span class="spine-grade">'+esc(rec.grade)+'</span></button>'}).join("");
-  return '<div class="shelf-layer '+cls+'">'+books+'</div>'}
- openSheet(sheetHead("生死冊書架（已解鎖 "+endingsCount()+"／29 冊）")
-  +'<p class="hint">案一、二各四個結局，案三、四各六個，案五九個（三真相×三裁決），每個結局一冊放上書架。點已解鎖書脊睇判後人生；未解鎖封存唔劇透。</p>'
-  +'<div class="bookshelf" role="group" aria-label="生死冊書架第一座，已解鎖 '+endingsCount()+'／29 冊">'
-  +layer("case1","top","案件一《深夜便利店的收銀機》")
-  +layer("case2","bottom four","案件二《網紅假慈善》")
-  +'</div>'
-  +'<div class="bookshelf" role="group" aria-label="生死冊書架第二座，已解鎖 '+endingsCount()+'／29 冊">'
-  +layer("case3","top six","案件三《消失的求助紙條》")
-  +layer("case4","bottom six","案件四《被改寫的出生》")
-  +'</div>'
-  +'<div class="bookshelf" role="group" aria-label="生死冊書架第三座，已解鎖 '+endingsCount()+'／29 冊">'
-  +layer("case5","top five","案件五《無人駕駛的最後三秒》",0,5)
-  +layer("case5","bottom four","案件五《無人駕駛的最後三秒》",5,9)
-  +'</div>'
-  +'<p class="shelf-caption">第一架上層：案件一《深夜便利店的收銀機》（盜竊案）<br>第一架下層：案件二《網紅假慈善》（詐騙案）<br>第二架上層：案件三《消失的求助紙條》（過失案）<br>第二架下層：案件四《被改寫的出生》（倫理案）<br>第三架上層五冊、下層四冊：案件五《無人駕駛的最後三秒》（科技案，九結局）</p>'
-  +'<div class="home-actions"><button class="btn brass" onclick="showGallery(\'all\')">翻睇結局圖鑑（'+endingsCount()+'／29）</button></div>')}
+ var cases=[
+  {id:"case1",no:"案件一",cat:"盜竊案",title:"《深夜便利店的收銀機》",bg:"linear-gradient(180deg,#31445f,#1f2d42)"},
+  {id:"case2",no:"案件二",cat:"詐騙案",title:"《網紅假慈善》",bg:"linear-gradient(180deg,#743c31,#4e261f)"},
+  {id:"case3",no:"案件三",cat:"過失案",title:"《消失的求助紙條》",bg:"linear-gradient(180deg,#2e4a3a,#1c3126)"},
+  {id:"case4",no:"案件四",cat:"倫理案",title:"《被改寫的出生》",bg:"linear-gradient(180deg,#4a3a5e,#31263f)"},
+  {id:"case5",no:"案件五",cat:"科技案",title:"《無人駕駛的最後三秒》",bg:"linear-gradient(180deg,#334155,#1e293b)"}];
+ var entries=cases.map(function(c){
+  var total=VALID_ENDING_KEYS[c.id].length;
+  var got=VALID_ENDING_KEYS[c.id].filter(function(k){return st[c.id][k]}).length;
+  return '<button type="button" class="case-entry" onclick="showGallery(\''+c.id+'\')" aria-label="'+c.no+c.title+'，已解鎖 '+got+'／'+total+' 個結局，點按睇圖鑑">'
+   +'<span class="ce-book" style="background:'+c.bg+'"><span>生死冊</span></span>'
+   +'<span class="ce-main"><span class="ce-title">'+c.no+' '+c.title+'</span>'
+   +'<span class="ce-sub">'+c.cat+' · 點按睇結局圖鑑</span>'
+   +'<span class="ce-bar"><i style="width:'+Math.round(got/total*100)+'%"></i></span></span>'
+   +'<span class="ce-count">'+got+'／'+total+'<small>已解鎖</small></span>'
+   +'<span class="ce-arrow" aria-hidden="true">›</span></button>'}).join("");
+ openSheet(sheetHead("生死冊書架（已解鎖 "+endingsCount()+"／29）")
+  +'<p class="hint">按案件分架，撳入去睇該案結局圖鑑。未解鎖結局封存，唔劇透。</p>'
+  +'<div class="case-entries">'+entries+'</div>'
+  +'<div class="home-actions"><button class="btn brass" onclick="showGallery(\'all\')">睇全部結局圖鑑（'+endingsCount()+'／29）</button></div>')}
 function showGallery(filter){try{if(!filter)filter=localStorage.getItem('judgeGalleryFilter')||'all';if(['all','case1','case2','case3','case4','case5'].indexOf(filter)<0)filter='all';localStorage.setItem('judgeGalleryFilter',filter)}catch(e){filter=filter||'all'}
  filter=["case1","case2","case3","case4","case5"].indexOf(filter)>=0?filter:"all";
  var st=endingsState();
@@ -3122,6 +3095,7 @@ function showGallery(filter){try{if(!filter)filter=localStorage.getItem('judgeGa
      +'<button type="button" class="btn" onclick="showEnding(\''+caseId+'\',\''+c[0]+'\',\''+c[1]+'\')">睇判後人生</button></div>'}).join("")
    +'</div>'}
  openSheet(sheetHead("結局圖鑑（已解鎖 "+endingsCount()+"／29）")
+  +'<div class="home-actions" style="justify-content:flex-start;margin:0 0 8px"><button type="button" class="btn" onclick="showBookshelf()">‹ 返回生死冊書架</button></div>'
   +'<p class="hint">結局按真相×裁決分，案三、案四較輕各兩格，案五三真相×三裁決九格；判啱同判錯判後人生唔同。圖鑑只記最佳評級嗰次，舊存檔保留。</p>'
   +'<div class="gallery-filter" role="group" aria-label="圖鑑按案篩選">'
   +[["all","全部"],["case1","案件一"],["case2","案件二"],["case3","案件三"],["case4","案件四"],["case5","案件五"]].map(function(f){
